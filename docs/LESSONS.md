@@ -1,0 +1,41 @@
+# Rejestr lekcji — Lockpick Lords
+
+Przed zadaniem przeczytaj wpisy pasujące do obszaru. Po korekcie uzupełnij istniejący wpis lub dodaj kolejny numer L-xxx. Procedurę opisuje [AGENTS.md](../AGENTS.md).
+
+Zapisuj tylko potwierdzone zdarzenia z powtarzalną kontrolą. Nie wklejaj rozmów, prywatnych ścieżek, danych graczy, sekretów ani surowych logów. Wpisy do sprawdzenia nie są wiążącymi regułami. Przy zmianie wymagań oznacz wpis jako zastąpiony i wskaż następcę. Nie zmieniaj kryteriów produktu na podstawie samego rejestru.
+
+## L-001 · repo · Właściwy katalog roboczy
+
+- **Źródło** — 2026-12-14, korekta lokalizacji projektu przez właściciela.
+- **Błąd i przyczyna** — skróconą ścieżkę rozwinięto do innego katalogu niż istniejące repozytorium z origin. Nazwa folderu nie wystarczyła do identyfikacji projektu.
+- **Reguła** — przy zmianie lokalizacji sprawdź katalog źródłowy, cel i ukryte pliki. Zachowaj istniejące repozytorium docelowe i jego konfigurację. Gdy pasuje kilka miejsc, potwierdź wybór przed przeniesieniem.
+- **Kontrola ręczna** — porównaj `git rev-parse --show-toplevel` z ostatnią pełną ścieżką od właściciela. Sprawdź `git remote`, `git status --short --branch` i obecność `game/project.godot`. Po przeniesieniu porównaj HEAD oraz pliki lokalne, w tym ignorowane makiety.
+- **Stan** — aktywna. Po korekcie potwierdzono zgodność HEAD i obecność plików. Nie zakładaj, że skonfigurowany origin oznacza wykonany push.
+
+## L-002 · grafika · Forma dostarczanego wyniku
+
+- **Źródło** — 2026-12-13, doprecyzowanie prośby o makiety.
+- **Błąd i przyczyna** — niejednoznaczne słowo „mock” uznano za polecenie napisania aplikacji. Właściciel oczekiwał obrazów.
+- **Reguła** — przy kolejnych wariantach tych ekranów zachowaj format graficzny i wskazany wzorzec. Jeśli kontekst nie rozstrzyga wyboru pomiędzy grafiką a funkcjonalnym prototypem, ustal format przed implementacją.
+- **Kontrola ręczna** — obejrzyj każdy wynik, porównaj z żądanym wariantem i policz ekrany oddzielnie od plików. Przy zadaniu wyłącznie graficznym sprawdź, że kod pozostał bez zmian i grafiki można otworzyć.
+- **Stan** — aktywna. Właściciel wybrał planer w wariancie 4 jako wzorzec dla pozostałych makiet.
+
+## L-003 · QA · Dowód wykonania
+
+- **Źródło** — 2026-12-13, próba podglądu prototypu.
+- **Błąd i przyczyna** — komunikat o potwierdzeniu podglądu pojawił się mimo przekroczenia czasu połączenia. Kontrola składni nie potwierdza działania interfejsu.
+- **Reguła** — rozróżniaj uruchomienie procesu, poprawne załadowanie widoku i przejście interakcji. Każdy etap raportuj według zaobserwowanego wyniku.
+- **Kontrola ręczna** — zanim napiszesz „działa”, wskaż konkretny widok i wynik działania albo test, który przeszedł. Przy błędzie połączenia zapisz „podgląd niezweryfikowany” oraz osobno wyniki dostępnych kontroli.
+- **Stan** — aktywna. Dotyczy też logów Godota i wyników CI.
+
+## Szablon nowej lekcji
+
+```md
+## L-XXX · obszar · krótki tytuł
+
+- **Źródło** — data, LL-xxx / PR / potwierdzona korekta.
+- **Błąd i przyczyna** — co zaobserwowano, jakie założenie zawiodło.
+- **Reguła** — kiedy zastosować i co konkretnie zrobić.
+- **Kontrola** — ścieżka testu lub kroki ręczne, oczekiwany wynik i wynik próby.
+- **Stan** — do sprawdzenia / aktywna / zastąpiona przez L-xxx.
+```

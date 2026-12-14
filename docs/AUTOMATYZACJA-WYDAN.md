@@ -1,0 +1,116 @@
+# Automatyzacja wydań
+
+**Stan w Lockpick Lords (14.12.2026): żadnej automatyzacji jeszcze nie ma.** Repozytorium nie ma
+katalogu `.github/`. Poniżej jest opis automatyzacji działającej w projekcie wzorcowym (Castle Defender,
+Godot 4.7, Android, Supabase) i plan przeniesienia. Opis powstał z plików repozytorium; ustawień na
+GitHubie (środowiska, sekrety, przebiegi) nie sprawdzano.
+
+## Droga wydania w projekcie wzorcowym
+
+```text
+PR-y scalone do main
+  → „Przygotuj wydanie” (ręcznie): changelog + nowa wersja + PR „Wydanie X.Y.Z”
+  → merge tego PR (właściciel)
+  → tag vX.Y.Z (tylko na prośbę właściciela)
+  → „Wydanie”: testy → debug APK + GitHub Release → pack weryfikacji → AAB do Google Play
+  → ręcznie: serwer produkcyjny, potem AAB w Play Console
+```
+
+Kolejność po tagu: najpierw test, potem serwer produkcyjny, na końcu telefony. Nowy klient nie trafia do
+graczy, zanim serwer go obsłuży, a serwer musi działać także z poprzednią wersją gry ze sklepu.
+
+## Stworzone workflowy
+
+| Workflow (plik) | Kiedy rusza | Co robi |
+|---|---|---|
+| **CI** (`ci.yml`) | PR, push na `main`, ręcznie, wywołanie z „Wydania” | Testy Godota headless na 3 maszynach i testy bazy pgTAP |
+| **Przygotuj wydanie** (`prepare-release.yml`) | ręcznie (`patch`, `minor`, `major`, `X.Y.Z`) | Changelog, podbicie wersji, gałąź `chore/wydanie-X.Y.Z` i PR |
+| **Wydanie** (`release.yml`) | tag `v*.*.*`, ręcznie | Testy, debug APK, GitHub Release, pack weryfikacji bitew, podpisany AAB |
+| **Wdrożenie Supabase** (`deploy-supabase.yml`) | test: merge do `main` zmieniający `supabase/`; produkcja: ręcznie | Migracje, potem Edge Functions |
+| **Wtyczka Android** (`push-plugin.yml`) | zmiany w kodzie wtyczek lub skryptach budowy, ręcznie | Kompilacja wtyczek (push, logowanie Google, reklamy) do AAR |
+| **Dependabot** (`dependabot.yml`) | raz w miesiącu | Jeden PR z aktualizacjami akcji GitHub |
+
+### CI
+- Dla zmian tylko w `*.md`, `docs/`, `.claude/`, `.cursor/` przy PR i pushu nie rusza.
+- Kroki: zgodność wersji, testy narzędzi, import, kompilacja skryptów, test dymny (300 klatek), testy
+  logiki, sprawdzenie packa weryfikacji. Test dymny jest oceniany po logu, nie po kodzie wyjścia.
+- Nowszy przebieg na tej samej gałęzi anuluje starszy.
+
+### Przygotuj wydanie
+- `tools/changelog.py` robi wpis z każdego PR scalonego do `main` od ostatniego tagu. Tytuł PR to wpis.
+- Podsekcję wybiera etykieta (`dodane`, `zmienione`, `naprawione`, `usuniete`) albo prefiks gałęzi
+  (`feat/` → Dodane, `fix/` → Naprawione, reszta → Zmienione). `bez-changelogu` pomija PR.
+- `tools/version.py` trzyma jedną wersję w `project.godot`, `export_presets.cfg` i `CHANGELOG.md`.
+  Kod wersji Androida = `MAJOR*10000 + MINOR*100 + PATCH`.
+- PR otwarty tokenem Actions nie uruchamia CI. Wymaga włączonego *Allow GitHub Actions to create and
+  approve pull requests*.
+
+### Wydanie
+- Tag musi zgadzać się z wersją w repo, inaczej job kończy się błędem.
+- **Debug APK** wskazuje bazę testową i ma testowe reklamy. Trafia do GitHub Release (wersje `0.*` jako
+  pre-release, opis z changelogu).
+- **AAB** wskazuje produkcję, jest podpisany kluczem wysyłania z sekretów i jest tylko artefaktem
+  (30 dni). Do Play Console wgrywa się go ręcznie. Bez sekretów klucza job pomija AAB z ostrzeżeniem.
+- **Pack weryfikacji** (`verify_<wersja>.pck` + SHA-256) to symulacja bitwy dla workera na serwerze.
+  Starych packów się nie kasuje.
+- Każdy job z bazą sprawdza, że adres wskazuje właściwe środowisko. Klucz i `google-services.json` są
+  kasowane z runnera po budowie.
+
+### Wdrożenie Supabase
+- Test wdraża się sam, produkcja tylko ręcznie, z `main`, po zatwierdzeniu w środowisku `production`.
+- Najpierw `supabase db push`, potem funkcje. `tools/deploy_functions.py` blokuje funkcje, gdy na
+  projekcie brakuje migracji z repo.
+- Przerwanie nie jest automatyczne (`cancel-in-progress: false`), żeby nie zostawić części funkcji
+  w starej wersji.
+
+## Skrypty
+
+| Skrypt | Rola |
+|---|---|
+| `.github/scripts/run_checks.sh` | Pełna weryfikacja, lokalnie i w CI |
+| `.github/scripts/run_tests_parallel.sh` | Testy logiki równolegle |
+| `.github/scripts/run_pgtap.sh` | Migracje i testy bazy na tymczasowym Postgresie 16 |
+| `.github/scripts/install_godot.sh` | Godot z przypiętą wersją i sumami SHA-512 |
+| `.github/scripts/install_supabase_cli.sh` | Supabase CLI w przypiętej wersji |
+| `.github/scripts/supabase_config.sh`, `android_sdk_config.sh` | Konfiguracja klienta i Android SDK na runnerze |
+| `.github/scripts/build_*_plugin.sh` | Budowa wtyczek Androida |
+| `.github/scripts/build_verify_pack.sh` | Eksport i sprawdzenie packa weryfikacji |
+| `tools/version.py`, `tools/changelog.py` | Wersja i changelog |
+| `tools/deploy_functions.py` | Wdrożenie Edge Functions |
+| `tools/copy_test_config.py` | Konfiguracja z produkcji do testu, bez danych graczy |
+
+## Sekrety i zmienne (same nazwy)
+
+| Nazwa | Rodzaj | Do czego |
+|---|---|---|
+| `ANDROID_UPLOAD_KEYSTORE_BASE64`, `ANDROID_UPLOAD_KEY_ALIAS`, `ANDROID_UPLOAD_KEY_PASSWORD` | sekret | Podpis AAB |
+| `GOOGLE_SERVICES_JSON` | sekret | Powiadomienia push |
+| `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD` | sekret (środowiska `test`, `production`) | Wdrożenie bazy i funkcji |
+| `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `GOOGLE_WEB_CLIENT_ID` | zmienna (repo = produkcja, środowisko `test` = test) | Konfiguracja klienta |
+| `ADMOB_APP_ID`, `ADMOB_REWARDED_UNIT` | zmienna | Reklamy w AAB |
+
+Wartości nigdy nie trafiają do repo, PR ani issue.
+
+## Czego automat nie robi
+
+Merge'a i tagu, wgrania AAB do Play Console i etapowego wdrażania, aktualizacji workera na serwerze,
+wpisu nowej wersji symulacji w bazie, progów wymuszenia aktualizacji i testu na telefonie.
+
+## Przeniesienie do Lockpick Lords
+
+| Kolejność | Co | Zadanie z backlogu |
+|---|---|---|
+| 1 | CI dla PR (import, start headless, testy) | LL-005 |
+| 2 | Preset Android, podpisany AAB, klucze | LL-031 |
+| 3 | Build wewnętrzny ze sklepu z rosnącym `versionCode` | LL-032 |
+| 4 | Środowiska Supabase i ich wdrażanie | LL-043 |
+
+Do zmiany przy kopiowaniu:
+
+- Projekt leży w `game/`, więc polecenia Godota dostają `--path game`, a narzędzia wersji inne ścieżki.
+- Godot 4.6.x: w `install_godot.sh` nowa wersja i sumy SHA-512, w `android_sdk_config.sh` nazwa pliku
+  ustawień edytora.
+- Zasoby w Git LFS: `actions/checkout` z `lfs: true`.
+- Skrypty zawierają nazwy, adresy i identyfikatory projektu wzorcowego. Trzeba je zastąpić własnymi.
+- LL-032 przewiduje automatyczne wysyłanie na ścieżkę wewnętrzną Play. Projekt wzorcowy tego nie ma.
+- Wtyczki Androida i pack weryfikacji przenosić dopiero, gdy będą potrzebne.

@@ -2,6 +2,10 @@
 
 Mobilna gra 2D o planowaniu średniowiecznych skoków. Pierwszy commit obejmuje szkielet projektu i ekran startowy. Kolejne kroki opisuje [backlog GitHub](BACKLOG.md).
 
+## Praca z agentem
+
+Zacznij od [instrukcji agenta](AGENTS.md) i [rejestru lekcji](docs/LESSONS.md).
+
 ## Start
 
 1. Przygotuj Godot 4.6.x stable (standard, GDScript) i Git LFS. Przed dodaniem binarnych zasobów wykonaj `git lfs install --local` oraz `git lfs pull` w repozytorium.
