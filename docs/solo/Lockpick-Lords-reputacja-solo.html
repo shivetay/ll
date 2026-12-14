@@ -1,0 +1,54 @@
+<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lockpick Lords • Reputacja i rozgłos</title>
+<style>
+*{box-sizing:border-box}body{max-width:980px;margin:auto;padding:24px;color:#f2e7d2;background:#181919;font:16px/1.5 system-ui}h1,h2,strong{font-family:Georgia,serif;color:#e3c18e}h1{font-size:clamp(28px,5vw,44px);margin:8px 0}small,summary{color:#d8b27f}section,fieldset,details{margin:14px 0;border:1px solid #625547;padding:18px;background:#262624}section,fieldset{display:grid;grid-template-columns:repeat(auto-fit,minmax(182px,1fr));gap:14px}input,select,button{display:block;color:inherit;background:#141517;font:inherit;width:100%;border:1px solid #7c6c56;padding:9px}button{background:#562c28;cursor:pointer}button:hover{background:#77372f}strong{font-size:23px;display:block}label{color:#ebdac4}input[type=checkbox]{display:inline;width:auto;accent-color:#98443a}fieldset[hidden]{display:none}p{color:#dad2c5}summary{cursor:pointer}#report{border-left:4px solid #b99560;padding-left:14px}</style>
+<small>LOCKPICK LORDS　/　BALANS SOLO　/　04</small>
+<h1>Reputacja i rozgłos</h1>
+<p>Porównaj konsekwencje pojedynczej wizyty lub zamknięcia kontraktu. Poziom postaci i ranga w formularzu dotyczą chwili przyjęcia oferty. Przykłady zakładają, że ranga nie zmieniła się przed rozliczeniem.</p>
+<section><button onclick="preset(0)">Schwytanie</button><button onclick="preset(1)">Ochrona nowicjusza</button><button onclick="preset(2)">Odzyskanie rangi</button><button onclick="preset(3)">Cichy sukces</button></section>
+<form id="inputs"><fieldset><legend>Stan przed rozliczeniem</legend>
+<label>Poziom postaci<input id="l" type="number" min="1" max="30" value="10"></label><label>Poziom oferty<input id="k" type="number" min="1" max="30" value="10"></label>
+<label>Reputacja<input id="r" type="number" min="0" max="9999999" value="267"></label>
+<label>Utrzymana ranga<select id="g"></select></label>
+<label>Rozgłos<input id="h" type="number" min="0" max="100" value="40"></label>
+<label>Złoto po kosztach<input id="w" type="number" min="0" max="9999999" value="375"></label>
+<label>Wynik<select id="kind"><option value="caught">Schwytanie końcowe</option><option value="retry">Schwytanie i ponowienie</option><option value="escape">Ucieczka końcowa</option><option value="back">Ucieczka i powrót</option><option value="trace">Złamany warunek</option><option value="late">Upływ terminu</option><option value="quit">Porzucenie</option><option value="win">Sukces</option></select></label>
+<label>Typ zlecenia<select id="type"><option value="100,100">Skarbiec / podrzucenie</option><option value="90,90">Goście</option><option value="120,110">Dokument</option><option value="150,150">Wieloetapowe</option></select></label>
+<label><input type="checkbox" id="early"> Pierwsze trzy losowe</label></fieldset>
+<fieldset id="success"><legend>Premie sukcesu</legend><label>Sakiewki<select id="bags"><option>1</option><option selected>2</option><option>3</option></select></label>
+<label>Najlepszy cel<select id="side"><option value="0">Brak</option><option value="15">Bez alarmu</option><option value="25">Bez zauważenia</option></select></label>
+<label><input id="first" type="checkbox"> Pierwsza próba</label><label><input id="clean" type="checkbox"> Zwrot bez śladów</label></fieldset>
+<fieldset id="fail"><legend>Etapy wymagane</legend><label>Zaliczony udział (%)<input type="number" id="done" min="0" max="100" value="50"></label></fieldset>
+</form>
+<h2>Skutki</h2><section id="out" aria-live="polite"></section><p id="report"></p>
+<details open><summary>Zakres obliczeń</summary><p>Kalkulator obejmuje reputację, rozgłos, grzywnę, szansę konfiskaty i częściowe XP przy porażce. Nie dolicza wartości łupu, kosztów przygotowania, nagrody za sukces ani indywidualnych premii postaci. Przy braku dozwolonego narzędzia konfiskata zawsze wynosi zero. Czas wizyty daje −3 rozgłosu. Upływ terminu i porzucenie nie są wizytą. Przykłady dotyczą zwykłych kontraktów poza samouczkiem.</p><p>Jeśli wpisana ranga i reputacja są sprzeczne, wynik uwzględnia najpierw wyrównanie rangi według progów wejścia i utraty. Wyższy poziom kontraktu może dotyczyć już przyjętej oferty.</p></details>
+<script>
+const ranks=['Pętak','Kieszonkowiec','Włamywacz','Rabuś','Mistrz cienia','Legenda'], gates=[0,100,300,700,1500,3000],caps=[5,5,10,15,22,30];
+function rank(r,g){while(g<5&&r>=gates[g+1])g++;while(g>0&&r*100<85*gates[g])g--;return g}
+function settle(p){
+const {l,k,r,h,w,kind,early,type,bags,first,clean,side,done}=p;
+const g=rank(r,p.g),base=6+2*k,win=kind==='win',capture=kind==='caught'||kind==='retry',escape=kind==='escape'||kind==='back',open=kind==='retry'||kind==='back',visit=win||capture||escape||kind==='trace',soft=early?50:100;
+const help=l>caps[g]&&k===caps[g],low=k<=l-4,discount=low&&!help?50:100;
+const factor=Math.min(150,60+20*bags+first*10+clean*10+side+(help?25:0));
+const loss={caught:50,retry:50,escape:25,back:0,late:35,quit:35,trace:40};
+const delta=win?Math.round(base*type*factor*discount/1e6):-Math.round(base*loss[kind]*soft/10000);
+const after=Math.max(0,r+delta),next=rank(after,g);
+const fine=capture?Math.floor(Math.min(50*(40+25*k),15*w)*soft/10000):0;
+const inc=Math.round((capture?20:escape||kind==='late'?5:kind==='trace'?10:0)*soft/100);
+const cool=(visit?3:0)+(win&&bags>=2?8:0);
+const heat=Math.max(0,Math.min(100,h+inc-cool));
+const xp=!open&&!win&&kind!=='quit'?Math.floor((30+12*k)*p.xtype*done/40000):0;
+return {after,next,g,fine,inc,cool,heat,delta:after-r,risk:capture?30*soft/100:0,xp,open,limit:caps[next],price:[0,10,20,30][Math.floor(Math.min(99,heat)/25)]}
+}
+const el=id=>document.getElementById(id);
+el('g').innerHTML=ranks.map((n,i)=>'<option value="'+i+'">'+n+'</option>').join('');
+function preset(i){el('inputs').reset();el('g').value=2;if(i===1)el('early').checked=true;if(i===2){el('g').value=1;el('r').value=285;el('k').value=5;el('kind').value='win'}if(i===3){el('kind').value='win';el('bags').value=3;el('side').value=25;el('clean').checked=true;el('first').checked=true}render()}
+function render(){
+let p={};for(let id of ['l','k','r','g','h','w','kind','bags','side','first','clean','done','early']){let e=el(id);p[id]=e.type==='checkbox'?e.checked:id==='kind'?e.value:+e.value}
+;[p.type,p.xtype]=el('type').value.split(',').map(Number);
+let z=settle(p);el('success').hidden=p.kind!=='win';el('fail').hidden=p.kind==='win'||p.kind==='quit'||z.open;
+if(!el('inputs').checkValidity()||['l','k','r','h','w','done'].some(id=>el(id).value==='')){el('out').textContent='Wpisz poprawne liczby całkowite.';el('report').textContent='';return}
+el('out').innerHTML=[['Reputacja',p.r+' → '+z.after],['Ranga',ranks[z.next]],['Rozgłos',p.h+' → '+z.heat],['Limit ofert',z.limit],['Grzywna',z.fine],['Złoto po grzywnie',p.w-z.fine],['Ryzyko konfiskaty',z.risk+'%'],['Dopłata w sklepie','+'+z.price+'%'],['XP za porażkę',z.open||p.kind==='win'?'—':z.xp]].map(([a,b])=>'<div>'+a+'<strong>'+b+'</strong></div>').join('');
+el('report').textContent='Ranga wejściowa — '+ranks[z.g]+'. Rozgłos za zdarzenie +'+z.inc+', spadek −'+z.cool+'. '+(z.open?'Kontrakt pozostaje otwarty.':'Kontrakt zamknięty.')+(z.heat>=75?' Maksymalnie trzy oferty, bez pilnych.':'')
+}
+el('inputs').oninput=render;el('inputs').onsubmit=e=>e.preventDefault();preset(0)
+</script></html>

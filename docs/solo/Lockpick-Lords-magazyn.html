@@ -1,0 +1,160 @@
+<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lockpick Lords · Magazyn</title>
+<style>
+*{box-sizing:border-box}body{max-width:1390px;margin:auto;padding:21px 3vw;background:radial-gradient(ellipse at 30% 0%,#3b3024,transparent 65%),#121413;color:#ede2ca;font:16px/1.45 system-ui}h1,h2,h3{font:normal 37px Georgia;margin:5px 0 12px}h2{font-size:27px}h3{font-size:21px}small,label{font:bold 12px system-ui;color:#d4b377;text-transform:uppercase;letter-spacing:1.55px}button,select,input{font:inherit;min-height:48px;color:inherit;background:#26251f;border:1px solid #62553e;max-width:100%;padding:10px 12px}button,select{cursor:pointer}button:focus-visible,button:hover:enabled,button[aria-pressed=true],select:focus-visible,input:focus-visible{outline:2px solid #ddbc80;outline-offset:-2px;background:#423724}button.gold{background:#d6b271;color:#1b1913;font-weight:bold}button.gold:hover:enabled{background:#f9d695}button:disabled{opacity:.5;cursor:default}header,.row,.between,nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header,.between{justify-content:space-between}b{color:#dcbc84}.muted,footer{font-size:14px;color:#c0b59e}main{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(355px,1fr);gap:15px}section,aside{border:1px solid #605237;background:#201f1b;padding:16px;min-width:0}aside{background:linear-gradient(140deg,#332e24,#171a18)}nav{margin:8px 0 16px}nav button{flex:1;white-space:nowrap}#q{width:180px;flex:auto}#grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:12px 0}#grid button{position:relative;min-width:0;padding:6px 2px 3px;background:radial-gradient(ellipse at 50% 44%,#46413388,#151613 80%),repeating-linear-gradient(5deg,#2c2923,#2c2923 4px,#302c25 5px);border:1px solid var(--ink);box-shadow:inset 0 0 0 3px #181815}#grid button[aria-pressed=true]{background:radial-gradient(#655133,#2f281c);outline:2px solid #ffdc93;outline-offset:1px}#grid button span{font-size:13px;display:block;padding:0 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#grid button i,#grid button strong{position:absolute;top:3px;left:6px;font:600 12px system-ui;color:var(--ink)}#grid button strong{left:auto;right:6px;color:#ffda8b}svg{width:58px;height:58px;vertical-align:middle;filter:drop-shadow(1px 3px 1px #0e0e0dc4)}#grid svg{width:52%;height:auto;max-height:58px}#grid button em{display:block;height:3px;margin:4px 5px 2px;background:linear-gradient(90deg,var(--ink) var(--d),#343329 var(--d))}.line{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #494336}.hero{display:flex;align-items:center;gap:10px;margin-bottom:12px}.hero svg{width:88px;height:88px;flex:none;border:1px solid var(--ink);background:#191a17;padding:6px}.hero h2{margin:4px 0}p{margin:10px 0}#detail h3{margin:18px 0 6px}#detail .row{margin-top:14px}.ok{color:#a7ceaa}.warn{color:#ffa98d}.tag{border:1px solid #696044;padding:8px 12px}.tag b{font:22px Georgia}#sets,#equipped{margin-top:15px}#worn{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:12px}#worn button{min-width:0;text-align:left;padding:7px;display:flex;align-items:center;gap:5px;font-size:13px}#worn button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#worn svg{width:35px;height:35px;flex:none}#message{color:#b4d2b4}#box:not(:empty){border:1px solid #b0925c;padding:14px;margin-top:12px;background:#181915}footer{margin-top:14px}#detail input{width:76px}#detail input[type=text]{width:180px}#sets button{margin:5px 5px 0 0}#bottom{border-top:1px solid #5b523e;padding-top:12px}
+@media(max-width:1040px){#grid{grid-template-columns:repeat(5,1fr)}#worn{grid-template-columns:repeat(4,1fr)}}@media(max-width:860px){main{grid-template-columns:1fr}#grid{grid-template-columns:repeat(5,1fr)}body{padding:12px}#worn{grid-template-columns:repeat(3,1fr)}}@media(max-width:560px){#grid{grid-template-columns:repeat(3,1fr)}#worn{grid-template-columns:repeat(2,1fr)}section,aside{padding:11px}.tag{font-size:14px}h1{font-size:31px}}
+</style>
+<header><div><small>Lockpick Lords　/　Kryjówka　/　Regały II</small><h1>Magazyn złodzieja</h1></div><div class="row"><div class="tag">Miejsca　<b id="used"></b></div><div class="tag">Złoto　<b id="gold"></b></div><button id="reset">Reset makiety</button></div></header>
+<nav id="tabs"></nav>
+<main><section><div class="row"><input type="search" aria-label="Szukaj w magazynie" id="q" placeholder="Szukaj przedmiotu…"><select id="sort" aria-label="Sortowanie"><option>Ostatnio dodane</option><option>Nazwa A–Z</option><option>Rzadkość ↓</option><option>Skup ↓</option><option>Trwałość ↑</option><option>Ilość ↓</option></select><button id="mode">Sprzedaż zbiorcza</button></div>
+<div id="grid"></div><div id="bottom" class="between"></div></section>
+<aside><div id="detail"></div><div id="box"></div><p id="message" role="status"></p></aside></main>
+<section id="equipped"><div class="between"><small>Na postaci　/　12 miejsc</small><span class="muted" id="bonus"></span></div><div id="worn"></div></section>
+<section id="sets"><div class="between"><small id="saved"></small><button onclick="saveSet()">Zapisz konfigurację</button></div><div id="profiles"></div><p id="preview"></p></section>
+<footer>Makieta offline · Skarbiec III · Przykładowy wycinek katalogu. Zmiany trwają do odświeżenia strony. Cena skupu dotyczy jednej sztuki.</footer>
+<script>
+const $=id=>document.getElementById(id);
+const art={
+hood:'M3 27L6 13L12 5L19 3L25 9L29 25L22 29L15 25L10 29Z|M9 22L10 14L16 9L22 15L23 22L16 25Z|M6 22L9 12L15 6L20 6L14 10L10 13Z',
+mask:'M3 10L12 8L16 11L24 8L29 10L26 19L20 21L16 26L12 21L6 19Z|M6 13L13 15L12 18L8 17ZM26 13L19 15L20 18L24 17Z|M4 10L11 9L15 12L10 11L5 12Z',
+vest:'M7 5L12 4L16 10L20 4L25 6L23 13L26 17L25 28L7 28L6 17L9 13Z|M14 10H18V28H14ZM7 20H25V23H7Z|M9 6L11 6L14 12L11 13ZM14 20H18V23H14Z',
+glove:'M7 27L8 20L3 15L4 12L10 15L9 6L12 5L14 12L14 3L17 3L18 11L20 4L23 5L22 13L26 8L28 10L24 22L23 29Z|M7 22L24 22V25L7 25Z|M10 15L18 14L23 16L13 17Z',
+boot:'M7 4L22 5L20 18L26 21L29 25V28H6L5 22L9 17Z|M6 24H29V28H6ZM9 13L21 11V14L8 16Z|M6 4H23V8H6ZM18 19L25 22H19Z',
+cloak:'M12 4L20 4L25 9L29 28L20 26L14 29L4 27L8 10Z|M12 10L15 15L11 26L7 26ZM20 11L24 25L20 24Z|M10 7L16 11L23 7L17 14Z',
+ring:'M3 18L7 10L14 7H21L28 13L29 20L23 28H10Z|M8 18L12 13H20L24 18L21 24H12Z|M11 7L15 3H21L24 9L18 13L13 12Z',
+gem:'M3 12L9 5H23L29 12L16 29Z|M3 12H29L16 28L21 13L11 13L16 28Z|M9 6L14 6L10 12H5ZM15 6H21L19 11H12Z',
+vial:'M12 4H20V13L26 19V26L23 29H9L6 26V19L12 13Z|M8 19H24V25H8ZM11 8H21V11H11Z|M10 16H13V23H10ZM11 3H21V7H11Z',
+leaf:'M3 9L12 11L16 17L18 9L27 3L25 15L19 19L29 17L24 24L16 23L13 29L10 28L13 21L5 18Z|M16 20L24 8L18 19ZM6 13L15 19L14 21Z|M20 10L26 5L22 11Z',
+bar:'M3 19L7 12L23 5L29 13L26 21L10 28L3 24Z|M10 22L29 13L26 21L10 28Z|M4 18L8 12L23 6L20 10Z',
+scroll:'M9 3H27L25 8L22 28H4L7 23Z|M8 8H23V10H8ZM11 14H20V16H11ZM10 18H18V20H10Z|M7 3H27V7H7ZM4 24H23V28H4Z',
+coins:'M3 17L9 14L19 16V26L10 29L3 26ZM14 6L21 4L28 6V21L20 23L14 21Z|M15 10L21 12L28 10V13L21 15L15 13ZM3 21L10 23L19 20V23L10 26L3 24Z|M15 7L22 5L27 7L22 9ZM4 18L10 16L16 18L10 20Z',
+bag:'M10 4H22L19 10L26 15L29 24L23 28H8L3 24L6 16L13 10Z|M10 9H23V12H10ZM19 14L24 24L17 27Z|M11 14L7 23L12 20Z',
+belt:'M3 10H29V23H3Z|M4 14H28V19H4Z|M11 9H22V24H11ZM14 12V21H19V12Z',
+bowl:'M5 6H27L24 16L18 20V24L25 26V29H7V26L14 24V20L8 16Z|M7 9H25L22 13H10Z|M4 4H28V8H4ZM10 13H13V17H10Z',
+seal:'M8 14L21 12L25 28L16 24L10 29Z|M5 13L8 5L18 3L25 7L27 14L22 21H11Z|M10 11L14 7L21 9L22 14L15 17Z',
+pants:'M7 4H25L28 28H19L16 15L13 28H4Z|M7 6H25V10H7ZM16 12L20 24L18 24Z|M10 12L8 23H6L8 12Z',
+hat:'M2 19L8 16L12 6L23 7L24 17L30 21L26 24L9 25L3 23Z|M8 15H24V19H8Z|M10 13L13 6H22L14 9L12 14Z',
+unknown:'M4 14L11 5H22L28 12L29 26H3Z|M8 14L21 8L25 21L16 26Z|M11 9H22V16H18V20H14V14H18V12H11ZM14 22H18V25H14Z'
+};
+function icon(o){let a=art[o.art],c=o.tint;return '<svg aria-hidden="true" viewBox="0 0 32 32" shape-rendering="crispEdges">'+a.split('|').map((p,i)=>'<path fill-rule="evenodd" d="'+p+'" stroke="'+['#100f0e','#211d1b','#392d22'][i]+'" stroke-width="'+[1.4,.6,.4][i]+'" fill="'+[c,'#191a1b','#e4c185'][i]+'"/>').join('')+'</svg>'}
+const slots=['Głowa','Twarz','Tułów','Plecy','Dłonie','Nogi','Stopy','Pas','Szyja','Palec I','Palec II','Torba'],cats=['Wszystko','Sprzęt','Zapasy','Łup','Nieznane','Ulubione'],rar='PNRELM',inks=['#a6a6a6','#7ebb7a','#75a9e3','#bc90ea','#efae4a','#ef6779'],names=['Pospolity','Niepospolity','Rzadki','Epicki','Legendarny','Mityczny'];
+const noise='Hałas ruchu',vis='Widoczność w cieniu',sneak='Skradanie',speed='Ruch',trust='Zaufanie',fat='Przyrost zmęczenia',silver='#a7b5b2',copper='#ab6942',leather='#855335',blue='#516988',gold='#d9a64a',red='#934535',green='#537d58';
+const rows=[
+[37,'Kaptur północy','hood',blue,'R',0,740,{[vis]:-8}],
+[39,'Kaftan nocnego wędrowca','vest','#58496c','E',2,2000,{[noise]:-8,[sneak]:5}],
+[40,'Rękawice widma','glove','#747787','R',4,860,{'Hałas interakcji':-10}],
+[41,'Trzewiki bezszelestne','boot','#544b62','E',6,2200,{[noise]:-12}],
+[42,'Płaszcz Szarego Kruka','cloak','#626976','L',3,0,{[vis]:-10,[noise]:-6,[sneak]:4}],
+[25,'Kapelusz negocjatora','hat',red,'R',0,620,{'Perswazja':4,[trust]:5}],
+[17,'Rękawice ucznia','glove',leather,'N',4,200,{'Ślusarstwo':3},65],
+[19,'Miękkie trzewiki','boot','#86573a','N',6,210,{[noise]:-5,[speed]:2},80],
+[16,'Peleryna wędrowca','cloak',green,'N',3,210,{[fat]:-5},25],
+[18,'Spodnie posłańca','pants',blue,'N',5,170,{[speed]:4}],
+[20,'Pas czeladnika','belt',leather,'N',7,180,{'Trwałość narzędzi':6}],
+[22,'Pierścień posłańca','ring',gold,'N',9,190,{[speed]:3}],
+[233,'Bursztynowa broszka','gem','#de812d','', 'Łup',120],
+[232,'Srebrne denary','coins',silver,'','Łup',60],
+[238,'Puchar zwycięzcy','bowl',gold,'','Łup',680],
+[236,'Sakiewka faworyta','bag',red,'','Łup',140],
+[901,'Nierozpoznana ozdoba','unknown','#726750','','Łup',0],
+[902,'Nieznana kosztowność','unknown','#726750','','Łup',0],
+[183,'Zioła łąkowe','leaf',green,'','Materiały',6,{},100,3],
+[182,'Wosk','bar','#c69752','','Materiały',5,{},100,2],
+[185,'Miedź','bar',copper,'','Materiały',8,{},100,3],
+[187,'Stal','bar',silver,'','Materiały',14,{},100,2],
+[189,'Pergamin','scroll','#c2aa72','','Materiały',6,{},100,3],
+[188,'Atrament','vial','#36385f','','Materiały',9,{},100,2],
+[142,'Napar Cichego Kroku','vial','#639981','','Eliksiry',120,{},100,2],
+[143,'Wywar Bezwonny','vial','#9c6498','','Eliksiry',105],
+[144,'Kocie Oko','vial','#d99136','','Eliksiry',95,{},100,3],
+[134,'Porcja wosku','bar','#d7ad64','','Użytkowe',10,{},100,3],
+[116,'Lina z hakiem','ring','#96764e','','Narzędzia',95,{},40],
+[115,'Wytrych ucznia','belt',silver,'','Narzędzia',12],
+[1,'Lniany kaptur','hood','#ac9572','P',0,65,{[vis]:-3}],
+[38,'Maska milczenia','mask','#777888','R',1,780,{'Wzrost podejrzliwości':-5}],
+[3,'Prosta koszula','vest','#998364','P',2,90,{[fat]:-3}],
+[4,'Płaszcz z płótna','cloak',leather,'P',3,85,{[noise]:-3}],
+[5,'Płócienne rękawiczki','glove','#a2916d','P',4,75,{'Interakcje':2}],
+[6,'Proste nogawice','pants','#6b635d','P',5,60,{'Równowaga':3}],
+[7,'Znoszone buty','boot',leather,'P',6,65,{[noise]:-3}],
+[8,'Pasek tragarza','belt',copper,'P',7,50,{'Kara obciążenia':-3}],
+[9,'Drewniany medalik','seal',leather,'P',8,80,{[trust]:2}],
+[10,'Miedziany pierścień','ring',copper,'P',9,55,{'Ceny zakupu':-1}],
+[11,'Cynowa obrączka','ring',silver,'P',9,60,{'Równowaga':2}],
+[12,'Zwykła sakwa','bag',leather,'P',11,45,{}]];
+let items,worn,profiles,coins,tab,selected,mode,cart,slot,visible,confirmFn;
+function get(id){return items.find(o=>o.id===id)}
+function init(){
+items=rows.map(([id,name,art,tint,r,kind,base,stats={},dur=100,qty=1],n)=>({id,name,art,tint,r,kind,base,stats,dur,qty,n,fav:id===238,unknown:id>900,gear:typeof kind==='number',set:id>=37&&id<=42}));
+worn=[1,38,3,4,5,6,7,8,9,10,11,12];profiles=[{name:'Codzienny',ids:worn.slice()},{name:'Pełny Cień',ids:[37,38,39,42,40,6,41,8,9,10,11,12]}];
+coins=200;tab=0;selected=37;mode=false;cart={};slot=9;$('q').value='';$('sort').selectedIndex=0;render()}
+function price(o){let pct=o.gear?35:{'Narzędzia':30,'Materiały':40,'Użytkowe':25,'Eliksiry':20,'Łup':70}[o.kind];return Math.floor(o.base*pct*o.dur*(o.gear?103:100)/1000000)}
+function lock(o){return !o.qty?'Sprzedano':worn.includes(o.id)?'Na postaci':o.unknown?'Najpierw rozpoznaj':o.fav?'Ulubione':o.id===115?'Ostatnie narzędzie':o.id===189?'Rezerwacja planu':!price(o)?'Poza skupem':''}
+function count(ids){return new Set(ids.filter(id=>get(id).set&&get(id).dur>0)).size}
+function stats(ids){let out={};for(let id of ids){let o=get(id);for(let [k,v] of Object.entries(o.stats))out[k]=(out[k]||0)+v*(o.dur<=25?.5:1)}
+if(count(ids)>=2)out[noise]=(out[noise]||0)-5;if(count(ids)>=4)out[sneak]=(out[sneak]||0)+10;
+for(let [key,cap] of [[noise,-55],[vis,-50],[fat,-50]])if(key in out)out[key]=Math.max(cap,out[key]);return out}
+function fmt(k,n){return (n>0?'+':'')+String(n).replace('.',',')+(['Perswazja','Ślusarstwo'].includes(k)?' pp':'%')}
+function compare(ids){let a=stats(worn),b=stats(ids),s='';for(let key of new Set([...Object.keys(a),...Object.keys(b)])){let x=a[key]||0,y=b[key]||0;if(x===y)continue;
+let up=([noise,vis,fat,'Kara obciążenia','Hałas interakcji','Wzrost podejrzliwości','Ceny zakupu'].includes(key)?y<x:y>x);
+s+='<div class="line"><span>'+key+'</span><span class="'+(up?'ok':'warn')+'">'+fmt(key,x)+' → '+fmt(key,y)+'</span></div>'}
+let n=count(ids);return (s||'<p>Bez zmiany statystyk liczbowych.</p>')+'<h3>Komplet Cienia　'+count(worn)+' → '+n+' / 6</h3>'+['Hałas ruchu −5%','Skradanie +10%','Dodatkowa reakcja ukrycia raz na skok'].map((l,i)=>'<div class="'+(n>=i*2+2?'ok':'muted')+'">'+(n>=i*2+2?'✓':'○')+' '+(i*2+2)+'　'+l+'</div>').join('')+(ids.includes(42)!==worn.includes(42)?'<p>'+(ids.includes(42)?'Zyskasz':'Utracisz')+' efekt płaszcza · pierwsze wyjście z kryjówki bez hałasu.</p>':'')}
+function btn(label,fn,off=false,c=''){return '<button class="'+c+'" '+(off?'disabled':'')+' onclick="'+fn+'">'+label+'</button>'}
+function ask(body,fn){confirmFn=fn;$('box').innerHTML=body+'<div class="row"><button id="back" onclick="cancel()">Wróć</button><button class="gold" id="yes" onclick="commit()">Potwierdź</button></div>';$('back').focus()}
+function cancel(){confirmFn=null;$('box').replaceChildren()}
+function commit(){let f=confirmFn;cancel();if(f)f()}
+function choose(id){selected=id;slot=9;mode=false;render()}
+function clearFilter(){tab=0;$('q').value='';render()}
+function favor(){let o=get(selected);o.fav=!o.fav;delete cart[o.id];render(o.fav?'Dodano do ulubionych.':'Usunięto z ulubionych.')}
+function equip(){let o=get(selected),j=o.kind===9?slot:o.kind;if(!o.gear||worn.includes(o.id)||!o.qty)return;let old=worn[j];worn[j]=o.id;delete cart[o.id];selected=old;render('Założono „'+o.name+'”. Poprzedni przedmiot wrócił do skrzyni.')}
+function identify(){let o=get(selected);if(!o.unknown)return;
+ask('<h3>Komnata kupiecka III</h3><p>Rozpoznaj jedną rzecz i potwierdź jej wycenę. Koszt 0 złota · 0 min. Przedmiot pozostanie w magazynie.</p>',()=>{if(!o.unknown)return;
+Object.assign(o,o.id===901?{name:'Sznur pereł',art:'ring',base:240,tint:silver}:{name:'Szafir cechowy',art:'gem',base:450,tint:blue});o.unknown=false;tab=3;$('q').value='';render('Potwierdzono wycenę. Saldo bez zmian.')})}
+function changeSlot(n){slot=n;render()}
+function detail(o){
+if(!o)return '<h2>Brak przedmiotów</h2><p>Wybierz inną kategorię lub wyczyść wyszukiwanie.</p>'+btn('Wyczyść filtry','clearFilter()');
+let p=worn.includes(o.id),reason=lock(o),h='<div class="hero" style="--ink:'+ink(o)+'">'+icon(o)+'<div><small>'+(o.gear?(o.kind===9&&!p?'Palec':slots[worn.indexOf(o.id)>=0?worn.indexOf(o.id):o.kind])+' · '+names[rar.indexOf(o.r)]:o.kind)+'</small><h2>'+o.name+'</h2><span class="muted">'+(p?'Na postaci':'W magazynie')+(o.set?'　/　Cień':'')+'</span></div></div>';
+if(o.unknown)return h+'<p>Brak potwierdzonej nazwy i wyceny. Przedmiot wyłączony ze skupu.</p>'+btn('Rozpoznaj łup','identify()',false,'gold');
+h+='<div class="line">Skup za sztukę<b>'+(price(o)?price(o)+' złota':'—')+'</b></div>';
+if(o.gear&&price(o))h+='<p class="muted">Skup 35% · premia skarbca +3% względnie · po uwzględnieniu stanu</p>';if(o.kind==='Łup')h+='<div class="line">Wycena<b>'+o.base+' złota</b></div>';
+if(wears(o))h+='<div class="line">Trwałość<b>'+o.dur+' / 100</b></div>';
+if(o.gear){h+='<p>'+Object.entries(o.stats).map(([k,v])=>k+' '+fmt(k,v)).join(' · ')+(o.id===12?'4 miejsca':'')+'</p>'+(o.dur<=25?'<p class="warn">Działa połowa premii liczbowej.</p>':'');
+if(o.id===42)h+='<p>Pierwsze wyjście z kryjówki bez hałasu.</p>';
+if(!p){let j=o.kind===9?slot:o.kind,ids=worn.slice();ids[j]=o.id;
+h+=(o.kind===9?'<div class="row">'+btn('Palec I','changeSlot(9)',j===9)+btn('Palec II','changeSlot(10)',j===10)+'</div>':'')+'<h3>Po zamianie</h3><span class="muted">Zdejmiesz · '+get(worn[j]).name+'</span>'+compare(ids)}
+else h+='<p>Wybierz zamiennik w siatce, aby porównać obie konfiguracje.</p>'}
+else h+='<p>Liczba sztuk · '+o.qty+'</p>';
+return h+'<div class="row">'+(o.gear&&!p?btn('Załóż','equip()',false,'gold'):'')+btn(o.fav?'★ Usuń z ulubionych':'☆ Ulubione','favor()')+'</div><div class="row">'+btn(reason||'Do koszyka','add('+o.id+')',!!reason)+'</div>'}
+function wears(o){return o.gear&&![8,9].includes(o.kind)||o.id===116}
+function ink(o){return inks[rar.indexOf(o.r)]&&o.r?inks[rar.indexOf(o.r)]:o.unknown?'#b8ab92':o.kind==='Łup'?'#d3a75c':'#948268'}
+function add(id){if(lock(get(id)))return;cart[id]=1;mode=true;render()}
+function toggle(id){if(!mode){choose(id);return}let o=get(id);if(lock(o)){render(lock(o));return}if(cart[id])delete cart[id];else cart[id]=1;render()}
+function qty(id,n){if(!Number.isInteger(n)||n<0||n>get(id).qty){render('Wskaż dostępną liczbę sztuk.');return}if(!n)delete cart[id];else cart[id]=n;render()}
+function bulk(){for(let o of visible)if(!lock(o))cart[o.id]=o.qty;render()}
+function lines(){return Object.keys(cart).map(Number).map(id=>[id,cart[id],price(get(id))])}
+function total(){return lines().reduce((s,[id,n,c])=>s+n*c,0)}
+function basket(){let a=lines(),sum=total(),hidden=a.filter(([id])=>!visible.includes(get(id))).length;
+return '<small>Paser　/　Miedzianek</small><h2>Sprzedaż zbiorcza</h2><p>Wybierz przedmioty w siatce. Wpisz 0, by usunąć pozycję.</p>'+a.map(([id,n,c])=>'<div class="line"><div>'+get(id).name+'<br><b>'+c+' × '+n+' = '+c*n+'</b></div><input aria-label="Ilość '+get(id).name+'" type="number" min="0" max="'+get(id).qty+'" value="'+n+'" onchange="qty('+id+',Number(this.value))"></div>').join('')+'<p class="warn">Poza filtrem w koszyku · '+hidden+'</p><div class="line">Portfel<b>'+coins+' → '+(coins+sum)+'</b></div><div class="row">'+btn('Przejrzyj sprzedaż · '+sum,'review()',!a.length,'gold')+btn('Wyczyść koszyk','cart={};render()',!a.length)+'</div><p class="muted">Ochrona obejmuje rzeczy używane, zarezerwowane, nierozpoznane, ulubione i ostatnie podstawowe narzędzie.</p>'}
+function review(){let a=lines(),sum=total();if(!a.length)return;let affected=profiles.filter(p=>a.some(([id])=>p.ids.includes(id))).map(p=>p.name);ask('<h3>Potwierdzenie skupu</h3>'+(affected.length?'<p class="warn">Po sprzedaży zabraknie części w konfiguracjach · '+affected.join(', ')+'</p>':'')+a.map(([id,n,c])=>'<div>'+n+' × '+get(id).name+' · '+n*c+' złota</div>').join('')+'<p>Razem '+sum+' złota. Sprzedaż jest ostateczna w tej sesji.</p>',()=>{if(a.some(([id,n,c])=>lock(get(id))||get(id).qty<n||price(get(id))!==c||cart[id]!==n)||sum!==total()){render('Zmienione warunki. Sprawdź koszyk ponownie.');return}
+for(let [id,n] of a)get(id).qty-=n;coins+=sum;cart={};render('Sprzedano '+a.length+' poz. Wpływ '+sum+' złota.')})}
+function saveSet(){if(profiles.length>=6){render('Limit 6 konfiguracji dla Regałów II.');return}
+ask('<p>Zapisz bieżące 12 miejsc jako „Zestaw '+(profiles.length+1)+'”. Przedmioty pozostaną na miejscu.</p>',()=>{profiles.push({name:'Zestaw '+(profiles.length+1),ids:worn.slice()});render('Zapisano konfigurację.')})}
+function viewSet(n){mode=false;render();let p=profiles[n],missing=p.ids.filter(id=>!get(id).qty);$('detail').innerHTML='<small>Konfiguracja　/　Podgląd</small><h2>'+p.name+'</h2>'+(missing.length?'<p class="warn">Brakuje · '+missing.map(id=>get(id).name).join(', ')+'</p>':compare(p.ids))+'<p>Regały II · części zakładasz ręcznie. Automatyczne kompletowanie od poziomu V.</p>'+p.ids.map((id,j)=>'<div class="line">'+slots[j]+' · '+get(id).name+' '+(worn[j]===id?'✓':get(id).qty?btn('Porównaj','clearFilter();choose('+id+');changeSlot('+(j===10?10:9)+')'):'Brak')+'</div>').join('');$('detail').scrollIntoView({block:'nearest'})}
+function render(msg=''){
+cancel();$('message').textContent=msg;let stock=items.filter(o=>o.qty&&!worn.includes(o.id));
+$('used').textContent=stock.length+' / 70';$('gold').textContent=coins;
+let q=$('q').value.trim().toLocaleLowerCase('pl');
+visible=stock.filter(o=>[true,o.gear,!o.gear&&o.kind!=='Łup',o.kind==='Łup',o.unknown,o.fav][tab]&&[o.name,o.gear?slots[o.kind]:o.kind,o.set?'Cień':'',...Object.keys(o.stats)].join(' ').toLocaleLowerCase('pl').includes(q));
+let s=$('sort').selectedIndex;
+visible.sort((a,b)=>{if((s===2||s===3||s===4)&&a.unknown!==b.unknown)return a.unknown?1:-1;return [a.n-b.n,a.name.localeCompare(b.name,'pl'),(b.r?rar.indexOf(b.r):-1)-(a.r?rar.indexOf(a.r):-1),price(b)-price(a),(wears(a)?a.dur:101)-(wears(b)?b.dur:101),b.qty-a.qty][s]||a.n-b.n});
+$('tabs').innerHTML=cats.map((c,i)=>'<button aria-pressed="'+(i===tab)+'" onclick="tab='+i+';selected=null;render()">'+c+'</button>').join('');
+$('mode').textContent=mode?'Wróć do kart':'Sprzedaż zbiorcza'+(lines().length?' ('+lines().length+')':'');
+if(!visible.some(o=>o.id===selected)&&!worn.includes(selected))selected=visible[0]?.id;
+$('grid').innerHTML=visible.map(o=>'<button title="'+o.name+(mode&&lock(o)?' · '+lock(o):'')+'" aria-label="'+o.name+' '+o.qty+' szt." style="--ink:'+ink(o)+';--d:'+(wears(o)?o.dur:0)+'%" aria-pressed="'+(mode?!!cart[o.id]:o.id===selected)+'" onclick="toggle('+o.id+')"><i>'+(o.r|| (o.unknown?'?':''))+'</i><strong>'+(cart[o.id]?'✓':o.fav?'★':o.qty>1?'×'+o.qty:lock(o)?'◆':'')+'</strong>'+icon(o)+'<span>'+o.name+'</span><em></em></button>').join('');
+$('bottom').innerHTML='<span class="muted">'+visible.length+' z '+stock.length+' poz.　★ Ulubione　◆ Ochrona</span>'+(mode?btn('Zaznacz dostępne','bulk()'):btn('Wyczyść filtry','clearFilter()'));
+$('detail').innerHTML=mode?basket():detail(get(selected));
+$('worn').innerHTML=worn.map((id,j)=>'<button onclick="choose('+id+')" title="'+get(id).name+'">'+icon(get(id))+'<span><b>'+slots[j]+'</b><br>'+get(id).name+'</span></button>').join('');
+$('bonus').textContent='Cień '+count(worn)+'/6 · Hałas ruchu '+fmt(noise,stats(worn)[noise]||0);
+$('saved').textContent='Konfiguracje　/　'+profiles.length+' z 6';
+$('profiles').innerHTML=profiles.map((p,j)=>btn(p.name+' · '+p.ids.filter(id=>get(id).qty).length+'/12','viewSet('+j+')')).join('')}
+$('q').oninput=()=>{selected=null;render()};$('sort').onchange=()=>render();$('mode').onclick=()=>{mode=!mode;render()};$('reset').onclick=init;init();
+</script></html>

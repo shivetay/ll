@@ -1,0 +1,116 @@
+<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lockpick Lords · Powrót do kryjówki</title>
+<style>
+*{box-sizing:border-box}body{max-width:1450px;margin:auto;padding:22px 3vw;background:radial-gradient(ellipse at 30% 0,#392f24,transparent 58%),#121514;color:#ece3cd;font:16px/1.45 system-ui}h1,h2,h3{font:normal 36px Georgia;margin:5px 0 12px}h2{font-size:28px}h3{font-size:22px}small,label{font:bold 12px system-ui;color:#d4b377;text-transform:uppercase;letter-spacing:1.55px}button,select{cursor:pointer;min-height:48px;max-width:100%;padding:10px 14px;background:#28251f;border:1px solid #62553e;color:inherit;font:inherit}button:hover:enabled,button:focus-visible,select:focus-visible,button[aria-pressed=true]{outline:2px solid #dcb771;outline-offset:-2px;background:#463624}button:disabled{opacity:.5;cursor:default}button.gold{background:#d9b677;color:#211b14;font-weight:650}button.gold:hover:enabled{background:#efd099}header,.row,.spread,nav{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header,.spread{justify-content:space-between}#stats{display:grid;grid-template-columns:repeat(5,1fr);background:#564935;gap:1px;border:1px solid #564935;margin:6px 0 16px}#stats>div{background:linear-gradient(115deg,#302c24,#21211e);padding:11px 15px}#stats strong{font:23px Georgia;display:block;margin:4px 0}.muted,footer{font-size:14px;color:#c1b6a1}main{display:grid;grid-template-columns:minmax(0,1.52fr) minmax(375px,1fr);gap:16px}article,aside,section{border:1px solid #574c39;background:#1f201c;min-width:0}article{align-self:start}aside{padding:18px;background:linear-gradient(135deg,#302b22,#1a1c19)}#room{position:relative}canvas{width:100%;height:auto;display:block;image-rendering:pixelated}.pin{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;box-shadow:0 4px 9px #000b;border:1px solid #bc9a65;background:#171915f2;font-size:15px}.pin b,b{color:#dcb879}.pin[aria-pressed=true]{background:#693723}.pin[aria-pressed=true] b{color:#fff1ce}.pin:nth-of-type(1){left:22%;top:80%}.pin:nth-of-type(2){left:19%;top:35%}.pin:nth-of-type(3){left:82%;top:38%}.pin:nth-of-type(4){left:61%;top:70%}#tips{padding:14px 17px;border-top:1px solid #665637}p{margin:8px 0 14px}nav{margin:5px 0 14px}nav button{flex:1;padding:8px}.item{display:flex;align-items:center;gap:11px;padding:12px 0;border-top:1px solid #4d4536}.item>div{flex:1}.item strong{display:block}.item svg{background:#161916;border:1px solid #706044;padding:5px;width:50px;height:50px;flex:none}.item button{font-size:14px;padding:7px 10px}.ok{color:#9bc6ad}.warn{color:#f2a685}#prompt:not(:empty){border:1px solid #b18f54;padding:14px;margin-top:12px;background:#181915}#msg{color:#afcfb3;margin-top:12px}section{margin-top:16px;padding:15px 18px}footer{margin-top:14px}#log{margin:9px 0 0;padding-left:23px;font-size:15px}#extra{margin:6px 0}#next{display:flex;flex-wrap:wrap;gap:10px}#next>*{flex:1}.line{height:6px;background:#514733;margin:7px 0}.line i{height:100%;display:block;background:#d6ad66}.gold b{color:inherit}@media(max-width:980px){main{grid-template-columns:1fr}#stats{grid-template-columns:repeat(3,1fr)}body{padding:12px}}@media(max-width:610px){#stats{grid-template-columns:1fr 1fr}.pin{font-size:0;padding:8px;min-width:48px}.pin b{font-size:16px}h1{font-size:30px}.item{flex-wrap:wrap}.item>div{min-width:120px}aside{padding:12px}#stats>div{padding:9px}#stats strong{font-size:19px}}
+</style>
+<header><div><small>Lockpick Lords　 /　 Raven­grad　 /　 Po wizycie</small><h1>Powrót do kryjówki</h1></div><div class="row"><label for="scenario">Przykład</label><select id="scenario"><option>Aktywna umowa</option><option>Pełny magazyn</option><option>Po schwytaniu</option><option>Umowa ukończona</option></select><button id="reset">Od początku</button></div></header>
+<div id="stats"></div><main><article><div id="room"><canvas width="360" height="216" id="scene" role="img" aria-label="Kamienna piwnica. Po lewej posłanie i skrzynia, po prawej stół i warsztat."></canvas>
+<button class="pin"><b>1</b>　Skrzynia</button><button class="pin"><b>2</b>　Posłanie</button><button class="pin"><b>3</b>　Warsztat</button><button class="pin"><b>4</b>　Stół planów</button></div><div id="tips"></div></article>
+<aside><nav id="nav"><button>Torba</button><button>Odpoczynek</button><button>Naprawy</button><button>Plan</button></nav><div id="panel"></div><div id="prompt"></div><div id="msg" role="status"></div></aside></main>
+<section><div class="spread"><small>Dziennik powrotu</small><span class="muted">Rozliczenie skoku zapisane · działania w makiecie są lokalne</span></div><ol id="log"></ol></section>
+<footer>Prototyp offline · Zmiana przykładu resetuje stan. Poziomy pomieszczeń i terminy dobrano do testu. Makieta nie edytuje zapisu gry.</footer>
+<script>
+const $=id=>document.getElementById(id);
+function scene(){
+let ctx=$('scene').getContext('2d'),seed=736,R=n=>{seed=seed*16807%2147483647;return Math.floor(n*seed/2147483647)},pick=a=>a[R(a.length)];
+function box(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
+function poly(c,...a){ctx.fillStyle=c;ctx.beginPath();for(let i=0;i<a.length;i+=2)ctx.lineTo(a[i],a[i+1]);ctx.closePath();ctx.fill()}
+function glow(x,y,r){let g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'#ffb44275');g.addColorStop(.4,'#de78282a');g.addColorStop(1,'#e4791900');box(x-r,y-r,r*2,r*2,g)}
+function candle(x,y){box(x-3,y,7,2,'#24190e');box(x-1,y-7,3,7,'#ebc47e');box(x,y-12,1,6,'#ffe081');box(x-1,y-10,3,3,'#fff6b8');glow(x,y-9,43)}
+function wood(x,y,w,h){box(x-1,y-1,w+2,h+2,'#201611');for(let i=0;i<h;i+=5){box(x,y+i,w,Math.min(4,h-i),pick(['#71452c','#62381f','#7d4d2e','#5c3a25']));box(x,y+i,w,1,'#92613b');for(let j=0;j<w/7;j++)box(x+R(w-5),y+i+R(3),4,1,'#462c1c')}}
+function leg(x,y,h){box(x,y,7,h,'#201710');box(x+1,y,3,h,'#54361e');box(x+1,y,1,h,'#916342')}
+box(0,0,360,216,'#171819');
+for(let y=0;y<115;y+=9)for(let x=-R(12);x<360;){let w=13+R(14);box(x,y,w-1,8,pick(['#41413b','#424340','#353936','#4e4b42','#3e3c36']));box(x+1,y,w-3,1,'#625f50');box(x,y+7,w-2,1,'#272722');for(let j=0;j<7;j++)box(x+R(w-2),y+R(6),2,1,'#26272755');x+=w}
+for(let y=111;y<217;y+=10)for(let x=-R(34);x<360;){let w=24+R(24);box(x,y,w-1,9,pick(['#3f3930','#393731','#494437','#514839']));box(x+1,y,w-2,1,'#655943');for(let j=0;j<6;j++)box(x+R(w-2),y+1+R(7),2,1,'#28251d');x+=w}
+for(let x of [3,110,239,345]){box(x-2,0,16,115,'#171411');for(let i=0;i<11;i++)box(x+i,0,1,111,pick(['#492f1e','#583d29','#37271c']));for(let y of [16,90]){box(x-1,y,13,6,'#1d1b19');box(x+1,y+1,9,1,'#77705c')}}
+wood(0,0,360,9);
+for(let x of [15,122,251]){poly('#211912',x,9,x+38,9,x,44);poly('#69452a',x,10,x+31,10,x,36);poly('#3d3c36',x,10,x+20,10,x,27)}
+for(let i=0;i<6;i++)box(150+i*3,40-i*4,55-i*6,49+i*4,'#171716');
+for(let i=0;i<5;i++)box(155+i*3,42-i*4,45-i*6,41+i*4,'#476064');
+box(180,35,7,7,'#c6c6a9');box(178,34,6,7,'#476064');
+for(let x=155;x<200;x+=7){let h=9+R(16);box(x,83-h,7,h,'#263235');poly('#1e272b',x,83-h,x+3,75-h,x+7,83-h);box(x+2,86-h,1,2,'#dea557')}
+for(let x of [165,177,189])box(x,29,2,55,'#1a2021');box(153,54,49,3,'#191a17');wood(146,85,62,5);
+poly('#638e9120',155,90,200,90,230,202,70,202);
+for(let y of [34,56]){wood(261,y,75,5);for(let x=266;x<331;x+=9){let h=5+R(10),c=pick(['#8b583a','#485d4a','#885441','#655741']);box(x,y-h,6,h,'#231d18');box(x+1,y-h,4,h-1,c);box(x+2,y-h-3,2,3,c);box(x+1,y-h+1,2,2,'#be9e72')}}
+box(19,104,89,22,'#171615');leg(21,86,42);leg(99,95,34);wood(20,101,83,12);wood(22,80,10,26);
+box(26,86,68,16,'#9b7952');box(25,84,21,10,'#c0a376');box(28,85,14,2,'#dfc792');box(48,85,49,20,'#3e2522');for(let i=0;i<48;i+=4)box(49+i,86,3,18+R(6),pick(['#61342b','#774232','#592f28']));box(54,85,3,23,'#a16b42');
+box(269,112,76,15,'#151616');leg(270,103,24);leg(330,103,24);wood(261,89,80,19);wood(261,108,80,6);
+for(let x of [279,293,319]){box(x,91,5,10,'#34281f');box(x+1,90,3,6,'#9d8760')}
+box(303,83,17,7,'#262621');box(299,80,24,4,'#948469');box(306,76,11,4,'#2e302c');candle(270,90);candle(333,91);
+box(35,150,79,18,'#181410');wood(41,118,63,23);box(45,120,55,17,'#271b13');wood(40,138,66,23);box(42,136,62,5,'#301e16');for(let x of [46,82,97]){box(x,118,4,43,'#272824');box(x,118,1,43,'#817356');box(x+1,148,2,2,'#bc9357')}
+for(let i=0;i<50;i++)box(48+R(45),131+R(9),3,2,pick(['#9e712e','#dac272','#795324']));box(68,141,10,9,'#bb8d44');box(72,144,2,4,'#332319');
+box(153,183,124,11,'#181512');leg(164,159,35);leg(254,159,35);wood(154,125,115,40);wood(154,165,115,7);
+box(181,131,55,27,'#c9ac71');for(let i=0;i<26;i++)box(185+R(43),134+R(20),5,1,'#755436');box(178,130,5,30,'#ead09a');box(236,130,4,30,'#a98153');box(244,131,12,16,'#39211b');box(245,130,11,14,'#713c29');candle(164,132);candle(173,138);candle(260,157);candle(117,87);
+for(let [x,y] of [[315,176],[338,154],[16,162]]){box(x-12,y-19,25,26,'#23170e');for(let i=0;i<22;i+=4)box(x-10+i,y-18,3,23,'#684329');box(x-10,y-15,22,3,'#2a2a27');box(x-10,y,22,3,'#302e26');box(x-10,y-20,22,3,'#97673e')}
+let shade=ctx.createRadialGradient(182,122,60,182,117,213);shade.addColorStop(0,'#110e0c00');shade.addColorStop(1,'#090a0bd9');box(0,0,360,216,shade)}
+scene();
+const icons=['183c7e5a7e3c1800','183c665a66423c18','007c7c7c7c7c7c00','7e427e5a5a427e00','303030387e7e0000','007e42427e424200','3c425a7a5a423c00'];
+function icon(i){return '<svg viewBox="0 0 8 8" aria-hidden="true" fill="'+['#b7c8c0','#b68b55','#e3c990','#c69b4e','#966746','#9db5bd','#c7aa66'][i]+'" shape-rendering="crispEdges">'+[...BigInt('0x'+icons[i]).toString(2).padStart(64,'0')].map((v,n)=>v==='1'?'<rect x="'+n%8+'" y="'+Math.floor(n/8)+'" width="1" height="1"/>':'').join('')+'</svg>'}
+let state,tab,filter,action;
+const place={bag:'Torba',box:'Magazyn',mail:'Skrzynia odbiorcza',loot:'Do rozłożenia',body:'Na postaci',quest:'Depozyt umowy',sold:'Sprzedano'};
+function start(){
+let k=$('scenario').selectedIndex;state={k,base:k===1?38:37,gold:k===2?170:200,f:68,h:8,open:k!==3,bonus:'',choice:false,items:[
+{name:'Srebrna zapinka',type:0,loc:k===2?'lost':'loot',desc:'Łup · 0,3 kg · wycena 36'},
+{name:'Lina z hakiem',type:1,loc:'bag',dur:0,price:95},
+{name:'Arkusz papieru',type:2,loc:'box',desc:'Materiały · 1 szt.'},
+{name:'Porcja wosku',type:3,loc:'bag',desc:'Zapas · 2 szt.'},
+{name:'Znoszone buty',type:4,loc:'body',dur:25,price:65},
+{name:'Kwit depozytu',type:6,loc:k===3?'given':'quest',desc:'Zadaniowy · bez miejsca w skrzyni'}],log:[k===2?'Grzywna 30 opłacona. Utracony łup pozostał w raporcie.':'Rozliczenie zamknięte. Zwrot własnych 20 złota już w saldzie.']};
+tab=filter=0;render()}
+const S=()=>state,I=n=>S().items.find(i=>i.type===n),slots=()=>S().base+1+S().items.filter(i=>i.loc==='box'&&i.type!==3).length,bag=()=>S().items.filter(i=>i.loc==='bag').length,clock=h=>'Dzień '+(14+Math.floor(h/24))+' · '+String(h%24).padStart(2,'0')+'.00',margin=()=>14-S().h,fee=i=>Math.ceil(i.price*20*(100-i.dur)*70/1000000),effect=f=>f<50?'Bez kary fizycznej':f<75?'−3 pp · czas +5%':f<90?'−6 pp · czas +10%':'−10 pp · czas +15%';
+function row(i,name,desc,btn=''){return '<div class="item">'+icon(i)+'<div><strong>'+name+'</strong><span class="muted">'+desc+'</span></div>'+btn+'</div>'}
+function button(label,fn,disabled=false,cls=''){return '<button class="'+cls+'" '+(disabled?'disabled':'')+' onclick="'+fn+'">'+label+'</button>'}
+function ask(title,body,fn){action=fn;$('prompt').innerHTML='<b>'+title+'</b><p>'+body+'</p><div class="row"><button id="back" onclick="cancel()">Wróć</button><button id="yes" class="gold" onclick="commit()">Potwierdź</button></div>';$('back').focus()}
+function cancel(){action=null;$('prompt').replaceChildren()}
+function commit(){let f=action;if(!f)return;cancel();let txt=f();S().log.unshift(txt);render(txt)}
+function change(n){tab=n;filter=0;render()}
+function unload(single=-1){
+let free=40-slots(),changes=[];
+for(let i of S().items){if(single===-2&&i.type!==0&&i.type!==3||single>=0&&i.type!==single||!['bag','loot','mail'].includes(i.loc))continue;
+let loc=i.type===3||free>0?'box':'mail';if(loc==='box'&&i.type!==3)free--;if(loc!==i.loc)changes.push([i,loc])}
+if(!changes.length){$('msg').textContent='Brak miejsca. Zwolnij miejsce lub spakuj potrzebną rzecz.';return}
+ask('Rozmieścić rzeczy?',changes.map(([i,l])=>i.name+' → '+place[l]+(i.type===3?' · stos 3/3':'')).join('<br>')+'<br>0 złota · 0 min',()=>{for(let [i,l] of changes)i.loc=l;filter=0;return 'Rozmieszczono '+changes.length+' poz. W odbiorze czeka '+S().items.filter(i=>i.loc==='mail').length+'.'})}
+function sell(){if(!['loot','box','mail'].includes(I(0).loc))return;ask('Sprzedaż u Miedzianka','Zapinka · zwykły skup 25, kupiec oferuje 28 złota. Po sprzedaży w portfelu będzie '+(S().gold+28)+'.',()=>{I(0).loc='sold';S().gold+=28;return 'Sprzedano zapinkę za 28 złota.'})}
+function repair(n){let a=S().items.filter(i=>i.dur<100&&(n===-1?i.dur<50:i.type===n)&&i.loc!=='mail'),cost=a.reduce((s,i)=>s+fee(i),0);if(!a.length||cost>S().gold)return;
+ask('Warsztat IV · naprawa do 100%',a.map(i=>i.name+' · '+i.dur+'% → 100% · '+fee(i)+' złota').join('<br>')+'<br>Razem '+cost+' złota · saldo po '+(S().gold-cost)+' · 0 min',()=>{a.forEach(i=>i.dur=100);S().gold-=cost;return 'Naprawiono '+a.length+' poz. Koszt '+cost+' złota.'})}
+function rest(h){let f=h===12?0:Math.max(0,S().f-(h===4?25:60)),m=margin()-h;
+ask('Odpoczynek · '+h+' godz.',clock(S().h)+' → '+clock(S().h+h)+'<br>Zmęczenie '+S().f+' → '+f+' · 0 złota.<br>'+(S().open?(m<0?'<span class="warn">Zabraknie '+(-m)+' godz. na kolejną wizytę. Możesz stracić możliwość ukończenia umowy.</span>':'Pozostanie '+m+' godz. zapasu.'):'Brak aktywnego terminu.'),()=>{S().f=f;S().h+=h;if(h>4&&!S().bonus)S().choice=true;return 'Odpoczynek '+h+' godz. · F '+f+' · '+clock(S().h)})}
+function pack(n){if(I(n).loc!=='box'||bag()>=4||I(n).dur===0)return;I(n).loc='bag';S().log.unshift('Spakowano · '+I(n).name);render('Przeniesiono do torby.')}
+function render(msg=''){
+cancel();let s=S(),a=s.items,n=a.filter(i=>i.loc==='mail').length;
+$('msg').textContent=msg;
+$('stats').innerHTML=[['Czas świata',clock(s.h),s.open?'Termin · dzień 15, 14.00':'Brak terminu'],['Zmęczenie',s.f+' / 100',effect(s.f)],['Portfel',s.gold+' złota','Bez wyceny łupu'],['Magazyn',slots()+' / 40','Do odbioru · '+n],['Torba',bag()+' / 4','Łup · '+(I(0).loc==='loot'?'0,3':'0')+' / '+(s.bonus.startsWith('Pełen')?9:8)+' kg']].map(([l,x,h])=>'<div><small>'+l+'</small><strong>'+x+'</strong><span class="muted">'+h+'</span></div>').join('');
+document.querySelectorAll('nav button,.pin').forEach((b,j)=>{b.setAttribute('aria-pressed',j%4===tab);b.onclick=()=>change(j%4)});
+$('tips').innerHTML='<small>'+(s.open?'Aktywna umowa　/　Srebrny depozyt':'Umowa ukończona')+'</small><h3>'+(s.open?(margin()<0?'Brakuje '+(-margin())+' godz. na wizytę':'Zapas przed terminem · '+margin()+' godz.'):'Wybierz kolejne zlecenie')+'</h3>'+(s.open?'Wizyta zajmie 24 godz. Najwcześniejszy powrót · '+clock(s.h+24)+'.':'Możesz od razu obejrzeć oferty na tablicy.')+'<p class="muted">'+(s.open&&s.f>=50&&margin()>=4?'Drzemka usuwa karę za zmęczenie. Po niej zostanie '+(margin()-4)+' godz. zapasu.':n?'Odbierz przedmiot po zwolnieniu miejsca.':'Odpoczynek jest dobrowolny. Rozładunek i naprawy nie zużywają czasu.')+'</p>';
+$('log').innerHTML=s.log.slice(0,5).map(x=>'<li>'+x+'</li>').join('');
+let html='';
+if(tab===0){
+html='<small>Magazyn I　/　Ostatnia wizyta</small><h2>Rozładunek torby</h2><div class="row">'+['Wszystko','Łup','Zapasy','Odbiór'].map((l,i)=>'<button aria-pressed="'+(filter===i)+'" onclick="filter='+i+';render()">'+l+'</button>').join('')+'</div><p class="muted">„Zostaw zestaw” zachowuje rzeczy potrzebne w planie.</p>';
+let count=0;
+for(let i of a){
+if(i.loc==='given'||i.loc==='lost'||i.loc==='sold'||filter===1&&i.type!==0||filter===2&&![1,2,3].includes(i.type)||filter===3&&i.loc!=='mail')continue;count++;
+let btn=i.type===0?button('Skup 28','sell()'):i.loc==='mail'?button('Odbierz','unload('+i.type+')',slots()===40):i.loc==='bag'?button('Odłóż','unload('+i.type+')'):i.dur<100?button('Naprawy','change(2)'):'';
+html+=row(i.type,i.name,place[i.loc]+' · '+(i.type===3&&i.loc==='box'?'Stos 3/3':i.desc||'Trwałość '+i.dur+'%'),btn)}
+if(!count)html+='<p>W tej grupie nie ma przedmiotów.</p>';
+html+='<div class="row">'+button('Rozładuj całość','unload()',!a.some(i=>['bag','loot'].includes(i.loc)),'gold')+button('Zostaw zestaw','unload(-2)',!s.open||!a.some(i=>[0,3].includes(i.type)&&['bag','loot'].includes(i.loc)))+button('Plan','change(3)')+'</div>'}
+if(tab===1){html='<small>Sypialnia III　/　Przyrost F −10%</small><h2>Regeneracja</h2><p>Teraz F '+s.f+' · '+effect(s.f)+'</p>';
+for(let h of [4,8,12]){let m=margin()-h,f=h===12?0:Math.max(0,s.f-(h===4?25:60));html+=row(5,({4:'Drzemka',8:'Sen',12:'Pełny odpoczynek'})[h]+' · '+h+' godz.','F '+f+' · '+clock(s.h+h)+(s.open?'<br><span class="'+(m>=0?'ok':'warn')+'">'+(m<0?'Spóźnienie '+(-m):'Zapas '+m)+' godz.</span>':''),button('Wybierz','rest('+h+')',s.h>=20))}
+html+='<p class="muted">0 złota. Po śnie lub pełnym odpoczynku można wybrać jedną premię.'+(s.h>=20?' Koniec zakresu podglądu odpoczynku.':'')+'</p>'}
+if(tab===1&&s.choice){html+='<label for="buff">Premia na następną wizytę</label><div class="row"><select id="buff"><option>Wypoczęty · −10% przyrostu F</option><option>Skoncentrowany · +3 pp do testów fizycznych</option><option>Lekki krok · hałas ruchu −5%</option><option>Pełen energii · udźwig +1</option><option>Jasny umysł · analiza +5%</option><option>Pewny siebie · perswazja +5 pp</option></select>'+button('Wybierz premię','choose()')+'</div>'}
+if(tab===2){html='<small>Warsztat IV　/　Rabat 30%</small><h2>Naprawy</h2><p>Pełna naprawa przywraca 100% trwałości.</p>';let sum=0;
+for(let i of [I(1),I(4)]){let c=fee(i);if(i.dur<50&&i.loc!=='mail')sum+=c;
+html+=row(i.type,i.name,'Trwałość '+i.dur+'% · baza '+i.price+'<div class="line"><i style="width:'+i.dur+'%"></i></div>'+(i.loc==='mail'?'Najpierw odbierz ze skrzyni':i.dur===0?'Niesprawna':i.dur<=25?'Połowa premii':'Sprawne'),button(c?c+' złota':'Gotowe','repair('+i.type+')',!c||i.loc==='mail'||s.gold<c))}
+html+=button('Napraw poniżej 50% · '+sum+' złota','repair(-1)',!sum||sum>s.gold,'gold')+'<p class="muted">Każdą pozycję zaokrąglamy w górę po rabacie. Naprawa trwa 0 min.</p>'}
+if(tab===3){let ready=margin()>=0&&I(1).dur>0&&[1,2].every(j=>I(j).loc==='bag');
+html='<small>Stół planów</small><h2>'+(s.open?'Przygotuj kolejną wizytę':'Tablica zleceń')+'</h2>';
+if(s.open){
+html+='<p>Wariant z kwitem, liną i arkuszem. Zostaw jedno miejsce na odbiór rzeczy.</p>';
+for(let i of [I(1),I(2),I(6)]){let b=i.loc==='quest'||i.loc==='bag'&&i.dur!==0;html+=row(i.type,i.name,b?'✓ Gotowe':i.loc==='mail'?'Odbierz ze skrzyni':i.dur===0?'Wymaga naprawy':place[i.loc],b?'':i.loc==='mail'?button('Torba','change(0)'):i.dur===0?button('Naprawy','change(2)'):button('Spakuj','pack('+i.type+')',bag()>=4))}
+ready=ready&&bag()<4;
+html+='<p class="'+(ready?'ok':'warn')+'">'+(margin()<0?'Brakuje czasu. Sprawdź inny wariant lub stan umowy.':ready?'Zestaw gotowy · wolne miejsca '+(4-bag())+'.':'Uzupełnij wymagania przed wyjściem.')+'</p>'+button('Sprawdź szkic','preview()',!ready,'gold')}
+else html+=row(2,'Księga cechowa','Dokumenty · wymagany arkusz',button('Podejrzyj','preview()'))+row(6,'Zgubiony medalion','Odzyskanie własności',button('Podejrzyj','preview(1)'));
+html+='<p class="muted">Podgląd nie przyjmuje oferty i nie uruchamia wizyty.</p>'}
+$('panel').innerHTML=html+(s.bonus?'<p class="ok">Premia · '+s.bonus+'</p>':'')}
+function choose(){let b=$('buff').value;ask('Zachować premię?',b,()=>{S().bonus=b;S().choice=false;return b})}
+function preview(n){$('msg').textContent=S().open?'Próba przygotowania poprawna. Powrót '+clock(S().h+24)+'. Złoto, F i czas bez zmian.':n?'Zgubiony medalion · potrzebny kwit od właściciela. Zarezerwuj miejsce na odbiór.':'Księga cechowa · jeden arkusz dostępny w zestawie lub magazynie. Wymaga potwierdzenia dyżuru.'}
+$('scenario').onchange=$('reset').onclick=start;start();
+</script></html>

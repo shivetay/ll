@@ -1,0 +1,115 @@
+<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Ogród zielarski • Lockpick Lords</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 38% 13%,#223330,#101516 70%);color:#e6e3d4;font:15px/1.38 system-ui}main{max-width:1480px;margin:auto;padding:16px 24px}header,nav,.row,footer,.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,.row,.top{justify-content:space-between}small{font:650 12px system-ui;letter-spacing:2px;text-transform:uppercase;color:#c5a370}h1,h2,h3{font:normal 36px/1.1 Georgia;margin:5px 0}h2{font-size:28px}h3{font-size:21px}b{color:#e5c688}span,p{color:#c1c6b8}button,select{cursor:pointer;min-height:48px;color:inherit;background:#202b27;border:1px solid #4d594c;border-radius:3px;padding:8px 14px;font:inherit}button:hover,button:focus-visible,button.on{border-color:#d6ad70;background:#3d4232;color:#ffe1a0}button:disabled{opacity:.6;cursor:default}nav{border-block:1px solid #495146;gap:8px;margin:9px 0 14px;padding:8px 0}nav span{margin-left:auto}section{display:grid;grid-template-columns:2.08fr 1fr;gap:16px}article,dialog{background:linear-gradient(120deg,#26312c,#151c1c);border:1px solid #485345;box-shadow:0 12px 25px #0004;color:inherit}article{padding:18px;min-width:0}#house{position:relative;overflow:hidden;padding:0;min-height:480px;background:#172324}canvas{image-rendering:pixelated;width:100%;display:block}#back{position:absolute;height:100%;inset:0}.beds{position:relative;margin:106px 18px 12px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px 12px}.bed{background:linear-gradient(#0b101000 20%,#101817a8 62%,#091311ee 80%);padding:0 0 8px;position:relative;border:1px solid #78837070;text-shadow:0 2px 3px #000}.bed:hover,.bed.on{background:linear-gradient(#b9903920,#28220d66 56%,#221e13ef 75%);box-shadow:inset 0 0 15px #eaa84922;border-color:#efbb68}.bed canvas{height:113px}.bed strong{display:block;font:19px Georgia;margin-bottom:3px}.bed span{font-size:13px}.bed em{position:absolute;top:7px;left:8px;color:#ecd1a3;background:#13201edb;font:600 12px system-ui;padding:3px 6px}.bed .done,.good{color:#a7dfae}.bed .rare{color:#edbe74}.top{position:absolute;top:0;width:100%;padding:12px 18px;background:linear-gradient(#030c10ee,transparent);text-shadow:1px 2px 3px black}.top b{color:#f6dcad}.full,select{width:100%;margin-top:8px}.gold{background:#d4ad6d;color:#181d16;font-weight:bold}.gold:hover{color:#fff}.row{margin:9px 0}.meter{height:7px;background:#0d1210;margin-bottom:14px}.meter div{height:100%;background:#90b697}hr{border:0;border-top:1px solid #475044;margin:13px 0}p{margin:10px 0}.hint{background:#111c19;padding:10px 12px;border-left:3px solid #739980;margin:11px 0;font-size:14px;color:#c3dac9}#log{font-size:15px;margin-top:12px}footer{margin-top:48px;font-size:14px}dialog{max-width:min(440px,93vw);padding:24px}dialog::backdrop{background:#000c}.bad{color:#f2b893}#description{font-size:14px}#panel{min-height:480px}#panel button{padding:7px 10px}.split{display:flex;gap:8px}.split button{flex:1}
+@media(max-width:1030px){section{grid-template-columns:1fr}#panel{min-height:0}main{padding:12px}}@media(max-width:650px){.beds{grid-template-columns:repeat(2,1fr);margin:90px 8px 8px;gap:6px}.bed canvas{height:95px}.bed strong{font-size:16px}nav button{flex:auto;padding:6px}h1{font-size:30px}.top{font-size:13px}#house{min-height:0}}
+</style>
+<main><header><div><small>Lockpick Lords　 /　 Kryjówka</small><h1>Ogród zielarski</h1></div><div id="stat"></div></header>
+<nav id="tabs"></nav><section><article id="house"><canvas id="back" width="420" height="240"></canvas><div class="top" id="sky"></div><div class="beds" id="beds"></div></article><article id="panel"></article></section>
+<div role="status" id="log" class="hint"></div><footer><small>Próba widoku</small><button onclick="advance()">Rozlicz zlecenie</button><button onclick="day++;draw('Kolejny dzień świata. Wzrost grządek bez zmian.')">Dzień +1</button><button onclick="start(3)">Scenariusz • ogród III</button><button onclick="start(5)">Od początku</button></footer></main>
+<dialog id="modal"><small>Ogród zielarski</small><h2 id="ttl"></h2><p id="quote"></p><div class="row"><button onclick="modal.close()">Wróć</button><button id="ok" class="gold">Potwierdź</button></div></dialog>
+<script>
+const {n,d,base,price,l,use,v,pair,gate,ph,w,wp,mp}={"n":["Zioła łąkowe","Srebrnolist","Nocnica","Księżycowy kwiat","Kryształowa orchidea","Kwiat pięciu esencji"],"d":[1,2,2,3,4,5],"base":[2,2,1,1,1,1],"price":[6,10,12,16,25,40],"l":[1,2,2,3,4,5],"use":["Podstawa eliksirów i transmutacji","Wydłuża działanie klarownej mikstury","Wzmacnia skoncentrowaną miksturę","Pierwszy zbiór uczy receptury Rosy pełni","Zastępuje próbkę i opłatę za obserwację","Zastępuje Rosę w mistrzowskim przygotowaniu"],"v":["Miedziana koniczyna","Szron na srebrze","Fioletowy zmierzch","Lunaria","Szklana korona","Gwiazda alchemika"],"pair":[[0,1],[1,3],[2,3],[3,4],[4,2],[5,4]],"gate":[3,3,3,4,4,5],"ph":["Ubywający","Nów","Przybywający","Pełnia"],"w":["Deszcz","Przejaśnienia","Mgła","Chłód"],"wp":[[0,1],[0,4],[2,3],[1,5]],"mp":[[1,4],[0,2],[0,3],[3,5]]}
+const $=i=>document.getElementById(i),roman=['','I','II','III','IV','V'],row=(a,b)=>'<div class="row"><span>'+a+'</span><b>'+b+'</b></div>',btn=(a,f,y=false)=>'<button class="full '+(y?'gold':'')+'" onclick="'+f+'">'+a+'</button>',hint=a=>'<div class="hint">'+a+'</div>'
+let ctx,seed
+function init(id,s){ctx=$(id).getContext('2d');seed=s;ctx.imageSmoothingEnabled=false}
+function rand(a){seed=(seed*16807)%2147483647;return Math.floor(seed/2147483647*a)}
+function r(x,y,a,b,c){ctx.fillStyle=c;ctx.fillRect(Math.floor(x),Math.floor(y),a,b)}
+function line(x,y,x2,y2,c,k=1){let t=Math.max(Math.abs(x-x2),Math.abs(y-y2),1);for(let i=0;i<=t;i++)r(x+(x2-x)*i/t,y+(y2-y)*i/t,k,k,c)}
+function circle(x,y,z,c){for(let i=-z;i<=z;i++){let a=Math.floor(Math.sqrt(z*z-i*i));r(x-a,y+i,2*a+1,1,c)}}
+function glow(x,y,z,c){let a=ctx.createRadialGradient(x,y,1,x,y,z);a.addColorStop(0,c);a.addColorStop(1,'#00000000');r(x-z,y-z,z*2,z*2,a)}
+function back(){
+init('back',2383)
+let grad=ctx.createLinearGradient(0,0,0,110);grad.addColorStop(0,'#122734');grad.addColorStop(.58,'#739b9a');grad.addColorStop(1,'#172728');r(0,0,420,240,grad)
+for(let i=0;i<80;i++)r(rand(420),rand(60),1,1,'#cee4dd')
+glow(175,30,57,'#adcec5');circle(175,30,12,'#e1e6c6');if(phase()!=3)circle(175+[5,0,-5,0][phase()],30,12,'#425f66')
+for(let i=0;i<46;i++){let x=i*10,y=45+rand(23);r(x,y,17,45,'#2c4445');for(let j=0;j<10;j++)r(x+j,y-j,18-2*j,1,'#263f41')}
+for(let x of [37,90,134,156,248,298,335,385]){let y=27+rand(22);r(x,y+9,13,60,'#192e33');for(let i=0;i<16;i++)r(x+6-Math.floor(i/2),y-6+i,1+2*Math.floor(i/2),1,'#142a30');for(let j=0;j<4;j++)r(x+3+rand(7),y+12+rand(18),1,3,'#ecad5b')}
+if(weather()===0)for(let k=0;k<110;k++){let x=rand(420),y=rand(77);line(x,y,x-2,y+5,'#b7d9de55')}
+if(weather()===2)r(0,23,420,48,'#bdd7d13d')
+for(let i=0;i<6;i++){let x=i*70;for(let j=0;j<=34;j++){let y=3+Math.floor(j*j/42);r(x+35-j,0,1,y,'#111b1c');r(x+35+j,0,1,y,'#111b1c');r(x+35-j,y,1,2,'#525643');r(x+35+j,y,1,2,'#525643')}r(x,0,6,118,'#101819');r(x+5,23,1,68,'#696040');r(x+18,10,2,75,'#1b2c2d');r(x+52,10,2,75,'#1b2c2d')}
+for(let y of [42,72])r(0,y,420,3,'#132122')
+r(0,85,420,160,'#192220')
+for(let y=87;y<240;y+=10)for(let x=-15+rand(23);x<420;x+=27){r(x,y,26,9,['#37332b','#282b26','#34332a','#262724'][rand(4)]);r(x,y,26,1,'#464039')}
+for(let i=0;i<820;i++){let x=rand(420),y=rand(2)?rand(70):68+rand(138);if(y<60&&x>30&&x<390&&rand(70)>3)continue;r(x,y,2+rand(5),1+rand(4),['#18291f','#30462c','#455235','#202d22'][rand(4)])}
+for(let x of [42,378]){r(x,0,2,34,'#161d19');glow(x,37,48,'#eb902fbb');r(x-6,29,13,15,'#201e16');r(x-4,31,9,10,'#ed9236');r(x-2,33,5,7,'#ffec92');r(x-7,29,15,2,'#745430');r(x,30,1,12,'#65432a')}
+}
+function plant(j,b){
+init('plot'+j,876+j*431)
+let k=b.k
+for(let t=0;t<10;t++)r(10-t,38+t,102+t*2,1,'#563c26')
+r(1,47,120,8,'#51321e');r(2,47,118,2,'#ad7742');r(2,54,118,2,'#21160f')
+for(let a=0;a<90;a++)r(10+rand(98),39+rand(7),rand(5)+1,1,['#21180f','#7c4c28','#362419'][rand(3)])
+for(let x of [3,62,114]){r(x,46,5,10,'#201d1b');r(x+1,47,3,7,'#52483b');r(x+2,48,1,1,'#deaa68')}
+if(k<0)return
+let pal=[['#76923d','#a7b955','#edcf63'],['#52766a','#b0d5bf','#e7eee2'],['#3c655b','#875292','#df92ef'],['#376657','#77bab3','#eaf7e2'],['#325977','#4f9bd9','#94dcff'],['#5d5532','#c27c30','#ffcf69']][k],scale=.38+.62*b.age/d[k]
+if(b.age===d[k])glow(60,25,32,pal[1]+'55')
+for(let t=0;t<16;t++){
+let x=17+rand(88),y=43+rand(3),h=Math.floor((13+rand(18)+9*Math.sin((x-15)/94*Math.PI))*scale),a=x+rand(18)-9
+line(x,y,a,y-h,'#152c1c',2);line(x,y,a,y-h,pal[0])
+for(let i=0;i<5;i++){let f=(i+1)/7,X=x+(a-x)*f,Y=y-h*f,side=i%2?1:-1,z=3+rand(6);line(X,Y,X+side*z,Y-z/2,pal[0],3);line(X,Y,X+side*z,Y-z/2-1,k===1?pal[1]:['#77933c','#577e43','#527454'][rand(3)],1)}
+if(b.age<d[k]&&t%3)continue
+let y0=y-h,u=k===0?1:2
+if(k===1){line(a,y0+5,a-3,y0,pal[1],3);line(a,y0+5,a+3,y0-2,pal[2]);continue}
+if(k===4){for(let z=-5;z<=5;z++)r(a-Math.floor((5-Math.abs(z))*.7),y0+z,1+2*Math.floor((5-Math.abs(z))*.7),1,z<0?pal[2]:pal[1]);continue}
+for(let [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1]])circle(a+dx*u,y0+dy*u,u,dy<0?pal[2]:pal[1])
+r(a,y0,2,2,k===3?'#ffe89a':pal[2])
+}
+if(b.rare)for(let t=0;t<8;t++){let x=19+rand(80),y=7+rand(28);r(x-1,y,3,1,'#ffe9a8');r(x,y-1,1,3,'#ffe9a8')}
+}
+const phases=()=>1+(day-1)%14,phase=()=>phases()<=4?0:phases()<=7?1:phases()<=12?2:3,weather=()=>[0,2,1,3,0,1,2][(day-1)%7],costs=[0,300,700,1500,3500,7000],dur=[0,0,0,1,2,3],title=['Grządki','Nasiona','Krzyżowanie','Kalendarz','Szklarnia']
+let beds,s,rare,marks,inv,hits,day,level,gold,work,tab,sel,choice,rose,book
+const bed=(k=-1,age=0)=>({k,age,care:false,rare:false,bonus:false,bonusMark:false})
+function start(z){
+level=z;day=14;gold=8650;work=0;tab=0;sel=z===5?3:0;choice=0;rose=false;s=[5,3,2,2,1,1];rare=Array(6).fill(0);inv=[8,3,1,0,0,0];hits=[z===5?4:0,0,0,0,0,0];marks=[2,2,1,1,0,0];book=Array(6).fill(false)
+beds=[bed(0,1),bed(1,1),bed(2,1),bed(3,3),bed(4,2),bed()]
+for(let i=z+1;i<6;i++)beds[i]=bed()
+beds[3].bonusMark=z===5;draw('Wybierz grządkę, aby sprawdzić plon, potrzebne zlecenia i zastosowanie rośliny.')
+}
+const ripe=b=>b.k>=0&&b.age===d[b.k],match=k=>wp[weather()].includes(k)||mp[phase()].includes(k)
+function yieldOf(b){let k=b.k;return base[k]+Number((k===0||k===2)&&(b.care||b.bonus))+Number(level===5&&hits[k]%5===4)}
+function sealOf(b){return 1+Number(b.bonusMark||b.care||b.rare)}
+function go(t,j=0){tab=t;choice=j;draw()}
+function pick(i){sel=i;go(i>level?4:0)}
+function ask(t,q,f){$('ttl').textContent=t;$('quote').textContent=q;$('modal').showModal();$('ok').onclick=()=>{$('ok').onclick=null;$('modal').close();f()}}
+function advance(){
+let text='Zamknięto zlecenie. Wzrost +1 dla każdej rosnącej uprawy.'
+beds.forEach((b,j)=>{if(b.k>=0&&!ripe(b)){b.age++;if(ripe(b)){b.bonus=(day+j)%2===0;b.bonusMark=match(b.k)}}})
+if(work&&!--work){level++;text+=' Ukończono rozbudowę do '+roman[level]+'.'}
+draw(text)}
+function collect(){let b=beds[sel],k=b.k;if(!ripe(b))return
+let q=yieldOf(b),a=sealOf(b);ask('Zebrać plon?',n[k]+' × '+q+' • znaki odmiany +'+a+'. Grządka zostanie zwolniona.',()=>{inv[k]+=q;marks[k]+=a;if(level===5)hits[k]++;beds[sel]=bed();let first=k===3&&!rose;if(first)rose=true;choice=k;draw('Zebrano '+q+' × '+n[k]+'.'+(first?' Poznano recepturę Rosy pełni.':''))})}
+function care(){let b=beds[sel];if(b.k<0||b.care||ripe(b))return;ask('Zadbaj o uprawę','Jedna bezpłatna pielęgnacja na zasiew. Otrzymasz dwa znaki przy zbiorze. Dla ziół i nocnicy również najwyższy plon bazowy.',()=>{b.care=true;draw('Uprawa zadbana. Termin zbioru pozostaje bez zmian.')})}
+function buy(){let k=choice;if(gold<price[k]||level<l[k])return;ask('Kupić nasiono?',n[k]+' • '+gold+' → '+(gold-price[k])+' zł.',()=>{s[k]++;gold-=price[k];draw('Nasiono dodane do zapasów.')})}
+function sow(a){let k=choice,z=a?rare:s;if(sel>level||beds[sel].k>=0||l[k]>level||!z[k])return;ask('Obsiać grządkę '+(sel+1)+'?',(a?v:n)[k]+' • zużyjesz jedno nasiono. Do zbioru: '+d[k]+' zlec.',()=>{z[k]--;beds[sel]={...bed(k),rare:a};tab=0;draw('Zasiano • '+(a?v:n)[k]+'.')})}
+function cross(){let k=choice,[a,b]=pair[k];if(level<gate[k]||!marks[a]||!marks[b])return;ask('Połączyć znaki?',n[a]+' i '+n[b]+' • po jednym znaku. Wynik: '+v[k]+'.',()=>{marks[a]--;marks[b]--;rare[k]++;book[k]=true;draw('Nowe nasiono • '+v[k]+'.')})}
+function build(){let z=level+1;if(work||z>5||gold<costs[z])return;ask('Rozbudować szklarnię?',costs[z]+' zł. • '+dur[z]+' zlec. Dotychczasowe grządki pozostaną czynne.',()=>{gold-=costs[z];work=dur[z];draw('Rozpoczęto budowę. Koszt pobrano raz.')})}
+function draw(msg=''){
+back()
+$('stat').innerHTML='Siedziba V　 •　 Ogród '+roman[level]+'　 •　 Dzień '+day+', 22.00　　 <b>◈　'+gold+' zł.</b>'
+$('tabs').innerHTML=title.map((a,i)=>'<button class="'+(tab===i?'on':'')+'" onclick="go('+i+')">'+a+'</button>').join('')+'<span>'+(work?'Rozbudowa • '+work+' zlec.':'Gotowe do zbioru　<b>'+beds.filter(ripe).length+' / '+(level+1)+'</b>')+'</span>'
+$('sky').innerHTML='<b>☾　'+ph[phase()]+'　 /　 '+w[weather()]+'</b><b>'+(phases()===14?'Noc Księżyca　 •　 do 05.00':'Cykl　'+phases()+' / 14')+'</b>'
+$('beds').innerHTML=beds.map((b,j)=>'<button class="bed '+(sel===j?'on':'')+'" onclick="pick('+j+')"><canvas id="plot'+j+'" width="122" height="57"></canvas><em>0'+(j+1)+'</em><strong>'+(j>level?'Zablokowana':b.k<0?'Wolna grządka':(b.rare?v:n)[b.k])+'</strong>'+(j>level?'<span>Ogród '+roman[j]+'</span>':b.k<0?'<span class="rare">＋ Wybierz nasiono</span>':ripe(b)?'<span class="done">◆　Zbierz × '+yieldOf(b)+'</span>':'<span>'+b.age+' / '+d[b.k]+' zlec.　•　'+(b.care?'Zadbana':'Rośnie')+'</span>')+'</button>').join('')
+beds.forEach((b,j)=>plant(j,b))
+let b=beds[sel],k=b.k,i=choice,html='',menu=arr=>'<select aria-label="Wybierz roślinę" onchange="choice=+this.value;draw()">'+arr.map((a,j)=>'<option value="'+j+'" '+(i===j?'selected':'')+'>'+a+'</option>').join('')+'</select>',pickBed=()=>'<select aria-label="Grządka" onchange="sel=+this.value;draw()">'+beds.slice(0,level+1).map((b,j)=>'<option value="'+j+'" '+(j===sel?'selected':'')+'>Grządka '+(j+1)+' • '+(b.k<0?'wolna':'zajęta')+'</option>').join('')+'</select>'
+if(!tab&&k>=0){
+html='<small>Grządka 0'+(sel+1)+'　 /　 '+(ripe(b)?'Gotowa':b.care?'Zadbana':'Wzrost')+'</small><h2>'+(b.rare?v:n)[k]+'</h2><p id="description">'+(k===3?'Składnik ogrodowy • stabilizacja esencji':use[k])+'.</p>'+row('Wzrost',b.age+' / '+d[k]+' zlec.')+'<div class="meter"><div style="width:'+100*b.age/d[k]+'%"></div></div>'+row('W magazynie',inv[k]+' szt.')+row('Księżycowe zbiory',level===5?hits[k]%5+' / 5':'Od V')+'<hr>'
+if(ripe(b))html+=row('Plon bazowy',yieldOf(b)-Number(level===5&&hits[k]%5===4))+row('Premia za piąty zbiór',level===5&&hits[k]%5===4?'+1':'—')+row('Znaki do krzyżowania','+'+sealOf(b))+hint(k===3&&!rose?'Pierwszy zbiór odblokuje recepturę Rosy pełni w laboratorium.':'Gotowy plon może tu bezpiecznie czekać.')+btn('Zbierz × '+yieldOf(b),'collect()',true)
+else html+=row('Pozostało zleceń',d[k]-b.age)+hint(b.care?'Zadbana uprawa zapewni dwa znaki.':'Bez opieki roślina też dojrzeje. Pielęgnacja zapewnia dwa znaki przy zbiorze.')+(b.care?'':btn('Pielęgnuj','care()',true))+btn('Sprawdź warunki','go(3)')
+}else if(tab===1||!tab){
+html='<small>Nasiona　 /　 Ogród '+roman[l[i]]+'</small>'+menu(n)+pickBed()+row('Zwykłe nasiona',s[i])+row('Odmiana • '+v[i],rare[i])+row('Do zbioru',d[i]+' zlec.')+hint(use[i]+'.')
+html+=level<l[i]?btn('Pokaż wymagania','go(4)'):(beds[sel].k>=0?'<p class="bad">Wybierz wolną grządkę.</p>':(s[i]?btn('Posiej zwykłe nasiono','sow(0)',true):'')+(rare[i]?btn('Posiej • '+v[i],'sow(1)',true):''))+(gold>=price[i]?btn('Kup nasiono • '+price[i]+' zł.','buy()'):'Brakuje złota.')
+}else if(tab===2){
+let [a,z]=pair[i];html='<small>Odmiany　 /　 '+book.filter(Boolean).length+' z 6</small>'+menu(v)+'<p>Połącz dwa znaki ze zbiorów. Zostaną ci wszystkie zebrane rośliny.</p>'+row(n[a],marks[a]+' / 1')+row(n[z],marks[z]+' / 1')+'<hr>'+row('Plon odmiany',n[i])+row('Rzadkie nasiona',rare[i])+hint('Odmiana daje dwa znaki przy zbiorze. Wzrost • '+d[i]+' zlec.')+(level<gate[i]?'Wymaga ogrodu '+roman[gate[i]]:!marks[a]||!marks[z]?'Brakuje znaku. Zbierz odpowiednią uprawę.':btn('Połącz znaki','cross()',true))+(rare[i]?btn('Przejdź do siewu','go(1,'+i+')'):'')
+}else if(tab===3){
+html='<small>Prognoza　 /　 7 dni</small><h2>'+ph[phase()]+' • '+w[weather()]+'</h2>'+hint('Dwa znaki przy dojrzeniu dziś • '+[...new Set([...wp[weather()],...mp[phase()]])].map(a=>n[a]).join(', ')+'.')
+for(let j=0;j<7;j++){let t=day+j,u=1+(t-1)%14;html+=row('Dzień '+t+(u===14?' ☾':''),w[(t-1)%7]+' • '+ph[u<=4?0:u<=7?1:u<=12?2:3])}
+html+='<p>Świt zmienia warunki. Wzrost wymaga rozegranych zleceń.</p>'
+}else {
+html='<small>Rozbudowa　 /　 '+roman[level]+'</small><h2>'+['','Doniczki zielarza','Mały ogród','Szklarnia','Ogród alchemika','Ogród księżycowy'][level]+'</h2>'
+for(let j=1;j<=5;j++)html+=row(roman[j]+'　•　'+(j+1)+' grz.',j<=level?'Gotowe':costs[j]+' zł. / '+dur[j]+' zlec.')
+html+=level===5?hint('Najwyższy poziom. Co piąty zbiór gatunku daje dodatkową sztukę.'):work?hint('Pozostało zleceń • '+work):hint('Kolejny poziom • +1 grządka i '+n[level+1]+'.')+(gold<costs[level+1]?'Brak złota.':btn('Rozbuduj za '+costs[level+1]+' zł.','build()',true))
+}
+$('panel').innerHTML=html;$('log').textContent=msg||'Wzrost zależy od rozegranych zleceń. Upływ dni zmienia pogodę i fazę Księżyca.'
+}
+start(5)
+</script></html>

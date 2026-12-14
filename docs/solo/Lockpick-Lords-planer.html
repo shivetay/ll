@@ -1,0 +1,113 @@
+<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lockpick Lords • Stół planowania</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#e5ddc8;background:radial-gradient(ellipse at 30% 0,#392d22,#121412 78%);min-height:100vh;font:15px/1.5 system-ui}main{width:min(1360px,96%);margin:auto;padding:20px 0}h1,h2,p{margin:0 0 .45em}h1,h2{font:normal 32px Georgia,serif}h2{font-size:23px}small,label,aside,footer{font:14px/1.45 system-ui;color:#c9bdab}b,small,strong{color:#e6bc7e}nav,header,#score,.line,.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}header,#score,.line{justify-content:space-between}button,input,select{background:#28241e;color:inherit;border:1px solid #736146;min-height:48px;padding:8px 12px;font:inherit;cursor:pointer}button{min-width:48px}button:hover:enabled,.sel{background:#4b3822;border-color:#deb275}button:disabled{opacity:.5;cursor:default}#try{background:#e2bf80;color:#18160f;font-weight:bold}section{display:grid;grid-template-columns:1.15fr 1fr;gap:12px;margin:12px 0}article,#score,details{padding:14px;border:1px solid #64523d;background:#1a1b18}#score{background:#25241f;padding:12px 18px}#map{width:100%;max-height:322px;display:block;background:radial-gradient(ellipse,#38332b,#151713);border:1px solid #4d4235}#order{max-height:337px;overflow:auto}#order .line{padding:4px 0;border-bottom:1px solid #39382f;flex-wrap:nowrap}#order .line>button:first-child{flex:1;text-align:left}label{display:flex;align-items:center;gap:7px;flex-wrap:wrap}select{max-width:100%}input[type=checkbox]{accent-color:#e4bb79;width:20px}#why{min-height:48px;color:#deb476;padding:8px 0}.bad{color:#f5a492!important}.lane{position:relative;height:32px;background:#282722;border-bottom:1px solid #141514;overflow:hidden}.lane i{position:absolute;height:30px;background:#778c75;border-right:1px solid #161711}.lane .test{background:#bd9359}.lane .wait{background:#746783}.lane .move{background:#617e8c}.lane .alt{background:#b46146}.lane .now{position:absolute;top:0;width:2px;height:100%;background:#fff}.scale{display:flex;justify-content:space-between;color:#c9c1ac}#cursor{width:100%;accent-color:#dfbb76;padding:0;min-height:30px}#trace{margin-top:12px}#trace div{border-top:1px solid #494034;padding:5px 0}#trace .alt{color:#ffb18d}footer{margin-top:15px}details{margin-top:10px}summary{cursor:pointer;color:#deb476}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #ffdf97}#hint{min-height:46px}#diff{margin:8px 0;color:#cfbf9f}#add{min-height:50px}@media(max-width:850px){section{grid-template-columns:1fr}#order{max-height:none}main{width:96%}article{padding:10px}button{padding:6px}#order button{font-size:14px}}
+</style>
+<main><header><div><small>LOCKPICK LORDS　/　STÓŁ PLANOWANIA</small><h1>Sygnatura cechu</h1></div><nav><button id="undo">Cofnij</button><button id="redo">Ponów</button><button id="reset">Od początku</button></nav></header>
+<p>K4 · Dzień 2 · Uzyskaj potwierdzenie archiwistki, sporządź odpis i wróć z kopią. Spotkanie 13:00–14:00. Wyjście przed 15:00.</p>
+<div id="score" role="status"></div>
+<section><article><div class="line"><h2>Dom cechowy</h2><strong id="moment"></strong></div><svg id="map" viewBox="0 0 540 310" role="img" aria-label="Znane pomieszczenia i wybrana trasa"></svg>
+<aside>Linie złote pokazują ruch. Romb oznacza pozycję lub cel ruchu. Podgląd nie odkrywa mapy.</aside>
+<nav><label>Wejście <select id="start"></select></label><label>Limit czekania <select id="limit"><option>5</option><option>15</option><option>30</option><option>45</option></select> min</label></nav>
+<label><input id="paper" type="checkbox"> Arkusz w torbie · 1 z 4 slotów</label>
+<label>Plan B po nieudanym odczycie <select id="mode"><option value="off">Bez reguły · wróć</option><option value="retry">Ponów raz · 8 min</option><option value="audit">Spis pomocniczy · 18 min</option></select></label>
+</article><article><h2>Kolejność kart</h2><aside>Wybierz kartę. Strzałki zmieniają kolejność, × odkłada kartę do talii. Dojścia są automatyczne.</aside><div id="order"></div><p id="hint"></p><nav id="add"></nav><div id="why"></div></article></section>
+<article><div class="line"><h2 id="lineTitle">Oś czasu</h2><nav><button id="pin">Zapamiętaj prognozę</button><button id="try">Próba na sucho</button></nav></div><div id="diff"></div>
+<div class="scale"><span>12:00</span><span>12:30</span><span>13:00</span><span>13:30</span><span>14:00</span><span>14:30</span><span>15:00</span></div>
+<div id="lane" class="lane"></div><div class="lane"><i style="left:33.333%;width:33.333%;background:#735f39;text-align:center;font-style:normal">N20</i><i style="left:88.889%;width:11.111%;background:#673e31"></i></div>
+<input id="cursor" aria-label="Minuta podglądu" type="range" min="720" max="900" value="780"><p id="step"></p><aside>Niebieski · ruch　 Zielony · czynność　 Fioletowy · czekanie　 Ochra · test　 Rudy · plan B lub powrót. Dolny pas pokazuje obecność N20 i granicę odwrotu o 14:40.</aside><div id="trace"></div></article>
+<details><summary>Jak porównać dwa plany?</summary><p>Zapamiętaj prognozę i wyłącz plan B. Uruchom próbę. Przywróć ponowienie i sprawdź różnicę. Potem dodaj porównanie wzoru lub przesuń wejście na 13:20. Kliknięcie karty przenosi wskaźnik na początek jej działania.</p></details>
+<footer>Przykład offline · Wynik 16/16 nie gwarantuje sukcesu. 16 deterministycznych próbek modelu wiedzy. Własne czasy i szanse do demonstracji. Bez zapisu profilu, prawdziwego wykonania, symulacji schwytania ani pełnej mapy. Przyjęto aktualne potwierdzenia miejsca i serii VII. Koszt planowania 0. Założony blok wizyty od D1 23:00 do D2 23:00, termin D3 05:00.</footer></main>
+<script>
+const cards={
+ entry:['Wejdź','Sień',2,'Początek wizyty.'],
+ stamp:['Porównaj wzór','Hol',10,'Opcjonalnie. Przed odczytem podnosi szansę testu z 65% do 85%.'],
+ read:['Odczytaj indeks','Archiwum',8,'Rozpoznaj właściwą pozycję w serii VII. Test Inteligencji.'],
+ wait:['Czekaj na spotkanie','Archiwum',0,'Do 13:00, maksymalnie do limitu ustawionego poniżej.'],
+ meet:['Porozmawiaj z N20','Archiwum',15,'Potrzebujesz odczytu. Cała rozmowa musi zmieścić się między 13:00 i 14:00.'],
+ copy:['Wykonaj odpis','Izba pisarza',12,'Po rozmowie. Potrzebujesz arkusza.'],
+ exit:['Wyjdź','Sień',1,'Wynieś gotową kopię przed 15:00.']};
+const initial=()=>({start:755,limit:30,mode:'retry',paper:true,steps:['entry','read','wait','meet','copy','exit']});
+const clock=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const rooms=['Sień','Hol','Archiwum','Izba pisarza'];
+const links=[[0,1,4],[1,2,6],[1,3,7],[2,3,5]];
+function route(a,b){
+let q=[[0,a,[]]],seen=[];
+while(q.length){q.sort((l,r)=>l[0]-r[0]);let [d,v,path]=q.shift();if(v===b)return path;if(seen.includes(v))continue;seen.push(v);
+for(let [x,y,t] of links)if(x===v||y===v){let u=x===v?y:x;q.push([d+t,u,[...path,[v,u,t]]])}}throw Error('Brak drogi')}
+function roll(seed,n){let h=Math.imul(seed+31,2654435761)^Math.imul(n+1,2246822519);h=Math.imul(h^(h>>>16),3266489917);return ((h^(h>>>13))>>>0)%100}
+function run(p,seed=null){
+let t=p.start,pos=0,stamp=false,read=false,meet=false,copy=false,branch=false,reason='',log=[],errors=[],warn=[],physical=0;
+function add(label,d,key,kind,where=pos){if(d>0)log.push({label,from:t,to:t+d,key,kind,place:where});t+=d}
+function move(goal,key){for(let [u,v,d] of route(pos,goal)){add(rooms[u]+' → '+rooms[v],d,key,'move',v);physical+=d;pos=v}}
+for(let key of ['entry','read','meet','copy','exit'])if(!p.steps.includes(key))errors.push('Dodaj kartę „'+cards[key][0]+'”.');
+if(!p.paper)errors.push('Do odpisu potrzebny jest arkusz.');
+if(p.steps.indexOf('stamp')>p.steps.indexOf('read')&&p.steps.includes('read'))warn.push('Porównanie po odczycie nie poprawi wyniku.');
+for(let key of p.steps){
+let [label,site,d]=cards[key];move(rooms.indexOf(site),key);
+if(t>=880&&key!=='exit'){reason='Odwrót 14:40';break}
+if(key==='wait'){
+let delay=Math.max(0,780-t);add(label,Math.min(delay,p.limit),key,'wait');
+if(delay>p.limit){reason='Upłynął limit czekania';break}
+continue}
+if(key==='meet'&&(!read||t<780||t+d>840)){reason=!read?'Najpierw odczytaj indeks.':t<780?'Za wcześnie. Dodaj czekanie przed rozmową.':'Rozmowa kończy się po 14:00.';break}
+if(key==='copy'&&!meet){reason='Odpis wymaga wcześniejszej rozmowy.';break}
+if(key==='exit'&&!copy){reason='Brakuje gotowego odpisu.';break}
+if(key==='read'){
+let chance=stamp?85:65,pass=seed===null||roll(seed,0)<chance;
+add(label+' · '+chance+'%'+(seed===null?'':pass?' ✓':' ×'),d,key,'test');
+if(!pass&&p.mode!=='off'){branch=true;
+if(p.mode==='retry'){pass=roll(seed,1)<chance;add('Plan B · powtórz odczyt '+(pass?'✓':'×'),8,key,'alt')}
+else{pass=true;add('Plan B · porównaj spis pomocniczy',18,key,'alt')}}
+if(!pass){reason='Nieudany odczyt';break}read=true;continue}
+add(label,d,key,'work');if(key==='stamp')stamp=true;if(key==='meet')meet=true;if(key==='copy')copy=true;
+}
+if(reason){if(seed===null)errors.push(reason);else{move(0,'exit');add('Powrót bez celu',1,'exit','alt')}}
+if(t>=900){errors.push('Wyjście musi nastąpić przed 15:00.');reason='Koniec okna'}
+if(!reason&&t>=880)warn.push('Mały zapas na wyjście.');
+return {t,log,branch,reason,errors,warn,physical,ok:!reason&&!errors.length&&copy}}
+function evaluate(p){
+let base=run(p);if(base.errors.length)return {base};
+let a=Array.from({length:16},(_,i)=>run(p,i+105));
+if(p.mode!=='off'&&a.some(z=>z.branch)&&a.filter(z=>z.branch).every(z=>!z.ok)&&a.some(z=>z.branch&&z.reason.includes('14:00')))base.warn.push('Plan B nie mieści się przed końcem spotkania. Przesuń wejście wcześniej.');
+return {base,wins:a.filter(x=>x.ok).length,used:a.filter(x=>x.branch).length,last:Math.max(...a.map(x=>x.t)),reasons:[...new Set(a.filter(x=>!x.ok).map(x=>x.reason))]}}
+
+const el=id=>document.getElementById(id);
+let plan=initial(),historyBack=[],forward=[],picked='read',pin=null,trial=null,model;
+for(let t=720;t<=825;t+=5)el('start').add(new Option(clock(t),t));
+function edit(fn){historyBack.push(JSON.stringify(plan));forward=[];fn();trial=null;render()}
+function shift(from,to){if(!from.length)return;to.push(JSON.stringify(plan));plan=JSON.parse(from.pop());trial=null;render()}
+function pct(n){return (n*100/16).toLocaleString('pl-PL')+'%'}
+function preview(){
+let b=trial||model.base,now=+el('cursor').value,s=b.log.find(x=>now>=x.from&&now<x.to);
+el('moment').textContent=clock(now);el('step').textContent=s?clock(s.from)+'–'+clock(s.to)+'　'+s.label:(now<plan.start?'Przed wejściem':'Po ostatnim pokazanym kroku');
+let points=[[85,149],[255,149],[445,65],[445,235]];
+let svg='<defs><pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M18 0H0V18" stroke="#655844" fill="none" opacity=".27"/></pattern></defs><rect width="540" height="310" fill="url(#grid)"/>';
+for(let [u,v,d] of links){
+let used=b.log.some(z=>z.kind==='move'&&[rooms[u]+' → '+rooms[v],rooms[v]+' → '+rooms[u]].includes(z.label));
+svg+='<path d="M'+points[u].join(' ')+'L'+points[v].join(' ')+'" stroke="'+(used?'#d4a967':'#655e50')+'" stroke-width="5"/>'}
+points.forEach(([x,y],j)=>{let here=s&&s.place===j,show=j===2&&now>=780&&now<840;
+svg+='<g transform="translate('+x+' '+y+')"><rect x="-70" y="-40" width="140" height="80" fill="'+(here?'#53452d':'#2e2c26')+'" stroke="'+(here?'#f0ca7a':'#928165')+'" stroke-width="2"/><text text-anchor="middle" fill="#efe4d2" font-size="18" y="-2">'+rooms[j]+'</text><text text-anchor="middle" fill="#d5b77a" font-size="14" y="22">'+(show?'N20 · obecna':['E05','S02','T01','B07'][j])+'</text>'+(here?'<path d="M0 -51l9 9 -9 9 -9 -9Z" fill="#ffdf91"/>':'')+'</g>'});el('map').innerHTML=svg;
+el('lane').innerHTML=b.log.map(z=>'<i title="'+clock(z.from)+' '+z.label+'" class="'+z.kind+'" style="left:'+((z.from-720)/1.8)+'%;width:'+((z.to-z.from)/1.8)+'%"></i>').join('')+'<span class="now" style="left:'+((now-720)/1.8)+'%"></span>';
+}
+function render(){
+model=evaluate(plan);let b=model.base,invalid=b.errors.length>0;
+for(let k of ['start','limit','mode'])el(k).value=plan[k];el('paper').checked=plan.paper;
+el('undo').disabled=!historyBack.length;el('redo').disabled=!forward.length;el('try').disabled=el('pin').disabled=invalid;
+if(!plan.steps.includes(picked))picked='entry';
+el('score').innerHTML=invalid?'<b>Plan wymaga poprawy</b><span>'+b.errors[0]+'</span>':'<b>Sukces '+model.wins+'/16 · '+pct(model.wins)+'</b><span>Plan B '+model.used+'/16</span><span>Wyjście bez komplikacji '+clock(b.t)+'</span><span>Najpóźniej w próbach '+clock(model.last)+'</span><span>Niepewność · niska*</span>';
+el('order').innerHTML=plan.steps.map((k,i)=>'<div class="line"><button data-pick="'+k+'" class="'+(picked===k?'sel':'')+'">'+(i+1)+'. '+cards[k][0]+' · '+(k==='wait'?'do '+plan.limit:cards[k][2])+' min</button>'+(['entry','exit'].includes(k)?'':[-1,1,0].map((d,j)=>'<button aria-label="'+['W górę','W dół','Usuń'][j]+' '+cards[k][0]+'" data-i="'+i+'" data-d="'+d+'" '+(i+d===0||i+d===plan.steps.length-1?'disabled':'')+'>'+['↑','↓','×'][j]+'</button>').join(''))+'</div>').join('');
+el('hint').textContent=cards[picked][1]+' · '+cards[picked][3];
+el('add').innerHTML=Object.keys(cards).filter(k=>!plan.steps.includes(k)).map(k=>'<button data-add="'+k+'">+ '+cards[k][0]+'</button>').join('')||'<aside>Wszystkie karty w planie.</aside>';
+el('why').className=invalid?'bad':'';el('why').textContent=invalid?b.errors.join(' '):[...b.warn,...model.reasons].join(' · ')||'W tych próbkach nie wystąpił błąd.';
+el('diff').textContent=pin?'Zapamiętano '+pin.wins+'/16 o '+clock(pin.start)+' · '+pin.mode+(invalid?'':'. Zmiana liczby sukcesów: '+(model.wins-pin.wins)+' na 16.'):'* Miejsce i sygnatura potwierdzone. Wynik próbek nie obejmuje nieznanych zdarzeń.';
+el('lineTitle').textContent=trial?'Oś próby na sucho':'Oś planu bez komplikacji';
+el('trace').innerHTML=trial?'<p><b>'+(trial.ok?'Próba udana':trial.reason)+'</b> · '+(trial.branch?'Użyto planu B':'Bez planu B')+' · '+clock(trial.t)+'</p>'+trial.log.map(z=>'<div class="'+z.kind+'">'+clock(z.from)+'–'+clock(z.to)+'　'+z.label+'</div>').join(''):'';
+preview()}
+el('order').onclick=e=>{let b=e.target.closest('button');if(!b||b.disabled)return;let k=b.dataset.pick;if(k){picked=k;let z=(trial||model.base).log.find(x=>x.key===k&&x.kind!=='move');if(z)el('cursor').value=z.from;else if(k==='wait'){let pivot=(trial||model.base).log.find(x=>x.key==='meet');if(pivot)el('cursor').value=pivot.from;}render();return}
+let i=+b.dataset.i,d=+b.dataset.d;edit(()=>{let [k]=plan.steps.splice(i,1);if(d){plan.steps.splice(i+d,0,k);picked=k}})};
+el('add').onclick=e=>{let k=e.target.dataset.add;if(k)edit(()=>{let ids=Object.keys(cards),i=plan.steps.findIndex(v=>ids.indexOf(v)>ids.indexOf(k));plan.steps.splice(i,0,k);picked=k})};
+for(let k of ['start','limit','mode','paper'])el(k).onchange=()=>edit(()=>plan[k]=k==='paper'?el(k).checked:k==='mode'?el(k).value:+el(k).value);
+el('undo').onclick=()=>shift(historyBack,forward);el('redo').onclick=()=>shift(forward,historyBack);el('reset').onclick=()=>{edit(()=>{plan=initial();picked='read';pin=null;el('cursor').value=780})};el('cursor').oninput=preview;
+el('try').onclick=()=>{trial=run(plan,105);let event=trial.log.find(z=>z.kind==='alt');el('cursor').value=event?event.from:plan.start;render()};
+el('pin').onclick=()=>{pin={wins:model.wins,start:plan.start,mode:el('mode').selectedOptions[0].text};render()};render()
+</script></html>

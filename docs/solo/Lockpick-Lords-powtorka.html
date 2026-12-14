@@ -1,0 +1,118 @@
+<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lockpick Lords · Kronika skoku</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1390px;padding:20px;background:radial-gradient(ellipse at 30% 0,#30281f,#121515 65%);color:#e6dfcd;font:16px/1.45 system-ui}button,select,input{font:inherit;max-width:100%;accent-color:#deb56b}button,select{min-height:48px;color:inherit;background:#27231d;border:1px solid #625539;padding:9px 14px;cursor:pointer}button:disabled{opacity:.42;cursor:default}button:focus-visible,button:hover:enabled,select:focus-visible,[aria-pressed=true],[aria-current=true]{outline:2px solid #d5ab60;outline-offset:-2px;background:#423724}button.primary{color:#181411;background:#d7b26e;font-weight:650}button.primary:hover{background:#ffdf9a}small,h3,b,label{color:#d8b67b}h1,h2{font:normal 32px Georgia;margin:6px 0 12px}h2{font-size:26px}small,h3{font-size:12px;letter-spacing:1.6px;text-transform:uppercase}h3{margin:4px 0 10px}p{margin:8px 0 14px}header,.row,nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{justify-content:space-between}nav{margin:14px 0}main{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(312px,1fr);gap:14px}article,aside,section{background:#1b1c19;border:1px solid #514831;min-width:0}aside,section{padding:16px}article{align-self:start}#map{display:block;width:100%;background:#101516}#hud,.tools{padding:9px 12px;justify-content:space-between;background:#211f19}#hud{font-variant-numeric:tabular-nums}#stamp{font:24px Georgia;color:#f2d89e}.controls{padding:8px 14px 12px}.rail{margin:6px 0 0;position:relative;background:#353935;height:23px;overflow:hidden}.rail i{position:absolute;height:100%;border-right:2px solid #151717;background:#726341}.rail i:nth-child(even){background:#515644}.rail i.bad{background:repeating-linear-gradient(45deg,#983f2e 0 6px,#622d22 6px 10px)}.rail i.branch{background:#376566}.rail em{position:absolute;height:100%;width:3px;background:#fff2c4;z-index:2}#seek{width:100%;height:34px;margin:0}#detail{border-left:3px solid #d1a966;padding-left:13px;margin:15px 0}#events{max-height:360px;overflow:auto}#events button{display:block;text-align:left;width:100%;margin-bottom:8px}#events b{font-variant-numeric:tabular-nums}#events button span{float:right}#events button.err{border-left:4px solid #e4896d}#events button.alt{border-left:4px solid #87bcb2}.alert{color:#f3a185}.teal{color:#97cbbb}.muted,footer{color:#b4ad99;font-size:14px}footer{margin:15px 0}#ledger,#editor{margin-top:14px}.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}.line{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #3c382c}#editor select{display:block}#editor .row{align-items:end}#compare{padding:12px 0}a{color:#efd095}#download{padding:12px}svg text{font:bold 12px system-ui;paint-order:stroke;stroke:#141510;stroke-width:3px;fill:#f4e3bc}#badge{font-size:15px;color:#d9bd85}#cause{max-width:780px}#view{overflow:hidden}#events button[aria-current=true]{border-left:4px solid #ecc779}#shift{margin-left:auto}#flags{margin:8px 0}.tools button{padding:6px 10px} @media(max-width:920px){main,.cols{grid-template-columns:1fr}body{padding:10px}.cols{gap:12px}h1{font-size:27px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+<header><div><small>Lockpick Lords　/　Archiwum gildii</small><h1>Sygnatura cechu <span id="badge">K4</span></h1></div><label>Zapis wizyty　<select id="record"><option>01　Ucieczka</option><option>02　Udana</option><option>03　Częściowa</option><option>04　Schwytanie</option></select></label></header>
+<nav><strong id="verdict"></strong><span id="cause"></span><button id="focus">Pokaż przyczynę</button><button id="fix" class="primary">Popraw plan</button><button id="result">Bilans ↓</button></nav>
+<main><article><div id="hud" class="row"><span id="stamp"></span><span id="alarm"></span><span id="cargo"></span><span id="rate"></span></div>
+<div id="view"><svg id="map" viewBox="0 0 640 314" role="img" aria-label="Rzut domu cechowego i droga złodzieja">
+<defs>
+<pattern id="brick" width="32" height="16" patternUnits="userSpaceOnUse"><rect width="32" height="16" fill="#191c1c"/><path fill="#41423c" d="M1 1h14v6H1zM17 1h14v6H17zM0 9h7v6H0zM9 9h14v6H9zM25 9h7v6H25z"/><path stroke="#656154" d="M1 1h14M17 1h14M9 9h14"/></pattern>
+<pattern id="plank" width="43" height="16" patternUnits="userSpaceOnUse"><rect width="43" height="16" fill="#4a3728"/><path fill="#644932" d="M1 1h41v6H1zM0 9h21v6H0zM22 9h21v6H22z"/><path stroke="#886444" d="M6 4h15m4 8h13"/></pattern>
+<pattern id="stone" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="24" height="24" fill="#464742"/><path fill="#51514a" d="M1 1h11v10H1zM13 13h10v10H13z"/><path fill="none" stroke="#393a36" d="M0 12h24M12 0v24M0 0h24v24"/></pattern>
+<radialGradient id="warm"><stop stop-color="#f8b451" stop-opacity=".48"/><stop offset="1" stop-color="#eaa154" stop-opacity="0"/></radialGradient>
+<pattern id="shelf" width="34" height="24" patternUnits="userSpaceOnUse"><rect width="34" height="24" fill="#241b16"/><path fill="#7b392c" d="M2 3h4v15H2zM20 5h4v13h-4z"/><path fill="#a58955" d="M7 6h3v12H7zM26 3h5v15h-5z"/><path fill="#435b52" d="M11 3h7v15h-7z"/><path stroke="#916841" stroke-width="3" d="M0 20h34"/></pattern>
+<g id="candle"><circle r="63" fill="url(#warm)"/><path fill="#211914" d="M-5 0h10v5H-5z"/><path fill="#fff1a7" d="M-2 0v-6h2v-3h2v9z"/></g>
+<g id="table"><path fill="#211a14" d="M0 2h60v32H0z"/><path fill="#8d623b" stroke="#39271a" d="M1 0h58v27H1z"/><path fill="#d2bd85" d="M6 6h17v15H6zM28 4h10v10H28z"/><path stroke="#795b41" d="M8 9h12m-12 4h10m-10 4h10"/><circle fill="#753221" cx="47" cy="14" r="5"/></g>
+<g id="person"><ellipse rx="10" ry="4" cy="9" fill="#131418" opacity=".8"/><path fill="currentColor" stroke="#100f10" stroke-width="2" d="M-7 8v-9h2v-8h3v-4h5v3h3v9h2v9Z"/><path fill="#161819" d="M-4-6h9v5h-9z"/><path fill="#f3cf96" d="M-3-4h2v2h-2zm5 0h2v2H2z"/><path fill="#b08c54" d="M-6 3H6v2H-6Z"/><g class="legs" fill="#151416"><path d="M-6 8h5v4h-5zM2 8h5v4H2Z"/></g>
+</defs>
+<rect width="640" height="314" fill="#13191a"/><g shape-rendering="crispEdges">
+<path fill="url(#brick)" stroke="#080d0f" stroke-width="4" d="M15 171H173V52H381V12H623V303H378V266H177V297H15Z"/>
+<path fill="url(#stone)" d="M30 186H168V282H30zM192 67H366V252H192zM159 222H214V248H159z"/>
+<path fill="url(#plank)" d="M395 27H608V146H395zM395 174H608V288H395zM356 90H405V122H356zM483 136H519V186H483zM353 214H408V245H353z"/>
+<path fill="#111411" opacity=".55" d="M30 186h138v8H30zM192 67h174v8H192zM395 27h213v8H395zM395 174h213v8H395z"/>
+<path stroke="#332219" stroke-width="5" d="M158 221h36m-36 28h36M366 89h30m-30 33h30M366 213h30m-30 32h30"/>
+<rect x="400" y="30" width="203" height="17" fill="url(#shelf)"/><rect x="566" y="58" width="36" height="80" fill="url(#shelf)"/>
+<path fill="#65332c" stroke="#ae8758" stroke-width="2" d="M245 83h70v155h-70Z"/><path fill="none" stroke="#c6a463" stroke-dasharray="2 5" d="M251 89h58v142h-58Z"/>
+<use href="#table" x="416" y="110"/><use href="#table" x="536" y="242"/><use href="#table" x="405" y="180"/>
+<g fill="#4c4233" stroke="#a2855e" stroke-width="2"><circle cx="217" cy="95" r="9"/><circle cx="339" cy="95" r="9"/><circle cx="217" cy="219" r="9"/><circle cx="339" cy="219" r="9"/></g>
+<path stroke="#251e17" stroke-width="3" fill="#785337" d="M36 250h25v25H36zM65 252h21v22H65zM567 183h30v30h-30z"/><path fill="none" stroke="#b28855" d="M36 250l25 25m-25 0l25-25m506-67l30 30m-30 0l30-30"/>
+<use href="#candle" x="128" y="202"/><use href="#candle" x="224" y="146"/><use href="#candle" x="343" y="172"/><use href="#candle" x="459" y="119"/><use href="#candle" x="547" y="248"/>
+</g>
+<g text-anchor="middle"><text x="96" y="211">SIEŃ</text><text x="277" y="158">HOL</text><text x="487" y="65">ARCHIWUM</text><text x="491" y="275">IZBA PISARZA</text></g>
+<g id="planned" stroke="#d7ccad" stroke-width="2" stroke-dasharray="4 6" fill="none"><path d="M38 235H280V106H501V229H280V235H38"/></g>
+<path id="trail" fill="none" stroke="#efbc61" stroke-width="3" stroke-linejoin="round"/>
+<g id="fog"><rect x="380" y="155" width="260" height="159" fill="#171e1d"/><text x="501" y="232" text-anchor="middle">?　Niepotwierdzona izba</text></g>
+<g id="npc" color="#487573"><use href="#person"/><text y="-18" text-anchor="middle">N20</text></g>
+<g id="guard" color="#983c2c"><use href="#person"/><text y="-18" text-anchor="middle">!</text></g>
+<g id="hero" color="#282a30"><circle r="15" stroke="#f9ce79" stroke-width="2" fill="#e0b15c33"/><use href="#person"/><path fill="#ffdd86" d="M-4-24H4L0-18Z"/></g>
+<g transform="translate(20 30)"><text>◆　Złodziej</text><text y="23" style="fill:#9ac8b8">●　Archiwistka</text><text y="46" style="fill:#f2aa8b">!　Strażnik</text><text y="80">┄　Plan</text><text y="103">━　Przebieg</text></g></svg></div>
+<div class="tools row"><button id="zoom">Zbliżenie ×2</button><button id="overlay" aria-pressed="true">Trasa planu</button><label><input id="slow" type="checkbox" checked> Zwolnij przy teście</label></div>
+<div class="controls"><div class="row"><small>Plan</small><span class="muted" id="shift"></span></div><div class="rail" id="planbar"></div><small>Wykonanie</small><div class="rail" id="realbar"></div><input id="seek" style="display:block" aria-label="Sekunda zapisu" type="range" min="0" step="1">
+<div class="row"><button id="prev" aria-label="Poprzednie zdarzenie">|◀</button><button id="play" class="primary">▶ Odtwórz</button><button id="next" aria-label="Następne zdarzenie">▶|</button><select id="speed" aria-label="Tempo"><option value="1">×1</option><option value="2">×2</option><option value="4">×4</option><option value="8" selected>×8</option></select><button id="move">Ruch</button><button id="end">Do końca</button></div></div></article>
+<aside><h3>Oś wydarzeń</h3><div id="detail"></div><div id="events"></div><p class="muted"><span class="teal">B　Plan awaryjny</span>　 <span class="alert">✕　Błąd</span><br>Wybierz zdarzenie, by przejść do tej chwili.</p></aside></main>
+<section id="editor" hidden><h2>Popraw krok A28 · Odczyt indeksu</h2><p>Nowa próba wymaga świeżego arkusza i pełnego okna N20. Porównanie sprawdza czas po błędzie pierwszego testu, przy założeniu skutecznej odpowiedzi.</p><div class="row"><label>Godzina wejścia<select id="entry"><option value="45300">12.35</option><option value="48000">13.20</option></select></label><label>Plan B<select id="fallback"><option value="480">Ponów raz · 8 min</option><option value="1080">Spis pomocniczy · 18 min</option><option value="0">Bez reguły</option></select></label><button id="save" class="primary">Pobierz szkic JSON</button><button id="cancel">Zamknij</button></div><div id="compare" aria-live="polite"></div></section>
+<section id="ledger"><h2>Bilans wizyty</h2><div class="cols" id="books"></div></section><footer>Prototyp offline · Cztery niezależne zapisy przykładowe. Każdy odczyt zachowuje historyczny wynik. Pobierany szkic jest przykładem danych planera.</footer><script>
+const $=s=>document.getElementById(s),clock=t=>[Math.floor(t/3600)%24,Math.floor(t/60)%60,Math.floor(t)%60].map(n=>String(n).padStart(2,'0')).join(':'),m=(t,x,y)=>[t,x,y];
+const route=[m(0,38,235),m(120,116,235),m(300,280,235),m(510,280,106),m(720,501,106)];
+const home=[m(2400,501,106),m(2700,501,229),m(3450,501,229),m(3710,280,229),m(3720,280,235),m(4110,97,235),m(4140,76,235),m(4170,38,235)];
+const common=[[0,'E05 · Wejście','Początek wizyty.'],[120,'S02 · Przejście','Przejście przez hol do archiwum.'],[720,'A28 · Odczyt indeksu','Inteligencja · 55% + 10 pp = 65%. Próba 1.']];
+const good=[...common,[1200,'✓ Sygnatura odczytana','Próba 1 udana. A01 czeka na obecność N20.','ok'],[1500,'A30 · Rozmowa','Archiwistka jest na dyżurze do 14.00.'],[2400,'✓ Zgoda na odpis','Potwierdzono izbę pisarza. Przejście trwa 5 min.'],[2700,'A31 · Wykonaj odpis','Zużyto jeden arkusz. Praca zajmuje 12 min.'],[3420,'✓ Odpis gotowy','Do torby trafia dokument umowy. Dodatkowe A13 zajmuje 30 s.'],[3450,'A13 · Srebrna zapinka','W torbie jest zapinka o wartości 36 złota. Początek powrotu.']];
+const exit=[[4140,'A14 · Wyjście','Ostatnie 30 sekund przejścia.'],[4170,'✓ Powrót','Dokument przekazany klientowi. Zapinka pozostaje w magazynie.']];
+const missed=[[3500,'! Zauważono postać','Pominięta premia jakości. Wyjście nadal jest możliwe.','err'],[3545,'! Niepokój','Zgłoszenie dotarło do obsługi strefy. Poziom 1.','err']];
+const records=[
+{title:'Ucieczka',status:'Aktywna',start:48000,root:1200,why:'Po ponowieniu rozmowa skończyłaby się o 14.03. Zabrakło 3 min.',bags:0,pay:0,xp:0,r:0,h:2,route:[...route,m(1680,501,106),m(1910,280,106),m(2070,280,235),m(2370,76,235),m(2400,38,235)],events:[...common,[1200,'✕ A28 · Test nieudany','65% · próba 1. Reguła B uruchomiła ponowienie na 8 min.','err'],[1680,'B · Sygnatura zdobyta','Próba 2 udana o 13.48. A01 nie wymaga czekania.','alt'],[1680,'✕ A30 · Za mało czasu','Potrzeba 15 min, zostało 12. A31 pominięto, arkusz zachowany. Rozpoczyna się powrót.','err'],[2370,'A14 · Wyjście','Powrót bez dokumentu.'],[2400,'Ucieczka','Umowa wciąż aktywna. Pozostały 2 dni.']]},
+{title:'Udana',status:'Ukończona',start:45300,root:3420,why:'Odpis dostarczony. Dodatkowy odbiór zapinki wydłużył plan o 30 sekund.',bags:3,pay:185,xp:103,r:20,h:-11,route:[...route,...home],events:[...good,...exit]},
+{title:'Częściowa',status:'Ukończona',start:45300,root:3500,why:'Odpis dostarczony. Utracono warunek dodatkowy „Bez zauważenia”.',bags:2,pay:154,xp:86,r:17,h:-11,route:[...route,...home],events:[...good,...missed,...exit]},
+{title:'Schwytanie',status:'Aktywna',start:45300,root:3500,why:'Po rozpoznaniu postaci doszło do kontaktu w holu. To pierwsze schwytanie w umowie.',bags:0,pay:0,xp:0,r:-7,h:17,route:[...route,...home.slice(0,4)],events:[...good,...missed,[3580,'! Alarm','Poziom 2. Zapisany odruch śmiały kontynuuje powrót.','err'],[3710,'✕ Kontakt w holu','Utracono przedmioty z wizyty. Grzywna wyniosła 30 złota.','err']]}];
+let d,k,t=0,last=0,playing=false,idx=-1,zoom=false,overlay=true,duration,scale,selected=-1,anim=0;
+function pos(path,x){let j=path.findIndex(v=>v[0]>x);if(j<0)return path.at(-1).slice(1);if(!j)return path[0].slice(1);let a=path[j-1],b=path[j],q=(x-a[0])/(b[0]-a[0]);return [1,2].map(n=>a[n]+(b[n]-a[n])*q)}
+function draw(){
+let [x,y]=pos(d.route,t),visible=t>=2400&&k!==0;
+$('stamp').textContent=clock(d.start+t);$('seek').value=Math.floor(t);
+$('alarm').textContent='Alarm '+((k===3&&t>=3580)?2:k>=2&&t>=3545?1:0);
+$('cargo').textContent=t===duration?'Torba · rozliczona':t>=3450?'2 rzeczy · 0,4 / 8 kg':t>=3420?'Odpis · 0,1 / 8 kg':'Łup · 0 / 8 kg';
+let mark=(id,p,show)=>{let o=$(id);o.style.display=show?'':'none';o.setAttribute('transform','translate('+p.join(' ')+')')};
+mark('hero',[x,y],true);
+let p0=pos(d.route,Math.max(0,t-.15)),walk=Math.abs(p0[0]-x)+Math.abs(p0[1]-y)>.001&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.querySelector('#person .legs').setAttribute('transform',walk?'translate(0 '+(Math.floor(t*3)%2?1:-1)+')':'');
+mark('npc',pos(k===0?[[720,532,83],[1200,517,83],[1680,532,83]]:[[1500,540,83],[1560,526,83],[2400,526,83]],t),k===0?t>=720&&t<=1680:t>=1500&&t<=2400);
+mark('guard',pos(k===3?[[3500,308,194],[3580,280,194],[3710,280,229]]:[[3500,308,194],[3550,280,194]],t),k>=2&&t>=3500&&(k===3||t<=3550));
+$('fog').style.display=visible?'none':'';
+$('planned').style.display=overlay?'':'none';
+$('planned').firstElementChild.setAttribute('d',visible?'M38 235H280V106H501V229H280V235H38':'M38 235H280V106H501');
+$('trail').setAttribute('d','M'+[...d.route.filter(v=>v[0]<=t).map(v=>v.slice(1)),[x,y]].map(a=>a.join(',')).join('L'));
+$('map').setAttribute('viewBox',zoom?[Math.max(0,Math.min(x-160,320)),Math.max(0,Math.min(y-78,157)),320,157].join(' '):'0 0 640 314');
+document.querySelectorAll('.rail em').forEach(e=>e.style.left='min(calc(100% - 3px),'+100*t/scale+'%)');
+let i=selected>=0?selected:d.events.findLastIndex(e=>e[0]<=t);
+$('prev').disabled=i===0&&t===0;if(i!==idx){idx=i;let e=d.events[i];$('detail').innerHTML='<b>'+clock(d.start+e[0])+'</b><h2>'+e[1]+'</h2><p>'+e[2]+'</p>';
+let list=$('events');Array.from(list.children).forEach((b,j)=>b.setAttribute('aria-current',i===j));let b=list.children[i];list.scrollTop+=b.getBoundingClientRect().top-list.getBoundingClientRect().top-54;
+$('prev').disabled=i===0&&t===0;$('next').disabled=i===d.events.length-1}
+$('rate').textContent='×'+speed()+(playing?'':' · Pauza')}
+function speed(){return $('slow').checked&&d.events.some(e=>(e[3]==='err'||e[3]==='ok')&&t>=e[0]-2&&t<e[0]+3)?1:+$('speed').value}
+function stop(){playing=false;cancelAnimationFrame(anim);$('play').textContent='▶ Odtwórz'}
+function seek(x,i=-1){stop();t=Math.max(0,Math.min(x,duration));selected=i;draw()}
+function frame(now){if(!playing)return;t=Math.min(duration,t+Math.min(.25,(now-last)/1000)*speed());last=now;if(t>=duration)stop();draw();if(playing)anim=requestAnimationFrame(frame)}
+$('play').onclick=()=>{if(playing){stop();draw();return}if(t>=duration)t=0;selected=-1;playing=true;last=performance.now();$('play').textContent='Ⅱ Pauza';anim=requestAnimationFrame(frame)};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();draw()}});
+function go(i){i=Math.max(0,Math.min(i,d.events.length-1));seek(d.events[i][0],i)}
+$('prev').onclick=()=>go(t>d.events[idx][0]?idx:idx-1);$('next').onclick=()=>go(idx+1);$('end').onclick=()=>seek(duration);$('seek').oninput=e=>seek(+e.target.value);
+$('slow').onchange=$('speed').onchange=draw;
+$('overlay').onclick=()=>{$('overlay').setAttribute('aria-pressed',overlay=!overlay);draw()};
+$('zoom').onclick=()=>{zoom=!zoom;$('zoom').textContent=zoom?'Cała mapa':'Zbliżenie ×2';draw()};
+$('move').onclick=()=>{let a=d.route.find((p,i,r)=>i&&p[0]>t&&(p[1]!==r[i-1][1]||p[2]!==r[i-1][2])&&r[i-1][0]>t);seek(a?d.route[d.route.indexOf(a)-1][0]:0)};
+$('focus').onclick=()=>go(d.events.findIndex(e=>e[0]===d.root));
+$('result').onclick=()=>{seek(duration);$('ledger').scrollIntoView()};
+function bars(id,a){$(id).innerHTML=a.map(([from,to,type,title])=>'<i title="'+title+'" class="'+type+'" style="left:'+100*from/scale+'%;width:'+100*(to-from)/scale+'%"></i>').join('')+'<em></em>'}
+function book(name,rows){return '<div><h3>'+name+'</h3>'+rows.map(([a,b])=>'<div class="line"><span>'+a+'</span><b>'+b+'</b></div>').join('')+'</div>'}
+function loadRecord(){
+k=$('record').selectedIndex;d=records[k];duration=d.events.at(-1)[0];idx=-1;scale=Math.max(duration,k===0?3840:4170);$('seek').max=duration;
+$('verdict').textContent=d.title+' · '+d.status.toLowerCase();$('cause').textContent=d.why;
+$('focus').textContent=k===1?'Pokaż odpis':'Pokaż przyczynę';
+$('fix').hidden=k!==0;$('editor').hidden=true;
+$('shift').textContent=k===0?'Bez błędu · rozmowa do 13.55':'Z A13 · powrót 13.44.30';
+$('events').replaceChildren();d.events.forEach(([s,name,msg,tag],i)=>{let b=document.createElement('button');b.className=tag||'';b.innerHTML='<b>'+clock(d.start+s)+'</b>　'+name;b.onclick=()=>go(i);$('events').append(b)});
+let cuts=k===0?[0,120,720,1200,2100,2400,3120,3840]:[0,120,720,1200,1500,2400,2700,3420,3450,4140,4170];scale=Math.max(scale,cuts.at(-1));
+bars('planbar',cuts.slice(1).map((v,i)=>[cuts[i],v,'',clock(d.start+cuts[i])+' – '+clock(d.start+v)]));
+bars('realbar',d.events.slice(0,-1).map(([v,name,,tag],i)=>[v,d.events[i+1][0],k===0&&v===1200?'branch':tag==='err'?'bad':'',name]));
+let loss=k===3,paid=d.pay>0;
+$('books').innerHTML=book('01　Złoto i ocena',[['Sakiewki oceny',paid?d.bags+' / 3':'—'],['Wypłata klienta','+'+d.pay],['Grzywna',loss?'−30':'0'],['Sakiewka · zwrot własny','20 z 20'],['Portfel','200 → '+(200+d.pay-(loss?30:0))],['XP / reputacja',d.xp+' / '+(d.r>0?'+':'')+d.r],['Rozgłos','20 → '+(20+d.h)]])+book('02　Łup i materiały',[['Odpis',paid?'Przekazany':loss?'Utracony':'Brak'],['Zapinka',paid?'Magazyn':loss?'Utracona':'Brak'],['Wartość niesprzedana',paid?'36 złota':'0'],['Papier',k===0?'Zachowany':'−1 arkusz'],['Konfiskata narzędzi','Brak'],['Czas wizyty',Math.floor(duration/60)+' min '+duration%60+' s'],['Kalendarz','1 doba']])+book('03　Wiedza i dalszy krok',[['Sygnatura','Potwierdzona'],['Dyżur N20','13.00–14.00'],['Izba pisarza',k===0?'Niepotwierdzona':'Potwierdzona'],['Umowa',d.status],['Pozostało',paid?'Zamknięta':'2 dni']])+(loss?'<p>Możliwa kolejna wizyta. Popraw trasę powrotu w pełnym planerze.</p>':'');
+seek(k===0?345:Math.max(0,d.root-5))}
+$('record').onchange=loadRecord;
+function compare(){let start=+$('entry').value,b=+$('fallback').value,end=Math.max(start+1200+b,46800)+900,ok=b>0&&end<=50400;
+$('compare').textContent='Rozmowa w tej wizycie nie doszła do skutku. '+(!b?'Po nieudanym teście nastąpi powrót bez odpisu.':'Wariant · koniec rozmowy '+clock(end)+' · '+(ok?'zapas '+(50400-end)/60+' min · powrót '+clock(end+1740)+'. Wymagany 1 arkusz.':'spóźnienie '+(end-50400)/60+' min. Zmień godzinę wejścia.'))+' Bez dodatkowego A13.';$('save').disabled=!ok}
+$('entry').onchange=$('fallback').onchange=compare;
+$('fix').onclick=()=>{stop();draw();$('editor').hidden=false;$('entry').value='45300';$('fallback').value='480';compare();$('editor').scrollIntoView()};
+$('cancel').onclick=()=>{$('editor').hidden=true};
+$('save').onclick=()=>{let a=document.createElement('a');a.download='sygnatura-szkic.json';a.href=URL.createObjectURL(new Blob([JSON.stringify({schema:'demo-1',contract:'K4-sygnatura',start:clock(+$('entry').value),focus:'A28',steps:['E05','S02','A28','A01','A30','B07','A31','A14'],when:'check_failed(A28)',then:+$('fallback').value===480?'retry_once':'A29',requires:['papier'],revalidate:true},null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};loadRecord();
+</script></html>
