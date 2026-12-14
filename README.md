@@ -18,9 +18,17 @@ godot --headless --path game --quit-after 2
 godot --headless --path game --script res://tests/foundation.gd --quit-after 120
 ```
 
-Docelowa platforma to Android w poziomie. Bazowy widok 1280×720, renderer Compatibility, filtrowanie nearest dla pixel artu. Eksport i integracje online są osobnymi zadaniami. Boot nie wymaga kluczy ani logowania.
+Docelowa platforma to Android w poziomie. Bazowy widok 1280×720, renderer Compatibility, filtrowanie nearest dla pixel artu. Boot nie wymaga kluczy ani logowania.
 
 Ostatnie polecenie uruchamia samodzielny test bez dodatkowego frameworka. Oczekuj `Foundation failures: 0`, kodu 0 i braku błędów w logu. Test używa osobnego katalogu w `user://`.
+
+## APK testowe na telefon ARM64
+
+1. W GitHub Actions wybierz [Android Debug APK](.github/workflows/android-debug.yml) i zielony przebieg dla swojego commita. Każdy push gałęzi uruchamia build. Po dodaniu workflow do gałęzi domyślnej dostępny będzie też przycisk Run workflow.
+2. W sekcji Artifacts pobierz `Lockpick-Lords-Android-arm64-<numer>` w ciągu 14 dni. Rozpakuj ZIP. Zawiera APK oraz sumę SHA-256.
+3. Przenieś `Lockpick-Lords-debug.apk` na telefon i otwórz instalator Androida. Oczekiwany ekran to Lockpick Lords z komunikatem o stanie profilu.
+
+Pakiet `pl.shivetay.lockpicklords.debug` używa tymczasowego podpisu na każdy build. Przy konflikcie podpisów odinstalowanie poprzedniej wersji debug usuwa jej lokalny profil. Do testów aktualizacji z zachowaniem danych potrzebny będzie stały klucz testowy. Workflow nie publikuje gry w Google Play.
 
 ## Fundament aplikacji
 
