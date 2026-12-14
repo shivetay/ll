@@ -1,0 +1,102 @@
+name: Android Debug APK
+
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-debug-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          lfs: true
+          persist-credentials: false
+
+      - name: Install verified Godot 4.6 stable and Android templates
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          base=https://github.com/godotengine/godot/releases/download/4.6-stable
+          editor=Godot_v4.6-stable_linux.x86_64
+          templates=Godot_v4.6-stable_export_templates.tpz
+          curl -fsSL --retry 3 "$base/$editor.zip" -o editor.zip
+          curl -fsSL --retry 3 "$base/$templates" -o templates.tpz
+          sha512sum -c <<'CHECKSUMS'
+          0c1bc5e8dca8f892a9a5fd0628b742f399fbd520e5f0051ecac021c0aa4ea5a8f0d237c8ed6b767b2afda7f7a4b32001118f1b04a82e335a5e35b947a1217940  editor.zip
+          88bb7c3a98e9a1e43c98796c99ac8a4ac8a82a15d8c9b049fe478e8e6a43522067559400f799949c1a43ecb1702a8eb02aa7bed506babccf177f0cb509088d19  templates.tpz
+          CHECKSUMS
+          unzip -q editor.zip "$editor"
+          install -m 755 "$editor" "$RUNNER_TEMP/godot"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          dest="$HOME/.local/share/godot/export_templates/4.6.stable"
+          mkdir -p "$dest"
+          unzip -qj templates.tpz templates/android_debug.apk templates/android_release.apk -d "$dest"
+
+      - name: Configure Android SDK and temporary debug signing
+        run: |
+          set -euo pipefail
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          echo "JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;35.0.0" "platforms;android-35"
+          "$JAVA_HOME/bin/keytool" -genkeypair -noprompt -keystore "$RUNNER_TEMP/debug.keystore" \
+            -storepass android -keypass android -alias androiddebugkey -keyalg RSA \
+            -keysize 2048 -validity 365 -dname "CN=Android Debug,O=Android,C=US"
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.6.tres" <<SETTINGS
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/debug_keystore = "$RUNNER_TEMP/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          SETTINGS
+
+      - name: Import, smoke test, foundation tests and export APK
+        run: |
+          set -euo pipefail
+          check_godot() {
+            godot --headless --path game "$@" 2>&1 | tee "$RUNNER_TEMP/godot.log"
+            if grep -E 'SCRIPT ERROR|ERROR:' "$RUNNER_TEMP/godot.log"; then
+              exit 1
+            fi
+          }
+          mkdir -p build
+          check_godot --editor --quit
+          check_godot --quit-after 2
+          check_godot --script res://tests/foundation.gd --quit-after 120
+          grep -Fx 'Foundation failures: 0' "$RUNNER_TEMP/godot.log"
+          check_godot --export-debug "Android Debug" "$GITHUB_WORKSPACE/build/Lockpick-Lords-debug.apk"
+
+      - name: Verify signature, package and architecture
+        working-directory: build
+        run: |
+          set -euo pipefail
+          apk=Lockpick-Lords-debug.apk
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          "$tools/apksigner" verify --verbose "$apk"
+          "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/badging.txt"
+          grep -F "package: name='pl.shivetay.lockpicklords.debug'" "$RUNNER_TEMP/badging.txt"
+          grep -E "^native-code: 'arm64-v8a'[[:space:]]*$" "$RUNNER_TEMP/badging.txt"
+          sha256sum "$apk" | tee "$apk.sha256"
+
+      - name: Upload phone test APK
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: Lockpick-Lords-Android-arm64-${{ github.run_number }}
+          path: |
+            build/Lockpick-Lords-debug.apk
+            build/Lockpick-Lords-debug.apk.sha256
+          if-no-files-found: error
+          retention-days: 14

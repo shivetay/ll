@@ -4,8 +4,17 @@ config_version=5
 [application]
 
 config/name="Lockpick Lords"
+config/icon="res://assets/art/icon.svg"
 run/main_scene="res://ui/boot/boot.tscn"
 config/features=PackedStringArray("4.6", "GL Compatibility")
+
+[autoload]
+
+EventBus="*res://core/event_bus.gd"
+GameClock="*res://core/game_clock.gd"
+SaveService="*res://core/save_service.gd"
+ProfileService="*res://core/profile_service.gd"
+PlatformServices="*res://core/services/platform_services.gd"
 
 [display]
 
@@ -15,9 +24,15 @@ window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=0
 
+[internationalization]
+
+locale/translations=PackedStringArray("res://data/localization/pl.po", "res://data/localization/en.po")
+locale/fallback="en"
+
 [rendering]
 
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 textures/canvas_textures/default_texture_filter=0
+textures/vram_compression/import_etc2_astc=true
 environment/defaults/default_clear_color=Color(0.04, 0.06, 0.13, 1)

@@ -1,0 +1,13 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "BOOT_READY"
+msgstr "Gotowe"
+
+msgid "BOOT_RECOVERED"
+msgstr "Wczytano kopię zapasową"
+
+msgid "BOOT_ERROR"
+msgstr "Nie udało się wczytać profilu"

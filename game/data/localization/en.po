@@ -1,0 +1,13 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "BOOT_READY"
+msgstr "Ready"
+
+msgid "BOOT_RECOVERED"
+msgstr "Backup loaded"
+
+msgid "BOOT_ERROR"
+msgstr "Could not load profile"

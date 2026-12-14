@@ -1,7 +1,11 @@
 # Automatyzacja wydań
 
-**Stan w Lockpick Lords (14.12.2026): żadnej automatyzacji jeszcze nie ma.** Repozytorium nie ma
-katalogu `.github/`. Poniżej jest opis automatyzacji działającej w projekcie wzorcowym (Castle Defender,
+**Lockpick Lords — 14.12.2026.** [Android Debug APK](../.github/workflows/android-debug.yml)
+buduje testowe APK ARM64 po pushu gałęzi lub ręcznie. Sprawdza start, testy podstawowe,
+podpis i identyfikator pakietu. [Instrukcja pobierania](../README.md#apk-testowe-na-telefon-arm64).
+Eksport debug nie zamyka LL-005, LL-031 ani LL-032. Nie ma publikacji AAB ani wdrożeń usług.
+
+Poniżej jest opis automatyzacji działającej w projekcie wzorcowym (Castle Defender,
 Godot 4.7, Android, Supabase) i plan przeniesienia. Opis powstał z plików repozytorium; ustawień na
 GitHubie (środowiska, sekrety, przebiegi) nie sprawdzano.
 
