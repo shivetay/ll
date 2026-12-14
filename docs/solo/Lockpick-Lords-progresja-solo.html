@@ -1,0 +1,55 @@
+<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lockpick Lords • Progresja solo</title>
+<style>
+*{box-sizing:border-box}body{background:#101828;color:#f8efd9;font:16px/1.5 system-ui;margin:0 auto;padding:24px;max-width:1070px}h1,h2{font-family:Georgia;color:#ffd98b;margin:12px 0}h1{font-size:clamp(28px,5vw,46px)}small,summary{color:#f4c572}summary{cursor:pointer}section,details{padding:18px;border:1px solid #495569;background:#1a2539;border-radius:12px;margin:15px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:18px}input{width:100%;accent-color:#ffc361}input[type=checkbox]{width:auto}output{color:#ffd98b;font-weight:bold}strong{font-size:29px;display:block;color:#81e1cd}button,select{background:#273956;color:#fff4d9;padding:9px;border:1px solid #67799a;border-radius:7px;font:inherit;cursor:pointer;margin:3px}button:hover{background:#824053}table{border-collapse:collapse;width:100%;text-align:right;font-variant-numeric:tabular-nums}td,th{padding:8px;border-bottom:1px solid #364562}th{color:#ffd98b}tr:nth-child(5n){background:#233b48}.scroll{overflow:auto}i{display:block;background:#73ceb9;height:5px;border-radius:4px}p{color:#d9e1eb}
+</style>
+<small>LOCKPICK LORDS　/　PROJEKT BALANSU SOLO</small><h1>Od pierwszego skoku do poziomu 30</h1>
+<p>Po samouczku Marek ma poziom 2, 100 XP łącznie, 1 PU i 0 reputacji. Symulacja obejmuje dalszą grę bez kampanii. Jedna próba oznacza jedno rozliczenie kontraktu, bez prób na sucho.</p>
+<section><button onclick="preset(60,0,-1)">Ostrożny start</button><button onclick="preset(75,10,0)">Standard</button><button onclick="preset(90,20,1)">Weteran</button>
+<p>Presety zmieniają skuteczność, premię i poziom ofert.</p>
+<div class="grid">
+<label>Skuteczność <output id="orate"></output><input type="range" id="rate" min="50" max="100" value="75"></label>
+<label>Premia XP <output id="obonus"></output><input type="range" id="bonus" min="0" max="35" step="5" value="10"></label>
+<label>Poziom oferty <output id="odiff"></output><input type="range" id="diff" min="-4" max="3" value="0"></label>
+<label>Minuty na próbę <output id="omins"></output><input type="range" id="mins" min="2" max="30" value="10"></label>
+</div><select id="grade" aria-label="Ocena"><option value="0.8">1 sakiewka</option><option value="1" selected>2 sakiewki</option><option value="1.2">3 sakiewki</option></select>
+<select id="curve" aria-label="Progi"><option value="0">Nowe progi</option><option value="1">Progi z dokumentacji 2.4</option></select>
+<label><input type="checkbox" checked id="guard">Pomoc przy limicie rangi</label></section>
+<section class="grid" aria-live="polite" id="score"></section>
+<details open><summary>Jak czytać wyniki</summary><p>Mediana i zakres od 10. do 90. percentyla z 501 przebiegów przy stałych ziarnach. Zmiana progu XP i pomoc przy limicie to niezależne opcje. Aby odtworzyć wariant bazowy 2.4, wybierz stare progi i wyłącz pomoc. Czas wynika z wybranej liczby minut na próbę.</p>
+<p>Typ bazowy ×1. Poziom oferty mieści się między 1 a limitem rangi. Skuteczność jest założeniem niezależnym od trudności. Sukces daje (30 + 12 × poziom oferty) XP oraz (6 + 2 × poziom oferty) reputacji, z mnożnikiem oceny 0,8 / 1 / 1,2. Premię XP dodajemy do mnożnika, maksymalnie 1,5. Model pomija pozostałe premie reputacji. Przy porażce zakładamy wykonanie połowy celu i schwytanie, czyli 12,5% bazowego XP w dół oraz stratę połowy bazowej reputacji. Bez gotówki, kosztów i powtórek etapów.</p>
+<p>Oferta 4 lub więcej poziomów poniżej postaci daje połowę XP i reputacji za sukces. Pomoc znosi tę redukcję przy najwyższej dostępnej ofercie i dodaje 25% bazowej reputacji, gdy postać przekroczyła limit rangi. Limit 150% pozostaje. Ranga spada poniżej 85% progu. Limit bezpieczeństwa wynosi 5000 prób.</p></details>
+<h2>Progi i przykładowy przebieg</h2><p>Przebieg o medianowej liczbie prób do poziomu 30. PU obejmują awanse postaci, premie co 5 poziomów i pierwsze awanse rangi, przed wydatkami. XP łącznie to minimalny próg. Pasek pokazuje skumulowaną liczbę prób.</p>
+<div class="scroll"><table><thead><tr><th>Poziom</th><th>XP do następnego</th><th>XP łącznie</th><th>Próby łącznie</th><th>Reputacja</th><th>Ranga</th><th>PU</th></tr></thead><tbody id="data"></tbody></table></div>
+<script>
+const gates=[0,100,300,700,1500,3000],caps=[5,5,10,15,22,30],names=['Pętak','Kieszonkowiec','Włamywacz','Rabuś','Mistrz cienia','Legenda'];
+const need=(l,old=false)=>l>=30?0:old||l===1?Math.round(100*l**1.5):(30+12*l)*(l<=5?3:l<=15?4:5);
+function sim(rate=75,bonus=10,diff=0,old=false,protect=true,seed=1,grade=1){
+let l=2,xp=0,r=0,g=0,n=0,s=0,locked=0,best=0,rows=[],ranks=[0],tot=100;
+while(l<30 && n<5000){
+let c=Math.min(caps[g],Math.max(1,l+diff)),b=30+12*c,a=6+2*c,low=c<l-3,help=protect&&c===caps[g],pen=low && !help ? 0.5 : 1;
+if(c<l+diff)locked++;
+seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+let win=seed/4294967296<rate/100;
+n++;if(win)s++;
+let dx=win?Math.round(b*Math.min(1.5,grade+bonus/100)*pen):Math.floor(b/8);
+xp+=dx;tot+=dx;r=Math.max(0,r+(win?Math.round(a*pen*Math.min(1.5,grade+(help&&l>c?0.25:0))):-Math.round(a/2)));
+while(g<5&&r>=gates[g+1])g++;while(g&&r<gates[g]*.85)g--;
+if(g>best){best=g;ranks[g]=n}
+while(l<30&&xp>=need(l,old)){xp-=need(l,old);l++;rows.push({l,n,r,g,s,best,tot})}
+}
+return {n,s,r,locked,ranks,rows,tot,l,g}}
+function sample(rate,bonus,diff,old,protect,grade=1){
+let all=Array.from({length:501},(_,i)=>sim(rate,bonus,diff,old,protect,73721+7919*i,grade)).sort((a,b)=>a.n-b.n);
+return [all[50],all[250],all[450]]}
+const el=id=>document.getElementById(id), val=id=>+el(id).value;
+function preset(a,b,c){el('rate').value=a;el('bonus').value=b;el('diff').value=c;render()}
+function render(){
+for(const id of ['rate','bonus','diff','mins'])el('o'+id).textContent=val(id)+(['rate','bonus'].includes(id)?'%':'');
+let old=val('curve')===1,[lo,m,hi]=sample(val('rate'),val('bonus'),val('diff'),old,el('guard').checked,val('grade'));
+let sum=0,html='';
+for(let l=1;l<=30;l++){
+let z=l<=2?{n:0,r:0,best:0,g:0}:m.rows[l-3];let cost=need(l,old);
+html+='<tr><td>'+l+'</td><td>'+(cost||'—')+'</td><td>'+sum+'</td>'+(z?'<td>'+z.n+'<i style="width:'+100*z.n/m.n+'%"></i></td><td>'+z.r+'</td><td>'+names[z.g]+'</td><td>'+(l-1+Math.floor(l/5)+z.best)+'</td>':'<td colspan="4">Brak awansu</td>')+'</tr>';sum+=cost}
+el('data').innerHTML=html;el('score').innerHTML=[['XP do poziomu 30',sum.toLocaleString('pl-PL')],['Mediana prób',m.l===30?m.n:'>5000'],['Zakres P10–P90',lo.n+'–'+(hi.l===30?hi.n:'>5000')],['Mediana godzin',m.l===30?(m.n*val('mins')/60).toFixed(1).replace('.',','):'—']].map(([a,b])=>'<div>'+a+'<strong>'+b+'</strong></div>').join('')}
+document.querySelectorAll('input,select').forEach(x=>x.oninput=render);render()
+</script></html>

@@ -1,0 +1,81 @@
+<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lockpick Lords • Notatnik</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#e7ddc9;background:radial-gradient(ellipse at top left,#382f25,#111412 78%);min-height:100vh;font:17px/1.5 Georgia,serif}main{width:min(1140px,94%);margin:auto;padding:3vw 0}h1,h2,p{margin:0 0 .55em}h1{font-size:clamp(30px,5vw,47px);font-weight:400}label,aside,button,select,small,footer,summary{font:14px/1.55 system-ui}nav,#bar{display:flex;flex-wrap:wrap;gap:12px;align-items:end}label{flex:1;min-width:125px}button,select{background:#292822;color:inherit;border:1px solid #736144;padding:9px;cursor:pointer}select{width:100%;display:block}button:hover:enabled{background:#473723;border-color:#deb275}button:disabled{opacity:.63;cursor:default}#bar{padding:12px;background:#1f201b;margin:16px 0;justify-content:space-between;color:#efc787}section{display:grid;grid-template-columns:1.13fr 1fr;gap:18px}article,details{padding:18px;border:1px solid #5b5140;background:#1a1b18}small,b{color:#e4b571}aside,footer{color:#c7bfad}#map{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}#map div{min-height:82px;display:grid;place-items:center;text-align:center;padding:6px;border:1px solid #857759;background:#302c23}.fog{background:repeating-linear-gradient(45deg,#242623,#242623 4px,#222420 4px,#222420 8px)!important;color:#99998b;border-color:#43453c!important}.rumor{border:2px dashed #dba36a!important}.yes{color:#bad6ab;border:2px solid #91ad82!important}#cards{display:grid;gap:9px}#cards button{text-align:left}#cards span{float:right}#entries p{padding:9px;border-left:3px solid #857759;background:#24251f;font-size:16px}#check{padding:12px;border:1px solid #726040;margin-top:12px}details{margin-top:16px}summary{cursor:pointer;color:#e9c793}footer{margin-top:15px}button:focus-visible,select:focus-visible{outline:2px solid #ffd47c}@media(max-width:740px){section{grid-template-columns:1fr}article{padding:12px}#map div{font-size:14px}}
+</style>
+<main><small>LOCKPICK LORDS　/　ROZPOZNANIE SOLO</small><h1>Sygnatura cechu</h1>
+<p>Ustal miejsce spotkania z archiwistką i sygnaturę dokumentu. Spotkanie w dniu 2, 13:00–14:00. Rozmowa trwa 15 minut. Termin powrotu upływa w dniu 3 o 05:00.</p>
+<nav><label>Rozgłos H<select id="heat"><option>0</option><option>25</option><option>50</option><option>75</option><option>100</option></select></label><label>Spryt<select id="skill"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>Czytelnia<select id="lib"><option>Brak premii</option><option>Poziom III</option></select></label><button id="restart">Nowy przykład</button></nav>
+<aside>Zmiana parametrów rozpoczyna przykład od nowa.</aside><div id="bar"></div>
+<section><article><h2>Szkic domu cechowego</h2><div id="map"></div><aside>Linia przerywana oznacza relację, pełna zielona potwierdzenie. Znak ? to fragment szkicu bez szczegółów. Sąsiedztwo pól nie oznacza przejścia.</aside><div id="entries"></div><div id="check" role="status"></div></article>
+<article><h2>Źródła i czas</h2><div id="cards"></div><p></p><aside>Porównaj relację z szynku z wersją pasera. Sprawdź też, co się stanie, gdy przed zwiadem odczekasz 6 godzin.</aside></article></section>
+<details open><summary>Notatnik · źródła i terminy</summary><div id="history"></div></details><details><summary>Historia decyzji</summary><div id="decisions"></div></details>
+<footer>Scenariusz szkoleniowy dla projektanta · K4. Przykład ma ustaloną treść relacji. Potwierdzenia pochodzą z jawnych zapisów. Zwiad służy wyłącznie temu przykładowi i można wykonać go raz. Kontrola uwzględnia terminy informacji i koszt wizyty, pomija drogę, pełny plan oraz jego wykonanie. D1 oznacza pierwszy dzień gry.</footer></main>
+<script>
+const titles={venue:'Miejsce spotkania',sign:'Sygnatura dokumentu',link:'Połączenie stref'};
+const slots=['Sień','Hol','Aula','Archiwum','Krużganek','Dziedziniec'];
+const prices=(k,w,h,s,other=0,paser=false)=>Math.ceil((10+4*k)*w*(100-Math.min(20,3*s+other))*(h<25?100:h<50?110:paser?(h<75?120:130):200)/10000);
+const date=t=>'D'+(1+Math.floor(t/1440))+' '+String(Math.floor(((t+300)%1440)/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
+function fresh(h=0,s=0,library=false){
+return {h,s,library,now:0,f:0,cash:120,rest:0,log:[],paid:[],seen:[],notes:[{id:'map',key:'venue',text:'Aula',source:'Szkic klienta',origin:'gosc',at:0,until:720,verified:false}]}}
+function active(x,key){return x.notes.filter(n=>n.key===key&&n.until>x.now)}
+function summary(x,key){
+let a=active(x,key),old=x.notes.some(n=>n.key===key),c=a.filter(n=>n.verified);
+if(!a.length)return {label:old?'Nieaktualne':'Brak danych',text:'—',ok:false};
+let use=c.length?c:a,values=[...new Set(use.map(n=>n.text))],origins=new Set(use.map(n=>n.origin)).size;
+let conflict=values.length>1,ok=!conflict&&!!c.length;
+return {label:conflict?'Sprzeczne':ok?'Potwierdzone':origins>1?'Zbieżne pogłoski':'Pogłoska',text:values.join(' / '),ok,origins}}
+function offer(x,id){
+if(id==='copy')return ['Zapytaj w szynku',0,'Ta sama opowieść, inne usta'];
+if(id==='rumor')return ['Paser · druga relacja',prices(4,.5,x.h,x.s,0,true),'Pogłoska o miejscu'];
+if(id==='proof')return ['Informator · wpis archiwistki',prices(4,1,x.h,x.s),'Potwierdzone miejsce'];
+if(id==='index')return ['Informator · katalog',prices(4,1,x.h,x.s),'Potwierdzona sygnatura'];
+if(id==='scout')return ['Zwiad · krużganek i indeks',0,'720 min, +6 F · dwa odczyty i szkic'+(!x.library&&x.now+1740<1935?' · Uwaga, indeks straci ważność przed rozmową.':'')];
+return ['Odczekaj 6 godzin',0,x.now+360+1440>2880?'Uwaga, po czekaniu zabraknie doby na wizytę.':'360 min · bez kosztu złota']}
+function reason(x,id){
+if(x.now>=2880)return 'Termin minął';
+if(id==='wait')return x.now+360>2880?'Po terminie':'';
+if(id==='scout')return x.now+720+1440>2880?'Zabraknie czasu na wizytę':x.seen.length?'Zwiad zakończony':'';
+if(x.paid.includes(id))return 'Źródło wykorzystane';
+if(summary(x,id==='index'?'sign':'venue').ok)return 'Już potwierdzone';
+if(x.now>=1980&&id!=='index')return 'Spotkanie minęło';
+if(id==='copy'&&x.now>=720)return 'Wpis wygasł';
+return offer(x,id)[1]>x.cash?'Za mało złota':''}
+function apply(x,id){
+if(reason(x,id))return false;
+let [name,price]=offer(x,id),t=x.now;
+function add(key,text,origin,verified,at,valid,source=name){
+x.notes.push({id:id+'-'+key,key,text,origin,verified,at,until:Math.min(valid+(x.library&&verified&&key==='sign'?1440:0),key==='venue'?1980:2880),source})}
+x.cash-=price;
+if(id==='wait')x.now+=360;
+else if(id==='scout'){
+add('venue','Archiwum','notice',true,t+120,1980,'Ogłoszenie w krużganku');
+add('sign','Seria VII','catalog',true,t+300,t+1740,'Indeks I33');
+add('link','Hol ↔ Archiwum','view',true,t+420,2880,'Szkic własny');
+x.now+=720;x.f+=6;x.seen.push(id);
+}else{
+x.paid.push(id);
+if(id==='copy')add('venue','Aula','gosc',false,t,720);
+if(id==='rumor')add('venue','Archiwum','kupiec',false,t,t+720);
+if(id==='proof')add('venue','Archiwum','notice',true,t,1980);
+if(id==='index')add('sign','Seria VII','catalog',true,t,t+1440)}
+x.log.push(date(t)+' · '+name+' · −'+price+' zł');return true}
+function check(x){
+const start=Math.max(x.now,1920+15-1440),finish=start+1440,meet=Math.max(start,1920);
+const deadline=finish<=2880&&meet+15<=1980&&meet+15<=finish;
+const valid=k=>summary(x,k).ok&&x.notes.some(n=>n.key===k&&n.verified&&n.until>=meet+15);
+return {deadline,meet,finish,count:['venue','sign'].filter(valid).length}}
+
+const el=id=>document.getElementById(id);
+let x;
+function render(){
+el('bar').innerHTML=[date(x.now),x.cash+' złota','Zmęczenie '+x.f,'Do terminu '+(2880-x.now)/60+' h'].map(y=>'<span>'+y+'</span>').join('');
+let a=summary(x,'venue'),l=summary(x,'link').ok;
+el('map').innerHTML=slots.map((n,i)=>{let hit=a.text.split(' / ').includes(n),known=i<2||l&&[3,4].includes(i);return '<div class="'+(hit?a.ok?'yes':'rumor':known?'':'fog')+'">'+(hit||known?n:'?')+(hit?(a.ok?' ✓':' ?'):'')+'</div>'}).join('');
+el('entries').innerHTML=Object.entries(titles).map(([k,title])=>{let s=summary(x,k);return '<p><b>'+title+'</b> · '+s.label+'<br>'+s.text+(s.origins?' · Źródła pierwotne: '+s.origins:'')+'</p>'}).join('');
+let c=check(x);el('check').innerHTML=c.deadline?'<b>Ważne przez całą rozmowę: '+c.count+'/2</b><br>Rozmowa od '+date(c.meet)+'. Najwcześniejszy powrót '+date(c.finish)+'.<br>'+(c.count===2?'Warunek wiedzy spełniony.':'Sprawdź, co wymaga potwierdzenia lub odnowienia.'):'Za mało czasu na rozmowę i powrót. Rozpocznij nowy przykład.';
+el('cards').innerHTML=['copy','rumor','proof','index','scout','wait'].map(k=>{let [name,cost,desc]=offer(x,k),r=reason(x,k);return '<button data-id="'+k+'" '+(r?'disabled':'')+'><span>'+cost+' zł</span><b>'+name+'</b><br>'+(r||desc)+'</button>'}).join('');
+el('history').innerHTML=x.notes.slice().reverse().map(n=>'<p><b>'+n.source+' · '+n.text+'</b><br><small>'+titles[n.key]+' · '+(n.verified?'Potwierdzenie':'Pogłoska')+' · '+date(n.at)+' → '+date(n.until)+' · '+(n.until<=x.now?'Wygasło':n.until<1935?'Wygaśnie przed końcem rozmowy':'Obejmuje rozmowę')+'</small><br>Źródło pierwotne: '+({gosc:'gość szynku',kupiec:'kupiec',notice:'ogłoszenie archiwistki',catalog:'indeks',view:'własna obserwacja'})[n.origin]+'</p>').join('');
+el('decisions').innerHTML=x.log.join('<br>')||'Brak decyzji.'}
+function reset(){x=fresh(+el('heat').value,+el('skill').value,el('lib').selectedIndex===1);render()}
+el('restart').onclick=reset;document.querySelectorAll('select').forEach(s=>s.onchange=reset);el('cards').onclick=e=>{let b=e.target.closest('button');if(b&&apply(x,b.dataset.id))render()};reset()
+</script></html>

@@ -1,0 +1,70 @@
+<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lockpick Lords • Przebieg wizyty</title>
+<style>
+*{box-sizing:border-box}body{max-width:1080px;margin:auto;padding:3vw;background:radial-gradient(ellipse at top,#352e23,#131514 75%);color:#e9dfc5;font:16px/1.5 system-ui;min-height:100vh}h1,h2{font:normal clamp(26px,4vw,40px) Georgia;margin:8px 0 16px}h2{font-size:26px}small,label,b{color:#d5ae65}small{letter-spacing:2px}button,select{background:#25211c;color:inherit;min-height:48px;max-width:100%;padding:10px;border:1px solid #716044;font:inherit;cursor:pointer}select{display:block;color:#f0e2c9}button:hover,button[aria-current=true],:focus-visible{background:#403323;outline:2px solid #deb96f;outline-offset:-2px}button:disabled{opacity:.45}header,section,nav,#stats{display:flex;flex-wrap:wrap;gap:12px;align-items:end}section[hidden]{display:none}main{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;margin-top:22px}article{padding:20px;border:1px solid #907549;background:#211e19}aside{max-height:430px;overflow:auto}aside button{display:block;text-align:left;width:100%;margin-bottom:8px}#stats{justify-content:space-between;margin:18px 0;border-block:1px solid #5b523e;padding:12px 0}#stats b{display:block}input{width:100%;accent-color:#d5ae65;min-height:48px}#desc{min-height:64px}footer{margin-top:20px;color:#c5b699}a{color:#dbba79}@media(max-width:780px){main{grid-template-columns:1fr}aside{max-height:210px}}</style>
+<small>LOCKPICK LORDS　/　PRÓBA PROJEKTOWA</small><h1>Ślad skoku</h1>
+<p>Ustaw scenariusz i odczytaj gotowy przebieg. Zmiana ustawień tworzy nową próbę. Przyciski służą do przewijania zapisu.</p>
+<header><label>Scena<select id="scene"><option value="guild">Sygnatura cechu</option><option value="town">Niepokój w mieście</option></select></label>
+<section id="guild"><label>Wejście<select id="start"><option value="45300">12.35</option><option value="48000">13.20</option></select></label>
+<label>Wyniki A28<select id="test"><option value="retry">Błąd, potem sukces</option><option value="fail">Dwa błędy</option><option value="ok">Sukces od razu</option></select></label>
+<label>Plan B<select id="rule"><option value="retry">Ponów raz</option><option value="book">Spis pomocniczy</option><option value="none">Bez reguły</option></select></label></section>
+<section id="town" hidden><label>Postawa<select id="stance"><option>śmiały</option><option>ostrożny</option></select></label><label>Plan B<select id="when"><option value="none">Bez reguły</option><option value="seen">Wykrycie → powrót</option></select></label>
+<label>Zdarzenia<select id="signal"><option value="long">Alarm i długi powrót</option><option value="alert">Alarm i krótki powrót</option><option value="quiet">Tylko podejrzenie</option></select></label></section></header>
+<main><article><small id="stamp"></small><div aria-live="polite"><h2 id="title"></h2><p id="desc"></p><div id="stats"></div></div><label>Zdarzenie <span id="number"></span><input type="range" min="0" id="cursor"></label>
+<nav><button id="prev">← Wstecz</button><button id="next">Dalej →</button><button id="last">Wynik</button></nav><p id="summary"></p><a id="download" download="slad-skoku.json">Pobierz przebieg JSON</a></article><aside id="list" aria-label="Zdarzenia"></aside></main>
+<footer>Model poglądowy • offline. K4 ma jawne wyniki testów. W mieście czas zgłoszenia i ruch są zadane, bez losowania i kontaktu ze ścigającym. Długi powrót po celu korzysta z osobnego wyjścia. Widok pokazuje zmiany stanu, pomija puste sekundy. Pełny silnik gry wymaga osobnego wdrożenia.</footer>
+<script>
+function simulate(scene,start,test,rule,stance,signal){
+let base=scene==='guild'?+start:72000,t=0,events=[],paper=1,alarm=0,done=false,s=0,mode='Rutyna',action='Wejście',owner='Plan',used=false;
+function log(message){if(scene==='guild')mode=base+t<46800?'N20 przed dyżurem':base+t<50400?'N20 na dyżurze':'Po dyżurze';events.push({t,clock:clock(base+t),action,owner,mode,s,alarm,paper,message})}
+function step(name,secs,msg){action=name;log(msg);t+=secs}
+function finish(result){action=result;log('Koniec wizyty · '+result);done=true}
+if(scene==='guild'){
+function back(ok){owner=ok?'Plan':'Powrót';step('Droga powrotna',690,ok?'Odpis w torbie.':'Brak wymaganego celu. Przyjęto 12 min powrotu również z archiwum.');step('A14 · Wyjdź',30,'Ostatni odcinek.');finish(ok?'Udana':'Ucieczka')}
+step('Wejście',120,'Sień E05. Okno lokacji w tym przykładzie trwa do 16.00.');step('Hol',600,'Droga do archiwum T01.');step('A28 · Indeks',480,'Próba 1 · szansa 65%.');
+if(test!=='ok'){
+log('Nieudana próba · check_failed.');
+if(rule==='none'){back(false)}
+else{used=true;owner='Plan B';if(rule==='retry'){step('A28 · Indeks',480,'Druga i ostatnia próba.');if(test==='fail'){log('Ponowienie zawiodło.');back(false)}}else step('A29 · Spis',1080,'Spis potwierdzony, bez rzutu.')}
+}
+if(!done){
+log('Sygnatura potwierdzona.');owner='Plan';let wait=Math.max(0,46800-base-t);step('A01 · Obecność',wait,'Czekanie '+wait/60+' min. Limit 30 min.');mode=base+t<50400?'N20 na dyżurze':'Po dyżurze';
+if(base+t+900>50400){action='A30 · Blokada';log('Rozmowa trwałaby do '+clock(base+t+900)+'. Koniec dyżuru o 14.00.');back(false)}
+else{step('A30 · Rozmowa',900,'Zarezerwowano 15 minut.');step('Przejście',300,'Zgoda N20. Droga do B07.');paper--;step('A31 · Odpis',720,'Wydano jeden arkusz.');back(true)}
+}
+}else{
+let left=90,halt=0,returnAt=0,goal=false,exposed=false;
+action='Przejście';log('Ruch 90 s. Brak punktu A02. Okno lokacji do 22.00.');
+for(t=1;t<=1200;t++){
+if(!returnAt&&t>halt)left--;
+if(t<=4){s+=100;if(t===4)mode='Podejrzenie';log('Jawny sygnał +100.')}
+if(t===4){owner='Odruch '+stance;if(stance==='ostrożny'){halt=19;action='Postój';log('Zatrzymanie na 15 s.')}else{log('Kontynuacja ruchu.');owner='Plan'}}
+if(t>14&&(!exposed||t>40)){s=Math.max(0,s-10);if(s===240){if(!exposed)mode='Rutyna';log('Podejrzenie poniżej 250.')}if(s===0&&(t===54&&!exposed||t===140&&exposed))log('Wygasło podejrzenie.')}
+if(t===19&&halt){owner='Plan';action='Przejście';log('Wznowienie ruchu.')}
+if(t===20&&signal!=='quiet'){alarm=1;log('Potwierdzony ślad w strefie, osobne źródło.')}
+if(t===30&&signal!=='quiet'){s=1000;mode='Rozpoznanie';exposed=true;log('Jawne wykrycie przez NPC zgłaszającego.');if(rule==='seen'||stance==='ostrożny'){used=rule==='seen';owner=used?'Plan B':'Odruch ostrożny';action='Powrót';returnAt=t+120;log('Zrezygnowano z celu. Powrót 120 s z A14.')}else{owner='Odruch śmiały';log('Dokończ cel obowiązkowy. Pominięto premię.')}}
+if(t===45&&exposed){alarm=2;mode='Zgłoszenie doręczone';log('Uruchomiono zegary alarmu.')}
+if(!returnAt&&left===0){goal=true;action='Powrót';returnAt=t+(signal==='long'?960:120);log('Osiągnięto cel na końcu odcinka. Powrót z A14 trwa '+(returnAt-t)+' s.')}
+if(t===225&&exposed)log('Zmiana stanu zwykłych bram. Wariant długi ma niezależne wyjście.');
+if(t===945&&exposed)log('Minęło dokładnie 15 min alarmu. Nadal poziom 2.');
+if(t===946&&exposed){alarm=3;log('Próg przekroczony. Trasa testowa pozostaje dostępna.')}
+if(t===returnAt){finish(goal?(exposed?'Częściowa':'Udana'):'Ucieczka');break}
+}}
+return {events,used}}
+function clock(t){return [Math.floor(t/3600)%24,Math.floor(t/60)%60,t%60].map(n=>String(n).padStart(2,'0')).join(':')}
+const el=id=>document.getElementById(id),v=id=>el(id).value;
+let trace,idx=0,url;
+function draw(i){
+idx=Number(i);let a=trace.events,e=a[idx],last=a.at(-1);
+el('stamp').textContent=e.clock+'　/　'+e.owner;el('title').textContent=e.action;el('desc').textContent=e.message;
+el('stats').innerHTML=[['NPC',e.mode],['Alarm',e.alarm],v('scene')==='town'?['Podejrzenie',e.s+'/1000']:['Arkusze',e.paper]].map(([k,x])=>'<span>'+k+'<b>'+x+'</b></span>').join('');
+el('prev').disabled=idx===0;el('next').disabled=idx===a.length-1;el('cursor').value=idx;el('number').textContent=(idx+1)+' z '+a.length;
+el('summary').textContent='Wynik próby · '+last.action+' o '+last.clock+' · '+(trace.used?'wykorzystano plan B':'bez użycia planu B');
+let list=el('list');Array.from(list.children).forEach((b,j)=>b.setAttribute('aria-current',j===idx));let b=list.children[idx];list.scrollTop+=b.getBoundingClientRect().top-list.getBoundingClientRect().top-60}
+function run(){
+let town=v('scene')==='town';el('guild').hidden=town;el('town').hidden=!town;
+trace=simulate(v('scene'),v('start'),v('test'),v(town?'when':'rule'),v('stance'),v('signal'));
+if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob([JSON.stringify(trace,null,2)],{type:'application/json'}));el('download').href=url;
+el('cursor').max=trace.events.length-1;el('list').replaceChildren();trace.events.forEach((e,i)=>{let b=document.createElement('button');b.innerHTML='<b>'+e.clock+'</b>　'+e.action+'<br>'+e.message;b.onclick=()=>draw(i);el('list').append(b)});draw(0)}
+for(let x of document.querySelectorAll('select'))x.onchange=run;
+el('prev').onclick=()=>draw(idx-1);el('next').onclick=()=>draw(idx+1);el('last').onclick=()=>draw(trace.events.length-1);el('cursor').oninput=()=>draw(v('cursor'));run();
+</script></html>

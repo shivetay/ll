@@ -1,0 +1,3549 @@
+{
+  "version": "npc-demo-1",
+  "day": 7,
+  "seed": 41,
+  "walk": 8,
+  "meeting": true,
+  "groups": [
+    "Mieszkańcy",
+    "Handel",
+    "Rzemiosło",
+    "Dom i służba",
+    "Dwór",
+    "Świątynia",
+    "Urząd",
+    "Straż miejska",
+    "Obóz",
+    "Podróżni",
+    "Półświatek",
+    "Specjaliści"
+  ],
+  "shifts": {
+    "R": [
+      30,
+      "Ranny"
+    ],
+    "T": [
+      120,
+      "Targowy"
+    ],
+    "D": [
+      180,
+      "Dzienny"
+    ],
+    "U": [
+      240,
+      "Urzędowy"
+    ],
+    "W": [
+      660,
+      "Wieczorny"
+    ],
+    "N": [
+      900,
+      "Nocny"
+    ]
+  },
+  "events": {
+    "F": [
+      "Festyn",
+      7,
+      420,
+      960,
+      "P02A"
+    ],
+    "T": [
+      "Turniej",
+      10,
+      180,
+      720,
+      "P02B"
+    ],
+    "B": [
+      "Bal maskowy",
+      12,
+      780,
+      1260,
+      "S06A"
+    ],
+    "M": [
+      "Noc Księżyca",
+      14,
+      960,
+      1440,
+      "B04A"
+    ],
+    "A": [
+      "Aukcja",
+      15,
+      720,
+      960,
+      "T08A"
+    ],
+    "Z": [
+      "Zjazd kupców",
+      18,
+      180,
+      720,
+      "S03A"
+    ],
+    "P": [
+      "Święto plonów",
+      20,
+      180,
+      720,
+      "P01A"
+    ],
+    "D": [
+      "Dzień założyciela",
+      30,
+      0,
+      1440,
+      "P04A"
+    ]
+  },
+  "actors": [
+    {
+      "id": "01",
+      "name": "Praczka",
+      "group": 0,
+      "look": "Zakasane lniane rękawy, mokra chusta",
+      "trait": "Rozmowna. Kiedy pada, przenosi kosze pod dach.",
+      "shift": "D",
+      "home": "P04A",
+      "away": "S01A",
+      "task": "Oddaje bieliznę",
+      "prop": "Płócienny znak. Rozpoznaje zamówienie po numerze.",
+      "friend": "02",
+      "event": "F",
+      "blocks": [
+        {
+          "from": 0,
+          "to": 172,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        },
+        {
+          "from": 172,
+          "to": 180,
+          "kind": 1,
+          "action": "Przybycie",
+          "site": "P04A"
+        },
+        {
+          "from": 180,
+          "to": 345,
+          "kind": 2,
+          "action": "Oddaje bieliznę",
+          "site": "P04A"
+        },
+        {
+          "from": 345,
+          "to": 375,
+          "kind": 3,
+          "action": "Przerwa",
+          "site": "P04A"
+        },
+        {
+          "from": 375,
+          "to": 472,
+          "kind": 2,
+          "action": "Oddaje bieliznę",
+          "site": "P04A"
+        },
+        {
+          "from": 472,
+          "to": 480,
+          "kind": 1,
+          "action": "Przejście",
+          "site": "S01A"
+        },
+        {
+          "from": 480,
+          "to": 540,
+          "kind": 4,
+          "action": "Relacje świadków",
+          "site": "S01A"
+        },
+        {
+          "from": 540,
+          "to": 548,
+          "kind": 1,
+          "action": "Powrót",
+          "site": "P04A"
+        },
+        {
+          "from": 548,
+          "to": 662,
+          "kind": 2,
+          "action": "Zamknięcie spraw",
+          "site": "P04A"
+        },
+        {
+          "from": 662,
+          "to": 670,
+          "kind": 1,
+          "action": "Wyjście",
+          "site": ""
+        },
+        {
+          "from": 670,
+          "to": 1440,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        }
+      ],
+      "festival": false,
+      "fixed": true,
+      "declined": true
+    },
+    {
+      "id": "02",
+      "name": "Tragarz",
+      "group": 0,
+      "look": "Filcowy kaptur, przetarte pasy na ramionach",
+      "trait": "Rzeczowy. Przy opóźnieniu żąda nowego potwierdzenia.",
+      "shift": "D",
+      "home": "P06B",
+      "away": "S01A",
+      "task": "Zdaje pakunki",
+      "prop": "List załadunku. Potwierdza, kto odebrał paczkę.",
+      "friend": "01",
+      "event": "F",
+      "blocks": [
+        {
+          "from": 0,
+          "to": 172,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        },
+        {
+          "from": 172,
+          "to": 180,
+          "kind": 1,
+          "action": "Przybycie",
+          "site": "P06B"
+        },
+        {
+          "from": 180,
+          "to": 344,
+          "kind": 2,
+          "action": "Zdaje pakunki",
+          "site": "P06B"
+        },
+        {
+          "from": 344,
+          "to": 374,
+          "kind": 3,
+          "action": "Przerwa",
+          "site": "P06B"
+        },
+        {
+          "from": 374,
+          "to": 472,
+          "kind": 2,
+          "action": "Zdaje pakunki",
+          "site": "P06B"
+        },
+        {
+          "from": 472,
+          "to": 480,
+          "kind": 1,
+          "action": "Przejście",
+          "site": "S01A"
+        },
+        {
+          "from": 480,
+          "to": 540,
+          "kind": 4,
+          "action": "Relacje świadków",
+          "site": "S01A"
+        },
+        {
+          "from": 540,
+          "to": 548,
+          "kind": 1,
+          "action": "Powrót",
+          "site": "P06B"
+        },
+        {
+          "from": 548,
+          "to": 659,
+          "kind": 2,
+          "action": "Zamknięcie spraw",
+          "site": "P06B"
+        },
+        {
+          "from": 659,
+          "to": 667,
+          "kind": 1,
+          "action": "Wyjście",
+          "site": ""
+        },
+        {
+          "from": 667,
+          "to": 1440,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        }
+      ],
+      "festival": false,
+      "fixed": true,
+      "declined": true
+    },
+    {
+      "id": "03",
+      "name": "Woźny",
+      "group": 0,
+      "look": "Gruby kaftan, miedziana zawieszka",
+      "trait": "Skrupulatny. Przy kolejce rozdaje kolejne numery.",
+      "shift": "U",
+      "home": "L01B",
+      "away": "S02A",
+      "task": "Wywołuje petentów",
+      "prop": "Deseczka dyżurów. Potwierdza obecność pisarza.",
+      "friend": "19",
+      "event": "Z",
+      "blocks": [
+        {
+          "from": 0,
+          "to": 233,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        },
+        {
+          "from": 233,
+          "to": 241,
+          "kind": 1,
+          "action": "Przybycie",
+          "site": "L01B"
+        },
+        {
+          "from": 241,
+          "to": 403,
+          "kind": 2,
+          "action": "Wywołuje petentów",
+          "site": "L01B"
+        },
+        {
+          "from": 403,
+          "to": 433,
+          "kind": 3,
+          "action": "Przerwa",
+          "site": "L01B"
+        },
+        {
+          "from": 433,
+          "to": 532,
+          "kind": 2,
+          "action": "Wywołuje petentów",
+          "site": "L01B"
+        },
+        {
+          "from": 532,
+          "to": 540,
+          "kind": 1,
+          "action": "Przejście",
+          "site": "S02A"
+        },
+        {
+          "from": 540,
+          "to": 600,
+          "kind": 4,
+          "action": "Spotkanie",
+          "site": "S02A"
+        },
+        {
+          "from": 600,
+          "to": 608,
+          "kind": 1,
+          "action": "Powrót",
+          "site": "L01B"
+        },
+        {
+          "from": 608,
+          "to": 720,
+          "kind": 2,
+          "action": "Zamknięcie spraw",
+          "site": "L01B"
+        },
+        {
+          "from": 720,
+          "to": 728,
+          "kind": 1,
+          "action": "Wyjście",
+          "site": ""
+        },
+        {
+          "from": 728,
+          "to": 1440,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        }
+      ],
+      "festival": false,
+      "fixed": false,
+      "declined": false
+    },
+    {
+      "id": "04",
+      "name": "Kramarka",
+      "group": 1,
+      "look": "Wypłowiały fartuch, pasiasta chusta",
+      "trait": "Bezpośrednia. Po zamknięciu zostawia nazwę dostawcy.",
+      "shift": "T",
+      "home": "P01A",
+      "away": "L05A",
+      "task": "Wydaje zamówienia",
+      "prop": "Kredowa tabliczka. Identyfikuje producenta.",
+      "friend": "05",
+      "event": "P",
+      "blocks": [
+        {
+          "from": 0,
+          "to": 112,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        },
+        {
+          "from": 112,
+          "to": 120,
+          "kind": 1,
+          "action": "Przybycie",
+          "site": "P01A"
+        },
+        {
+          "from": 120,
+          "to": 285,
+          "kind": 2,
+          "action": "Wydaje zamówienia",
+          "site": "P01A"
+        },
+        {
+          "from": 285,
+          "to": 315,
+          "kind": 3,
+          "action": "Przerwa",
+          "site": "P01A"
+        },
+        {
+          "from": 315,
+          "to": 412,
+          "kind": 2,
+          "action": "Wydaje zamówienia",
+          "site": "P01A"
+        },
+        {
+          "from": 412,
+          "to": 420,
+          "kind": 1,
+          "action": "Przejście",
+          "site": "L05A"
+        },
+        {
+          "from": 420,
+          "to": 480,
+          "kind": 4,
+          "action": "Spotkanie",
+          "site": "L05A"
+        },
+        {
+          "from": 480,
+          "to": 488,
+          "kind": 1,
+          "action": "Powrót",
+          "site": "P01A"
+        },
+        {
+          "from": 488,
+          "to": 601,
+          "kind": 2,
+          "action": "Zamknięcie spraw",
+          "site": "P01A"
+        },
+        {
+          "from": 601,
+          "to": 609,
+          "kind": 1,
+          "action": "Wyjście",
+          "site": ""
+        },
+        {
+          "from": 609,
+          "to": 1440,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        }
+      ],
+      "festival": false,
+      "fixed": false,
+      "declined": false
+    },
+    {
+      "id": "05",
+      "name": "Kupiec hurtowy",
+      "group": 1,
+      "look": "Wyświecony płaszcz, pierścień cechu",
+      "trait": "Ostrożny. Przy sporze prosi o wycenę.",
+      "shift": "T",
+      "home": "S07A",
+      "away": "T08A",
+      "task": "Rozlicza partię",
+      "prop": "Próbka płótna. Zleca porównanie dwóch dostaw.",
+      "friend": "06",
+      "event": "Z",
+      "blocks": [
+        {
+          "from": 0,
+          "to": 113,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        },
+        {
+          "from": 113,
+          "to": 121,
+          "kind": 1,
+          "action": "Przybycie",
+          "site": "S07A"
+        },
+        {
+          "from": 121,
+          "to": 287,
+          "kind": 2,
+          "action": "Rozlicza partię",
+          "site": "S07A"
+        },
+        {
+          "from": 287,
+          "to": 317,
+          "kind": 3,
+          "action": "Przerwa",
+          "site": "S07A"
+        },
+        {
+          "from": 317,
+          "to": 412,
+          "kind": 2,
+          "action": "Rozlicza partię",
+          "site": "S07A"
+        },
+        {
+          "from": 412,
+          "to": 420,
+          "kind": 1,
+          "action": "Przejście",
+          "site": "T08A"
+        },
+        {
+          "from": 420,
+          "to": 480,
+          "kind": 4,
+          "action": "Spotkanie",
+          "site": "T08A"
+        },
+        {
+          "from": 480,
+          "to": 488,
+          "kind": 1,
+          "action": "Powrót",
+          "site": "S07A"
+        },
+        {
+          "from": 488,
+          "to": 602,
+          "kind": 2,
+          "action": "Zamknięcie spraw",
+          "site": "S07A"
+        },
+        {
+          "from": 602,
+          "to": 610,
+          "kind": 1,
+          "action": "Wyjście",
+          "site": ""
+        },
+        {
+          "from": 610,
+          "to": 1440,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        }
+      ],
+      "festival": false,
+      "fixed": false,
+      "declined": false
+    },
+    {
+      "id": "06",
+      "name": "Rzeczoznawczyni",
+      "group": 1,
+      "look": "Ciemna tunika, szkło w oprawce",
+      "trait": "Dociekliwa. Przy rozbieżności prosi o próbkę.",
+      "shift": "U",
+      "home": "T08A",
+      "away": "S07A",
+      "task": "Potwierdza wartość",
+      "prop": "Odważnik wzorcowy. Wystawia poświadczenie bez wypłaty.",
+      "friend": "05",
+      "event": "A",
+      "blocks": [
+        {
+          "from": 0,
+          "to": 233,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        },
+        {
+          "from": 233,
+          "to": 241,
+          "kind": 1,
+          "action": "Przybycie",
+          "site": "T08A"
+        },
+        {
+          "from": 241,
+          "to": 403,
+          "kind": 2,
+          "action": "Potwierdza wartość",
+          "site": "T08A"
+        },
+        {
+          "from": 403,
+          "to": 433,
+          "kind": 3,
+          "action": "Przerwa",
+          "site": "T08A"
+        },
+        {
+          "from": 433,
+          "to": 532,
+          "kind": 2,
+          "action": "Potwierdza wartość",
+          "site": "T08A"
+        },
+        {
+          "from": 532,
+          "to": 540,
+          "kind": 1,
+          "action": "Przejście",
+          "site": "S07A"
+        },
+        {
+          "from": 540,
+          "to": 600,
+          "kind": 4,
+          "action": "Spotkanie",
+          "site": "S07A"
+        },
+        {
+          "from": 600,
+          "to": 608,
+          "kind": 1,
+          "action": "Powrót",
+          "site": "T08A"
+        },
+        {
+          "from": 608,
+          "to": 722,
+          "kind": 2,
+          "action": "Zamknięcie spraw",
+          "site": "T08A"
+        },
+        {
+          "from": 722,
+          "to": 730,
+          "kind": 1,
+          "action": "Wyjście",
+          "site": ""
+        },
+        {
+          "from": 730,
+          "to": 1440,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        }
+      ],
+      "festival": false,
+      "fixed": false,
+      "declined": false
+    },
+    {
+      "id": "07",
+      "name": "Złotniczka",
+      "group": 2,
+      "look": "Skórzany fartuch, poczerniałe palce",
+      "trait": "Precyzyjna. Odróżnia próbkę od gotowego wyrobu.",
+      "shift": "R",
+      "home": "B04A",
+      "away": "S07A",
+      "task": "Porównuje znak mistrza",
+      "prop": "Forma jubilerska. Uwierzytelnia przedmiot.",
+      "friend": "08",
+      "event": "A",
+      "blocks": [
+        {
+          "from": 0,
+          "to": 23,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        },
+        {
+          "from": 23,
+          "to": 31,
+          "kind": 1,
+          "action": "Przybycie",
+          "site": "B04A"
+        },
+        {
+          "from": 31,
+          "to": 197,
+          "kind": 2,
+          "action": "Porównuje znak mistrza",
+          "site": "B04A"
+        },
+        {
+          "from": 197,
+          "to": 227,
+          "kind": 3,
+          "action": "Przerwa",
+          "site": "B04A"
+        },
+        {
+          "from": 227,
+          "to": 322,
+          "kind": 2,
+          "action": "Porównuje znak mistrza",
+          "site": "B04A"
+        },
+        {
+          "from": 322,
+          "to": 330,
+          "kind": 1,
+          "action": "Przejście",
+          "site": "S07A"
+        },
+        {
+          "from": 330,
+          "to": 390,
+          "kind": 4,
+          "action": "Spotkanie",
+          "site": "S07A"
+        },
+        {
+          "from": 390,
+          "to": 398,
+          "kind": 1,
+          "action": "Powrót",
+          "site": "B04A"
+        },
+        {
+          "from": 398,
+          "to": 510,
+          "kind": 2,
+          "action": "Zamknięcie spraw",
+          "site": "B04A"
+        },
+        {
+          "from": 510,
+          "to": 518,
+          "kind": 1,
+          "action": "Wyjście",
+          "site": ""
+        },
+        {
+          "from": 518,
+          "to": 1440,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        }
+      ],
+      "festival": false,
+      "fixed": false,
+      "declined": false
+    },
+    {
+      "id": "08",
+      "name": "Introligator",
+      "group": 2,
+      "look": "Lniana kamizela, ślady kleju",
+      "trait": "Cierpliwy. Po przerwaniu wraca do tej samej księgi.",
+      "shift": "R",
+      "home": "B04B",
+      "away": "B07A",
+      "task": "Oprawia księgi",
+      "prop": "Próbnik skóry. Rozpoznaje pochodzenie oprawy.",
+      "friend": "16",
+      "event": "Z",
+      "blocks": [
+        {
+          "from": 0,
+          "to": 24,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        },
+        {
+          "from": 24,
+          "to": 32,
+          "kind": 1,
+          "action": "Przybycie",
+          "site": "B04B"
+        },
+        {
+          "from": 32,
+          "to": 195,
+          "kind": 2,
+          "action": "Oprawia księgi",
+          "site": "B04B"
+        },
+        {
+          "from": 195,
+          "to": 225,
+          "kind": 3,
+          "action": "Przerwa",
+          "site": "B04B"
+        },
+        {
+          "from": 225,
+          "to": 322,
+          "kind": 2,
+          "action": "Oprawia księgi",
+          "site": "B04B"
+        },
+        {
+          "from": 322,
+          "to": 330,
+          "kind": 1,
+          "action": "Przejście",
+          "site": "B07A"
+        },
+        {
+          "from": 330,
+          "to": 390,
+          "kind": 4,
+          "action": "Spotkanie",
+          "site": "B07A"
+        },
+        {
+          "from": 390,
+          "to": 398,
+          "kind": 1,
+          "action": "Powrót",
+          "site": "B04B"
+        },
+        {
+          "from": 398,
+          "to": 509,
+          "kind": 2,
+          "action": "Zamknięcie spraw",
+          "site": "B04B"
+        },
+        {
+          "from": 509,
+          "to": 517,
+          "kind": 1,
+          "action": "Wyjście",
+          "site": ""
+        },
+        {
+          "from": 517,
+          "to": 1440,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        }
+      ],
+      "festival": false,
+      "fixed": false,
+      "declined": false
+    },
+    {
+      "id": "09",
+      "name": "Cieśla",
+      "group": 2,
+      "look": "Wełniany kubrak, drewniana miara",
+      "trait": "Praktyczny. W deszczu przenosi pracę pod dach.",
+      "shift": "R",
+      "home": "B04A",
+      "away": "B06B",
+      "task": "Odbiera deski",
+      "prop": "Miara z nacięciami. Potwierdza zgodność partii.",
+      "friend": "02",
+      "event": "P",
+      "blocks": [
+        {
+          "from": 0,
+          "to": 22,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        },
+        {
+          "from": 22,
+          "to": 30,
+          "kind": 1,
+          "action": "Przybycie",
+          "site": "B04A"
+        },
+        {
+          "from": 30,
+          "to": 197,
+          "kind": 2,
+          "action": "Odbiera deski",
+          "site": "B04A"
+        },
+        {
+          "from": 197,
+          "to": 227,
+          "kind": 3,
+          "action": "Przerwa",
+          "site": "B04A"
+        },
+        {
+          "from": 227,
+          "to": 322,
+          "kind": 2,
+          "action": "Odbiera deski",
+          "site": "B04A"
+        },
+        {
+          "from": 322,
+          "to": 330,
+          "kind": 1,
+          "action": "Przejście",
+          "site": "B06B"
+        },
+        {
+          "from": 330,
+          "to": 390,
+          "kind": 4,
+          "action": "Spotkanie",
+          "site": "B06B"
+        },
+        {
+          "from": 390,
+          "to": 398,
+          "kind": 1,
+          "action": "Powrót",
+          "site": "B04A"
+        },
+        {
+          "from": 398,
+          "to": 510,
+          "kind": 2,
+          "action": "Zamknięcie spraw",
+          "site": "B04A"
+        },
+        {
+          "from": 510,
+          "to": 518,
+          "kind": 1,
+          "action": "Wyjście",
+          "site": ""
+        },
+        {
+          "from": 518,
+          "to": 1440,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        }
+      ],
+      "festival": false,
+      "fixed": false,
+      "declined": false
+    },
+    {
+      "id": "10",
+      "name": "Karczmarz",
+      "group": 3,
+      "look": "Poplamiony fartuch, ręcznik na ramieniu",
+      "trait": "Towarzyski. Przy tłoku tworzy kolejkę zamówień.",
+      "shift": "W",
+      "home": "E01A",
+      "away": "S01A",
+      "task": "Przyjmuje depozyty",
+      "prop": "Połowa żetonu. Wydaje powierzoną rzecz właścicielowi.",
+      "friend": "11",
+      "event": "F",
+      "blocks": [
+        {
+          "from": 0,
+          "to": 772,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        },
+        {
+          "from": 772,
+          "to": 780,
+          "kind": 1,
+          "action": "Przybycie",
+          "site": "E01A"
+        },
+        {
+          "from": 780,
+          "to": 830,
+          "kind": 2,
+          "action": "Przyjmuje depozyty",
+          "site": "E01A"
+        },
+        {
+          "from": 830,
+          "to": 845,
+          "kind": 3,
+          "action": "Przerwa",
+          "site": "E01A"
+        },
+        {
+          "from": 845,
+          "to": 892,
+          "kind": 2,
+          "action": "Przyjmuje depozyty",
+          "site": "E01A"
+        },
+        {
+          "from": 892,
+          "to": 900,
+          "kind": 1,
+          "action": "Przejście",
+          "site": "P02A"
+        },
+        {
+          "from": 900,
+          "to": 960,
+          "kind": 4,
+          "action": "Festyn",
+          "site": "P02A"
+        },
+        {
+          "from": 960,
+          "to": 968,
+          "kind": 1,
+          "action": "Powrót",
+          "site": "E01A"
+        },
+        {
+          "from": 968,
+          "to": 1018,
+          "kind": 2,
+          "action": "Zamknięcie spraw",
+          "site": "E01A"
+        },
+        {
+          "from": 1018,
+          "to": 1026,
+          "kind": 1,
+          "action": "Wyjście",
+          "site": ""
+        },
+        {
+          "from": 1026,
+          "to": 1440,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        }
+      ],
+      "festival": true,
+      "fixed": false,
+      "declined": false
+    },
+    {
+      "id": "11",
+      "name": "Kucharka",
+      "group": 3,
+      "look": "Chusta przyprószona mąką, lniany fartuch",
+      "trait": "Stanowcza. Nie wydaje drugi raz tej samej tacy.",
+      "shift": "D",
+      "home": "B01A",
+      "away": "S01A",
+      "task": "Przygotowuje zamówienia",
+      "prop": "Wykaz porcji. Potwierdza tożsamość odbiorcy.",
+      "friend": "10",
+      "event": "P",
+      "blocks": [
+        {
+          "from": 0,
+          "to": 171,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        },
+        {
+          "from": 171,
+          "to": 179,
+          "kind": 1,
+          "action": "Przybycie",
+          "site": "B01A"
+        },
+        {
+          "from": 179,
+          "to": 347,
+          "kind": 2,
+          "action": "Przygotowuje zamówienia",
+          "site": "B01A"
+        },
+        {
+          "from": 347,
+          "to": 377,
+          "kind": 3,
+          "action": "Przerwa",
+          "site": "B01A"
+        },
+        {
+          "from": 377,
+          "to": 472,
+          "kind": 2,
+          "action": "Przygotowuje zamówienia",
+          "site": "B01A"
+        },
+        {
+          "from": 472,
+          "to": 480,
+          "kind": 1,
+          "action": "Przejście",
+          "site": "S01A"
+        },
+        {
+          "from": 480,
+          "to": 540,
+          "kind": 4,
+          "action": "Spotkanie",
+          "site": "S01A"
+        },
+        {
+          "from": 540,
+          "to": 548,
+          "kind": 1,
+          "action": "Powrót",
+          "site": "B01A"
+        },
+        {
+          "from": 548,
+          "to": 658,
+          "kind": 2,
+          "action": "Zamknięcie spraw",
+          "site": "B01A"
+        },
+        {
+          "from": 658,
+          "to": 666,
+          "kind": 1,
+          "action": "Wyjście",
+          "site": ""
+        },
+        {
+          "from": 666,
+          "to": 1440,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        }
+      ],
+      "festival": false,
+      "fixed": false,
+      "declined": false
+    },
+    {
+      "id": "12",
+      "name": "Ochmistrz",
+      "group": 3,
+      "look": "Czarna wełna, emblemat domu",
+      "trait": "Powściągliwy. Przenosi audiencję po zmianie gospodarza.",
+      "shift": "W",
+      "home": "S08A",
+      "away": "S06A",
+      "task": "Sprawdza zaproszenia",
+      "prop": "Lista nazwisk. Ustala, kto jest zaproszony.",
+      "friend": "13",
+      "event": "B",
+      "blocks": [
+        {
+          "from": 0,
+          "to": 652,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        },
+        {
+          "from": 652,
+          "to": 660,
+          "kind": 1,
+          "action": "Przybycie",
+          "site": "S08A"
+        },
+        {
+          "from": 660,
+          "to": 827,
+          "kind": 2,
+          "action": "Sprawdza zaproszenia",
+          "site": "S08A"
+        },
+        {
+          "from": 827,
+          "to": 857,
+          "kind": 3,
+          "action": "Przerwa",
+          "site": "S08A"
+        },
+        {
+          "from": 857,
+          "to": 952,
+          "kind": 2,
+          "action": "Sprawdza zaproszenia",
+          "site": "S08A"
+        },
+        {
+          "from": 952,
+          "to": 960,
+          "kind": 1,
+          "action": "Przejście",
+          "site": "S06A"
+        },
+        {
+          "from": 960,
+          "to": 1020,
+          "kind": 4,
+          "action": "Spotkanie",
+          "site": "S06A"
+        },
+        {
+          "from": 1020,
+          "to": 1028,
+          "kind": 1,
+          "action": "Powrót",
+          "site": "S08A"
+        },
+        {
+          "from": 1028,
+          "to": 1141,
+          "kind": 2,
+          "action": "Zamknięcie spraw",
+          "site": "S08A"
+        },
+        {
+          "from": 1141,
+          "to": 1149,
+          "kind": 1,
+          "action": "Wyjście",
+          "site": ""
+        },
+        {
+          "from": 1149,
+          "to": 1440,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        }
+      ],
+      "festival": false,
+      "fixed": false,
+      "declined": false
+    },
+    {
+      "id": "13",
+      "name": "Dziedziczka",
+      "group": 4,
+      "look": "Wyblakły brokat, srebrna brosza",
+      "trait": "Dumna. Przy sporze oczekuje obu stron.",
+      "shift": "U",
+      "home": "T02A",
+      "away": "S05A",
+      "task": "Zatwierdza dokumenty",
+      "prop": "Monogram. Podpisuje ugodę jako pierwsza strona.",
+      "friend": "14",
+      "event": "B",
+      "blocks": [
+        {
+          "from": 0,
+          "to": 230,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        },
+        {
+          "from": 230,
+          "to": 238,
+          "kind": 1,
+          "action": "Przybycie",
+          "site": "T02A"
+        },
+        {
+          "from": 238,
+          "to": 403,
+          "kind": 2,
+          "action": "Zatwierdza dokumenty",
+          "site": "T02A"
+        },
+        {
+          "from": 403,
+          "to": 433,
+          "kind": 3,
+          "action": "Przerwa",
+          "site": "T02A"
+        },
+        {
+          "from": 433,
+          "to": 532,
+          "kind": 2,
+          "action": "Zatwierdza dokumenty",
+          "site": "T02A"
+        },
+        {
+          "from": 532,
+          "to": 540,
+          "kind": 1,
+          "action": "Przejście",
+          "site": "S05A"
+        },
+        {
+          "from": 540,
+          "to": 600,
+          "kind": 4,
+          "action": "Podpisanie ugody",
+          "site": "S05A"
+        },
+        {
+          "from": 600,
+          "to": 608,
+          "kind": 1,
+          "action": "Powrót",
+          "site": "T02A"
+        },
+        {
+          "from": 608,
+          "to": 720,
+          "kind": 2,
+          "action": "Zamknięcie spraw",
+          "site": "T02A"
+        },
+        {
+          "from": 720,
+          "to": 728,
+          "kind": 1,
+          "action": "Wyjście",
+          "site": ""
+        },
+        {
+          "from": 728,
+          "to": 1440,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        }
+      ],
+      "festival": false,
+      "fixed": true,
+      "declined": false
+    },
+    {
+      "id": "14",
+      "name": "Rajca",
+      "group": 4,
+      "look": "Ciemny aksamit, sygnet na łańcuszku",
+      "trait": "Formalny. Odkłada decyzję do okazania dokumentu.",
+      "shift": "U",
+      "home": "T04A",
+      "away": "S05A",
+      "task": "Rozpatruje wnioski",
+      "prop": "Odpis uchwały. Podpisuje tę samą ugodę we własnym imieniu.",
+      "friend": "13",
+      "event": "D",
+      "blocks": [
+        {
+          "from": 0,
+          "to": 232,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        },
+        {
+          "from": 232,
+          "to": 240,
+          "kind": 1,
+          "action": "Przybycie",
+          "site": "T04A"
+        },
+        {
+          "from": 240,
+          "to": 405,
+          "kind": 2,
+          "action": "Rozpatruje wnioski",
+          "site": "T04A"
+        },
+        {
+          "from": 405,
+          "to": 435,
+          "kind": 3,
+          "action": "Przerwa",
+          "site": "T04A"
+        },
+        {
+          "from": 435,
+          "to": 532,
+          "kind": 2,
+          "action": "Rozpatruje wnioski",
+          "site": "T04A"
+        },
+        {
+          "from": 532,
+          "to": 540,
+          "kind": 1,
+          "action": "Przejście",
+          "site": "S05A"
+        },
+        {
+          "from": 540,
+          "to": 600,
+          "kind": 4,
+          "action": "Podpisanie ugody",
+          "site": "S05A"
+        },
+        {
+          "from": 600,
+          "to": 608,
+          "kind": 1,
+          "action": "Powrót",
+          "site": "T04A"
+        },
+        {
+          "from": 608,
+          "to": 720,
+          "kind": 2,
+          "action": "Zamknięcie spraw",
+          "site": "T04A"
+        },
+        {
+          "from": 720,
+          "to": 728,
+          "kind": 1,
+          "action": "Wyjście",
+          "site": ""
+        },
+        {
+          "from": 728,
+          "to": 1440,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        }
+      ],
+      "festival": false,
+      "fixed": true,
+      "declined": false
+    },
+    {
+      "id": "15",
+      "name": "Dworzanin",
+      "group": 4,
+      "look": "Przetarty jedwab, maska przy pasie",
+      "trait": "Próżny. Zmienia temat po publicznej sprzeczce.",
+      "shift": "W",
+      "home": "S08A",
+      "away": "S06A",
+      "task": "Przedstawia gości",
+      "prop": "Miniatura. Rozpoznaje osobę z portretu.",
+      "friend": "12",
+      "event": "B",
+      "blocks": [
+        {
+          "from": 0,
+          "to": 653,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        },
+        {
+          "from": 653,
+          "to": 661,
+          "kind": 1,
+          "action": "Przybycie",
+          "site": "S08A"
+        },
+        {
+          "from": 661,
+          "to": 825,
+          "kind": 2,
+          "action": "Przedstawia gości",
+          "site": "S08A"
+        },
+        {
+          "from": 825,
+          "to": 855,
+          "kind": 3,
+          "action": "Przerwa",
+          "site": "S08A"
+        },
+        {
+          "from": 855,
+          "to": 952,
+          "kind": 2,
+          "action": "Przedstawia gości",
+          "site": "S08A"
+        },
+        {
+          "from": 952,
+          "to": 960,
+          "kind": 1,
+          "action": "Przejście",
+          "site": "S06A"
+        },
+        {
+          "from": 960,
+          "to": 1020,
+          "kind": 4,
+          "action": "Spotkanie",
+          "site": "S06A"
+        },
+        {
+          "from": 1020,
+          "to": 1028,
+          "kind": 1,
+          "action": "Powrót",
+          "site": "S08A"
+        },
+        {
+          "from": 1028,
+          "to": 1142,
+          "kind": 2,
+          "action": "Zamknięcie spraw",
+          "site": "S08A"
+        },
+        {
+          "from": 1142,
+          "to": 1150,
+          "kind": 1,
+          "action": "Wyjście",
+          "site": ""
+        },
+        {
+          "from": 1150,
+          "to": 1440,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        }
+      ],
+      "festival": false,
+      "fixed": false,
+      "declined": false
+    },
+    {
+      "id": "16",
+      "name": "Kronikarz",
+      "group": 5,
+      "look": "Szorstki habit, palce w atramencie",
+      "trait": "Dokładny. Rozdziela pogłoskę od zapisu źródłowego.",
+      "shift": "U",
+      "home": "L06A",
+      "away": "T01B",
+      "task": "Porównuje kroniki",
+      "prop": "Karta z datą. Potwierdza autora wpisu.",
+      "friend": "08",
+      "event": "D",
+      "blocks": [
+        {
+          "from": 0,
+          "to": 233,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        },
+        {
+          "from": 233,
+          "to": 241,
+          "kind": 1,
+          "action": "Przybycie",
+          "site": "L06A"
+        },
+        {
+          "from": 241,
+          "to": 404,
+          "kind": 2,
+          "action": "Porównuje kroniki",
+          "site": "L06A"
+        },
+        {
+          "from": 404,
+          "to": 434,
+          "kind": 3,
+          "action": "Przerwa",
+          "site": "L06A"
+        },
+        {
+          "from": 434,
+          "to": 532,
+          "kind": 2,
+          "action": "Porównuje kroniki",
+          "site": "L06A"
+        },
+        {
+          "from": 532,
+          "to": 540,
+          "kind": 1,
+          "action": "Przejście",
+          "site": "T01B"
+        },
+        {
+          "from": 540,
+          "to": 600,
+          "kind": 4,
+          "action": "Spotkanie",
+          "site": "T01B"
+        },
+        {
+          "from": 600,
+          "to": 608,
+          "kind": 1,
+          "action": "Powrót",
+          "site": "L06A"
+        },
+        {
+          "from": 608,
+          "to": 718,
+          "kind": 2,
+          "action": "Zamknięcie spraw",
+          "site": "L06A"
+        },
+        {
+          "from": 718,
+          "to": 726,
+          "kind": 1,
+          "action": "Wyjście",
+          "site": ""
+        },
+        {
+          "from": 726,
+          "to": 1440,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        }
+      ],
+      "festival": false,
+      "fixed": false,
+      "declined": false
+    },
+    {
+      "id": "17",
+      "name": "Opiekunka kaplicy",
+      "group": 5,
+      "look": "Szara narzuta, wosk na mankietach",
+      "trait": "Uważna. Przerywa rozmowę na czas obrzędu.",
+      "shift": "R",
+      "home": "T06B",
+      "away": "S04A",
+      "task": "Rejestruje dary",
+      "prop": "Znak fundatora. Poświadcza przekazanie daru.",
+      "friend": "18",
+      "event": "P",
+      "blocks": [
+        {
+          "from": 0,
+          "to": 22,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        },
+        {
+          "from": 22,
+          "to": 30,
+          "kind": 1,
+          "action": "Przybycie",
+          "site": "T06B"
+        },
+        {
+          "from": 30,
+          "to": 195,
+          "kind": 2,
+          "action": "Rejestruje dary",
+          "site": "T06B"
+        },
+        {
+          "from": 195,
+          "to": 225,
+          "kind": 3,
+          "action": "Przerwa",
+          "site": "T06B"
+        },
+        {
+          "from": 225,
+          "to": 322,
+          "kind": 2,
+          "action": "Rejestruje dary",
+          "site": "T06B"
+        },
+        {
+          "from": 322,
+          "to": 330,
+          "kind": 1,
+          "action": "Przejście",
+          "site": "S04A"
+        },
+        {
+          "from": 330,
+          "to": 390,
+          "kind": 4,
+          "action": "Spotkanie",
+          "site": "S04A"
+        },
+        {
+          "from": 390,
+          "to": 398,
+          "kind": 1,
+          "action": "Powrót",
+          "site": "T06B"
+        },
+        {
+          "from": 398,
+          "to": 508,
+          "kind": 2,
+          "action": "Zamknięcie spraw",
+          "site": "T06B"
+        },
+        {
+          "from": 508,
+          "to": 516,
+          "kind": 1,
+          "action": "Wyjście",
+          "site": ""
+        },
+        {
+          "from": 516,
+          "to": 1440,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        }
+      ],
+      "festival": false,
+      "fixed": false,
+      "declined": false
+    },
+    {
+      "id": "18",
+      "name": "Kantor chóru",
+      "group": 5,
+      "look": "Prosta szata, skórzana teczka",
+      "trait": "Zdyscyplinowany. Zwołuje śpiewaków na próbę.",
+      "shift": "R",
+      "home": "S04A",
+      "away": "L06A",
+      "task": "Prowadzi próbę",
+      "prop": "Lista śpiewaków. Potwierdza udział w obrzędzie.",
+      "friend": "17",
+      "event": "D",
+      "blocks": [
+        {
+          "from": 0,
+          "to": 21,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        },
+        {
+          "from": 21,
+          "to": 29,
+          "kind": 1,
+          "action": "Przybycie",
+          "site": "S04A"
+        },
+        {
+          "from": 29,
+          "to": 197,
+          "kind": 2,
+          "action": "Prowadzi próbę",
+          "site": "S04A"
+        },
+        {
+          "from": 197,
+          "to": 227,
+          "kind": 3,
+          "action": "Przerwa",
+          "site": "S04A"
+        },
+        {
+          "from": 227,
+          "to": 322,
+          "kind": 2,
+          "action": "Prowadzi próbę",
+          "site": "S04A"
+        },
+        {
+          "from": 322,
+          "to": 330,
+          "kind": 1,
+          "action": "Przejście",
+          "site": "L06A"
+        },
+        {
+          "from": 330,
+          "to": 390,
+          "kind": 4,
+          "action": "Spotkanie",
+          "site": "L06A"
+        },
+        {
+          "from": 390,
+          "to": 398,
+          "kind": 1,
+          "action": "Powrót",
+          "site": "S04A"
+        },
+        {
+          "from": 398,
+          "to": 509,
+          "kind": 2,
+          "action": "Zamknięcie spraw",
+          "site": "S04A"
+        },
+        {
+          "from": 509,
+          "to": 517,
+          "kind": 1,
+          "action": "Wyjście",
+          "site": ""
+        },
+        {
+          "from": 517,
+          "to": 1440,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        }
+      ],
+      "festival": false,
+      "fixed": false,
+      "declined": false
+    },
+    {
+      "id": "19",
+      "name": "Pisarz miejski",
+      "group": 6,
+      "look": "Rękawy spięte tasiemką, kałamarz",
+      "trait": "Pomocny. Przy błędzie poprawia tylko wskazany wpis.",
+      "shift": "U",
+      "home": "B07A",
+      "away": "T04A",
+      "task": "Rejestruje podania",
+      "prop": "Numer wniosku. Łączy kopię z oryginałem.",
+      "friend": "03",
+      "event": "D",
+      "blocks": [
+        {
+          "from": 0,
+          "to": 231,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        },
+        {
+          "from": 231,
+          "to": 239,
+          "kind": 1,
+          "action": "Przybycie",
+          "site": "B07A"
+        },
+        {
+          "from": 239,
+          "to": 407,
+          "kind": 2,
+          "action": "Rejestruje podania",
+          "site": "B07A"
+        },
+        {
+          "from": 407,
+          "to": 437,
+          "kind": 3,
+          "action": "Przerwa",
+          "site": "B07A"
+        },
+        {
+          "from": 437,
+          "to": 532,
+          "kind": 2,
+          "action": "Rejestruje podania",
+          "site": "B07A"
+        },
+        {
+          "from": 532,
+          "to": 540,
+          "kind": 1,
+          "action": "Przejście",
+          "site": "T04A"
+        },
+        {
+          "from": 540,
+          "to": 600,
+          "kind": 4,
+          "action": "Spotkanie",
+          "site": "T04A"
+        },
+        {
+          "from": 600,
+          "to": 608,
+          "kind": 1,
+          "action": "Powrót",
+          "site": "B07A"
+        },
+        {
+          "from": 608,
+          "to": 718,
+          "kind": 2,
+          "action": "Zamknięcie spraw",
+          "site": "B07A"
+        },
+        {
+          "from": 718,
+          "to": 726,
+          "kind": 1,
+          "action": "Wyjście",
+          "site": ""
+        },
+        {
+          "from": 726,
+          "to": 1440,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        }
+      ],
+      "festival": false,
+      "fixed": false,
+      "declined": false
+    },
+    {
+      "id": "20",
+      "name": "Archiwistka",
+      "group": 6,
+      "look": "Płócienny czepek, pęk zakładek",
+      "trait": "Metodyczna. Wymaga pełnej sygnatury.",
+      "shift": "U",
+      "home": "T01B",
+      "away": "B07A",
+      "task": "Porządkuje teczki",
+      "prop": "Indeks serii. Wskazuje poprawny dokument.",
+      "friend": "19",
+      "event": "Z",
+      "blocks": [
+        {
+          "from": 0,
+          "to": 230,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        },
+        {
+          "from": 230,
+          "to": 238,
+          "kind": 1,
+          "action": "Przybycie",
+          "site": "T01B"
+        },
+        {
+          "from": 238,
+          "to": 403,
+          "kind": 2,
+          "action": "Porządkuje teczki",
+          "site": "T01B"
+        },
+        {
+          "from": 403,
+          "to": 433,
+          "kind": 3,
+          "action": "Przerwa",
+          "site": "T01B"
+        },
+        {
+          "from": 433,
+          "to": 532,
+          "kind": 2,
+          "action": "Porządkuje teczki",
+          "site": "T01B"
+        },
+        {
+          "from": 532,
+          "to": 540,
+          "kind": 1,
+          "action": "Przejście",
+          "site": "B07A"
+        },
+        {
+          "from": 540,
+          "to": 600,
+          "kind": 4,
+          "action": "Spotkanie",
+          "site": "B07A"
+        },
+        {
+          "from": 600,
+          "to": 608,
+          "kind": 1,
+          "action": "Powrót",
+          "site": "T01B"
+        },
+        {
+          "from": 608,
+          "to": 718,
+          "kind": 2,
+          "action": "Zamknięcie spraw",
+          "site": "T01B"
+        },
+        {
+          "from": 718,
+          "to": 726,
+          "kind": 1,
+          "action": "Wyjście",
+          "site": ""
+        },
+        {
+          "from": 726,
+          "to": 1440,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        }
+      ],
+      "festival": false,
+      "fixed": false,
+      "declined": false
+    },
+    {
+      "id": "21",
+      "name": "Herold",
+      "group": 6,
+      "look": "Spłowiały tabard, skórzana tuba",
+      "trait": "Doniosły głos. Powtarza ogłoszenie bez nowej nagrody.",
+      "shift": "D",
+      "home": "L04B",
+      "away": "P02A",
+      "task": "Czyta obwieszczenia",
+      "prop": "Zwój z datą. Ogłasza termin wydarzenia.",
+      "friend": "36",
+      "event": "T",
+      "blocks": [
+        {
+          "from": 0,
+          "to": 172,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        },
+        {
+          "from": 172,
+          "to": 180,
+          "kind": 1,
+          "action": "Przybycie",
+          "site": "L04B"
+        },
+        {
+          "from": 180,
+          "to": 347,
+          "kind": 2,
+          "action": "Czyta obwieszczenia",
+          "site": "L04B"
+        },
+        {
+          "from": 347,
+          "to": 377,
+          "kind": 3,
+          "action": "Przerwa",
+          "site": "L04B"
+        },
+        {
+          "from": 377,
+          "to": 472,
+          "kind": 2,
+          "action": "Czyta obwieszczenia",
+          "site": "L04B"
+        },
+        {
+          "from": 472,
+          "to": 480,
+          "kind": 1,
+          "action": "Przejście",
+          "site": "P02A"
+        },
+        {
+          "from": 480,
+          "to": 540,
+          "kind": 4,
+          "action": "Spotkanie",
+          "site": "P02A"
+        },
+        {
+          "from": 540,
+          "to": 548,
+          "kind": 1,
+          "action": "Powrót",
+          "site": "L04B"
+        },
+        {
+          "from": 548,
+          "to": 659,
+          "kind": 2,
+          "action": "Zamknięcie spraw",
+          "site": "L04B"
+        },
+        {
+          "from": 659,
+          "to": 667,
+          "kind": 1,
+          "action": "Wyjście",
+          "site": ""
+        },
+        {
+          "from": 667,
+          "to": 1440,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        }
+      ],
+      "festival": false,
+      "fixed": false,
+      "declined": false
+    },
+    {
+      "id": "22",
+      "name": "Strażnik miejski",
+      "group": 7,
+      "look": "Gruby płaszcz, matowa odznaka",
+      "trait": "Spokojny. W sporze odsyła do urzędu.",
+      "shift": "D",
+      "home": "P04A",
+      "away": "S02A",
+      "task": "Przyjmuje zgłoszenia",
+      "prop": "Tabliczka sprawy. Poświadcza zgłoszenie właściciela.",
+      "friend": "03",
+      "event": "D",
+      "blocks": [
+        {
+          "from": 0,
+          "to": 171,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        },
+        {
+          "from": 171,
+          "to": 179,
+          "kind": 1,
+          "action": "Przybycie",
+          "site": "P04A"
+        },
+        {
+          "from": 179,
+          "to": 346,
+          "kind": 2,
+          "action": "Przyjmuje zgłoszenia",
+          "site": "P04A"
+        },
+        {
+          "from": 346,
+          "to": 376,
+          "kind": 3,
+          "action": "Przerwa",
+          "site": "P04A"
+        },
+        {
+          "from": 376,
+          "to": 472,
+          "kind": 2,
+          "action": "Przyjmuje zgłoszenia",
+          "site": "P04A"
+        },
+        {
+          "from": 472,
+          "to": 480,
+          "kind": 1,
+          "action": "Przejście",
+          "site": "S02A"
+        },
+        {
+          "from": 480,
+          "to": 540,
+          "kind": 4,
+          "action": "Spotkanie",
+          "site": "S02A"
+        },
+        {
+          "from": 540,
+          "to": 548,
+          "kind": 1,
+          "action": "Powrót",
+          "site": "P04A"
+        },
+        {
+          "from": 548,
+          "to": 658,
+          "kind": 2,
+          "action": "Zamknięcie spraw",
+          "site": "P04A"
+        },
+        {
+          "from": 658,
+          "to": 666,
+          "kind": 1,
+          "action": "Wyjście",
+          "site": ""
+        },
+        {
+          "from": 666,
+          "to": 1440,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        }
+      ],
+      "festival": false,
+      "fixed": false,
+      "declined": false
+    },
+    {
+      "id": "23",
+      "name": "Dozorczyni bramy",
+      "group": 7,
+      "look": "Woskowany kaptur, znak miasta",
+      "trait": "Konkretna. Wskazuje właściwy punkt obsługi przyjezdnych.",
+      "shift": "R",
+      "home": "E02B",
+      "away": "P04A",
+      "task": "Wita podróżnych",
+      "prop": "Wykaz przyjazdów. Rozpoznaje nazwę karawany.",
+      "friend": "28",
+      "event": "Z",
+      "blocks": [
+        {
+          "from": 0,
+          "to": 21,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        },
+        {
+          "from": 21,
+          "to": 29,
+          "kind": 1,
+          "action": "Przybycie",
+          "site": "E02B"
+        },
+        {
+          "from": 29,
+          "to": 197,
+          "kind": 2,
+          "action": "Wita podróżnych",
+          "site": "E02B"
+        },
+        {
+          "from": 197,
+          "to": 227,
+          "kind": 3,
+          "action": "Przerwa",
+          "site": "E02B"
+        },
+        {
+          "from": 227,
+          "to": 322,
+          "kind": 2,
+          "action": "Wita podróżnych",
+          "site": "E02B"
+        },
+        {
+          "from": 322,
+          "to": 330,
+          "kind": 1,
+          "action": "Przejście",
+          "site": "P04A"
+        },
+        {
+          "from": 330,
+          "to": 390,
+          "kind": 4,
+          "action": "Spotkanie",
+          "site": "P04A"
+        },
+        {
+          "from": 390,
+          "to": 398,
+          "kind": 1,
+          "action": "Powrót",
+          "site": "E02B"
+        },
+        {
+          "from": 398,
+          "to": 510,
+          "kind": 2,
+          "action": "Zamknięcie spraw",
+          "site": "E02B"
+        },
+        {
+          "from": 510,
+          "to": 518,
+          "kind": 1,
+          "action": "Wyjście",
+          "site": ""
+        },
+        {
+          "from": 518,
+          "to": 1440,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        }
+      ],
+      "festival": false,
+      "fixed": false,
+      "declined": false
+    },
+    {
+      "id": "24",
+      "name": "Starszy strażnik",
+      "group": 7,
+      "look": "Wypłowiały płaszcz, naszywka stażu",
+      "trait": "Lakoniczny. Weryfikuje treść relacji przed wpisem.",
+      "shift": "U",
+      "home": "S02A",
+      "away": "T04A",
+      "task": "Przekazuje protokoły",
+      "prop": "Odpis zeznania. Potwierdza przyjęcie dokumentu.",
+      "friend": "19",
+      "event": "D",
+      "blocks": [
+        {
+          "from": 0,
+          "to": 233,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        },
+        {
+          "from": 233,
+          "to": 241,
+          "kind": 1,
+          "action": "Przybycie",
+          "site": "S02A"
+        },
+        {
+          "from": 241,
+          "to": 405,
+          "kind": 2,
+          "action": "Przekazuje protokoły",
+          "site": "S02A"
+        },
+        {
+          "from": 405,
+          "to": 435,
+          "kind": 3,
+          "action": "Przerwa",
+          "site": "S02A"
+        },
+        {
+          "from": 435,
+          "to": 532,
+          "kind": 2,
+          "action": "Przekazuje protokoły",
+          "site": "S02A"
+        },
+        {
+          "from": 532,
+          "to": 540,
+          "kind": 1,
+          "action": "Przejście",
+          "site": "T04A"
+        },
+        {
+          "from": 540,
+          "to": 600,
+          "kind": 4,
+          "action": "Spotkanie",
+          "site": "T04A"
+        },
+        {
+          "from": 600,
+          "to": 608,
+          "kind": 1,
+          "action": "Powrót",
+          "site": "S02A"
+        },
+        {
+          "from": 608,
+          "to": 720,
+          "kind": 2,
+          "action": "Zamknięcie spraw",
+          "site": "S02A"
+        },
+        {
+          "from": 720,
+          "to": 728,
+          "kind": 1,
+          "action": "Wyjście",
+          "site": ""
+        },
+        {
+          "from": 728,
+          "to": 1440,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        }
+      ],
+      "festival": false,
+      "fixed": false,
+      "declined": false
+    },
+    {
+      "id": "25",
+      "name": "Kwatermistrz",
+      "group": 8,
+      "look": "Ciężki kaftan, sznur rachunkowy",
+      "trait": "Oszczędny. Odrzuca niezgodną ilość.",
+      "shift": "R",
+      "home": "P05A",
+      "away": "P06B",
+      "task": "Kwituje zaopatrzenie",
+      "prop": "Lista przewozowa. Rozlicza dostawę obozu.",
+      "friend": "26",
+      "event": "P",
+      "blocks": [
+        {
+          "from": 0,
+          "to": 22,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        },
+        {
+          "from": 22,
+          "to": 30,
+          "kind": 1,
+          "action": "Przybycie",
+          "site": "P05A"
+        },
+        {
+          "from": 30,
+          "to": 193,
+          "kind": 2,
+          "action": "Kwituje zaopatrzenie",
+          "site": "P05A"
+        },
+        {
+          "from": 193,
+          "to": 223,
+          "kind": 3,
+          "action": "Przerwa",
+          "site": "P05A"
+        },
+        {
+          "from": 223,
+          "to": 322,
+          "kind": 2,
+          "action": "Kwituje zaopatrzenie",
+          "site": "P05A"
+        },
+        {
+          "from": 322,
+          "to": 330,
+          "kind": 1,
+          "action": "Przejście",
+          "site": "P06B"
+        },
+        {
+          "from": 330,
+          "to": 390,
+          "kind": 4,
+          "action": "Spotkanie",
+          "site": "P06B"
+        },
+        {
+          "from": 390,
+          "to": 398,
+          "kind": 1,
+          "action": "Powrót",
+          "site": "P05A"
+        },
+        {
+          "from": 398,
+          "to": 512,
+          "kind": 2,
+          "action": "Zamknięcie spraw",
+          "site": "P05A"
+        },
+        {
+          "from": 512,
+          "to": 520,
+          "kind": 1,
+          "action": "Wyjście",
+          "site": ""
+        },
+        {
+          "from": 520,
+          "to": 1440,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        }
+      ],
+      "festival": false,
+      "fixed": false,
+      "declined": false
+    },
+    {
+      "id": "26",
+      "name": "Pisarz obozowy",
+      "group": 8,
+      "look": "Krótka peleryna, poplamiony futerał",
+      "trait": "Dokładny. Wymaga numeru dostawy.",
+      "shift": "D",
+      "home": "P05A",
+      "away": "B07A",
+      "task": "Przepisuje wykazy",
+      "prop": "Kopia zamówienia. Wskazuje rozbieżny wpis.",
+      "friend": "25",
+      "event": "T",
+      "blocks": [
+        {
+          "from": 0,
+          "to": 174,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        },
+        {
+          "from": 174,
+          "to": 182,
+          "kind": 1,
+          "action": "Przybycie",
+          "site": "P05A"
+        },
+        {
+          "from": 182,
+          "to": 346,
+          "kind": 2,
+          "action": "Przepisuje wykazy",
+          "site": "P05A"
+        },
+        {
+          "from": 346,
+          "to": 376,
+          "kind": 3,
+          "action": "Przerwa",
+          "site": "P05A"
+        },
+        {
+          "from": 376,
+          "to": 472,
+          "kind": 2,
+          "action": "Przepisuje wykazy",
+          "site": "P05A"
+        },
+        {
+          "from": 472,
+          "to": 480,
+          "kind": 1,
+          "action": "Przejście",
+          "site": "B07A"
+        },
+        {
+          "from": 480,
+          "to": 540,
+          "kind": 4,
+          "action": "Spotkanie",
+          "site": "B07A"
+        },
+        {
+          "from": 540,
+          "to": 548,
+          "kind": 1,
+          "action": "Powrót",
+          "site": "P05A"
+        },
+        {
+          "from": 548,
+          "to": 660,
+          "kind": 2,
+          "action": "Zamknięcie spraw",
+          "site": "P05A"
+        },
+        {
+          "from": 660,
+          "to": 668,
+          "kind": 1,
+          "action": "Wyjście",
+          "site": ""
+        },
+        {
+          "from": 668,
+          "to": 1440,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        }
+      ],
+      "festival": false,
+      "fixed": false,
+      "declined": false
+    },
+    {
+      "id": "27",
+      "name": "Goniec",
+      "group": 8,
+      "look": "Podróżna opończa, ubłocone buty",
+      "trait": "Niecierpliwy. Przy opóźnieniu prosi o pokwitowanie.",
+      "shift": "D",
+      "home": "E04B",
+      "away": "P05A",
+      "task": "Przekazuje wiadomości",
+      "prop": "Tuba z listem. Potwierdza odbiór pisma.",
+      "friend": "26",
+      "event": "T",
+      "blocks": [
+        {
+          "from": 0,
+          "to": 170,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        },
+        {
+          "from": 170,
+          "to": 178,
+          "kind": 1,
+          "action": "Przybycie",
+          "site": "E04B"
+        },
+        {
+          "from": 178,
+          "to": 343,
+          "kind": 2,
+          "action": "Przekazuje wiadomości",
+          "site": "E04B"
+        },
+        {
+          "from": 343,
+          "to": 373,
+          "kind": 3,
+          "action": "Przerwa",
+          "site": "E04B"
+        },
+        {
+          "from": 373,
+          "to": 472,
+          "kind": 2,
+          "action": "Przekazuje wiadomości",
+          "site": "E04B"
+        },
+        {
+          "from": 472,
+          "to": 480,
+          "kind": 1,
+          "action": "Przejście",
+          "site": "P05A"
+        },
+        {
+          "from": 480,
+          "to": 540,
+          "kind": 4,
+          "action": "Spotkanie",
+          "site": "P05A"
+        },
+        {
+          "from": 540,
+          "to": 548,
+          "kind": 1,
+          "action": "Powrót",
+          "site": "E04B"
+        },
+        {
+          "from": 548,
+          "to": 662,
+          "kind": 2,
+          "action": "Zamknięcie spraw",
+          "site": "E04B"
+        },
+        {
+          "from": 662,
+          "to": 670,
+          "kind": 1,
+          "action": "Wyjście",
+          "site": ""
+        },
+        {
+          "from": 670,
+          "to": 1440,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        }
+      ],
+      "festival": false,
+      "fixed": false,
+      "declined": false
+    },
+    {
+      "id": "28",
+      "name": "Woźnica",
+      "group": 9,
+      "look": "Przemoczony kożuch, filcowa czapka",
+      "trait": "Gadatliwy. Przy zmianie pogody pyta o nocleg.",
+      "shift": "R",
+      "home": "E04A",
+      "away": "B03A",
+      "task": "Zdaje tabor",
+      "prop": "Żeton postoju. Potwierdza przyjazd wozu.",
+      "friend": "23",
+      "event": "Z",
+      "blocks": [
+        {
+          "from": 0,
+          "to": 24,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        },
+        {
+          "from": 24,
+          "to": 32,
+          "kind": 1,
+          "action": "Przybycie",
+          "site": "E04A"
+        },
+        {
+          "from": 32,
+          "to": 195,
+          "kind": 2,
+          "action": "Zdaje tabor",
+          "site": "E04A"
+        },
+        {
+          "from": 195,
+          "to": 225,
+          "kind": 3,
+          "action": "Przerwa",
+          "site": "E04A"
+        },
+        {
+          "from": 225,
+          "to": 322,
+          "kind": 2,
+          "action": "Zdaje tabor",
+          "site": "E04A"
+        },
+        {
+          "from": 322,
+          "to": 330,
+          "kind": 1,
+          "action": "Przejście",
+          "site": "B03A"
+        },
+        {
+          "from": 330,
+          "to": 390,
+          "kind": 4,
+          "action": "Spotkanie",
+          "site": "B03A"
+        },
+        {
+          "from": 390,
+          "to": 398,
+          "kind": 1,
+          "action": "Powrót",
+          "site": "E04A"
+        },
+        {
+          "from": 398,
+          "to": 512,
+          "kind": 2,
+          "action": "Zamknięcie spraw",
+          "site": "E04A"
+        },
+        {
+          "from": 512,
+          "to": 520,
+          "kind": 1,
+          "action": "Wyjście",
+          "site": ""
+        },
+        {
+          "from": 520,
+          "to": 1440,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        }
+      ],
+      "festival": false,
+      "fixed": false,
+      "declined": false
+    },
+    {
+      "id": "29",
+      "name": "Pątniczka",
+      "group": 9,
+      "look": "Szary kaptur, naszyta muszla",
+      "trait": "Uprzejma. Odkłada rozmowę do końca obrzędu.",
+      "shift": "D",
+      "home": "S04A",
+      "away": "B08A",
+      "task": "Odwiedza świątynię",
+      "prop": "Medalion. Rozpoznaje zwracaną własność.",
+      "friend": "17",
+      "event": "P",
+      "blocks": [
+        {
+          "from": 0,
+          "to": 172,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        },
+        {
+          "from": 172,
+          "to": 180,
+          "kind": 1,
+          "action": "Przybycie",
+          "site": "S04A"
+        },
+        {
+          "from": 180,
+          "to": 345,
+          "kind": 2,
+          "action": "Odwiedza świątynię",
+          "site": "S04A"
+        },
+        {
+          "from": 345,
+          "to": 375,
+          "kind": 3,
+          "action": "Przerwa",
+          "site": "S04A"
+        },
+        {
+          "from": 375,
+          "to": 472,
+          "kind": 2,
+          "action": "Odwiedza świątynię",
+          "site": "S04A"
+        },
+        {
+          "from": 472,
+          "to": 480,
+          "kind": 1,
+          "action": "Przejście",
+          "site": "B08A"
+        },
+        {
+          "from": 480,
+          "to": 540,
+          "kind": 4,
+          "action": "Spotkanie",
+          "site": "B08A"
+        },
+        {
+          "from": 540,
+          "to": 548,
+          "kind": 1,
+          "action": "Powrót",
+          "site": "S04A"
+        },
+        {
+          "from": 548,
+          "to": 658,
+          "kind": 2,
+          "action": "Zamknięcie spraw",
+          "site": "S04A"
+        },
+        {
+          "from": 658,
+          "to": 666,
+          "kind": 1,
+          "action": "Wyjście",
+          "site": ""
+        },
+        {
+          "from": 666,
+          "to": 1440,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        }
+      ],
+      "festival": false,
+      "fixed": false,
+      "declined": false
+    },
+    {
+      "id": "30",
+      "name": "Muzykant",
+      "group": 9,
+      "look": "Łatana kamizelka, futerał z płótna",
+      "trait": "Żywiołowy. Po występie potwierdza obecność gościa.",
+      "shift": "W",
+      "home": "P02A",
+      "away": "S06B",
+      "task": "Gra dla publiczności",
+      "prop": "Karta repertuaru. Potwierdza kolejność występów.",
+      "friend": "21",
+      "event": "F",
+      "blocks": [
+        {
+          "from": 0,
+          "to": 772,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        },
+        {
+          "from": 772,
+          "to": 780,
+          "kind": 1,
+          "action": "Przybycie",
+          "site": "P02A"
+        },
+        {
+          "from": 780,
+          "to": 831,
+          "kind": 2,
+          "action": "Gra dla publiczności",
+          "site": "P02A"
+        },
+        {
+          "from": 831,
+          "to": 846,
+          "kind": 3,
+          "action": "Przerwa",
+          "site": "P02A"
+        },
+        {
+          "from": 846,
+          "to": 900,
+          "kind": 2,
+          "action": "Gra dla publiczności",
+          "site": "P02A"
+        },
+        {
+          "from": 900,
+          "to": 960,
+          "kind": 4,
+          "action": "Festyn",
+          "site": "P02A"
+        },
+        {
+          "from": 960,
+          "to": 1020,
+          "kind": 2,
+          "action": "Zamknięcie spraw",
+          "site": "P02A"
+        },
+        {
+          "from": 1020,
+          "to": 1028,
+          "kind": 1,
+          "action": "Wyjście",
+          "site": ""
+        },
+        {
+          "from": 1028,
+          "to": 1440,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        }
+      ],
+      "festival": true,
+      "fixed": false,
+      "declined": false
+    },
+    {
+      "id": "31",
+      "name": "Paser",
+      "group": 10,
+      "look": "Wytarty kołnierz, dyskretna sakiewka",
+      "trait": "Powściągliwy. Wycenę oddziela od zakupu.",
+      "shift": "N",
+      "home": "S07A",
+      "away": "L05A",
+      "task": "Ocenia dozwolony towar",
+      "prop": "Kwit sprzedaży. Odrzuca własność klienta.",
+      "friend": "32",
+      "event": "A",
+      "blocks": [
+        {
+          "from": 0,
+          "to": 893,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        },
+        {
+          "from": 893,
+          "to": 901,
+          "kind": 1,
+          "action": "Przybycie",
+          "site": "S07A"
+        },
+        {
+          "from": 901,
+          "to": 1065,
+          "kind": 2,
+          "action": "Ocenia dozwolony towar",
+          "site": "S07A"
+        },
+        {
+          "from": 1065,
+          "to": 1095,
+          "kind": 3,
+          "action": "Przerwa",
+          "site": "S07A"
+        },
+        {
+          "from": 1095,
+          "to": 1192,
+          "kind": 2,
+          "action": "Ocenia dozwolony towar",
+          "site": "S07A"
+        },
+        {
+          "from": 1192,
+          "to": 1200,
+          "kind": 1,
+          "action": "Przejście",
+          "site": "L05A"
+        },
+        {
+          "from": 1200,
+          "to": 1260,
+          "kind": 4,
+          "action": "Spotkanie",
+          "site": "L05A"
+        },
+        {
+          "from": 1260,
+          "to": 1268,
+          "kind": 1,
+          "action": "Powrót",
+          "site": "S07A"
+        },
+        {
+          "from": 1268,
+          "to": 1378,
+          "kind": 2,
+          "action": "Zamknięcie spraw",
+          "site": "S07A"
+        },
+        {
+          "from": 1378,
+          "to": 1386,
+          "kind": 1,
+          "action": "Wyjście",
+          "site": ""
+        },
+        {
+          "from": 1386,
+          "to": 1440,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        }
+      ],
+      "festival": false,
+      "fixed": false,
+      "declined": false
+    },
+    {
+      "id": "32",
+      "name": "Informatorka",
+      "group": 10,
+      "look": "Oliwkowa chusta, haftowany mankiet",
+      "trait": "Ostrożna. Wyraźnie zaznacza niepewność pogłoski.",
+      "shift": "N",
+      "home": "S01A",
+      "away": "L05A",
+      "task": "Zbiera relacje",
+      "prop": "Woskowa notatka. Dostarcza fakt lub oznaczoną pogłoskę.",
+      "friend": "33",
+      "event": "M",
+      "blocks": [
+        {
+          "from": 0,
+          "to": 892,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        },
+        {
+          "from": 892,
+          "to": 900,
+          "kind": 1,
+          "action": "Przybycie",
+          "site": "S01A"
+        },
+        {
+          "from": 900,
+          "to": 1067,
+          "kind": 2,
+          "action": "Zbiera relacje",
+          "site": "S01A"
+        },
+        {
+          "from": 1067,
+          "to": 1097,
+          "kind": 3,
+          "action": "Przerwa",
+          "site": "S01A"
+        },
+        {
+          "from": 1097,
+          "to": 1192,
+          "kind": 2,
+          "action": "Zbiera relacje",
+          "site": "S01A"
+        },
+        {
+          "from": 1192,
+          "to": 1200,
+          "kind": 1,
+          "action": "Przejście",
+          "site": "L05A"
+        },
+        {
+          "from": 1200,
+          "to": 1260,
+          "kind": 4,
+          "action": "Spotkanie",
+          "site": "L05A"
+        },
+        {
+          "from": 1260,
+          "to": 1268,
+          "kind": 1,
+          "action": "Powrót",
+          "site": "S01A"
+        },
+        {
+          "from": 1268,
+          "to": 1379,
+          "kind": 2,
+          "action": "Zamknięcie spraw",
+          "site": "S01A"
+        },
+        {
+          "from": 1379,
+          "to": 1387,
+          "kind": 1,
+          "action": "Wyjście",
+          "site": ""
+        },
+        {
+          "from": 1387,
+          "to": 1440,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        }
+      ],
+      "festival": false,
+      "fixed": false,
+      "declined": false
+    },
+    {
+      "id": "33",
+      "name": "Pośrednik",
+      "group": 10,
+      "look": "Ciemna opończa, futerał na pisma",
+      "trait": "Rzeczowy. Po odmowie nie narzuca kolejnego zadania.",
+      "shift": "W",
+      "home": "E01A",
+      "away": "S01A",
+      "task": "Przyjmuje pokwitowania",
+      "prop": "Żeton klienta. Potwierdza złożenie depozytu.",
+      "friend": "32",
+      "event": "A",
+      "blocks": [
+        {
+          "from": 0,
+          "to": 654,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        },
+        {
+          "from": 654,
+          "to": 662,
+          "kind": 1,
+          "action": "Przybycie",
+          "site": "E01A"
+        },
+        {
+          "from": 662,
+          "to": 823,
+          "kind": 2,
+          "action": "Przyjmuje pokwitowania",
+          "site": "E01A"
+        },
+        {
+          "from": 823,
+          "to": 853,
+          "kind": 3,
+          "action": "Przerwa",
+          "site": "E01A"
+        },
+        {
+          "from": 853,
+          "to": 952,
+          "kind": 2,
+          "action": "Przyjmuje pokwitowania",
+          "site": "E01A"
+        },
+        {
+          "from": 952,
+          "to": 960,
+          "kind": 1,
+          "action": "Przejście",
+          "site": "S01A"
+        },
+        {
+          "from": 960,
+          "to": 1020,
+          "kind": 4,
+          "action": "Spotkanie",
+          "site": "S01A"
+        },
+        {
+          "from": 1020,
+          "to": 1028,
+          "kind": 1,
+          "action": "Powrót",
+          "site": "E01A"
+        },
+        {
+          "from": 1028,
+          "to": 1138,
+          "kind": 2,
+          "action": "Zamknięcie spraw",
+          "site": "E01A"
+        },
+        {
+          "from": 1138,
+          "to": 1146,
+          "kind": 1,
+          "action": "Wyjście",
+          "site": ""
+        },
+        {
+          "from": 1146,
+          "to": 1440,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        }
+      ],
+      "festival": false,
+      "fixed": false,
+      "declined": false
+    },
+    {
+      "id": "34",
+      "name": "Zielarka",
+      "group": 11,
+      "look": "Zielonobrązowy szal, płócienne woreczki",
+      "trait": "Dociekliwa. Rozpoznaje susz po próbce.",
+      "shift": "N",
+      "home": "P01A",
+      "away": "B04B",
+      "task": "Porównuje składniki",
+      "prop": "Woreczek z etykietą. Wskazuje serię składnika.",
+      "friend": "35",
+      "event": "M",
+      "blocks": [
+        {
+          "from": 0,
+          "to": 892,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        },
+        {
+          "from": 892,
+          "to": 900,
+          "kind": 1,
+          "action": "Przybycie",
+          "site": "P01A"
+        },
+        {
+          "from": 900,
+          "to": 1063,
+          "kind": 2,
+          "action": "Porównuje składniki",
+          "site": "P01A"
+        },
+        {
+          "from": 1063,
+          "to": 1093,
+          "kind": 3,
+          "action": "Przerwa",
+          "site": "P01A"
+        },
+        {
+          "from": 1093,
+          "to": 1192,
+          "kind": 2,
+          "action": "Porównuje składniki",
+          "site": "P01A"
+        },
+        {
+          "from": 1192,
+          "to": 1200,
+          "kind": 1,
+          "action": "Przejście",
+          "site": "B04B"
+        },
+        {
+          "from": 1200,
+          "to": 1260,
+          "kind": 4,
+          "action": "Spotkanie",
+          "site": "B04B"
+        },
+        {
+          "from": 1260,
+          "to": 1268,
+          "kind": 1,
+          "action": "Powrót",
+          "site": "P01A"
+        },
+        {
+          "from": 1268,
+          "to": 1378,
+          "kind": 2,
+          "action": "Zamknięcie spraw",
+          "site": "P01A"
+        },
+        {
+          "from": 1378,
+          "to": 1386,
+          "kind": 1,
+          "action": "Wyjście",
+          "site": ""
+        },
+        {
+          "from": 1386,
+          "to": 1440,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        }
+      ],
+      "festival": false,
+      "fixed": false,
+      "declined": false
+    },
+    {
+      "id": "35",
+      "name": "Alchemik",
+      "group": 11,
+      "look": "Wypalony brzeg fartucha, szklany próbnik",
+      "trait": "Skupiony. Przy niezgodności prosi o drugi wzorzec.",
+      "shift": "N",
+      "home": "B04A",
+      "away": "T08B",
+      "task": "Ocenia próbki",
+      "prop": "Fiolka porównawcza. Potwierdza zgodność materiału.",
+      "friend": "34",
+      "event": "M",
+      "blocks": [
+        {
+          "from": 0,
+          "to": 890,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        },
+        {
+          "from": 890,
+          "to": 898,
+          "kind": 1,
+          "action": "Przybycie",
+          "site": "B04A"
+        },
+        {
+          "from": 898,
+          "to": 1066,
+          "kind": 2,
+          "action": "Ocenia próbki",
+          "site": "B04A"
+        },
+        {
+          "from": 1066,
+          "to": 1096,
+          "kind": 3,
+          "action": "Przerwa",
+          "site": "B04A"
+        },
+        {
+          "from": 1096,
+          "to": 1192,
+          "kind": 2,
+          "action": "Ocenia próbki",
+          "site": "B04A"
+        },
+        {
+          "from": 1192,
+          "to": 1200,
+          "kind": 1,
+          "action": "Przejście",
+          "site": "T08B"
+        },
+        {
+          "from": 1200,
+          "to": 1260,
+          "kind": 4,
+          "action": "Spotkanie",
+          "site": "T08B"
+        },
+        {
+          "from": 1260,
+          "to": 1268,
+          "kind": 1,
+          "action": "Powrót",
+          "site": "B04A"
+        },
+        {
+          "from": 1268,
+          "to": 1380,
+          "kind": 2,
+          "action": "Zamknięcie spraw",
+          "site": "B04A"
+        },
+        {
+          "from": 1380,
+          "to": 1388,
+          "kind": 1,
+          "action": "Wyjście",
+          "site": ""
+        },
+        {
+          "from": 1388,
+          "to": 1440,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        }
+      ],
+      "festival": false,
+      "fixed": false,
+      "declined": false
+    },
+    {
+      "id": "36",
+      "name": "Organizatorka turnieju",
+      "group": 11,
+      "look": "Skórzany notes, wypłowiały proporzec",
+      "trait": "Energiczna. Rozdziela zapisy od występu.",
+      "shift": "T",
+      "home": "P05B",
+      "away": "P02B",
+      "task": "Przyjmuje zgłoszenia",
+      "prop": "Numer uczestnika. Potwierdza wpis na listę.",
+      "friend": "21",
+      "event": "T",
+      "blocks": [
+        {
+          "from": 0,
+          "to": 111,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        },
+        {
+          "from": 111,
+          "to": 119,
+          "kind": 1,
+          "action": "Przybycie",
+          "site": "P05B"
+        },
+        {
+          "from": 119,
+          "to": 287,
+          "kind": 2,
+          "action": "Przyjmuje zgłoszenia",
+          "site": "P05B"
+        },
+        {
+          "from": 287,
+          "to": 317,
+          "kind": 3,
+          "action": "Przerwa",
+          "site": "P05B"
+        },
+        {
+          "from": 317,
+          "to": 412,
+          "kind": 2,
+          "action": "Przyjmuje zgłoszenia",
+          "site": "P05B"
+        },
+        {
+          "from": 412,
+          "to": 420,
+          "kind": 1,
+          "action": "Przejście",
+          "site": "P02B"
+        },
+        {
+          "from": 420,
+          "to": 480,
+          "kind": 4,
+          "action": "Spotkanie",
+          "site": "P02B"
+        },
+        {
+          "from": 480,
+          "to": 488,
+          "kind": 1,
+          "action": "Powrót",
+          "site": "P05B"
+        },
+        {
+          "from": 488,
+          "to": 600,
+          "kind": 2,
+          "action": "Zamknięcie spraw",
+          "site": "P05B"
+        },
+        {
+          "from": 600,
+          "to": 608,
+          "kind": 1,
+          "action": "Wyjście",
+          "site": ""
+        },
+        {
+          "from": 608,
+          "to": 1440,
+          "kind": 0,
+          "action": "Poza sceną",
+          "site": ""
+        }
+      ],
+      "festival": false,
+      "fixed": false,
+      "declined": false
+    }
+  ]
+}

@@ -18,3 +18,39 @@ Pobierz plik HTML i otwórz go w przeglądarce. Każdy podgląd działa samodzie
 4. Przycisk „Pobierz katalog JSON” eksportuje [dane prefabów](Lockpick-Lords-prefaby.json). Po zmianie danych w atlasie zaktualizuj również plik JSON i odpowiadające mu karty w dokumentacji.
 
 Schematy przedstawiają projekt mechanik i geometrii. Produkcyjne sceny, grafiki oraz sprawdzenie wykonalności planów w Godocie pozostają w zakresie powiązanych zgłoszeń.
+
+## Od rozpoznania do przygotowań w kryjówce
+
+Po samouczku wybór następnego działania należy do gracza. Poniższe projekty opisują tę samą grę solo. Makiety mają osobne przykładowe stany i nie wymieniają między sobą danych. W GitHubie plik HTML wyświetla kod. Aby uruchomić makietę offline, pobierz plik i otwórz go w przeglądarce.
+
+| System | Dokument | Makieta | Podgląd i dane | GitHub |
+|---|---|---|---|---|
+| Progresja postaci | [Opis](Lockpick-Lords-progresja-solo.md) | [HTML](Lockpick-Lords-progresja-solo.html) | — | [LL-033](https://github.com/shivetay/ll/issues/33) |
+| Czas świata i zmęczenie | [Opis](Lockpick-Lords-czas-solo.md) | — | — | [LL-007](https://github.com/shivetay/ll/issues/7) |
+| Reputacja | [Opis](Lockpick-Lords-reputacja-solo.md) | [HTML](Lockpick-Lords-reputacja-solo.html) | — | [LL-040](https://github.com/shivetay/ll/issues/40) |
+| Kalkulator gospodarki | — | [HTML](Lockpick-Lords-ekonomia-solo.html) | — | [LL-035](https://github.com/shivetay/ll/issues/35) |
+| Obiekty interaktywne | [Opis](Lockpick-Lords-obiekty.md) | [HTML](Lockpick-Lords-obiekty.html) | [JSON](Lockpick-Lords-obiekty.json) | [LL-055](https://github.com/shivetay/ll/issues/55) |
+| NPC i harmonogramy | [Opis](Lockpick-Lords-NPC.md) | [HTML](Lockpick-Lords-NPC.html) | [JSON](Lockpick-Lords-NPC.json) | [LL-009](https://github.com/shivetay/ll/issues/9) |
+| Rozpoznanie | [Opis](Lockpick-Lords-rozpoznanie.md) | [HTML](Lockpick-Lords-rozpoznanie.html) | — | [LL-016](https://github.com/shivetay/ll/issues/16) |
+| Planowanie skoku | [Opis](Lockpick-Lords-planer.md) | [HTML](Lockpick-Lords-planer.html) | — | [LL-011](https://github.com/shivetay/ll/issues/11) |
+| Karty akcji | [Opis](Lockpick-Lords-karty-akcji.md) | [HTML](Lockpick-Lords-karty-akcji.html) | [JSON](Lockpick-Lords-karty-akcji.json) | [LL-017](https://github.com/shivetay/ll/issues/17) |
+| Symulacja skoku | [Opis](Lockpick-Lords-symulacja-skoku.md) | [HTML](Lockpick-Lords-symulacja-skoku.html) | — | [LL-020](https://github.com/shivetay/ll/issues/20) |
+| Raport i powtórka | [Opis](Lockpick-Lords-raport-i-powtorka.md) | [HTML](Lockpick-Lords-powtorka.html) | [Obraz](Lockpick-Lords-powtorka.png) | [LL-025](https://github.com/shivetay/ll/issues/25) |
+| Echa skoku | [Opis](Lockpick-Lords-echa-skoku.md) | [HTML](Lockpick-Lords-echa-skoku.html) | [Obraz](Lockpick-Lords-echa-skoku.png) | [LL-036](https://github.com/shivetay/ll/issues/36) |
+| Powrót do kryjówki | [Opis](Lockpick-Lords-powrot.md) | [HTML](Lockpick-Lords-powrot.html) | [Obraz](Lockpick-Lords-powrot.png) | [LL-034](https://github.com/shivetay/ll/issues/34) |
+| Magazyn i wyposażenie | [Opis](Lockpick-Lords-magazyn.md) | [HTML](Lockpick-Lords-magazyn.html) | [Obraz](Lockpick-Lords-magazyn.png) | [LL-035](https://github.com/shivetay/ll/issues/35) |
+| Paser i czarny rynek | [Opis](Lockpick-Lords-czarny-rynek.md) | [HTML](Lockpick-Lords-czarny-rynek.html) | [Obraz](Lockpick-Lords-czarny-rynek.png) | [LL-036](https://github.com/shivetay/ll/issues/36#issuecomment-7711947641) |
+| Warsztat | [Opis](Lockpick-Lords-warsztat.md) | [HTML](Lockpick-Lords-warsztat.html) | [Obraz](Lockpick-Lords-warsztat.png) | [LL-035](https://github.com/shivetay/ll/issues/35#issuecomment-7712302192) |
+| Laboratorium | [Opis](Lockpick-Lords-laboratorium.md) | [HTML](Lockpick-Lords-laboratorium.html) | [Obraz](Lockpick-Lords-laboratorium.png) | [LL-035](https://github.com/shivetay/ll/issues/35#issuecomment-7712878414) |
+| Ogród zielarski | [Opis](Lockpick-Lords-ogrod.md) | [HTML](Lockpick-Lords-ogrod.html) | [Obraz](Lockpick-Lords-ogrod.png) | [LL-034](https://github.com/shivetay/ll/issues/34#issuecomment-7713268321) |
+| Biblioteka | [Opis](Lockpick-Lords-biblioteka.md) | [HTML](Lockpick-Lords-biblioteka.html) | [Obraz](Lockpick-Lords-biblioteka.png) | [LL-037](https://github.com/shivetay/ll/issues/37#issuecomment-7713530069) |
+| Sala treningowa | [Opis](Lockpick-Lords-trening.md) | [HTML](Lockpick-Lords-trening.html) | [Obraz](Lockpick-Lords-trening.png) | [LL-034](https://github.com/shivetay/ll/issues/34#issuecomment-7713811247) |
+
+## Przykład kontroli sali treningowej
+
+1. Otwórz makietę sali i wybierz Ukrywanie. Postać ma poziom 16, badanie Kroniki mistrzów i zaufanie Szarego Kruka 100. Sprawdź czas 6 min 24 s, premię +6 pp i 88 XP.
+2. Rozpocznij trening i użyj przycisku „Zakończ odliczanie” poniżej widoku. W zakładce Forma sprawdź zmianę przykładowego testu z 67% na 73%.
+3. Wybierz inną ścieżkę. Do zamknięcia kontraktu następna sesja daje 0 XP. Sam świt odświeża limit trzech sesji, ale nie odnawia wypłaty.
+4. W Rozbudowie zamów Akademię. Rozlicz trzy kontrakty przyciskiem testowym. W sali V sprawdź dwa różne miejsca na formę.
+
+Warunki odbioru opisane w dokumentach dotyczą przyszłej implementacji. Makiety używają uproszczeń wymienionych w opisach.

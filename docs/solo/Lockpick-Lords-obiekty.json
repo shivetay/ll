@@ -1,0 +1,2487 @@
+{
+  "version": "objects-design-1",
+  "tile_px": 16,
+  "size": 12,
+  "anchors": [
+    [
+      3,
+      3
+    ],
+    [
+      8,
+      3
+    ],
+    [
+      3,
+      8
+    ],
+    [
+      8,
+      8
+    ]
+  ],
+  "catalog": {
+    "M01": {
+      "shape": "HV",
+      "name": "Ława",
+      "look": "Wytarte siedzisko i klinowane nogi",
+      "role": "Oczekiwanie przy rozmówcy",
+      "variants": "Zajazdowa z kołkami / urzędowa z numerami",
+      "rule": "Dłuższym bokiem przy ścianie. Nie doliczaj miejsc jako pól NPC."
+    },
+    "M02": {
+      "shape": "HV",
+      "name": "Lada",
+      "look": "Ciemny dąb z jaśniejszym brzegiem",
+      "role": "Wydawanie towaru i rachunków",
+      "variants": "Szynkowa z obręczami / handlowa z miarą",
+      "rule": "Front do wnętrza. Obie strony należą do jednego stanowiska."
+    },
+    "M03": {
+      "shape": "HV",
+      "name": "Stół roboczy",
+      "look": "Porysowane klepki ze śladami wosku",
+      "role": "Oparcie dla próbki, kopii lub tacy",
+      "variants": "Kuchenny z deską / rzemieślniczy z formami",
+      "rule": "Pole obsługi po stronie długiego boku."
+    },
+    "M04": {
+      "shape": "HV",
+      "name": "Regał",
+      "look": "Ugięte półki i matowe wsporniki",
+      "role": "Porządkuje partie lub sygnatury",
+      "variants": "Archiwalny z tasiemkami / spiżarniany z workami",
+      "rule": "Oznaczenia na froncie. Zasoby wyłącznie w przypisanych pozycjach."
+    },
+    "M05": {
+      "shape": "HV",
+      "name": "Przegroda",
+      "look": "Ciosane pionowe szczapy",
+      "role": "Wydziela boks albo część składu",
+      "variants": "Stajenna z wiązką słomy / magazynowa z numerem",
+      "rule": "Nie może domknąć aktywnego boku modułu."
+    },
+    "M06": {
+      "shape": "HV",
+      "name": "Balustrada",
+      "look": "Wygładzona poręcz na słupkach",
+      "role": "Czytelna granica schodów lub trybuny",
+      "variants": "Kamienna ze spękaniami / drewniana z klinami",
+      "rule": "Prowadź wzdłuż krawędzi. Nie wstawiaj na pole zmiany piętra."
+    },
+    "M07": {
+      "shape": "HV",
+      "name": "Kram",
+      "look": "Krzywy stelaż pod postrzępionym płótnem",
+      "role": "Obsługa handlu i zamówień",
+      "variants": "Otwarty z koszami / zwinięty z tablicą",
+      "rule": "Ustaw od strony placu. Stan zależy od godzin handlu."
+    },
+    "M08": {
+      "shape": "HV",
+      "name": "Żywopłot",
+      "look": "Poszarpane pędy, brunatne liście",
+      "role": "Porządkuje skraj ścieżki ogrodowej",
+      "variants": "Strzyżony / zdziczały z cierniami",
+      "rule": "Tylko plener. Korona nie zasłania oznaczeń."
+    },
+    "M09": {
+      "shape": "HV",
+      "name": "Ława chórowa",
+      "look": "Wysokie oparcie z pociemniałą snycerką",
+      "role": "Miejsce uczestników obrzędu",
+      "variants": "Prosta / z herbem fundatora",
+      "rule": "Ustaw zgodnie z osią nawy. Numer miejsca nie jest ID osoby."
+    },
+    "M10": {
+      "shape": "HV",
+      "name": "Stół obrad",
+      "look": "Grube deski z wypalonym godłem",
+      "role": "Posiedzenie, lista obecności lub ugoda",
+      "variants": "Cechowy z kubkami / urzędowy z kałamarzami",
+      "rule": "Przy dwóch stronach rezerwuj osobne punkty rozmowy."
+    },
+    "M11": {
+      "shape": "HV",
+      "name": "Szafa depozytowa",
+      "look": "Rząd małych, ponumerowanych drzwiczek",
+      "role": "Rozdziela depozyty według numeru",
+      "variants": "Kupiecka z żetonami / cechowa z plakietkami",
+      "rule": "Dla każdej komórki odrębne ID, zachowaj wspólny obrys."
+    },
+    "M12": {
+      "shape": "HV",
+      "name": "Obrzeże drogi",
+      "look": "Niskie zużyte odboje i drobny tłuczeń",
+      "role": "Oddziela pobocze od drogi taboru",
+      "variants": "Przydrożne z kamieni / portowe z pali",
+      "rule": "Wyłącznie na obrzeżu poza pasem R."
+    },
+    "M13": {
+      "shape": "B",
+      "name": "Kufer podróżny",
+      "look": "Wypukłe wieko, dwa zmatowiałe pasy",
+      "role": "Przechowuje powierzoną rzecz",
+      "variants": "Gościa z inicjałem / przewoźnika z plombą",
+      "rule": "Jeden właściciel na instancję. Wieko nie zajmuje kolejnego pola."
+    },
+    "M14": {
+      "shape": "B",
+      "name": "Biurko",
+      "look": "Krzywy blat i jasne plamy po atramencie",
+      "role": "Podpisy, rejestracja i odpisy",
+      "variants": "Pisarza z pulpitem / właściciela z lakiem",
+      "rule": "Zarezerwuj stronę piszącego i pole użycia, bez nakładania aktora."
+    },
+    "M15": {
+      "shape": "B",
+      "name": "Stół biesiadny",
+      "look": "Stare drewno, ślady po dzbanach",
+      "role": "Grupuje gości, wskazuje spotkanie",
+      "variants": "Nakryty / po uczcie z pustymi misami",
+      "rule": "Naczynia bez osobnych kolizji. Nie duplikuj rozmówcy."
+    },
+    "M16": {
+      "shape": "B",
+      "name": "Stos skrzyń",
+      "look": "Zbite deski, starte znaki dostawców",
+      "role": "Grupuje jednostki ładunku",
+      "variants": "Związany sznurem / częściowo opróżniony",
+      "rule": "Po odbiorze zostaje podstawa i ten sam obrys."
+    },
+    "M17": {
+      "shape": "B",
+      "name": "Łoże",
+      "look": "Niski stelaż z zapadniętym siennikiem",
+      "role": "Wskazuje prywatne pomieszczenie właściciela",
+      "variants": "Podróżne z wełną / dworskie z baldachimem",
+      "rule": "Tylko B08 lub T05. Zasłona gaśnie wizualnie nad postacią."
+    },
+    "M18": {
+      "shape": "B",
+      "name": "Warsztat mistrza",
+      "look": "Masywny pień i zużyte imadło",
+      "role": "Porównanie serii oraz wzornika",
+      "variants": "Jubilerski z formą / introligatorski z prasą",
+      "rule": "Tylko B04. Próbki należą do etapu, narzędzia pozostają w miejscu."
+    },
+    "M19": {
+      "shape": "C",
+      "name": "Beczka",
+      "look": "Wypaczone klepki i ślady wilgoci",
+      "role": "Wyróżnia partię towaru",
+      "variants": "Z obręczą / z wapienną kreską",
+      "rule": "Numer na boku widocznym od środka."
+    },
+    "M20": {
+      "shape": "C",
+      "name": "Słupek",
+      "look": "Nacięcia w drewnie, starta podstawa",
+      "role": "Punkt orientacyjny lub oznaczenie postoju",
+      "variants": "Drogowy z karbami / portowy z liną",
+      "rule": "Nie jest wejściem. Nie zajmuje gniazda."
+    },
+    "M21": {
+      "shape": "C",
+      "name": "Postument",
+      "look": "Kruszące się krawędzie ciemnego kamienia",
+      "role": "Podstawa eksponatu lub inskrypcji",
+      "variants": "Świecki ze znakiem / sakralny z woskiem",
+      "rule": "Po zabraniu eksponatu zostaje pusta podstawa."
+    },
+    "M22": {
+      "shape": "C",
+      "name": "Kaseta",
+      "look": "Skóra zmatowiała na narożach",
+      "role": "Zawiera pojedynczą część kolekcji",
+      "variants": "Z inicjałem / z numerem serii",
+      "rule": "Jedna pozycja kolekcji na instancję. Zachowaj stan po odbiorze."
+    },
+    "M23": {
+      "shape": "C",
+      "name": "Waga szalkowa",
+      "look": "Ciemny trójnóg, wypolerowane mosiężne szale",
+      "role": "Porównanie wartości albo próbki",
+      "variants": "Z odważnikami / z próbką odniesienia",
+      "rule": "T08 lub S07. Obie szale obsługuje jedna interakcja."
+    },
+    "M24": {
+      "shape": "C",
+      "name": "Kosz",
+      "look": "Wystrzępiona wiklina i płócienny wkład",
+      "role": "Zbiera drobne przedmioty jednej dostawy",
+      "variants": "Gospodarczy / targowy z etykietą",
+      "rule": "Wypełnienie jest dekoracją, dopóki etap nie przypisze przedmiotu."
+    },
+    "I01": {
+      "shape": "",
+      "name": "Znak depozytu",
+      "look": "Rozcięty żeton z herbem",
+      "role": "Powierz lub odbierz rzecz u gospodarza",
+      "variants": "Drewno / kość",
+      "rule": "Sprawdź parę właściciel–rzecz. Pokwitowanie zużywa się raz."
+    },
+    "I02": {
+      "shape": "",
+      "name": "Księga wpisów",
+      "look": "Gruby grzbiet i lniana zakładka",
+      "role": "Wpisz albo potwierdź jedną pozycję",
+      "variants": "Goście / wnioski",
+      "rule": "Klucz wpisu tworzą księga, strona i etap."
+    },
+    "I03": {
+      "shape": "",
+      "name": "Znak taboru",
+      "look": "Wypalony symbol koła",
+      "role": "Potwierdź przyjazd lub rozpocznij etap dostawy",
+      "variants": "Postój / przejazd",
+      "rule": "Wymagana droga R i aktualne okno taboru."
+    },
+    "I04": {
+      "shape": "",
+      "name": "Drogowskaz",
+      "look": "Dwie nierówne deszczułki",
+      "role": "Odczytaj nazwę odcinka drogi",
+      "variants": "Pieszy / handlowy",
+      "rule": "Odsłania nazwę, tylko znane połączenia trafiają do planera."
+    },
+    "I05": {
+      "shape": "",
+      "name": "Zaproszenie",
+      "look": "Złożona karta w ciemnej wstędze",
+      "role": "Potwierdź umówionego gościa",
+      "variants": "Ogród / audiencja",
+      "rule": "Wymaga właściwego gospodarza i terminu. Nie tworzy nowego NPC."
+    },
+    "I06": {
+      "shape": "",
+      "name": "Znak właściciela",
+      "look": "Płaski odcisk w barwionym wosku",
+      "role": "Ustal właściciela lub producenta",
+      "variants": "Godło domu / marka cechu",
+      "rule": "Wymaga znanego wzorca lub dostępnego źródła porównania."
+    },
+    "I07": {
+      "shape": "",
+      "name": "Tuba posłańca",
+      "look": "Pociemniała skóra z przewiązką",
+      "role": "Odbierz wiadomość",
+      "variants": "Zwinięta kartka / ustna wiadomość potwierdzona znakiem",
+      "rule": "Tylko w obecności przypisanego przekazującego wiadomość."
+    },
+    "I08": {
+      "shape": "",
+      "name": "Numer petenta",
+      "look": "Mała płytka z nacięciami",
+      "role": "Zajmij miejsce i potwierdź obsługę",
+      "variants": "Zwykły / z wyznaczoną godziną",
+      "rule": "Jedno miejsce na aktora i termin. Odczekanie rozlicza zegar."
+    },
+    "I09": {
+      "shape": "",
+      "name": "Lista nazwisk",
+      "look": "Wytarta deseczka z wąskim arkuszem",
+      "role": "Wskaż gościa z wykazu",
+      "variants": "Prywatna / publiczna",
+      "rule": "Ujawnij tylko wpis dopuszczony przez źródło wiedzy."
+    },
+    "I10": {
+      "shape": "",
+      "name": "Pakunek",
+      "look": "Płótno ściągnięte grubym sznurem",
+      "role": "Podejmij lub przekaż ładunek",
+      "variants": "Kruchy / opieczętowany",
+      "rule": "Sprawdź udźwig, stan, właściwy punkt przekazania i potwierdzenie."
+    },
+    "I11": {
+      "shape": "",
+      "name": "List przewozowy",
+      "look": "Zwinięty arkusz z podwójnym oznaczeniem",
+      "role": "Potwierdź odcinek dostawy",
+      "variants": "Portowy / lądowy",
+      "rule": "Przypisz do jednej partii i dwóch różnych miejsc."
+    },
+    "I12": {
+      "shape": "",
+      "name": "Tabliczka sali",
+      "look": "Starta litera w dębowej ramie",
+      "role": "Rozpoznaj właściwe skrzydło lub izbę",
+      "variants": "Z numerem / z godłem",
+      "rule": "Odwołanie musi wskazywać istniejącą strefę tego świata."
+    },
+    "I13": {
+      "shape": "",
+      "name": "Rejestr dyżuru",
+      "look": "Woskowa tabliczka z krótkimi kreskami",
+      "role": "Potwierdź dostępność urzędnika lub gościa",
+      "variants": "Wpis woźnego / poświadczenie pisarza",
+      "rule": "Fakt wygasa wraz ze zmianą dyżuru."
+    },
+    "I14": {
+      "shape": "",
+      "name": "Plan pomieszczeń",
+      "look": "Płótno z przetartymi liniami",
+      "role": "Potwierdź nazwę strefy",
+      "variants": "Plan biur / plan galerii",
+      "rule": "Odsłoń wyłącznie powiązany fakt. Nie kopiuj pełnego grafu."
+    },
+    "I15": {
+      "shape": "",
+      "name": "Znak zbiórki",
+      "look": "Krąg wytarty w posadzce",
+      "role": "Zarejestruj obecność podczas spotkania",
+      "variants": "Kamień cechowy / znak festynu",
+      "rule": "Bez kolizji. Obecność sama nie zastępuje wymaganej rozmowy."
+    },
+    "I16": {
+      "shape": "",
+      "name": "Obwieszczenie",
+      "look": "Arkusz pod ciężką listwą",
+      "role": "Poznaj treść ogłoszenia",
+      "variants": "Odczyt herolda / wywieszony komunikat",
+      "rule": "Tylko wariant odczytu wymaga obecności herolda."
+    },
+    "I17": {
+      "shape": "",
+      "name": "Znacznik sprzedawcy",
+      "look": "Glazurowana plakietka z ceną",
+      "role": "Rozmowa, wydanie zamówienia lub zakup",
+      "variants": "Kupiec / rzemieślnik",
+      "rule": "Potwierdź cenę przed zakupem. Zamknięty kram nie przyjmuje złota."
+    },
+    "I18": {
+      "shape": "",
+      "name": "Tablica zamówień",
+      "look": "Ciemna deska z kredowymi znakami",
+      "role": "Odczytaj partię lub nazwę dostawcy",
+      "variants": "Kuchenna / straganowa",
+      "rule": "Po zmianie dostawy unieważnij wyłącznie poprzedni wpis."
+    },
+    "I19": {
+      "shape": "",
+      "name": "Kronika",
+      "look": "Ciężka oprawa z okuciami",
+      "role": "Potwierdź pochodzenie księgi lub daru",
+      "variants": "Z komentarzem kronikarza / z wpisem opiekuna",
+      "rule": "Zwraca jeden identyfikator źródła na wpis."
+    },
+    "I20": {
+      "shape": "",
+      "name": "Punkt obserwacji",
+      "look": "Wypolerowany fragment parapetu lub znacznika",
+      "role": "Potwierdź zdarzenie albo uczestnika",
+      "variants": "Stały widok / okno wydarzenia",
+      "rule": "Wymaga rzeczywistej widoczności i czasu. Ten sam fakt nie zwiększa licznika drugi raz."
+    },
+    "I21": {
+      "shape": "",
+      "name": "Portret",
+      "look": "Popękany werniks i ciemna rama",
+      "role": "Porównaj podobiznę z miniaturą",
+      "variants": "Rodowy / cechowy",
+      "rule": "Wymaga próbki powiązanej z tym samym zadaniem."
+    },
+    "I22": {
+      "shape": "",
+      "name": "Znak świadka",
+      "look": "Metalowy krążek przy miejscu gościa",
+      "role": "Uzyskaj relację jednej osoby",
+      "variants": "Świadek / druga strona sporu",
+      "rule": "Każdy rozmówca ma osobne ID. Dwa odczyty od jednej osoby nie tworzą dwóch relacji."
+    },
+    "I23": {
+      "shape": "",
+      "name": "Rachunek",
+      "look": "Nierówny pasek z kolumnami kwot",
+      "role": "Porównaj cenę i nazwę odbiorcy",
+      "variants": "Z szynku / kupiecki",
+      "rule": "Kwota na rachunku nie zmienia salda."
+    },
+    "I24": {
+      "shape": "",
+      "name": "Protokół",
+      "look": "Pergamin spięty lnianym sznurem",
+      "role": "Potwierdź treść decyzji, podpis lub odpis",
+      "variants": "Podpisany oryginał / odpis dokumentu",
+      "rule": "Kopia ma własne ID i odniesienie do oryginału."
+    },
+    "I25": {
+      "shape": "",
+      "name": "Tablica fundacyjna",
+      "look": "Wytarte cyfry w kamieniu",
+      "role": "Potwierdź datę lub fundatora",
+      "variants": "Płyta w nawie / napis ogrodowy",
+      "rule": "Napis należy do miejsca. Nie trafia do torby."
+    },
+    "I26": {
+      "shape": "",
+      "name": "Arkusz ugody",
+      "look": "Dwa pola na podpisy pod tekstem",
+      "role": "Zapisz zgodę wskazanej strony",
+      "variants": "Wspólna sesja / osobne spotkania",
+      "rule": "Dwa niezależne podpisy, ten sam dokument i jedna wypłata."
+    },
+    "I27": {
+      "shape": "",
+      "name": "Lista uczestników",
+      "look": "Płócienny zwój z naszytymi tasiemkami",
+      "role": "Potwierdź osobę lub zapisz zgłoszenie",
+      "variants": "Lista gości / zapisy turniejowe",
+      "rule": "Rejestracja wymaga organizatora, odczyt tylko dostępnej listy."
+    },
+    "I28": {
+      "shape": "",
+      "name": "Taca wydawcza",
+      "look": "Deska z obtartymi uchwytami",
+      "role": "Podejmij przygotowaną porcję",
+      "variants": "Jedna porcja / zamówienie grupowe",
+      "rule": "Jeden pakiet na zamówienie. Brak automatycznej regeneracji postaci."
+    },
+    "I29": {
+      "shape": "",
+      "name": "Etykieta partii",
+      "look": "Twarda karta z wyblakłym atramentem",
+      "role": "Odczytaj serię lub porównaj daty",
+      "variants": "Znak magazynu / data dostawy",
+      "rule": "Porównanie wymaga dwóch różnych partii."
+    },
+    "I30": {
+      "shape": "",
+      "name": "Próbnik",
+      "look": "Rząd skrawków na zaśniedziałym kółku",
+      "role": "Ustal zgodność ze wzorcem",
+      "variants": "Materiał / próbka wagi",
+      "rule": "Próbka klienta nie jest łupem. Zapisz wynik porównania."
+    },
+    "I31": {
+      "shape": "",
+      "name": "Spis wartości",
+      "look": "Płytka z rzędami drobnych nacięć",
+      "role": "Wyceń dostępny zbiór",
+      "variants": "Partia mieszana / kolekcja",
+      "rule": "Do progu liczą się tylko dozwolone rzeczy faktycznie wyniesione."
+    },
+    "I32": {
+      "shape": "",
+      "name": "Pamiątka",
+      "look": "Przedmiot ze startym monogramem",
+      "role": "Odzyskaj rzecz konkretnej osoby",
+      "variants": "Brosza / medalion",
+      "rule": "Sprawdź ID egzemplarza i stan przy zwrocie."
+    },
+    "I33": {
+      "shape": "",
+      "name": "Katalog sygnatur",
+      "look": "Kartki na sznurze z literowymi zakładkami",
+      "role": "Rozpoznaj teczkę",
+      "variants": "Indeks rzeczowy / wskazanie archiwisty",
+      "rule": "Sygnatura musi prowadzić do obecnego dokumentu."
+    },
+    "I34": {
+      "shape": "",
+      "name": "Pokwitowanie skrytki",
+      "look": "Dwie odpowiadające sobie połówki znaku",
+      "role": "Dopasuj żeton do depozytu",
+      "variants": "Jeden numer / para do porównania",
+      "rule": "Nie akceptuj drugiego egzemplarza o podobnej nazwie."
+    },
+    "I35": {
+      "shape": "",
+      "name": "Znacznik wyceny",
+      "look": "Mosiężna blaszka z odbiciem szali",
+      "role": "Potwierdź wartość u rzeczoznawcy",
+      "variants": "Wycena jednostkowa / zbiorcza",
+      "rule": "Zapisuje oszacowanie, bez automatycznej sprzedaży."
+    },
+    "I36": {
+      "shape": "",
+      "name": "Oznaczenie przejścia",
+      "look": "Kamienna strzałka albo starty pas na progu",
+      "role": "Przejdź do wskazanej strefy",
+      "variants": "Zmiana piętra / próg poziomy",
+      "rule": "Schody wymagają pary D01–D02. D03 i D04 zachowują piętro."
+    },
+    "I37": {
+      "shape": "",
+      "name": "Para miniatur",
+      "look": "Dwa podobne odlewy na kawałku sukna",
+      "role": "Podmień wskazany egzemplarz",
+      "variants": "Emblemat / mała rzeźba",
+      "rule": "Dwa różne ID. Zamiana i zapis etapu następują razem."
+    },
+    "I38": {
+      "shape": "",
+      "name": "Tacka na przesyłkę",
+      "look": "Płaski drewniany zasobnik z godłem",
+      "role": "Pozostaw przesyłkę klienta",
+      "variants": "Odbiór pisma / odbiór paczki",
+      "rule": "Wymaga właściwego odbiorcy i zgodnego ID przesyłki."
+    },
+    "I39": {
+      "shape": "",
+      "name": "Wnęka wypoczynkowa",
+      "look": "Wytarta zasłona, widoczny brzeg niszy",
+      "role": "Udostępnij punkt przeczekania w planerze",
+      "variants": "Wnęka kamienna / zasłona z płótna",
+      "rule": "Wymaga potwierdzonego znacznika kryjówki w danych mapy. Nie wynika z samej dekoracji."
+    },
+    "I40": {
+      "shape": "",
+      "name": "Kaganek",
+      "look": "Mosiężna miseczka, krótki knot",
+      "role": "Zmień stan miejscowego źródła światła",
+      "variants": "Ścienny / stołowy",
+      "rule": "Przekaż stan do symulacji oświetlenia. Bez źródła w danych pozostaje wyłącznie dekoracją."
+    },
+    "W01": {
+      "shape": "",
+      "name": "Ślady błota",
+      "look": "Rozmazana ziemia, brunatna krawędź",
+      "role": "Wyróżniają próg",
+      "variants": "Suche / mokre",
+      "rule": "Podłoże przy zewnętrznym boku. Nie zmieniaj kosztu ruchu."
+    },
+    "W02": {
+      "shape": "",
+      "name": "Sadza",
+      "look": "Nieregularny czarny nalot",
+      "role": "Pokazuje zużycie wnętrza",
+      "variants": "Nad paleniskiem / pod belką",
+      "rule": "Na ścianie bez tablicy i bez tekstu."
+    },
+    "W03": {
+      "shape": "",
+      "name": "Tkanina",
+      "look": "Sprana wełna z postrzępionym brzegiem",
+      "role": "Rozróżnia pomieszczenia prywatne",
+      "variants": "Płachetka / kilim",
+      "rule": "Na pustym fragmencie ściany. Nie zasłania aktorów."
+    },
+    "W04": {
+      "shape": "",
+      "name": "Rozlany wosk",
+      "look": "Matowe plamy z grubszą kroplą",
+      "role": "Wyróżnia pisarza albo kaplicę",
+      "variants": "Czerwony / naturalny",
+      "rule": "Na blacie lub cokole poza aktywną pieczęcią."
+    },
+    "W05": {
+      "shape": "",
+      "name": "Słoma",
+      "look": "Nieliczne złamane źdźbła",
+      "role": "Wiąże stajnię z traktem",
+      "variants": "Luźna / przydeptana",
+      "rule": "Na gruncie w narożniku. Nie sugeruje przedmiotu do zabrania."
+    },
+    "W06": {
+      "shape": "",
+      "name": "Zacieki",
+      "look": "Chłodnoszare żyłki na zaprawie",
+      "role": "Podkreślają wilgoć kamienia",
+      "variants": "Po deszczu / wapienne",
+      "rule": "Na murze lub cokole. Nie kopiuj konturu drzwi."
+    },
+    "W07": {
+      "shape": "",
+      "name": "Pył",
+      "look": "Nierówna cienka warstwa kurzu",
+      "role": "Podkreśla wiek składu",
+      "variants": "Jasny osad / ciemny nalot",
+      "rule": "Na regale lub pakunku, nigdy na sygnaturze."
+    },
+    "W08": {
+      "shape": "",
+      "name": "Przetarcia",
+      "look": "Jaśniejsze włókna lub kamień",
+      "role": "Wskazują zużycie mebla",
+      "variants": "Polerowany brzeg / drobne rysy",
+      "rule": "Wyłącznie na powierzchni wyposażenia. Nie oznaczają odkrytego faktu."
+    }
+  },
+  "rooms": {
+    "E01": {
+      "name": "Sień zajazdu",
+      "props": "HB..",
+      "furniture": [
+        "M01",
+        "M13",
+        null,
+        null
+      ],
+      "A": [
+        "I01"
+      ],
+      "B": [
+        "I02"
+      ],
+      "extra": [
+        "I38"
+      ],
+      "detail": "W01",
+      "masksA": [
+        "-I-X",
+        "I--X",
+        "II-X"
+      ],
+      "masksB": [
+        "-I-X",
+        "I--X",
+        "II-X"
+      ],
+      "contextA": "Gospodarz przy ławie przyjmuje depozyt.",
+      "contextB": "Pusta ława z księgą zastępuje rozmowę wpisem."
+    },
+    "E02": {
+      "name": "Brama w murze",
+      "props": "CV.C",
+      "furniture": [
+        "M20",
+        "M12",
+        null,
+        "M20"
+      ],
+      "A": [
+        "I03"
+      ],
+      "B": [
+        "I04"
+      ],
+      "extra": [],
+      "detail": "W06",
+      "masksA": [
+        "--RX",
+        "-PRX",
+        "P-RX",
+        "PPRX"
+      ],
+      "masksB": [
+        "-P-X",
+        "-PRX",
+        "P--X",
+        "P-RX",
+        "PP-X",
+        "PPRX"
+      ],
+      "contextA": "Wjazd wozów wymaga szerokiej drogi.",
+      "contextB": "Ruch pieszy korzysta z bocznej ścieżki."
+    },
+    "E03": {
+      "name": "Furta ogrodowa",
+      "props": "V..V",
+      "furniture": [
+        "M08",
+        null,
+        null,
+        "M08"
+      ],
+      "A": [
+        "I05"
+      ],
+      "B": [
+        "I06"
+      ],
+      "extra": [],
+      "detail": "W01",
+      "masksA": [
+        "-P-X",
+        "P--X",
+        "PP-X"
+      ],
+      "masksB": [
+        "-P-X",
+        "P--X",
+        "PP-X"
+      ],
+      "contextA": "Zaproszenie ogrodnika dodaje punkt spotkania.",
+      "contextB": "Ślad herbowy daje fakt o właścicielu ogrodu."
+    },
+    "E04": {
+      "name": "Przystanek na trakcie",
+      "props": "BH.V",
+      "furniture": [
+        "M16",
+        "M01",
+        null,
+        "M12"
+      ],
+      "A": [
+        "I03"
+      ],
+      "B": [
+        "I07"
+      ],
+      "extra": [],
+      "detail": "W05",
+      "masksA": [
+        "--RX",
+        "-PRX",
+        "P-RX",
+        "PPRX"
+      ],
+      "masksB": [
+        "-P-X",
+        "-PRX",
+        "P--X",
+        "P-RX",
+        "PP-X",
+        "PPRX"
+      ],
+      "contextA": "Postój taboru rezerwuje szerokie połączenie.",
+      "contextB": "Samotny posłaniec czeka przy ścieżce."
+    },
+    "E05": {
+      "name": "Próg kamienicy",
+      "props": "HB.H",
+      "furniture": [
+        "M01",
+        "M14",
+        null,
+        "M01"
+      ],
+      "A": [
+        "I08"
+      ],
+      "B": [
+        "I09"
+      ],
+      "extra": [],
+      "detail": "W01",
+      "masksA": [
+        "-I-X",
+        "I--X",
+        "II-X"
+      ],
+      "masksB": [
+        "-I-X",
+        "I--X",
+        "II-X"
+      ],
+      "contextA": "Petent pobiera numer i spotyka pisarza.",
+      "contextB": "Prywatna wizyta zaczyna się od potwierdzenia nazwiska."
+    },
+    "E06": {
+      "name": "Przystań towarowa",
+      "props": "HC.C",
+      "furniture": [
+        "M12",
+        "M20",
+        null,
+        "M19"
+      ],
+      "A": [
+        "I10"
+      ],
+      "B": [
+        "I11"
+      ],
+      "extra": [],
+      "detail": "W01",
+      "masksA": [
+        "--RX",
+        "-P-X",
+        "-PRX",
+        "P--X",
+        "P-RX",
+        "PP-X",
+        "PPRX"
+      ],
+      "masksB": [
+        "--RX",
+        "-P-X",
+        "-PRX",
+        "P--X",
+        "P-RX",
+        "PP-X",
+        "PPRX"
+      ],
+      "contextA": "Łódź dostarcza pakunek w wyznaczonym oknie.",
+      "contextB": "Tragarz wystawia dokument przy pomoście."
+    },
+    "L01": {
+      "name": "Korytarz prosty",
+      "props": "..HH",
+      "furniture": [
+        null,
+        null,
+        "M01",
+        "M03"
+      ],
+      "A": [
+        "I12"
+      ],
+      "B": [
+        "I13"
+      ],
+      "extra": [
+        "I39"
+      ],
+      "detail": "W02",
+      "masksA": [
+        "-I-I"
+      ],
+      "masksB": [
+        "-I-I"
+      ],
+      "contextA": "Wnęka skrywa oznaczenie sali docelowej.",
+      "contextB": "Stół woźnego pozwala potwierdzić obecność gościa."
+    },
+    "L02": {
+      "name": "Zakole",
+      "props": ".C..",
+      "furniture": [
+        null,
+        "M21",
+        null,
+        null
+      ],
+      "A": [
+        "I12"
+      ],
+      "B": [
+        "I10"
+      ],
+      "extra": [],
+      "detail": "W06",
+      "masksA": [
+        "II--"
+      ],
+      "masksB": [
+        "II--"
+      ],
+      "contextA": "Tabliczka wskazuje właściwe skrzydło.",
+      "contextB": "Półka mieści odbieraną przesyłkę."
+    },
+    "L03": {
+      "name": "Rozwidlenie",
+      "props": ".BV.",
+      "furniture": [
+        null,
+        "M14",
+        "M04",
+        null
+      ],
+      "A": [
+        "I13"
+      ],
+      "B": [
+        "I14"
+      ],
+      "extra": [],
+      "detail": "W04",
+      "masksA": [
+        "II-I"
+      ],
+      "masksB": [
+        "II-I"
+      ],
+      "contextA": "Pisarz kieruje do jednego z biur.",
+      "contextB": "Plan na pulpicie potwierdza nazwę bocznej strefy."
+    },
+    "L04": {
+      "name": "Węzeł czterodrożny",
+      "props": "....",
+      "furniture": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "A": [
+        "I15"
+      ],
+      "B": [
+        "I16"
+      ],
+      "extra": [],
+      "detail": "W06",
+      "masksA": [
+        "IIII"
+      ],
+      "masksB": [
+        "IIII"
+      ],
+      "contextA": "Kamień cechowy jest punktem zbiórki.",
+      "contextB": "Herold odczytuje ogłoszenie o wyznaczonej godzinie."
+    },
+    "L05": {
+      "name": "Podcienia",
+      "props": "V.V.",
+      "furniture": [
+        "M07",
+        null,
+        "M01",
+        null
+      ],
+      "A": [
+        "I17"
+      ],
+      "B": [
+        "I18"
+      ],
+      "extra": [],
+      "detail": "W01",
+      "masksA": [
+        "--PP",
+        "-P-P",
+        "-PP-",
+        "-PPP",
+        "P--P",
+        "P-P-",
+        "P-PP",
+        "PP--",
+        "PP-P",
+        "PPP-",
+        "PPPP"
+      ],
+      "masksB": [
+        "--PP",
+        "-P-P",
+        "-PP-",
+        "-PPP",
+        "P--P",
+        "P-P-",
+        "P-PP",
+        "PP--",
+        "PP-P",
+        "PPP-",
+        "PPPP"
+      ],
+      "contextA": "Kupiec zajmuje boczne stoisko.",
+      "contextB": "Po zamknięciu stoiska zostaje tablica zamówień."
+    },
+    "L06": {
+      "name": "Krużganek",
+      "props": "H.VH",
+      "furniture": [
+        "M01",
+        null,
+        "M06",
+        "M01"
+      ],
+      "A": [
+        "I19"
+      ],
+      "B": [
+        "I20"
+      ],
+      "extra": [
+        "I39"
+      ],
+      "detail": "W06",
+      "masksA": [
+        "--II",
+        "-P-I",
+        "-PI-",
+        "-PII",
+        "I--I",
+        "I-I-",
+        "I-II",
+        "IP--",
+        "IP-I",
+        "IPI-",
+        "IPII"
+      ],
+      "masksB": [
+        "-P-I",
+        "-PI-",
+        "-PII",
+        "IP--",
+        "IP-I",
+        "IPI-",
+        "IPII"
+      ],
+      "contextA": "Kronikarz potwierdza pochodzenie księgi.",
+      "contextB": "Odsłonięty dziedziniec daje obserwację wydarzenia."
+    },
+    "L07": {
+      "name": "Galeria reprezentacyjna",
+      "props": ".H.H",
+      "furniture": [
+        null,
+        "M06",
+        null,
+        "M06"
+      ],
+      "A": [
+        "I20"
+      ],
+      "B": [
+        "I21"
+      ],
+      "extra": [],
+      "detail": "W03",
+      "masksA": [
+        "-A-A",
+        "-AIA",
+        "IA-A",
+        "IAIA"
+      ],
+      "masksB": [
+        "--IA",
+        "-AI-",
+        "-AIA",
+        "I--A",
+        "I-IA",
+        "IA--",
+        "IA-A",
+        "IAI-",
+        "IAIA"
+      ],
+      "contextA": "Pochód gości przechodzi między dwiema salami.",
+      "contextB": "Boczna wystawa pozwala porównać portret z miniaturą."
+    },
+    "L08": {
+      "name": "Przecznica",
+      "props": "C.C.",
+      "furniture": [
+        "M20",
+        null,
+        "M20",
+        null
+      ],
+      "A": [
+        "I03"
+      ],
+      "B": [
+        "I04"
+      ],
+      "extra": [],
+      "detail": "W01",
+      "masksA": [
+        "-R-R",
+        "-RPR",
+        "PR-R",
+        "PRPR"
+      ],
+      "masksB": [
+        "--PR",
+        "-RP-",
+        "-RPR",
+        "P--R",
+        "P-PR",
+        "PR--",
+        "PR-R",
+        "PRP-",
+        "PRPR"
+      ],
+      "contextA": "Przejazd taboru zachowuje oś drogi.",
+      "contextB": "Dzień handlowy prowadzi do bocznego straganu."
+    },
+    "S01": {
+      "name": "Szynk",
+      "props": "BHBB",
+      "furniture": [
+        "M15",
+        "M02",
+        "M15",
+        "M15"
+      ],
+      "A": [
+        "I22",
+        "I22"
+      ],
+      "B": [
+        "I23"
+      ],
+      "extra": [
+        "I40"
+      ],
+      "detail": "W02",
+      "masksA": [
+        "--II",
+        "-I-I",
+        "-II-",
+        "-III",
+        "I--I",
+        "I-I-",
+        "I-II",
+        "II--",
+        "II-I",
+        "III-",
+        "IIII"
+      ],
+      "masksB": [
+        "--II",
+        "-I-I",
+        "-II-",
+        "-III",
+        "I--I",
+        "I-I-",
+        "I-II",
+        "II--",
+        "II-I",
+        "III-",
+        "IIII"
+      ],
+      "contextA": "Wieczór cechu sprowadza dwóch świadków.",
+      "contextB": "Po zamknięciu rachunek pozostaje przy ladzie."
+    },
+    "S02": {
+      "name": "Hol petentów",
+      "props": "H.BH",
+      "furniture": [
+        "M01",
+        null,
+        "M14",
+        "M01"
+      ],
+      "A": [
+        "I13"
+      ],
+      "B": [
+        "I09"
+      ],
+      "extra": [],
+      "detail": "W08",
+      "masksA": [
+        "--II",
+        "-I-I",
+        "-II-",
+        "-III",
+        "I--I",
+        "I-I-",
+        "I-II",
+        "II--",
+        "II-I",
+        "III-",
+        "IIII"
+      ],
+      "masksB": [
+        "--II",
+        "-I-I",
+        "-II-",
+        "-III",
+        "I--I",
+        "I-I-",
+        "I-II",
+        "II--",
+        "II-I",
+        "III-",
+        "IIII"
+      ],
+      "contextA": "Dyżur pisarza umożliwia potwierdzenie dokumentu.",
+      "contextB": "Wywieszony wykaz zastępuje dyżur źródłem faktu."
+    },
+    "S03": {
+      "name": "Aula cechowa",
+      "props": "HVVH",
+      "furniture": [
+        "M10",
+        "M01",
+        "M01",
+        "M10"
+      ],
+      "A": [
+        "I22",
+        "I22"
+      ],
+      "B": [
+        "I24"
+      ],
+      "extra": [],
+      "detail": "W03",
+      "masksA": [
+        "--II",
+        "-A-I",
+        "-AI-",
+        "-AII",
+        "I--I",
+        "I-I-",
+        "I-II",
+        "IA--",
+        "IA-I",
+        "IAI-",
+        "IAII"
+      ],
+      "masksB": [
+        "--II",
+        "-A-I",
+        "-AI-",
+        "-AII",
+        "I--I",
+        "I-I-",
+        "I-II",
+        "IA--",
+        "IA-I",
+        "IAI-",
+        "IAII"
+      ],
+      "contextA": "Zjazd mistrzów rezerwuje dwie osoby do rozmowy.",
+      "contextB": "Po zebraniu dostępny jest protokół na stole."
+    },
+    "S04": {
+      "name": "Nawa",
+      "props": "V.VV",
+      "furniture": [
+        "M09",
+        null,
+        "M09",
+        "M09"
+      ],
+      "A": [
+        "I15"
+      ],
+      "B": [
+        "I25"
+      ],
+      "extra": [],
+      "detail": "W06",
+      "masksA": [
+        "--IA",
+        "-AI-",
+        "-AIA",
+        "I--A",
+        "I-IA",
+        "IA--",
+        "IA-A",
+        "IAI-",
+        "IAIA"
+      ],
+      "masksB": [
+        "--IA",
+        "-AI-",
+        "-AIA",
+        "I--A",
+        "I-I-",
+        "I-IA",
+        "IA--",
+        "IA-A",
+        "IAI-",
+        "IAIA"
+      ],
+      "contextA": "Nabożeństwo gromadzi uczestników w określonym czasie.",
+      "contextB": "Pusta nawa udostępnia napis fundacyjny."
+    },
+    "S05": {
+      "name": "Sala obrad",
+      "props": "BB.H",
+      "furniture": [
+        "M14",
+        "M14",
+        null,
+        "M10"
+      ],
+      "A": [
+        "I26",
+        "I26"
+      ],
+      "B": [
+        "I26",
+        "I26"
+      ],
+      "extra": [],
+      "detail": "W04",
+      "masksA": [
+        "--II",
+        "-I-I",
+        "-II-",
+        "-III",
+        "I--I",
+        "I-I-",
+        "I-II",
+        "II--",
+        "II-I",
+        "III-",
+        "IIII"
+      ],
+      "masksB": [
+        "--II",
+        "-I-I",
+        "-II-",
+        "-III",
+        "I--I",
+        "I-I-",
+        "I-II",
+        "II--",
+        "II-I",
+        "III-",
+        "IIII"
+      ],
+      "contextA": "Jawna sesja pozwala zebrać podpisy jednocześnie.",
+      "contextB": "Przerwa rozdziela strony na dwa terminy."
+    },
+    "S06": {
+      "name": "Sala balowa",
+      "props": ".VV.",
+      "furniture": [
+        null,
+        "M06",
+        "M06",
+        null
+      ],
+      "A": [
+        "I05"
+      ],
+      "B": [
+        "I27"
+      ],
+      "extra": [],
+      "detail": "W03",
+      "masksA": [
+        "--IA",
+        "-A-A",
+        "-AI-",
+        "-AIA",
+        "I--A",
+        "I-IA",
+        "IA--",
+        "IA-A",
+        "IAI-",
+        "IAIA"
+      ],
+      "masksB": [
+        "--IA",
+        "-A-A",
+        "-AI-",
+        "-AIA",
+        "I--A",
+        "I-I-",
+        "I-IA",
+        "IA--",
+        "IA-A",
+        "IAI-",
+        "IAIA"
+      ],
+      "contextA": "Bal wymaga szerokiego wejścia dla gości.",
+      "contextB": "Próba muzyków udostępnia listę obecności."
+    },
+    "S07": {
+      "name": "Izba kupiecka",
+      "props": "HH.C",
+      "furniture": [
+        "M02",
+        "M02",
+        null,
+        "M23"
+      ],
+      "A": [
+        "I17"
+      ],
+      "B": [
+        "I23"
+      ],
+      "extra": [],
+      "detail": "W08",
+      "masksA": [
+        "--II",
+        "-I-I",
+        "-II-",
+        "-III",
+        "I--I",
+        "I-I-",
+        "I-II",
+        "II--",
+        "II-I",
+        "III-",
+        "IIII"
+      ],
+      "masksB": [
+        "--II",
+        "-I-I",
+        "-II-",
+        "-III",
+        "I--I",
+        "I-I-",
+        "I-II",
+        "II--",
+        "II-I",
+        "III-",
+        "IIII"
+      ],
+      "contextA": "Odbiór zamówienia u sprzedawcy.",
+      "contextB": "Weryfikacja rachunku na końcu lady."
+    },
+    "S08": {
+      "name": "Wielka sala",
+      "props": "H.CV",
+      "furniture": [
+        "M10",
+        null,
+        "M21",
+        "M01"
+      ],
+      "A": [
+        "I05"
+      ],
+      "B": [
+        "I27"
+      ],
+      "extra": [
+        "I39"
+      ],
+      "detail": "W03",
+      "masksA": [
+        "--II",
+        "-A-I",
+        "-AI-",
+        "-AII",
+        "I--I",
+        "I-I-",
+        "I-II",
+        "IA--",
+        "IA-I",
+        "IAI-",
+        "IAII"
+      ],
+      "masksB": [
+        "--II",
+        "-A-I",
+        "-AI-",
+        "-AII",
+        "I--I",
+        "I-I-",
+        "I-II",
+        "IA--",
+        "IA-I",
+        "IAI-",
+        "IAII"
+      ],
+      "contextA": "Audiencja wymaga obecności gospodarza.",
+      "contextB": "Po uczcie pozostaje lista zaproszonych."
+    },
+    "B01": {
+      "name": "Kuchnia",
+      "props": "CV.H",
+      "furniture": [
+        "M24",
+        "M04",
+        null,
+        "M03"
+      ],
+      "A": [
+        "I28"
+      ],
+      "B": [
+        "I18"
+      ],
+      "extra": [
+        "I40"
+      ],
+      "detail": "W02",
+      "masksA": [
+        "---I",
+        "--I-",
+        "--II",
+        "-I--",
+        "-I-I",
+        "-II-",
+        "-III",
+        "I---",
+        "I--I",
+        "I-I-",
+        "I-II",
+        "II--",
+        "II-I",
+        "III-",
+        "IIII"
+      ],
+      "masksB": [
+        "---I",
+        "--I-",
+        "--II",
+        "-I--",
+        "-I-I",
+        "-II-",
+        "-III",
+        "I---",
+        "I--I",
+        "I-I-",
+        "I-II",
+        "II--",
+        "II-I",
+        "III-",
+        "IIII"
+      ],
+      "contextA": "Wydawanie posiłku uruchamia odbiór tacy.",
+      "contextB": "Po pracy na blacie zostaje spis zamówień."
+    },
+    "B02": {
+      "name": "Spiżarnia",
+      "props": "VVCV",
+      "furniture": [
+        "M04",
+        "M04",
+        "M19",
+        "M04"
+      ],
+      "A": [
+        "I29"
+      ],
+      "B": [
+        "I29",
+        "I29"
+      ],
+      "extra": [],
+      "detail": "W07",
+      "masksA": [
+        "-I--",
+        "I---",
+        "II--"
+      ],
+      "masksB": [
+        "-I--",
+        "I---",
+        "II--"
+      ],
+      "contextA": "Jedna dostawa wymaga odczytania etykiety.",
+      "contextB": "Dwie partie wymagają porównania dat."
+    },
+    "B03": {
+      "name": "Stajnia",
+      "props": "VH.H",
+      "furniture": [
+        "M05",
+        "M05",
+        null,
+        "M05"
+      ],
+      "A": [
+        "I03"
+      ],
+      "B": [
+        "I07"
+      ],
+      "extra": [],
+      "detail": "W05",
+      "masksA": [
+        "--PR",
+        "-I-R",
+        "-IPR",
+        "P--R",
+        "P-PR",
+        "PI-R",
+        "PIPR"
+      ],
+      "masksB": [
+        "--PR",
+        "-IP-",
+        "-IPR",
+        "P--R",
+        "P-P-",
+        "P-PR",
+        "PI--",
+        "PI-R",
+        "PIP-",
+        "PIPR"
+      ],
+      "contextA": "Zmiana zaprzęgu wymaga dojazdu.",
+      "contextB": "Chłopiec stajenny przekazuje wiadomość przy wybiegu."
+    },
+    "B04": {
+      "name": "Pracownia",
+      "props": "CB.C",
+      "furniture": [
+        "M24",
+        "M18",
+        null,
+        "M22"
+      ],
+      "A": [
+        "I30"
+      ],
+      "B": [
+        "I30"
+      ],
+      "extra": [
+        "I37"
+      ],
+      "detail": "W08",
+      "masksA": [
+        "--II",
+        "-I-I",
+        "-II-",
+        "-III",
+        "I--I",
+        "I-I-",
+        "I-II",
+        "II--",
+        "II-I",
+        "III-",
+        "IIII"
+      ],
+      "masksB": [
+        "--II",
+        "-I-I",
+        "-II-",
+        "-III",
+        "I--I",
+        "I-I-",
+        "I-II",
+        "II--",
+        "II-I",
+        "III-",
+        "IIII"
+      ],
+      "contextA": "Mistrz porównuje przedmiot ze wzorem.",
+      "contextB": "Próbnik materiału pozwala potwierdzić serię."
+    },
+    "B05": {
+      "name": "Skład towarów",
+      "props": "CVCV",
+      "furniture": [
+        "M19",
+        "M04",
+        "M19",
+        "M05"
+      ],
+      "A": [
+        "I06"
+      ],
+      "B": [
+        "I31"
+      ],
+      "extra": [
+        "I38"
+      ],
+      "detail": "W07",
+      "masksA": [
+        "---I",
+        "--I-",
+        "--II",
+        "-I--",
+        "-I-I",
+        "-II-",
+        "-III",
+        "I---",
+        "I--I",
+        "I-I-",
+        "I-II",
+        "II--",
+        "II-I",
+        "III-",
+        "IIII"
+      ],
+      "masksB": [
+        "---I",
+        "--I-",
+        "--II",
+        "-I--",
+        "-I-I",
+        "-II-",
+        "-III",
+        "I---",
+        "I--I",
+        "I-I-",
+        "I-II",
+        "II--",
+        "II-I",
+        "III-",
+        "IIII"
+      ],
+      "contextA": "Partia cechowa ma jedną wspólną markę.",
+      "contextB": "Partia mieszana wymaga zsumowania wartości różnych rzeczy."
+    },
+    "B06": {
+      "name": "Wozownia",
+      "props": "V.BV",
+      "furniture": [
+        "M12",
+        null,
+        "M16",
+        "M12"
+      ],
+      "A": [
+        "I03"
+      ],
+      "B": [
+        "I10"
+      ],
+      "extra": [],
+      "detail": "W05",
+      "masksA": [
+        "-R-R",
+        "-RPR",
+        "PR-R",
+        "PRPR"
+      ],
+      "masksB": [
+        "--PR",
+        "-RP-",
+        "-RPR",
+        "P--R",
+        "P-PR",
+        "PR--",
+        "PR-R",
+        "PRP-",
+        "PRPR"
+      ],
+      "contextA": "Przejezdna wozownia obsługuje tabor.",
+      "contextB": "Rozładunek kończy się odbiorem pieszym."
+    },
+    "B07": {
+      "name": "Izba pisarza",
+      "props": "HV.C",
+      "furniture": [
+        "M03",
+        "M04",
+        null,
+        "M22"
+      ],
+      "A": [
+        "I13"
+      ],
+      "B": [
+        "I24"
+      ],
+      "extra": [],
+      "detail": "W04",
+      "masksA": [
+        "---I",
+        "-I--",
+        "-I-I",
+        "I---",
+        "I--I",
+        "II--",
+        "II-I"
+      ],
+      "masksB": [
+        "---I",
+        "-I--",
+        "-I-I",
+        "I---",
+        "I--I",
+        "II--",
+        "II-I"
+      ],
+      "contextA": "Dyżur pisarza daje potwierdzenie ustne.",
+      "contextB": "Wolny pulpit udostępnia kopię porównawczą."
+    },
+    "B08": {
+      "name": "Alkierz",
+      "props": "BH.V",
+      "furniture": [
+        "M17",
+        "M01",
+        null,
+        "M04"
+      ],
+      "A": [
+        "I05"
+      ],
+      "B": [
+        "I32"
+      ],
+      "extra": [
+        "I39"
+      ],
+      "detail": "W03",
+      "masksA": [
+        "---I",
+        "I---",
+        "I--I"
+      ],
+      "masksB": [
+        "---I",
+        "I---",
+        "I--I"
+      ],
+      "contextA": "Lokator prowadzi rozmowę o ustalonej porze.",
+      "contextB": "Po wyjeździe czeka oznaczona zguba."
+    },
+    "T01": {
+      "name": "Archiwum",
+      "props": "VVVH",
+      "furniture": [
+        "M04",
+        "M04",
+        "M04",
+        "M03"
+      ],
+      "A": [
+        "I33"
+      ],
+      "B": [
+        "I33"
+      ],
+      "extra": [
+        "I40"
+      ],
+      "detail": "W07",
+      "masksA": [
+        "---I",
+        "-I--",
+        "-I-I",
+        "I---",
+        "I--I",
+        "II--",
+        "II-I"
+      ],
+      "masksB": [
+        "---I",
+        "-I--",
+        "-I-I",
+        "I---",
+        "I--I",
+        "II--",
+        "II-I"
+      ],
+      "contextA": "Katalog przy pulpicie potwierdza numer.",
+      "contextB": "Archiwista wskazuje serię w określonym terminie."
+    },
+    "T02": {
+      "name": "Gabinet",
+      "props": "B.CV",
+      "furniture": [
+        "M14",
+        null,
+        "M22",
+        "M04"
+      ],
+      "A": [
+        "I24"
+      ],
+      "B": [
+        "I24"
+      ],
+      "extra": [
+        "I37"
+      ],
+      "detail": "W04",
+      "masksA": [
+        "---I",
+        "--I-",
+        "--II",
+        "-I--",
+        "-I-I",
+        "-II-",
+        "-III",
+        "I---",
+        "I--I",
+        "I-I-",
+        "I-II",
+        "II--",
+        "II-I",
+        "III-",
+        "IIII"
+      ],
+      "masksB": [
+        "---I",
+        "--I-",
+        "--II",
+        "-I--",
+        "-I-I",
+        "-II-",
+        "-III",
+        "I---",
+        "I--I",
+        "I-I-",
+        "I-II",
+        "II--",
+        "II-I",
+        "III-",
+        "IIII"
+      ],
+      "contextA": "Właściciel zatwierdza dokument.",
+      "contextB": "Podczas nieobecności zostaje egzemplarz do rozpoznania."
+    },
+    "T03": {
+      "name": "Izba depozytów",
+      "props": "HHH.",
+      "furniture": [
+        "M11",
+        "M11",
+        "M11",
+        null
+      ],
+      "A": [
+        "I34"
+      ],
+      "B": [
+        "I34",
+        "I34"
+      ],
+      "extra": [],
+      "detail": "W08",
+      "masksA": [
+        "I---"
+      ],
+      "masksB": [
+        "I---"
+      ],
+      "contextA": "Jeden właściciel odbiera depozyt.",
+      "contextB": "Dwie podobne skrytki wymagają porównania oznaczeń."
+    },
+    "T04": {
+      "name": "Kancelaria",
+      "props": "HBHB",
+      "furniture": [
+        "M03",
+        "M14",
+        "M04",
+        "M14"
+      ],
+      "A": [
+        "I02"
+      ],
+      "B": [
+        "I02",
+        "I02"
+      ],
+      "extra": [
+        "I38"
+      ],
+      "detail": "W04",
+      "masksA": [
+        "---I",
+        "--I-",
+        "--II",
+        "-I--",
+        "-I-I",
+        "-II-",
+        "-III",
+        "I---",
+        "I--I",
+        "I-I-",
+        "I-II",
+        "II--",
+        "II-I",
+        "III-",
+        "IIII"
+      ],
+      "masksB": [
+        "---I",
+        "--I-",
+        "--II",
+        "-I--",
+        "-I-I",
+        "-II-",
+        "-III",
+        "I---",
+        "I--I",
+        "I-I-",
+        "I-II",
+        "II--",
+        "II-I",
+        "III-",
+        "IIII"
+      ],
+      "contextA": "Jeden urzędnik rejestruje wniosek.",
+      "contextB": "Dwóch urzędników potwierdza kolejne etapy."
+    },
+    "T05": {
+      "name": "Komnata prywatna",
+      "props": "B.VH",
+      "furniture": [
+        "M17",
+        null,
+        "M04",
+        "M01"
+      ],
+      "A": [
+        "I32"
+      ],
+      "B": [
+        "I21"
+      ],
+      "extra": [
+        "I37"
+      ],
+      "detail": "W03",
+      "masksA": [
+        "---I",
+        "-I--",
+        "-I-I",
+        "I---",
+        "I--I",
+        "II--",
+        "II-I"
+      ],
+      "masksB": [
+        "---I",
+        "-I--",
+        "-I-I",
+        "I---",
+        "I--I",
+        "II--",
+        "II-I"
+      ],
+      "contextA": "Odzyskanie właściwego egzemplarza z monogramem.",
+      "contextB": "Porównanie portretu z wcześniej otrzymaną miniaturą."
+    },
+    "T06": {
+      "name": "Kaplica boczna",
+      "props": "C..C",
+      "furniture": [
+        "M21",
+        null,
+        null,
+        "M21"
+      ],
+      "A": [
+        "I25"
+      ],
+      "B": [
+        "I19"
+      ],
+      "extra": [
+        "I40"
+      ],
+      "detail": "W04",
+      "masksA": [
+        "---I",
+        "I---",
+        "I--I"
+      ],
+      "masksB": [
+        "---I",
+        "I---",
+        "I--I"
+      ],
+      "contextA": "Tablica fundatora dostarcza datę.",
+      "contextB": "Opiekun potwierdza przekazanie przedmiotu."
+    },
+    "T07": {
+      "name": "Skarbczyk cechowy",
+      "props": "CCCC",
+      "furniture": [
+        "M22",
+        "M22",
+        "M22",
+        "M22"
+      ],
+      "A": [
+        "I31"
+      ],
+      "B": [
+        "I31"
+      ],
+      "extra": [
+        "I37"
+      ],
+      "detail": "W07",
+      "masksA": [
+        "-I--",
+        "I---",
+        "II--"
+      ],
+      "masksB": [
+        "-I--",
+        "I---",
+        "II--"
+      ],
+      "contextA": "Wycena zbioru według dostępnych przedmiotów.",
+      "contextB": "Wielka kolekcja zachowuje tożsamość między wizytami."
+    },
+    "T08": {
+      "name": "Izba wagi",
+      "props": "C.HB",
+      "furniture": [
+        "M23",
+        null,
+        "M02",
+        "M16"
+      ],
+      "A": [
+        "I35"
+      ],
+      "B": [
+        "I30"
+      ],
+      "extra": [],
+      "detail": "W08",
+      "masksA": [
+        "--II",
+        "-I-I",
+        "-II-",
+        "-III",
+        "I--I",
+        "I-I-",
+        "I-II",
+        "II--",
+        "II-I",
+        "III-",
+        "IIII"
+      ],
+      "masksB": [
+        "--II",
+        "-I-I",
+        "-II-",
+        "-III",
+        "I--I",
+        "I-I-",
+        "I-II",
+        "II--",
+        "II-I",
+        "III-",
+        "IIII"
+      ],
+      "contextA": "Ocena partii przy obecnym rzeczoznawcy.",
+      "contextB": "Samodzielne porównanie z próbką dostarczoną przez klienta."
+    },
+    "P01": {
+      "name": "Stragan",
+      "props": "HB..",
+      "furniture": [
+        "M07",
+        "M16",
+        null,
+        null
+      ],
+      "A": [
+        "I17"
+      ],
+      "B": [
+        "I18"
+      ],
+      "extra": [],
+      "detail": "W08",
+      "masksA": [
+        "---P",
+        "--P-",
+        "--PP",
+        "-P--",
+        "-P-P",
+        "-PP-",
+        "-PPP",
+        "P---",
+        "P--P",
+        "P-P-",
+        "P-PP",
+        "PP--",
+        "PP-P",
+        "PPP-",
+        "PPPP"
+      ],
+      "masksB": [
+        "---P",
+        "--P-",
+        "--PP",
+        "-P--",
+        "-P-P",
+        "-PP-",
+        "-PPP",
+        "P---",
+        "P--P",
+        "P-P-",
+        "P-PP",
+        "PP--",
+        "PP-P",
+        "PPP-",
+        "PPPP"
+      ],
+      "contextA": "Dzień handlowy udostępnia zakup lub rozmowę.",
+      "contextB": "Po zamknięciu można odczytać nazwę dostawcy."
+    },
+    "P02": {
+      "name": "Scena i trybuna",
+      "props": "HHHV",
+      "furniture": [
+        "M06",
+        "M06",
+        "M01",
+        "M06"
+      ],
+      "A": [
+        "I15"
+      ],
+      "B": [
+        "I27"
+      ],
+      "extra": [],
+      "detail": "W08",
+      "masksA": [
+        "-P-P",
+        "-PRP",
+        "P--P",
+        "P-RP",
+        "PP--",
+        "PP-P",
+        "PPR-",
+        "PPRP"
+      ],
+      "masksB": [
+        "--RP",
+        "-PR-",
+        "-PRP",
+        "P-R-",
+        "P-RP",
+        "PPR-",
+        "PPRP"
+      ],
+      "contextA": "Festyn wymaga dwóch dróg pieszych.",
+      "contextB": "Turniej rezerwuje szerokie wejście dla uczestników."
+    },
+    "P03": {
+      "name": "Ogród",
+      "props": "V..C",
+      "furniture": [
+        "M08",
+        null,
+        null,
+        "M21"
+      ],
+      "A": [
+        "I07"
+      ],
+      "B": [
+        "I25"
+      ],
+      "extra": [],
+      "detail": "W01",
+      "masksA": [
+        "--PP",
+        "-P-P",
+        "-PP-",
+        "-PPP",
+        "P--P",
+        "P-P-",
+        "P-PP",
+        "PP--",
+        "PP-P",
+        "PPP-",
+        "PPPP"
+      ],
+      "masksB": [
+        "--PP",
+        "-P-P",
+        "-PP-",
+        "-PPP",
+        "P--P",
+        "P-P-",
+        "P-PP",
+        "PP--",
+        "PP-P",
+        "PPP-",
+        "PPPP"
+      ],
+      "contextA": "Ogrodnik przekazuje wiadomość podczas pracy.",
+      "contextB": "Kamienna inskrypcja jest punktem obserwacji."
+    },
+    "P04": {
+      "name": "Dziedziniec",
+      "props": "C.V.",
+      "furniture": [
+        "M20",
+        null,
+        "M12",
+        null
+      ],
+      "A": [
+        "I15"
+      ],
+      "B": [
+        "I03"
+      ],
+      "extra": [],
+      "detail": "W01",
+      "masksA": [
+        "P-P-",
+        "P-PR",
+        "PRP-",
+        "PRPR"
+      ],
+      "masksB": [
+        "--PR",
+        "-RP-",
+        "-RPR",
+        "P--R",
+        "P-PR",
+        "PR--",
+        "PR-R",
+        "PRP-",
+        "PRPR"
+      ],
+      "contextA": "Zbiórka mieszkańców wymaga dwóch połączeń pieszych.",
+      "contextB": "Przyjazd ładunku rezerwuje szeroką drogę."
+    },
+    "P05": {
+      "name": "Namiot podróżny",
+      "props": "BV..",
+      "furniture": [
+        "M14",
+        "M04",
+        null,
+        null
+      ],
+      "A": [
+        "I11"
+      ],
+      "B": [
+        "I27"
+      ],
+      "extra": [
+        "I38"
+      ],
+      "detail": "W07",
+      "masksA": [
+        "---P",
+        "-P--",
+        "-P-P",
+        "P---",
+        "P--P",
+        "PP--",
+        "PP-P"
+      ],
+      "masksB": [
+        "---P",
+        "-P--",
+        "-P-P",
+        "P---",
+        "P--P",
+        "PP--",
+        "PP-P"
+      ],
+      "contextA": "Pisarz obozowy potwierdza list przewozowy.",
+      "contextB": "Organizator turnieju odbiera zgłoszenie."
+    },
+    "P06": {
+      "name": "Plac przeładunkowy",
+      "props": "CC.H",
+      "furniture": [
+        "M19",
+        "M20",
+        null,
+        "M12"
+      ],
+      "A": [
+        "I03"
+      ],
+      "B": [
+        "I10"
+      ],
+      "extra": [],
+      "detail": "W01",
+      "masksA": [
+        "-R-R",
+        "-RPR",
+        "PR-R",
+        "PRPR"
+      ],
+      "masksB": [
+        "--PR",
+        "-RP-",
+        "-RPR",
+        "P--R",
+        "P-PR",
+        "PR--",
+        "PR-R",
+        "PRP-",
+        "PRPR"
+      ],
+      "contextA": "Tabor przejeżdża między dwoma odcinkami drogi.",
+      "contextB": "Tragarz przekazuje pakunek pieszemu."
+    },
+    "D01": {
+      "name": "Schody dolne",
+      "props": "HV..",
+      "furniture": [
+        "M06",
+        "M06",
+        null,
+        null
+      ],
+      "A": [
+        "I36"
+      ],
+      "B": [
+        "I36"
+      ],
+      "extra": [],
+      "detail": "W08",
+      "masksA": [
+        "---I",
+        "I---",
+        "I--I"
+      ],
+      "masksB": [
+        "---I",
+        "I---",
+        "I--I"
+      ],
+      "contextA": "Kamienny bieg w baszcie łączy dwa poziomy wieży.",
+      "contextB": "Drewniany bieg w domu prowadzi na mieszkalne piętro."
+    },
+    "D02": {
+      "name": "Schody górne",
+      "props": "VH..",
+      "furniture": [
+        "M06",
+        "M06",
+        null,
+        null
+      ],
+      "A": [
+        "I36"
+      ],
+      "B": [
+        "I36"
+      ],
+      "extra": [],
+      "detail": "W08",
+      "masksA": [
+        "-I--",
+        "I---",
+        "II--"
+      ],
+      "masksB": [
+        "-I--",
+        "I---",
+        "II--"
+      ],
+      "contextA": "Kamienny spocznik otwiera komnatę baszty.",
+      "contextB": "Drewniany spocznik otwiera piętro mieszkalne."
+    },
+    "D03": {
+      "name": "Podest sali",
+      "props": ".C.C",
+      "furniture": [
+        null,
+        "M20",
+        null,
+        "M20"
+      ],
+      "A": [
+        "I36"
+      ],
+      "B": [
+        "I36"
+      ],
+      "extra": [],
+      "detail": "W08",
+      "masksA": [
+        "-AI-",
+        "IA--"
+      ],
+      "masksB": [
+        "IAI-"
+      ],
+      "contextA": "Wejście reprezentacyjne prowadzi do jednego wnętrza.",
+      "contextB": "Rozdzielenie gości otwiera oba boczne pomieszczenia."
+    },
+    "D04": {
+      "name": "Próg dziedzińca",
+      "props": ".H.V",
+      "furniture": [
+        null,
+        "M01",
+        null,
+        "M12"
+      ],
+      "A": [
+        "I36"
+      ],
+      "B": [
+        "I36"
+      ],
+      "extra": [],
+      "detail": "W01",
+      "masksA": [
+        "-I-P",
+        "-IP-",
+        "-IPP",
+        "PI--",
+        "PI-P",
+        "PIP-",
+        "PIPP"
+      ],
+      "masksB": [
+        "-IPP",
+        "PI-P",
+        "PIP-",
+        "PIPP"
+      ],
+      "contextA": "Ganek spina ogród i izbę.",
+      "contextB": "Pasaż pieszy łączy dwa odcinki placu z izbą."
+    }
+  }
+}
