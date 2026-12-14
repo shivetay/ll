@@ -1,0 +1,27 @@
+# Godot / Android
+.godot/
+.import/
+export_credentials.cfg
+/game/android/build/
+/build/
+/dist/
+*.apk
+*.aab
+*.keystore
+*.jks
+*.p12
+*.pem
+local.properties
+google-services.json
+.env
+.env.*
+!.env.example
+/server/supabase/.temp/
+/server/supabase/.branches/
+.DS_Store
+
+# Local concept material predating the Godot project
+/mockups/
+/index.html
+/app.js
+/styles.css
