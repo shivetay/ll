@@ -1,0 +1,50 @@
+<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lockpick Lords • Atlas lokacji</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#352b22,#121312 80%);min-height:100vh;color:#e3d6ba;font:16px/1.55 Georgia,serif}main{width:min(1100px,94%);margin:auto;padding:3vw 0}h1{font-weight:400;font-size:clamp(34px,5vw,58px);margin:0 0 16px}small,label,button,select,input,footer,#info{font:14px/1.55 system-ui}small{color:#d5a967;letter-spacing:3px}form{display:flex;flex-wrap:wrap;gap:12px;align-items:end}label{flex:1;min-width:115px}select,input,button{display:block;width:100%;padding:8px;color:inherit;background:#211e19;border:1px solid #6f5c46;border-radius:3px}button{width:auto;color:#241e15;background:#d1aa6c;cursor:pointer}button:hover{background:#ffe0a2}#map{overflow:auto;background:#171816;border:1px solid #60523c}svg{display:block;min-width:635px;width:100%}#info{color:#c6bda8}footer{color:#b6ae9c;border-top:1px solid #564d40;padding-top:12px}strong{color:#f3be75}
+</style><main><small>LOCKPICK LORDS　/　PRACOWNIA</small><h1>Atlas lokacji</h1>
+<form><label>Lokacja<select id="site"></select></label><label>Poziom K<select id="level"></select></label><label>Cel<select id="kind"><option>Przedmiot</option><option>Gość</option><option>Dokument</option></select></label><label>Ziarno<input type="number" id="seed" required min="0" max="4294967295" value="41"></label><label>Widok<select id="mode"><option>Projektant</option><option>Klient</option><option>Po zwiadzie</option></select></label><button>Kolejny układ</button></form>
+<p id="info" role="status"></p><div id="map"></div><p id="desc"></p>
+<footer>W — wejście　·　Z — wejście odkrywane podczas zwiadu　·　złoty obrys — cel　·　zielona linia — przykładowe połączenie stref w widoku projektanta.<br>Model poglądowy na wspólnej siatce. Wybór celu pokazuje trzy sposoby obsadzenia stref bez sprawdzania rangi. Zwiad odsłania sąsiadów znanych stref i dodatkowe wejście. Model pomija grafikę kafli, czas, aktorów, wyposażenie i testy pełnego planu.</footer></main>
+<script>
+const sites=[["Tawerna","1–10","Sala gości|Kuchnia|Piwnica|Izba|Szynk|Spiżarnia","Srebrny kubek","Żeton gościa","Rachunki","Wspólna sala z dwiema bocznymi izbami","3"],["Dom kupca","1–22","Sień|Podwórze|Salon|Skład|Gabinet|Sypialnia","Brosza","Sygnet kupca","Umowa","Obieg wokół podwórza","3"],["Warsztat","1–10","Pracownia|Składzik|Suszarnia|Kantorek|Szopa|Cechownia","Matryca","Znaczek czeladnika","Wzornik","Dwie pracownie ze wspólnym zapleczem","2"],["Targowisko","1–15","Stragany|Plac|Sukiennice|Podcienia|Namiot|Trybuna","Puchar","Medal zawodnika","Spis gości","Pierścień stoisk. Warianty festyn i turniej","3"],["Gospoda","1–10","Stajnia|Gościniec|Wozownia|Alkierz|Zajazd|Postój","Kufer","Żeton woźnicy","List przewozowy","Oś między dwoma postojami na szlaku handlowym","2"],["Magazyn","1–30","Skład|Rampa|Doki|Kantorek|Plac|Spichlerz","Skrzynka","Żeton tragarza","Manifest","Równoległe ciągi składów z poprzecznymi łącznikami","3"],["Dom cechowy","6–30","Krużganek|Aula|Archiwum|Chór|Skarbczyk|Kaplica","Relikwiarz","Medalion","Kronika","Dziedziniec z krużgankiem. Wariant kościół z klasztorem","2"],["Dwór","6–30","Ogród|Galeria|Komnata|Kuchnia|Salon|Taras","Miniatura","Kamea","Testament","Skrzydła mieszkalne połączone galerią","3"],["Ratusz","11–30","Hol|Kancelaria|Sala obrad|Archiwum|Dziedziniec|Loggia","Pieczęć","Odznaka","Dekret","Hol rozdziela petentów i urzędników","2"],["Kantor","6–30","Lada|Izba wagi|Depozyty|Skład|Gabinet|Archiwum","Sakiewka","Żeton klienta","Weksel","Dwa ciągi obsługi połączone izbą wagi","2"],["Pałac","16–30","Antresola|Oranżeria|Galeria|Sala balowa|Komnata|Atrium","Diadem","Order","Zaproszenie","Amfilada z pętlą przez ogród","2"],["Zamek","11–30","Dziedziniec|Baszta|Krużganek|Brama|Komnata|Wielka sala","Regalia","Sygnet posła","Akt nadania","Dwa pierścienie. Warianty baszta i obóz wojskowy","3"]];
+function layout(i,k,seed,kind){
+const t=[5,10,15,22,30].findIndex(x=>k<=x),w=[3,4,4,5,6][t],n=w*3;
+let s=(seed^Math.imul(i+1,2654435761)^Math.imul(k,2246822519))>>>0;
+function draw(m){s=(Math.imul(s,1664525)+1013904223)>>>0;return Math.floor(s*m/4294967296)}
+const ids=Array.from({length:n},(_,j)=>j),adj=ids.map(()=>[]),edges=[],outer=[0,w*2],count=[3+draw(2),3,2+draw(2),2+draw(2),2][t];
+if(count>=3)outer.push(w);if(count===4)outer.push(1);
+const name=sites[i][2].split('|'),rooms=ids.map(j=>name.splice(draw(name.length),1)[0]||['Przejście','Łącznik','Podcień','Zaułek'][draw(4)]);
+let candidates=[];
+for(let j of ids)for(let step of [1,w]){
+if(j+step>=n||step===1&&j%w===w-1)continue;
+let edge=step===1?(j<w||j>=2*w):(j%w===0||j%w===w-1);
+let prefer=[1,3,6,11].includes(i)?edge:[4,5,9,10].includes(i)?step===1:j%w===1||j%w===w-2||step===1&&Math.floor(j/w)===1;
+candidates.push([j,j+step,draw(100)+(prefer?45:0)])}
+function paths(start){
+let d=ids.map(()=>-1),q=[...start];q.forEach(v=>d[v]=0);
+for(let v of q)for(let u of adj[v])if(d[u]<0){d[u]=d[v]+1;q.push(u)}return d}
+function add(a,b){adj[a].push(b);adj[b].push(a);edges.push([a,b])}
+let spare=[];for(let [a,b] of candidates.sort((a,b)=>b[2]-a[2]))if(paths([a])[b]<0)add(a,b);else spare.push([a,b]);
+for(let [a,b] of spare.slice(0,1+draw(w-1)))add(a,b);
+let dist=paths(outer),depth=Math.max(...dist),pool=ids.filter(j=>dist[j]===(kind===1?Math.max(1,Math.ceil(depth/2)):depth)),goal=pool[draw(pool.length)];
+let source=outer[0],back=paths([goal]),route=[source];while(source!==goal){source=adj[source].find(x=>back[x]===back[source]-1);route.push(source)}
+return {t,w,n,rooms,edges,outer,goal,route,depth,dist,adj}}
+
+const el=id=>document.getElementById(id),site=el('site'),level=el('level'),seed=el('seed'),mode=el('mode'),kind=el('kind');
+sites.forEach((v,i)=>site.add(new Option(v[0],i)));
+function levels(){let [a,b]=sites[+site.value][1].split('–').map(Number),old=+level.value;level.innerHTML='';for(let j=a;j<=b;j++)level.add(new Option(j,j));level.value=Math.max(a,Math.min(b,old))}
+function render(){
+if(!seed.checkValidity()){el('info').textContent='Wpisz całkowite ziarno od 0 do 4294967295.';el('map').innerHTML=el('desc').innerHTML='';return}
+let i=+site.value,k=+level.value,m=mode.selectedIndex,c=kind.selectedIndex,loc=sites[i],{t,w,n,rooms,edges,outer,goal,route,depth,dist,adj}=layout(i,k,+seed.value,c);
+let hidden=outer.at(-1),known=new Set([...outer.slice(0,-1),goal]);if(m===2){known.add(hidden);for(let j of [...known])adj[j].forEach(v=>known.add(v))}
+let visible=j=>!m||known.has(j),x=j=>88+j%w*168,y=j=>65+Math.floor(j/w)*119;
+let svg='<svg role="img" aria-label="Schemat stref i połączeń" viewBox="0 0 '+(w*168+8)+' 366">';
+for(let [a,b] of edges)if(visible(a)&&visible(b)){
+let active=!m&&route.includes(a)&&route.includes(b)&&Math.abs(route.indexOf(a)-route.indexOf(b))===1;
+svg+='<path stroke="'+(active?'#a9bc89':'#786653')+'" stroke-width="'+(active?6:3)+'" d="M'+x(a)+' '+y(a)+' L'+x(b)+' '+y(b)+'"/>'}
+rooms.forEach((v,j)=>{if(!visible(j))return;let tag=j===goal?'CEL':j===hidden?m===1?'':'Z':outer.includes(j)?'W':'';
+svg+='<g transform="translate('+x(j)+' '+y(j)+')"><rect x="-68" y="-38" width="136" height="76" rx="3" stroke-width="2" fill="'+(j===goal?'#48341e':'#2c2a24')+'" stroke="'+(j===goal?'#ecb869':'#76664f')+'"/><text text-anchor="middle" fill="#d2a96c" y="-10" font-size="12">'+(j+1)+'　'+tag+'</text><text text-anchor="middle" fill="#f3e7d0" y="16" font-size="16">'+v+'</text></g>'});
+el('map').innerHTML=svg+'</svg>';el('info').textContent=loc[0]+'　·　K'+k+'　·　Ryzyko '+(t+1)+'/5　·　Widoczne strefy '+(m?known.size:n)+(m?'':'　·　Połączenia '+edges.length+'　·　Pętle '+(edges.length-n+1));
+el('desc').innerHTML='<strong>'+loc[3+c]+'</strong>　·　'+rooms[goal]+' ('+(goal+1)+')　·　'+loc[6]+(m?'':'<br>Przejście między strefami　'+route.map(j=>j+1).join(' → '))}
+site.onchange=()=>{levels();render()};level.onchange=kind.onchange=mode.onchange=seed.oninput=render;document.querySelector('form').onsubmit=e=>{e.preventDefault();seed.value=(+seed.value+1)>>>0;render()};levels();render()
+</script></html>

@@ -1,0 +1,57 @@
+<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lockpick Lords • Tablica zleceń</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top left,#30241c,transparent 65%),#121312;color:#e5d9c2;font:16px/1.5 Georgia,serif}main{max-width:1180px;margin:auto;padding:4vw}h1,h2,p{margin:0 0 .55em}h1{font-size:clamp(34px,5vw,58px);font-weight:400}small,b,button,label,input,select,footer{font:14px/1.5 system-ui}small,b{color:#e7b572;font-weight:600}small{letter-spacing:.1em}section,form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px}form{grid-template-columns:repeat(auto-fit,minmax(125px,1fr));background:#171614;padding:18px;border-block:1px solid #62503c;align-items:end}button,input,select{background:#282522;color:inherit;padding:8px;border:1px solid #796144;width:100%}button{background:#ddb26f;color:#211912;cursor:pointer;font-weight:bold}button:hover{background:#ffd996}input[type=checkbox]{width:auto;accent-color:#c89150}article{display:flex;flex-direction:column;padding:22px;border:1px solid #5b4b38;background:linear-gradient(145deg,#2c2823,#1b1b19);box-shadow:0 6px 12px #0003}article.help{border-color:#b9b992}article div{margin-top:auto;border-top:1px solid #574c3c;padding-top:12px}h2{font-weight:normal;line-height:1.2;margin-top:12px}footer,#status{margin:22px 0;color:#c7b9a2}em{color:#d5c6ac}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #fff}
+</style><main><small>LOCKPICK LORDS　/　SOLO</small><h1>Tablica zleceń</h1>
+<form id="settings"><label>Poziom<input name="l" type="number" min="1" max="30" value="2" required></label><label>Ranga<select name="g"></select></label><label>Rozgłos<input name="h" type="number" min="0" max="100" value="0" required></label><label>Seria porażek<input name="f" type="number" min="0" max="999" value="0" required></label><label>Ziarno<input type="number" name="seed" min="0" max="4294967295" value="41" required></label><label>Generacja<input name="gen" type="number" min="0" max="999999" value="0" required></label><label><input type="checkbox" name="office"> Gabinet II</label><button type="submit">Kolejny zestaw</button><button type="reset">Po samouczku</button></form>
+<p id="status" role="status"></p><section id="offers"></section>
+<footer>Symulator do strojenia ofert. Zmiana parametrów jest bezpłatna. W grze ręczne odświeżenie ma limit trzech użyć na dobę. Czasy liczone od przyjęcia. Kwoty dla dwóch sakiewek, bez łupu i dodatkowych celów. Symulator używa własnego uproszczonego losowania i przykładowych miejsc. Pomija stan mapy, koszty przygotowań, kalendarz, historię, relacje i symulację wykonalności.</footer></main>
+<script>
+const ranks=['Pętak','Kieszonkowiec','Włamywacz','Rabuś','Mistrz cienia','Legenda'],caps=[5,5,10,15,22,30];
+const families=[
+['Kradzież przedmiotu',16,0,100,100,100,'Zdobądź wskazany przedmiot i opuść lokację.','Srebrny puchar|Brosza z bursztynem|Złoty naparstek'],
+['Kradzież kieszonkowa',10,1,80,90,90,'Odzyskaj wskazany drobiazg od jednego z gości.','Żeton z karczmy|Miedziany medalion|Pierścień herolda'],
+['Kosztowności',10,0,80,100,100,'Wynieś łup o wartości co najmniej # złota.','Kupieckie srebra|Zastawa cechu|Klejnoty z importu'],
+['Odzyskanie własności',10,0,100,110,120,'Zwróć właścicielowi zgubę w nienaruszonym stanie.','Sygnet mistrza|Obrączka wdowy|Lutnia grajka'],
+['Dokumenty',8,2,110,110,120,'Rozpoznaj właściwy dokument i dostarcz jego kopię.','Spis dłużników|Księga opłat|Rejestr dostaw'],
+['Podmiana',6,2,120,120,120,'Wymień oryginał na replikę dostarczoną przez klienta.','Bliźniacze pieczęcie|Dwie miniatury|Fałszywy portret'],
+['Podrzucenie przedmiotu',5,2,90,100,100,'Umieść przesyłkę klienta we wskazanym miejscu.','Zapieczętowany zwój|Przesyłka cechu|List bez podpisu'],
+['Rozpoznanie',6,0,70,90,80,'Zbierz obserwacje (@) i przekaż raport.','Spis pomieszczeń|Plan piętra|Inwentaryzacja'],
+['Informacje',6,1,90,110,110,'Sprawdź dwie relacje i wskaż prawdziwą.','Sprzeczne zeznania|Cena plotki|Dwaj świadkowie'],
+['Udział w wydarzeniu',5,1,110,120,120,'Porozmawiaj z gospodarzem podczas spotkania.','Wiec kupców|Kolacja cechu|Przyjęcie gości'],
+['Poszukiwanie skarbu',5,2,100,130,120,'Połącz wskazówki i odnajdź depozyt.','Monety przodków|Zaginiony depozyt|Skrzynka poborcy'],
+['Transport',4,2,120,110,100,'Odbierz i dostarcz ładunek bez uszkodzeń.','Kruche szkło|Skrzynia zegarmistrza|Srebrne lustro'],
+['Dyplomacja',4,2,110,130,140,'Uzyskaj podpisy obu stron pod porozumieniem.','Spór o czynsz|Podział zysku|Ugoda cechów'],
+['Wielki skok',5,4,160,150,150,'Potwierdź autentyczność zbioru, a w drugiej wizycie odzyskaj komplet.','Kolekcja rajcy|Trzy klejnoty|Zbiór kartografa']];
+const places=['Tawerna','Dom kupca','Warsztat','Targowisko','Gospoda','Magazyn','Dom cechowy','Dwór','Ratusz','Kantor','Pałac','Zamek'];
+const tiers=[ [0,1,2,3,4,5],[0,1,3,4,5,6,7,9],[1,5,6,7,8,9,11],[1,5,6,7,8,9,10,11],[5,6,7,8,9,10,11] ];
+const issuers=['Maurycy','Borys','Helena','Miedzianek','Wiktor','Milena'];
+const tier=k=>[5,10,15,22,30].findIndex(x=>k<=x);
+function board({l,g,h,f,office,seed,gen}){
+let cap=caps[g], count=h>=75?3:4+Number(g>=4)+Number(office),cards=[];
+let rng=(id,round=gen)=>{let x=(Math.imul(seed,2654435761)^Math.imul(round+1,1597334677)^Math.imul(id+1,2246822519))>>>0;return n=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return Math.floor(x*n/4294967296)}};
+let levels=[l-(f>=3?3:2),l,l,l+2+rng(100)(2),l+rng(101)(3),l+rng(102)(3)];
+for(let i=0;i<count;i++){
+let rand=i===0&&f>=3?rng(0,0):rng(i),pick=a=>a[rand(a.length)],k=Math.min(cap,Math.max(1,levels[i])),t=tier(k), rescue=i===0&&f>=3,free=i===0||l>cap&&i===1;
+let list=families.map((v,id)=>({v,id})).filter(({v,id})=>g>=v[2]&&(!free||[0,3,7].includes(id))&&(id!==13||k>=16)&&(!rescue||id!==9));
+let available=list.filter(a=>!cards.some(c=>c.id===a.id));if(!available.length)available=list.filter(a=>cards.filter(c=>c.id===a.id).length<2);
+let r=rand(available.reduce((a,b)=>a+b.v[1],0)),{v,id}=available.find(a=>(r-=a.v[1])<0);
+let loc=tiers[t].filter(a=>![1,8,9,12].includes(id)||![2,5].includes(a)),unused=loc.filter(x=>!cards.some(c=>c.place===places[x]));
+let place=places[pick(unused.length?unused:loc)],issuer=pick(issuers.filter(x=>cards.filter(c=>c.issuer===x).length<2));
+let title=pick(v[7].split('|').filter(x=>!cards.some(c=>c.title===x)));
+let urgent=!free&&g>=3&&h<75&&k>=6&&id!==13&&id!==9&&rand(5)===0;
+let bonus=l>cap&&k===cap,low=k<l-3,cut=low&&!bonus?50:100;
+let gold=Math.round((40+25*k)*v[3]*(rescue?90:urgent?115:100)*(low?60:100)/1e6),xp=Math.round((30+12*k)*v[4]*cut/10000),rep=Math.round((6+2*k)*v[5]*(bonus?125:100)*cut/1e6);
+let extra=pick([1,8,9,12].includes(id)?['Zdobądź dodatkowe potwierdzenie','Zakończ bez przysługi NPC']:['Bez eliksirów','Bez alarmu','Bez dodatkowych wydatków']);
+cards.push({id,k,t,free,rescue,urgent,place,title,issuer,goal:v[6].replace('#',50*k).replace('@',[2,3,5,7,10][t]),extra,gold,xp,rep,days:id===13?5:urgent?2:free?4:3+rand(3),visits:id===13?2:1,bonus})
+}return cards}
+const form=document.querySelector('form'),fields=form.elements;
+ranks.forEach((v,i)=>fields.g.add(new Option(v,i)));
+function show(){
+if(!form.checkValidity()){document.querySelector('#offers').innerHTML='';document.querySelector('#status').textContent='Uzupełnij poprawnie parametry.';return}
+let p=Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,+v]));p.office=fields.office.checked;
+let a=board(p);
+document.querySelector('#status').textContent='Oferty: '+a.length+'　·　Limit rangi: '+caps[p.g]+'　·　Odświeżenie w grze: '+20*p.l+' złota'+(p.h>=75?'　·　List gończy, brak pilnych ofert':'')+(p.f>=4?'　·　Zestaw szkoleniowy do Burzowej nocy':'')+(p.f>=5?'　·　Wskazówka Borysa':'');
+document.querySelector('#offers').innerHTML=a.map(c=>`<article class="${c.free?'help':''}"><small>K${c.k}　·　RYZYKO ${c.t+1}/5</small><h2>${c.title}</h2><p><b>${families[c.id][0]} · ${c.place}</b><br>${c.issuer} · ${c.days} dni · Wizyty: ${c.visits}</p><p>${c.goal}</p><p><em>Dodatkowo · ${c.extra}</em></p><p>${[c.rescue?'Burzowa noc · bez kary za porzucenie':'',c.free?'Bez zakupów':'',c.urgent?'Pilne +15% złota':'',c.bonus?'Nadrabianie rangi +25% R':''].filter(Boolean).join(' · ')}</p><div><b>${c.gold} złota　 ${c.xp} XP　 +${c.rep} R</b></div></article>`).join('')
+}
+form.oninput=show;form.onreset=()=>setTimeout(show,0);form.onsubmit=e=>{e.preventDefault();fields.gen.value=(+fields.gen.value+1)%1000000;show()};show()
+</script></html>
