@@ -1,6 +1,6 @@
 # Lockpick Lords
 
-Mobilna gra 2D o planowaniu średniowiecznych skoków. Pierwszy commit obejmuje szkielet projektu i ekran startowy. Kolejne kroki opisuje [backlog GitHub](BACKLOG.md).
+Mobilna gra 2D o planowaniu średniowiecznych skoków. Boot inicjalizuje lokalny profil i wyświetla stan w PL lub EN. Kolejne kroki opisuje [backlog GitHub](BACKLOG.md).
 
 ## Praca z agentem
 
@@ -15,9 +15,18 @@ Zacznij od [instrukcji agenta](AGENTS.md) i [rejestru lekcji](docs/LESSONS.md).
 ```sh
 godot --headless --path game --editor --quit
 godot --headless --path game --quit-after 2
+godot --headless --path game --script res://tests/foundation.gd --quit-after 120
 ```
 
 Docelowa platforma to Android w poziomie. Bazowy widok 1280×720, renderer Compatibility, filtrowanie nearest dla pixel artu. Eksport i integracje online są osobnymi zadaniami. Boot nie wymaga kluczy ani logowania.
+
+Ostatnie polecenie uruchamia samodzielny test bez dodatkowego frameworka. Oczekuj `Foundation failures: 0`, kodu 0 i braku błędów w logu. Test używa osobnego katalogu w `user://`.
+
+## Fundament aplikacji
+
+- Boot przez ProfileService wczytuje profil lub tworzy go przy pierwszym starcie. EventBus przekazuje wynik inicjalizacji. PlatformServices udostępnia adaptery offline bez wywołań sieciowych.
+- SaveService używa `user://save/slot_0.json` i kopii `slot_0.bak`. Schemat 1 dotyczy tylko początkowych liczników profilu. Pełny schemat §16.2 i migracje pozostają do wdrożenia. Uszkodzonego zapisu bez poprawnej kopii ani nowszego schematu gra nie nadpisuje. Zapis tymczasowy używa flush, odczytu kontrolnego SHA-256 i zmiany nazwy. Trwałość po zaniku zasilania wymaga osobnej weryfikacji fsync na urządzeniu.
+- GameClock przesuwa czas jawnie o całkowitą liczbę sekund. Dla niezależnych strumieni PCG32 twórz instancje `preload("res://core/rng.gd").new(initial_seed, stream_id)`. Test sprawdza wzorzec PCG32, nie pełną symulację skoku.
 
 ## Układ repozytorium
 
