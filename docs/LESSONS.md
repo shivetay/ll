@@ -34,7 +34,7 @@ Zapisuj tylko potwierdzone zdarzenia z powtarzalną kontrolą. Nie wklejaj rozm�
 - **Błąd i przyczyna** — testy przeszły, lecz Godot 4.6 odrzucił preset bez szczegółowego powodu. Walidator Androida wymaga importu ETC2/ASTC nawet przy eksporcie headless.
 - **Reguła** — zachowaj `textures/vram_compression/import_etc2_astc=true` w sekcji rendering przed pierwszym importem.
 - **Kontrola** — uruchom Android Debug APK na czystym runnerze i sprawdź podpis, ABI oraz obecność artefaktu. Sam test Boot nie weryfikuje eksportu.
-- **Stan** — do sprawdzenia przy kolejnym buildzie.
+- **Stan** — aktywna. W przebiegu 49235025248 eksport przeszedł do podpisu. Kontrola logów wykryła dodatkowo brak ikony aplikacji mimo utworzenia APK. Zachowaj też poprawny wpis `config/icon`.
 
 ## Szablon nowej lekcji
 
