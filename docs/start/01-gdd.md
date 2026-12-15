@@ -54,7 +54,7 @@ Złoto pochodzi z rozliczeń i handlu. Wydatki obejmują informacje, usługi, ma
 | D1 | Ustalono kryjówkę solo. Powiązanie z obroną odłożone. |
 | D2 | Dostęp do gildii przez miasto, pocztę i tawernę. |
 | D3 | Trening daje „W formie” i limitowane XP. Wprawa nie jest warunkiem awansu. |
-| D4 | Zużycie i naprawę narzędzi wielorazowych, zużycie porcji jednorazowych. |
+| D4 | Narzędzia wielorazowe zużywają się i można je naprawiać. Porcje jednorazowe znikają po użyciu. |
 | D5–D6 | Od M1 neutralny licznik 30–180 s bez pomijania, również za reklamę. |
 | D7–D8 | Opcjonalna powtórka, planer punktowy według wariantu 4. W M0 wystarczy lista zdarzeń. Swobodne rysowanie trasy poza 1.0. |
 | D9 | Koszt I–VI to 1/1/2/2/3/4 PU bez dopłaty złota. Po V bezpłatna próba mistrzowska wymagana do zakupu VI. [Progi XP i reputacji](../solo/Lockpick-Lords-progresja-solo.md) bez premii za niską rangę. |
