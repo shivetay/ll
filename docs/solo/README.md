@@ -20,6 +20,12 @@ Otwórz menu, utwórz profil i rozegraj skrócone szkolenie. W zarządzaniu zapi
 
 ## Jak sprawdzić przykłady
 
+**Mechaniki systemowe solo**
+
+[Reguły 01–22 i scenariusze odbioru](Lockpick-Lords-systemy.md) · [Model kontrolny](Lockpick-Lords-systemy.py) · [LL-068](https://github.com/shivetay/ll/issues/68)
+
+Pierwsze dziesięć sekcji opisuje podstawy gry, pozostałe dwanaście rozwija propozycje do kalibracji. Uruchom `python3 docs/solo/Lockpick-Lords-systemy.py` z katalogu repozytorium, aby odtworzyć porównanie tempa awansu i sprawdzić przykłady liczbowe.
+
 1. Na tablicy wybierz „Po samouczku”. Dla ziarna 41 i generacji 0 porównaj cztery oferty z tabelą w opisie generatora.
 2. W atlasie lokacji wybierz tawernę, K1, przedmiot i ziarno 41. Widok projektanta pokazuje dziewięć stref, klienta trzy, a po zwiadzie siedem.
 3. W atlasie prefabów wybierz gospodę. Kliknij D04b, sprawdź połączenie dwóch ścieżek z wnętrzem, a następnie zmień obrót. Obrót dotyczy podglądu pojedynczego modułu.
