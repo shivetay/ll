@@ -1,0 +1,383 @@
+id,group,label_pl,variants,unit,stage,source_id,status
+A01,icon,Poczekaj na zmianę warty,1,32x32,M1,A01,planned
+A02,icon,Przeczekaj w ukryciu,1,32x32,M1,A02,planned
+A03,icon,Przemknij się,1,32x32,M1,A03,planned
+A04,icon,Odwróć uwagę,1,32x32,M1,A04,planned
+A05,icon,Uśpij strażnika,1,32x32,M1,A05,planned
+A06,icon,Przekup,1,32x32,M1,A06,planned
+A07,icon,Ogłusz,1,32x32,M1,A07,planned
+A08,icon,Otwórz drzwi,1,32x32,M1,A08,planned
+A09,icon,Wespnij się,1,32x32,M1,A09,planned
+A10,icon,Zgaś pochodnię,1,32x32,M1,A10,planned
+A11,icon,Rozbrój pułapkę,1,32x32,M1,A11,planned
+A12,icon,Obejdź,1,32x32,M1,A12,planned
+A13,icon,Zabierz łup,1,32x32,M1,A13,planned
+A14,icon,Wyjdź,1,32x32,M1,A14,planned
+A15,icon,Kradzież kieszonkowa,1,32x32,M2,A15,planned
+A16,icon,Zabierz klucz z haczyka,1,32x32,M2,A16,planned
+A17,icon,Odcisk w wosku,1,32x32,M2,A17,planned
+A18,icon,Zwróć przedmiot,1,32x32,M2,A18,planned
+A19,icon,Przebierz się,1,32x32,M2,A19,planned
+A20,icon,Użyj eliksiru,1,32x32,M2,A20,planned
+A21,icon,Odwróć uwagę psa,1,32x32,M2,A21,planned
+A22,icon,Podrzuć dowód,1,32x32,M2,A22,planned
+A23,icon,Podmień miniaturę,1,32x32,M2,A23,planned
+A24,icon,Przesuń obiekt,1,32x32,M2,A24,planned
+A25,icon,Podaj wymówkę,1,32x32,M2,A25,planned
+A26,icon,Przekonaj rozmówcę,1,32x32,M2,A26,planned
+A27,icon,Porównaj wzór,1,32x32,M2,A27,planned
+A28,icon,Odczytaj indeks,1,32x32,M2,A28,planned
+A29,icon,Sprawdź spis pomocniczy,1,32x32,M2,A29,planned
+A30,icon,Zapytaj archiwistkę,1,32x32,M2,A30,planned
+A31,icon,Wykonaj odpis,1,32x32,M2,A31,planned
+A32,icon,Obserwuj zdarzenie,1,32x32,M2,A32,planned
+A33,icon,Wysłuchaj świadka,1,32x32,M2,A33,planned
+A34,icon,Przeczytaj plan,1,32x32,M2,A34,planned
+A35,icon,Sprawdź wykaz,1,32x32,M2,A35,planned
+A36,icon,Rozpoznaj znak,1,32x32,M2,A36,planned
+A37,icon,Zbierz podpis,1,32x32,M2,A37,planned
+A38,icon,Odbierz pakunek,1,32x32,M2,A38,planned
+A39,icon,Dostarcz przesyłkę,1,32x32,M2,A39,planned
+A40,icon,Potwierdź wycenę,1,32x32,M2,A40,planned
+U01,icon,Dom,1,32x32,M1,U01,planned
+U02,icon,Mapa,1,32x32,M1,U02,planned
+U03,icon,Zegar,1,32x32,M1,U03,planned
+U04,icon,Złoto,1,32x32,M1,U04,planned
+U05,icon,Reputacja,1,32x32,M1,U05,planned
+U06,icon,Rozgłos,1,32x32,M1,U06,planned
+U07,icon,Zmęczenie,1,32x32,M1,U07,planned
+U08,icon,Wiedza,1,32x32,M1,U08,planned
+U09,icon,Relacja,1,32x32,M1,U09,planned
+U10,icon,Pogoda,1,32x32,M1,U10,planned
+U11,icon,Profil,1,32x32,M1,U11,planned
+U12,icon,Ustawienia,1,32x32,M1,U12,planned
+U13,icon,Nowe,1,32x32,M1,U13,planned
+U14,icon,Wybór,1,32x32,M1,U14,planned
+U15,icon,Konflikt,1,32x32,M1,U15,planned
+U16,icon,Blokada,1,32x32,M1,U16,planned
+U17,icon,Nieznane,1,32x32,M1,U17,planned
+U18,icon,Gotowe,1,32x32,M1,U18,planned
+U19,icon,Plan B,1,32x32,M1,U19,planned
+U20,icon,Próba,1,32x32,M1,U20,planned
+U21,icon,Pauza,1,32x32,M1,U21,planned
+U22,icon,Odtwórz,1,32x32,M1,U22,planned
+U23,icon,Wycisz,1,32x32,M1,U23,planned
+U24,icon,Napisy,1,32x32,M1,U24,planned
+V01,view,Karta aktywnego zlecenia,1,layout,M2,01,planned
+V02,view,Tablica dostępnych zleceń,1,layout,M2,02,planned
+V03,view,Szczegóły oferty,1,layout,M2,03,planned
+V04,view,Kalendarz i zegar świata,1,layout,M2,04,planned
+V05,view,Torba i sakiewka,1,layout,M1,05,planned
+V06,view,Weryfikacja planu,1,layout,M1,06,planned
+V07,view,Skok w toku,1,layout,M1,07,planned
+V08,view,Etapy zlecenia,1,layout,M2,08,planned
+V09,view,Nieudany skok,1,layout,M1,09,planned
+V10,view,Odbiór nagrody,1,layout,M2,10,planned
+V11,view,Karta postaci,1,layout,M2,11,planned
+V12,view,Drzewko umiejętności,1,layout,M2,12,planned
+V13,view,Szczegóły umiejętności,1,layout,M2,13,planned
+V14,view,Awans poziomu,1,layout,M2,14,planned
+V15,view,Przebudowa umiejętności,1,layout,M2,15,planned
+V16,view,Aktywne efekty i synergie,1,layout,M2,16,planned
+V17,view,Tytuły i personalizacja profilu,1,layout,M2,17,planned
+V18,view,Reputacja osobista,1,layout,M2,18,planned
+V19,view,Księga kontaktów,1,layout,M2,19,planned
+V20,view,Profil NPC,1,layout,M2,20,planned
+V21,view,Rozmowa z NPC,1,layout,M2,21,planned
+V22,view,Wręczanie prezentów,1,layout,M2,22,planned
+V23,view,Zadania osobiste,1,layout,M2,23,planned
+V24,view,Przysługi i zobowiązania,1,layout,M2,24,planned
+V25,view,Poczta i korespondencja,1,layout,M2,25,planned
+V26,view,Wydarzenia miejskie,1,layout,M2,26,planned
+V27,view,Gazeta i ogłoszenia,1,layout,M2,27,planned
+V28,view,Łaźnia miejska,1,layout,M2,28,planned
+V29,view,Dom gry „Trzy Kości”,1,layout,M2,29,planned
+V30,view,Kantor „Złoty Gryf”,1,layout,M2,30,planned
+V31,view,Stajnia i plac karawan,1,layout,M2,31,planned
+V32,view,Kuźnia „Żelazny Kruk”,1,layout,M2,32,planned
+V33,view,Sklep „Zielona Fiolka”,1,layout,M2,33,planned
+V34,view,Zakład „Srebrna Igła”,1,layout,M2,34,planned
+V35,view,Aleja Mistrzów,1,layout,M2,35,planned
+V36,view,Biblioteka miejska,1,layout,M2,36,planned
+V37,view,Ratusz,1,layout,M2,37,planned
+V38,view,Teatr królewski,1,layout,M2,38,planned
+V39,view,Dwór szlachecki,1,layout,M2,39,planned
+V40,view,Kościół św. Idziego,1,layout,M2,40,planned
+V41,view,Antykwariat,1,layout,M2,41,planned
+V42,view,Krucza Giełda,1,layout,M2,42,planned
+V43,view,Sanktuarium Bractwa,1,layout,M2,43,planned
+V44,view,Ekran startowy,1,layout,M2,44,planned
+V45,view,Menu główne,1,layout,M2,45,planned
+V46,view,Nowa gra i profile,1,layout,M2,46,planned
+V47,view,Zarządzanie zapisami,1,layout,M2,47,planned
+V48,view,"Grafika, dźwięk i język",1,layout,M2,48,planned
+V49,view,Dostępność,1,layout,M2,49,planned
+V50,view,Powiadomienia,1,layout,M2,50,planned
+V51,view,Encyklopedia i pomoc,1,layout,M2,51,planned
+V52,view,Samouczek i lekcje,1,layout,M2,52,planned
+V53,view,Ładowanie i wskazówki,1,layout,M2,53,planned
+V54,view,Ostrzeżenia i błędy,1,layout,M2,54,planned
+V55,view,Prywatność i dane,1,layout,M2,55,planned
+F01,tile,Tawerna,32,16x16,M2,F01,planned
+F02,tile,Dom kupca,32,16x16,M2,F02,planned
+F03,tile,Warsztat,32,16x16,M2,F03,planned
+F04,tile,Targowisko,32,16x16,M2,F04,planned
+F05,tile,Gospoda,32,16x16,M2,F05,planned
+F06,tile,Magazyn,32,16x16,M2,F06,planned
+F07,tile,Dom cechowy,32,16x16,M2,F07,planned
+F08,tile,Dwór,32,16x16,M2,F08,planned
+F09,tile,Ratusz,32,16x16,M2,F09,planned
+F10,tile,Kantor,32,16x16,M2,F10,planned
+F11,tile,Pałac,32,16x16,M2,F11,planned
+F12,tile,Zamek,32,16x16,M1,F12,planned
+R01,room,Stół i powrót,3,layers,M2,R01,planned
+R02,room,Magazyn,3,layers,M2,R02,planned
+R03,room,Skarbiec,3,layers,M2,R03,planned
+R04,room,Sypialnia,3,layers,M2,R04,planned
+R05,room,Gabinet informatora,3,layers,M2,R05,planned
+R06,room,Warsztat,3,layers,M2,R06,planned
+R07,room,Laboratorium,3,layers,M2,R07,planned
+R08,room,Ogród,3,layers,M2,R08,planned
+R09,room,Biblioteka,3,layers,M2,R09,planned
+R10,room,Sala treningowa,3,layers,M2,R10,planned
+R11,room,Garderoba,3,layers,M2,R11,planned
+R12,room,Pracownia mechanika,3,layers,M2,R12,planned
+R13,room,Sala Legend,3,layers,M2,R13,planned
+FACE01,portrait,Borys,6,80x92,M3,FACE01,planned
+FACE21,portrait,Archiwista,6,80x92,M3,FACE21,planned
+FACE41,portrait,Marta,6,80x92,M3,FACE41,planned
+FACE02,portrait,Miedzianek,6,80x92,M3,FACE02,planned
+FACE22,portrait,Lady Violetta,6,80x92,M3,FACE22,planned
+FACE42,portrait,Ibrahim,6,80x92,M3,FACE42,planned
+FACE03,portrait,Maurycy,6,80x92,M3,FACE03,planned
+FACE23,portrait,Stary Klucz,6,80x92,M3,FACE23,planned
+FACE43,portrait,Oskar,6,80x92,M3,FACE43,planned
+FACE04,portrait,Jednooki Wiktor,6,80x92,M3,FACE04,planned
+FACE24,portrait,Ruda Kotka,6,80x92,M3,FACE24,planned
+FACE44,portrait,Konrad,6,80x92,M3,FACE44,planned
+FACE05,portrait,Madame Rosa,6,80x92,M3,FACE05,planned
+FACE25,portrait,Milena,6,80x92,M3,FACE25,planned
+FACE45,portrait,Tymon,6,80x92,M3,FACE45,planned
+FACE06,portrait,Gunnar,6,80x92,M3,FACE06,planned
+FACE26,portrait,Szczur,6,80x92,M3,FACE26,planned
+FACE46,portrait,Isabella,6,80x92,M3,FACE46,planned
+FACE07,portrait,Eliza,6,80x92,M3,FACE07,planned
+FACE27,portrait,Stara Wanda,6,80x92,M3,FACE27,planned
+FACE47,portrait,Pola,6,80x92,M3,FACE47,planned
+FACE08,portrait,Edmund,6,80x92,M3,FACE08,planned
+FACE28,portrait,Klara,6,80x92,M3,FACE28,planned
+FACE48,portrait,Samuel,6,80x92,M3,FACE48,planned
+FACE09,portrait,Helena,6,80x92,M3,FACE09,planned
+FACE29,portrait,Hugo,6,80x92,M3,FACE29,planned
+FACE49,portrait,Filip,6,80x92,M3,FACE49,planned
+FACE10,portrait,Henryk,6,80x92,M3,FACE10,planned
+FACE30,portrait,Edgar,6,80x92,M3,FACE30,planned
+FACE50,portrait,Konstancja,6,80x92,M3,FACE50,planned
+FACE11,portrait,Otto,6,80x92,M3,FACE11,planned
+FACE31,portrait,Róża,6,80x92,M3,FACE31,planned
+FACE51,portrait,Lucjan,6,80x92,M3,FACE51,planned
+FACE12,portrait,Hrabina Eleonora,6,80x92,M3,FACE12,planned
+FACE32,portrait,Gruby Leon,6,80x92,M3,FACE32,planned
+FACE52,portrait,Aurora,6,80x92,M3,FACE52,planned
+FACE13,portrait,Brat Mateusz,6,80x92,M3,FACE13,planned
+FACE33,portrait,Albert,6,80x92,M3,FACE33,planned
+FACE53,portrait,Nikodem,6,80x92,M3,FACE53,planned
+FACE14,portrait,Baltazar,6,80x92,M3,FACE14,planned
+FACE34,portrait,Greta,6,80x92,M3,FACE34,planned
+FACE54,portrait,Lord Wilhelm,6,80x92,M3,FACE54,planned
+FACE15,portrait,Czarny Kruk,6,80x92,M3,FACE15,planned
+FACE35,portrait,Joachim,6,80x92,M3,FACE35,planned
+FACE55,portrait,Baron Rudolf,6,80x92,M3,FACE55,planned
+FACE16,portrait,Szary Kruk,6,80x92,M3,FACE16,planned
+FACE36,portrait,Flora,6,80x92,M3,FACE36,planned
+FACE56,portrait,Siostra Anna,6,80x92,M3,FACE56,planned
+FACE17,portrait,Lis,6,80x92,M3,FACE17,planned
+FACE37,portrait,Bruno Starszy,6,80x92,M3,FACE37,planned
+FACE57,portrait,Ojciec Benedykt,6,80x92,M3,FACE57,planned
+FACE18,portrait,Wielki Bruno,6,80x92,M3,FACE18,planned
+FACE38,portrait,Witold,6,80x92,M3,FACE38,planned
+FACE58,portrait,Sofia,6,80x92,M3,FACE58,planned
+FACE19,portrait,Trybik,6,80x92,M3,FACE19,planned
+FACE39,portrait,Emilia,6,80x92,M3,FACE39,planned
+FACE59,portrait,Bezimienny,6,80x92,M3,FACE59,planned
+FACE20,portrait,Matka Piołun,6,80x92,M3,FACE20,planned
+FACE40,portrait,Ludwik,6,80x92,M3,FACE40,planned
+FACE60,portrait,Szept,6,80x92,M3,FACE60,planned
+ROLE01,actor,Praczka,4,direction,M2,01,planned
+ROLE02,actor,Tragarz,4,direction,M2,02,planned
+ROLE03,actor,Woźny,4,direction,M2,03,planned
+ROLE04,actor,Kramarka,4,direction,M2,04,planned
+ROLE05,actor,Kupiec hurtowy,4,direction,M2,05,planned
+ROLE06,actor,Rzeczoznawczyni,4,direction,M2,06,planned
+ROLE07,actor,Złotniczka,4,direction,M2,07,planned
+ROLE08,actor,Introligator,4,direction,M2,08,planned
+ROLE09,actor,Cieśla,4,direction,M2,09,planned
+ROLE10,actor,Karczmarz,4,direction,M2,10,planned
+ROLE11,actor,Kucharka,4,direction,M2,11,planned
+ROLE12,actor,Ochmistrz,4,direction,M2,12,planned
+ROLE13,actor,Dziedziczka,4,direction,M2,13,planned
+ROLE14,actor,Rajca,4,direction,M2,14,planned
+ROLE15,actor,Dworzanin,4,direction,M2,15,planned
+ROLE16,actor,Kronikarz,4,direction,M2,16,planned
+ROLE17,actor,Opiekunka kaplicy,4,direction,M2,17,planned
+ROLE18,actor,Kantor chóru,4,direction,M2,18,planned
+ROLE19,actor,Pisarz miejski,4,direction,M2,19,planned
+ROLE20,actor,Archiwistka,4,direction,M2,20,planned
+ROLE21,actor,Herold,4,direction,M2,21,planned
+ROLE22,actor,Strażnik miejski,4,direction,M2,22,planned
+ROLE23,actor,Dozorczyni bramy,4,direction,M2,23,planned
+ROLE24,actor,Starszy strażnik,4,direction,M2,24,planned
+ROLE25,actor,Kwatermistrz,4,direction,M2,25,planned
+ROLE26,actor,Pisarz obozowy,4,direction,M2,26,planned
+ROLE27,actor,Goniec,4,direction,M2,27,planned
+ROLE28,actor,Woźnica,4,direction,M2,28,planned
+ROLE29,actor,Pątniczka,4,direction,M2,29,planned
+ROLE30,actor,Muzykant,4,direction,M2,30,planned
+ROLE31,actor,Paser,4,direction,M2,31,planned
+ROLE32,actor,Informatorka,4,direction,M2,32,planned
+ROLE33,actor,Pośrednik,4,direction,M2,33,planned
+ROLE34,actor,Zielarka,4,direction,M2,34,planned
+ROLE35,actor,Alchemik,4,direction,M2,35,planned
+ROLE36,actor,Organizatorka turnieju,4,direction,M2,36,planned
+PREF_E01,prefab,Sień zajazdu,1,assembly,M2,E01,planned
+PREF_E02,prefab,Brama w murze,1,assembly,M2,E02,planned
+PREF_E03,prefab,Furta ogrodowa,1,assembly,M2,E03,planned
+PREF_E04,prefab,Przystanek na trakcie,1,assembly,M2,E04,planned
+PREF_E05,prefab,Próg kamienicy,1,assembly,M2,E05,planned
+PREF_E06,prefab,Przystań towarowa,1,assembly,M2,E06,planned
+PREF_L01,prefab,Korytarz prosty,1,assembly,M2,L01,planned
+PREF_L02,prefab,Zakole,1,assembly,M2,L02,planned
+PREF_L03,prefab,Rozwidlenie,1,assembly,M2,L03,planned
+PREF_L04,prefab,Węzeł czterodrożny,1,assembly,M2,L04,planned
+PREF_L05,prefab,Podcienia,1,assembly,M2,L05,planned
+PREF_L06,prefab,Krużganek,1,assembly,M2,L06,planned
+PREF_L07,prefab,Galeria reprezentacyjna,1,assembly,M2,L07,planned
+PREF_L08,prefab,Przecznica,1,assembly,M2,L08,planned
+PREF_S01,prefab,Szynk,1,assembly,M2,S01,planned
+PREF_S02,prefab,Hol petentów,1,assembly,M2,S02,planned
+PREF_S03,prefab,Aula cechowa,1,assembly,M2,S03,planned
+PREF_S04,prefab,Nawa,1,assembly,M2,S04,planned
+PREF_S05,prefab,Sala obrad,1,assembly,M2,S05,planned
+PREF_S06,prefab,Sala balowa,1,assembly,M2,S06,planned
+PREF_S07,prefab,Izba kupiecka,1,assembly,M2,S07,planned
+PREF_S08,prefab,Wielka sala,1,assembly,M2,S08,planned
+PREF_B01,prefab,Kuchnia,1,assembly,M2,B01,planned
+PREF_B02,prefab,Spiżarnia,1,assembly,M2,B02,planned
+PREF_B03,prefab,Stajnia,1,assembly,M2,B03,planned
+PREF_B04,prefab,Pracownia,1,assembly,M2,B04,planned
+PREF_B05,prefab,Skład towarów,1,assembly,M2,B05,planned
+PREF_B06,prefab,Wozownia,1,assembly,M2,B06,planned
+PREF_B07,prefab,Izba pisarza,1,assembly,M2,B07,planned
+PREF_B08,prefab,Alkierz,1,assembly,M2,B08,planned
+PREF_T01,prefab,Archiwum,1,assembly,M2,T01,planned
+PREF_T02,prefab,Gabinet,1,assembly,M2,T02,planned
+PREF_T03,prefab,Izba depozytów,1,assembly,M2,T03,planned
+PREF_T04,prefab,Kancelaria,1,assembly,M2,T04,planned
+PREF_T05,prefab,Komnata prywatna,1,assembly,M2,T05,planned
+PREF_T06,prefab,Kaplica boczna,1,assembly,M2,T06,planned
+PREF_T07,prefab,Skarbczyk cechowy,1,assembly,M2,T07,planned
+PREF_T08,prefab,Izba wagi,1,assembly,M2,T08,planned
+PREF_P01,prefab,Stragan,1,assembly,M2,P01,planned
+PREF_P02,prefab,Scena i trybuna,1,assembly,M2,P02,planned
+PREF_P03,prefab,Ogród,1,assembly,M2,P03,planned
+PREF_P04,prefab,Dziedziniec,1,assembly,M2,P04,planned
+PREF_P05,prefab,Namiot podróżny,1,assembly,M2,P05,planned
+PREF_P06,prefab,Plac przeładunkowy,1,assembly,M2,P06,planned
+PREF_D01,prefab,Schody dolne,1,assembly,M2,D01,planned
+PREF_D02,prefab,Schody górne,1,assembly,M2,D02,planned
+PREF_D03,prefab,Podest sali,1,assembly,M2,D03,planned
+PREF_D04,prefab,Próg dziedzińca,1,assembly,M2,D04,planned
+M01,prop,Ława,1,layers,M2,M01,planned
+M02,prop,Lada,1,layers,M2,M02,planned
+M03,prop,Stół roboczy,1,layers,M2,M03,planned
+M04,prop,Regał,1,layers,M2,M04,planned
+M05,prop,Przegroda,1,layers,M2,M05,planned
+M06,prop,Balustrada,1,layers,M2,M06,planned
+M07,prop,Kram,1,layers,M2,M07,planned
+M08,prop,Żywopłot,1,layers,M2,M08,planned
+M09,prop,Ława chórowa,1,layers,M2,M09,planned
+M10,prop,Stół obrad,1,layers,M2,M10,planned
+M11,prop,Szafa depozytowa,1,layers,M2,M11,planned
+M12,prop,Obrzeże drogi,1,layers,M2,M12,planned
+M13,prop,Kufer podróżny,1,layers,M2,M13,planned
+M14,prop,Biurko,1,layers,M2,M14,planned
+M15,prop,Stół biesiadny,1,layers,M2,M15,planned
+M16,prop,Stos skrzyń,1,layers,M2,M16,planned
+M17,prop,Łoże,1,layers,M2,M17,planned
+M18,prop,Warsztat mistrza,1,layers,M2,M18,planned
+M19,prop,Beczka,1,layers,M2,M19,planned
+M20,prop,Słupek,1,layers,M2,M20,planned
+M21,prop,Postument,1,layers,M2,M21,planned
+M22,prop,Kaseta,1,layers,M2,M22,planned
+M23,prop,Waga szalkowa,1,layers,M2,M23,planned
+M24,prop,Kosz,1,layers,M2,M24,planned
+I01,prop,Znak depozytu,1,layers,M2,I01,planned
+I02,prop,Księga wpisów,1,layers,M2,I02,planned
+I03,prop,Znak taboru,1,layers,M2,I03,planned
+I04,prop,Drogowskaz,1,layers,M2,I04,planned
+I05,prop,Zaproszenie,1,layers,M2,I05,planned
+I06,prop,Znak właściciela,1,layers,M2,I06,planned
+I07,prop,Tuba posłańca,1,layers,M2,I07,planned
+I08,prop,Numer petenta,1,layers,M2,I08,planned
+I09,prop,Lista nazwisk,1,layers,M2,I09,planned
+I10,prop,Pakunek,1,layers,M2,I10,planned
+I11,prop,List przewozowy,1,layers,M2,I11,planned
+I12,prop,Tabliczka sali,1,layers,M2,I12,planned
+I13,prop,Rejestr dyżuru,1,layers,M2,I13,planned
+I14,prop,Plan pomieszczeń,1,layers,M2,I14,planned
+I15,prop,Znak zbiórki,1,layers,M2,I15,planned
+I16,prop,Obwieszczenie,1,layers,M2,I16,planned
+I17,prop,Znacznik sprzedawcy,1,layers,M2,I17,planned
+I18,prop,Tablica zamówień,1,layers,M2,I18,planned
+I19,prop,Kronika,1,layers,M2,I19,planned
+I20,prop,Punkt obserwacji,1,layers,M2,I20,planned
+I21,prop,Portret,1,layers,M2,I21,planned
+I22,prop,Znak świadka,1,layers,M2,I22,planned
+I23,prop,Rachunek,1,layers,M2,I23,planned
+I24,prop,Protokół,1,layers,M2,I24,planned
+I25,prop,Tablica fundacyjna,1,layers,M2,I25,planned
+I26,prop,Arkusz ugody,1,layers,M2,I26,planned
+I27,prop,Lista uczestników,1,layers,M2,I27,planned
+I28,prop,Taca wydawcza,1,layers,M2,I28,planned
+I29,prop,Etykieta partii,1,layers,M2,I29,planned
+I30,prop,Próbnik,1,layers,M2,I30,planned
+I31,prop,Spis wartości,1,layers,M2,I31,planned
+I32,prop,Pamiątka,1,layers,M2,I32,planned
+I33,prop,Katalog sygnatur,1,layers,M2,I33,planned
+I34,prop,Pokwitowanie skrytki,1,layers,M2,I34,planned
+I35,prop,Znacznik wyceny,1,layers,M2,I35,planned
+I36,prop,Oznaczenie przejścia,1,layers,M2,I36,planned
+I37,prop,Para miniatur,1,layers,M2,I37,planned
+I38,prop,Tacka na przesyłkę,1,layers,M2,I38,planned
+I39,prop,Wnęka wypoczynkowa,1,layers,M2,I39,planned
+I40,prop,Kaganek,1,layers,M2,I40,planned
+W01,prop,Ślady błota,1,layers,M2,W01,planned
+W02,prop,Sadza,1,layers,M2,W02,planned
+W03,prop,Tkanina,1,layers,M2,W03,planned
+W04,prop,Rozlany wosk,1,layers,M2,W04,planned
+W05,prop,Słoma,1,layers,M2,W05,planned
+W06,prop,Zacieki,1,layers,M2,W06,planned
+W07,prop,Pył,1,layers,M2,W07,planned
+W08,prop,Przetarcia,1,layers,M2,W08,planned
+HERO_idle,motion,idle,32,32x48,M1,HERO_idle,planned
+HERO_walk,motion,walk,32,32x48,M1,HERO_walk,planned
+HERO_sneak,motion,sneak,32,32x48,M1,HERO_sneak,planned
+HERO_reach,motion,reach,32,32x48,M1,HERO_reach,planned
+HERO_turn,motion,turn,16,32x48,M1,HERO_turn,planned
+HERO_crouch,motion,crouch,24,32x48,M1,HERO_crouch,planned
+HERO_inspect,motion,inspect,32,32x48,M1,HERO_inspect,planned
+HERO_read,motion,read,24,32x48,M1,HERO_read,planned
+HERO_pack,motion,pack,32,32x48,M1,HERO_pack,planned
+HERO_talk,motion,talk,24,32x48,M1,HERO_talk,planned
+HERO_exit,motion,exit,24,32x48,M1,HERO_exit,planned
+HERO_interrupt,motion,interrupt,12,32x48,M1,HERO_interrupt,planned
+FX01,overlay,świt,1,mask,M2,FX01,planned
+FX02,overlay,dzień,1,mask,M2,FX02,planned
+FX03,overlay,zmierzch,1,mask,M2,FX03,planned
+FX04,overlay,noc,1,mask,M2,FX04,planned
+FX05,overlay,deszcz,1,mask,M2,FX05,planned
+FX06,overlay,śnieg,1,mask,M2,FX06,planned
+FX07,overlay,mgła,1,mask,M2,FX07,planned
+FX08,overlay,szron,1,mask,M2,FX08,planned
+FONT_heading,font,heading,1,PL+EN,M1,FONT_heading,planned
+FONT_body,font,body,1,PL+EN,M1,FONT_body,planned

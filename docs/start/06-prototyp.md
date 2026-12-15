@@ -1,0 +1,88 @@
+# 06. Grywalny prototyp M0 • pierwszy skok
+
+[Wejście JSON](m0.json) · [Dane](03-dane.md) · [Nawigacja](05-nawigacja.md) · [Backlog](../../BACKLOG.md)
+
+## Hipoteza i granice
+
+Czy po porażce gracz rozumie przyczynę i potrafi samodzielnie poprawić plan na telefonie? Jedna ręcznie ułożona mapa testowa „Księga pod dzwonem”, profil p1, jedna umowa c1 i dwa jawnie porównywalne wyniki. To odrębna próba techniczna. Pierwsze zadanie gotowej gry pozostaje w piwnicy Borysa.
+
+W M0 naciśnięcie Start uruchamia dane testowe poza zapisem użytkownika. Przygotowania → planer → próba → wykonanie → lista zdarzeń → poprawa kopii. Reset testu przywraca identyczne wejście. Brak trwałej ekonomii, generatora, pełnej kryjówki, usług zewnętrznych i obowiązku stworzenia wszystkich scen. Długie odliczanie, animowaną powtórkę, plan B i pełną obsługę zapisu odbiera M1. W M0 wynik przechowuj w pamięci sesji przed raportem.
+
+## Mapa odniesienia LL-008
+
+Jedna kondygnacja. Siatka 7 × 3, północ na górze. Współrzędne od zera. Litery poniżej są legendą autora. Widok gracza buduje się z knowledge.visible_rows.
+
+```text
+    0123456
+0   ##T##L#
+1   W.BS.KE
+2   #D##P##
+```
+
+| Znak | ID | Znaczenie |
+|---|---|---|
+| W, D | west, south | Dwa wejścia, wybierz dokładnie jedno. Oba są trzy krawędzie od S. |
+| B | bell | Widoczny punkt orientacyjny. Plotka f2 o sygnale, pewność 500/1000. |
+| S | seal | Stół desk z pieczęcią. Potwierdzony fakt f1. |
+| K | book | Księga ledger, cel kontraktu. |
+| E | east | Jedyne wyjście, dostępne przed t=180. |
+| T, L | tower, loft | Stanowiska dwóch NPC należące do wspólnej strefy wiedzy. |
+| P | plate | Druga strefa niewiedzy, boczna wnęka z prostą przeszkodą tile. |
+
+Ruch tylko między bokami. Każda krawędź kosztuje 10 s. A* używa odległości Manhattan ×10. Nie ścinaj rogów. Test z zamianą [4,1] na ścianę w obu siatkach zwraca NO_ROUTE. W teście pełnego grafu próba wejścia na P kończy się BLOCKED z ID tile dla diagnostyki. W planerze punkt jest nieznany i niedostępny, bez podawania rodzaju przeszkody. T i L należą do jednej logicznej strefy mgły, P do drugiej.
+
+## Reguły scenariusza
+
+- Domyślne wejście w D1 21.00, minuta 960. Pozwól wybrać także 21.01 i pokazać przekroczenie terminu o minutę. W dodatkowej próbie z wydłużonym terminem akceptuj oba czasy. Okno [0,180) s. Rozliczenie próbnej wizyty daje w kopii 960 + 1440 = 2400 min, dokładnie w dopuszczalnym terminie umowy. Zmiana deadline_min na 2399 uniemożliwia terminowy powrót. Próba na sucho niczego nie dodaje.
+- Stały wariant kontrolny z seedem 000000000000002a. g1 na T pełni dyżur [0,60), g2 na L [60,180). Dla granicy 60 sprawdź aktywność po zmianie bloku. W oddzielnej próbie LL-009 włącz wariant harmonogramu z przesunięciem zmiany o −1, 0 lub +1 s z PCG32, wspólną granicą obu bloków i jawnym śladem wyboru. Nie stosuj losowej zmiany do tabeli kontrolnej.
+- Izolowany test AI poza planami A/B. Podaj jawne zdarzenie testowe w B podczas dyżuru g1. Jedna obserwacja tworzy jeden wpis pamięci z ID przyczyny. Dla bodźca wzrokowego powtórz z pełną ścianą pomiędzy komórkami na osobnej siatce kontrolnej. Oczekuj braku wpisu. Dla bodźca dźwiękowego sprawdź zmianę stanu na sprawdzanie i brak przekazania wiadomości w tym samym tiku. W A/B obecność na głównej drodze jest dozwolona, brak dodatkowych modyfikatorów losowych.
+- Zlecenie wymaga księgi z potwierdzeniem. Wykonanie use przy S daje znacznik stamped. take przy K zabiera księgę także bez pieczęci. Przy exit sprawdź komplet. Bez pieczęci wynik MISSING_STAMP i jawne wyjaśnienie „Księga nie miała pieczęci. Sprawdź stół przed odbiorem”. Jest to miękki warunek wyniku, weryfikacja przed startem zgłasza ostrzeżenie z możliwością świadomej kontynuacji. Brak księgi lub końcowego wyjścia to błąd planu.
+- Warianty A/B nie są ponownym rozliczeniem tej samej wizyty. Reset odtwarza początkową migawkę i nadaje nowy identyfikator testu poza skrótem śladu. W normalnej grze zamknięta umowa pozwala tylko skopiować plan do ćwiczenia lub zgodnej kolejnej okazji.
+
+## Pięć poleceń LL-011
+
+| Polecenie | Parametr i czas | Walidacja i prezentacja |
+|---|---|---|
+| move | ID punktu, 10 s za krawędź | Narysuj trasę i czas, pokaż pierwszy błędny odcinek. |
+| wait | Całkowite 1–179 s | Rozsuń następne kroki, sprawdź koniec okna. |
+| use | desk, 10 s | Wymaga S, zaznacz zmianę stanu po ukończeniu. |
+| take | ledger, 10 s | Wymaga K i dostępnego celu. Druga kopia niedopuszczalna. |
+| exit | east, 10 s | Wymaga E i celu, zamyka plan. |
+
+Wejście i czas są parametrami. Tryb minimalny nie utożsamia dowolnego czekania z kartą A01. Parametr rules w JSON podaje cztery stałe czasy, wait czyta długość z kroku. Po edycji przelicz od pierwszej zmiany i unieważnij prognozę. Daj równoważne przyciski góra/dół, usuń i cofnij. Błąd pokazuje numer i prowadzi do miejsca poprawy.
+
+## Oczekiwane ślady LL-012
+
+Plan B w tej tabeli oznacza drugi wariant testowy. Automatyczny plan awaryjny wchodzi później.
+
+| Krok | A • bez pieczęci | B • dane z m0.json |
+|---|---|---|
+| 1 | move seal [0,30) | move seal [0,30) |
+| 2 | pominięty | use desk [30,40) |
+| 3 | move book [30,50) | move book [40,60) |
+| 4 | take ledger [50,60) | take ledger [60,70) |
+| 5 | move east [60,70) | move east [70,80) |
+| 6 | exit east [70,80) | exit east [80,90) |
+| Wynik | MISSING_STAMP, t=80 | SUCCESS, t=90 |
+
+Wariant A powstaje przez usunięcie drugiego wiersza poleceń B. Podczas faktycznej prezentacji numeruj kroki A od 1 do 5. Dla B dodanie na początku wait 89 daje ukończenie w 179, wait 90 powoduje WINDOW_CLOSED w 180. Planer blokuje drugi przypadek, test samego wykonawcy podaje go bezpośrednio. W chwili 60 ukończ ruch przed zmianą dyżuru. Zmiana wejścia na south utrzymuje czas 90 i zmienia pierwszy odcinek.
+
+## Testy i odpowiedzialność
+
+| Kolejność | Warunek wejścia | Dowód odbioru |
+|---|---|---|
+| LL-002, 005 | Szkielet LL-001 | Wersja środowiska, log importu, Boot, testy fundamentów i kontrola błędnego testu |
+| LL-006 | 002 | Odczyt m0.json i raport izolowanych błędów z 03 |
+| LL-007 oraz LL-008 | 006 | Identyczne strumienie i skróty ARM64/x86_64, obie trasy i negatywny test grafu |
+| LL-009 oraz LL-010 | 007+008 dla AI, 008 dla wiedzy | Przejście dyżuru i przyczyny reakcji. Zmień tylko ukrytego g2 i zawartość P. Porównaj serializację projekcji, dostępne kroki, próbę i prognozę. Muszą pozostać takie same. |
+| LL-011 | 009, 010 | Edycja pięciu typów poleceń, mapa i oś zgodne w PL/EN |
+| LL-012 | 011 | Dwa uruchomienia każdego planu, identyczny ślad dla tych samych wejść. Osobna porażka przy ujawnionej obserwacji w kontrolnym teście AI wskazuje źródło i czas. |
+| LL-013 | 012 | Nagranie lub protokół z telefonu, obserwacje i decyzja o przejściu do M1 |
+
+## Próba z człowiekiem
+
+Na telefonie w poziomie, w trybie samolotowym daj testerowi gotowy wariant A. Poproś o wykonanie zlecenia i wyjaśnienie wyniku. Nie podawaj brakującego polecenia. Po odczytaniu raportu poproś o poprawę kopii i ponowne wykonanie. Osobno sprawdź rozpoczęcie od pustej osi. Zmierz czas do poprawnej walidacji, liczbę błędnych dotknięć, otwarć raportu i podpowiedzi. Odnotuj, czy tester oczekiwał sterowania w czasie rzeczywistym.
+
+Proponowany próg na pierwszą rundę to co najmniej 4 z 5 osób poprawiające wynik bez podpowiedzi. To próg roboczy. Osobny cel LL-068 dotyczy 8–12 kroków w 90 s na późniejszym etapie. Nie przenoś go na tę sześciokrokową próbę. Każdy wyciek sekretu, niezgodność śladów lub niemożność ukończenia wymaga poprawy przed M1.
+
+Protokół LL-013 powinien zawierać commit, model i wersję systemu, proporcje, język, seed, wariant, czas, liczbę prób, własne wyjaśnienie testera bez danych osobowych, usterki oraz decyzję „M1” lub „powtórka M0”. Tabela opisuje oczekiwania. Nie stanowi wyniku testu silnika.

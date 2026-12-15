@@ -2,6 +2,8 @@
 
 Mobilna gra 2D o planowaniu średniowiecznych skoków. Boot inicjalizuje lokalny profil i wyświetla stan w PL lub EN. Kolejne kroki opisuje [backlog GitHub](BACKLOG.md).
 
+[Projekt solo 3.0 • zakres, architektura, dane, zapis, nawigacja i prototyp](docs/start/01-gdd.md)
+
 ## Praca z agentem
 
 Zacznij od [instrukcji agenta](AGENTS.md) i [rejestru lekcji](docs/LESSONS.md).

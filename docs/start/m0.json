@@ -1,0 +1,188 @@
+{
+  "schema": 1,
+  "content": "m0.1",
+  "sim": 1,
+  "seed": "000000000000002a",
+  "profile": {
+    "id": "p1",
+    "rev": 1,
+    "level": 1,
+    "xp": 0,
+    "gold": 0,
+    "skill_points": 0,
+    "reputation": 0,
+    "heat": 0,
+    "fatigue": 0
+  },
+  "world": {
+    "rev": 1,
+    "minute": 960
+  },
+  "location": {
+    "id": "castle",
+    "grid": [
+      "##.##.#",
+      ".......",
+      "#.##.##"
+    ],
+    "points": {
+      "west": [
+        0,
+        1
+      ],
+      "south": [
+        1,
+        2
+      ],
+      "bell": [
+        2,
+        1
+      ],
+      "seal": [
+        3,
+        1
+      ],
+      "plate": [
+        4,
+        2
+      ],
+      "book": [
+        5,
+        1
+      ],
+      "east": [
+        6,
+        1
+      ],
+      "tower": [
+        2,
+        0
+      ],
+      "loft": [
+        5,
+        0
+      ]
+    },
+    "entries": [
+      "west",
+      "south"
+    ],
+    "exit": "east",
+    "blocked": [
+      "tower",
+      "loft",
+      "plate"
+    ],
+    "guards": [
+      {
+        "id": "g1",
+        "point": "tower",
+        "shift": [
+          0,
+          60
+        ]
+      },
+      {
+        "id": "g2",
+        "point": "loft",
+        "shift": [
+          60,
+          180
+        ]
+      }
+    ],
+    "objects": [
+      {
+        "id": "desk",
+        "point": "seal",
+        "kind": "stamp"
+      },
+      {
+        "id": "ledger",
+        "point": "book",
+        "kind": "goal"
+      },
+      {
+        "id": "tile",
+        "point": "plate",
+        "kind": "trap"
+      }
+    ]
+  },
+  "contract": {
+    "id": "c1",
+    "rev": 1,
+    "location": "castle",
+    "state": "active",
+    "goal": "ledger",
+    "deadline_min": 2400,
+    "window_s": [
+      0,
+      180
+    ]
+  },
+  "knowledge": {
+    "rev": 1,
+    "visible_rows": [
+      "##?##?#",
+      ".......",
+      "#.##?##"
+    ],
+    "facts": [
+      {
+        "id": "f1",
+        "target": "desk",
+        "source": "client",
+        "confidence": 1000,
+        "expires_min": 2400
+      },
+      {
+        "id": "f2",
+        "target": "bell",
+        "source": "rumour",
+        "confidence": 500,
+        "expires_min": 1200
+      }
+    ]
+  },
+  "rules": {
+    "move": 10,
+    "use": 10,
+    "take": 10,
+    "exit": 10
+  },
+  "plan": {
+    "id": "b",
+    "rev": 1,
+    "profile": "p1",
+    "contract": "c1",
+    "entry": "west",
+    "start_min": 960,
+    "steps": [
+      [
+        "move",
+        "seal"
+      ],
+      [
+        "use",
+        "desk"
+      ],
+      [
+        "move",
+        "book"
+      ],
+      [
+        "take",
+        "ledger"
+      ],
+      [
+        "move",
+        "east"
+      ],
+      [
+        "exit",
+        "east"
+      ]
+    ]
+  }
+}
