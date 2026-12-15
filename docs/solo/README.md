@@ -21,6 +21,12 @@ Pobierz plik HTML i otwórz go w przeglądarce. Każdy podgląd działa samodzie
 
 Schematy przedstawiają projekt mechanik i geometrii. Produkcyjne sceny, grafiki oraz sprawdzenie wykonalności planów w Godocie pozostają w zakresie powiązanych zgłoszeń.
 
+## Priorytet 3 • widoki 19–27
+
+[Kontakty i życie Ravengradu](Lockpick-Lords-kontakty.md) · [Makieta offline](Lockpick-Lords-kontakty.html) · [LL-036](https://github.com/shivetay/ll/issues/36)
+
+W księdze wybierz Borysa. Wręcz mu zdobiony kufel, przyjmij „Długi ojca” i porównaj zakończenia. Po rozwiązaniu sprawy sprawdź obietnice, festyn i pocztę. Dokument zawiera dziewięć podglądów oraz przejście kontrolne.
+
 ## Od rozpoznania do przygotowań w kryjówce
 
 Po samouczku wybór następnego działania należy do gracza. Poniższe projekty opisują tę samą grę solo. Makiety mają osobne przykładowe stany i nie wymieniają między sobą danych. W GitHubie plik HTML wyświetla kod. Aby uruchomić makietę offline, pobierz plik i otwórz go w przeglądarce.

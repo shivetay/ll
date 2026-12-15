@@ -1,0 +1,2293 @@
+<!doctype html>
+<html lang="pl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lockpick Lords • Kontakty i miasto</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#ebdfc6;background:radial-gradient(ellipse at 30% 0,#3a3023,transparent 58%),#101515;font:16px/1.4 system-ui}
+main{max-width:1450px;margin:auto;padding:16px 3%}
+header,footer,.row,.bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+small{font:bold 12px system-ui;letter-spacing:1.55px;color:#ceaa69;text-transform:uppercase}
+h1,h2,h3{font:normal 34px Georgia;margin:5px 0 8px;color:#ffe8bc}
+h2{font-size:26px}h3{font-size:21px}
+p{margin:10px 0;color:#cfc4af}b{color:#f7ce82}em{color:#a1c9b9;font-style:normal}strong{color:#f0a282}
+button,select,a{font:inherit;font-size:15px;cursor:pointer;padding:9px 13px;color:inherit;background:#282823;border:1px solid #62533d;min-height:48px}
+button:hover,a:hover,.on{background:#47381f;border-color:#d6a757;color:#ffdd91}
+button:disabled,select:disabled{opacity:.55;cursor:default}
+.primary,#yes{font-weight:bold;background:linear-gradient(#e7ba6e,#b98241);color:#241b0e}
+.primary:disabled{background:#4b4539;color:#eee1c8}
+a{display:inline-block;text-decoration:none}
+section{display:grid;grid-template-columns:22fr 41fr 37fr;gap:16px;margin:12px 0}
+article,aside,dialog{min-width:0;background:#1e211e;border:1px solid #655238;padding:17px;box-shadow:0 6px 20px #0005}
+aside{padding:9px;background:#141817}
+aside button{display:flex;align-items:center;gap:12px;text-align:left;width:100%;margin-bottom:4px;background:none;border-color:transparent}
+aside button:last-child{margin:0}
+aside b{font:17px Georgia}
+article,aside{height:542px;overflow:auto;scrollbar-width:thin;scrollbar-color:#89744f #191b18}
+#right{display:flex;flex-direction:column}
+#body{flex:1;overflow:auto;padding-right:4px}
+#buttons{padding-top:10px;display:flex;gap:6px;flex-wrap:wrap}
+#buttons>*{flex:auto}
+#body button,#caption button{margin:3px 4px 3px 0}
+.row{border-bottom:1px solid #474237;padding:8px 0}
+.row b{text-align:right}
+figure{margin:-16px -16px 15px}
+canvas{display:block;width:100%;image-rendering:pixelated}
+progress{width:100%;height:17px;accent-color:#c49c50}
+.card{display:block;width:100%;text-align:left}
+.card span{display:block;color:#b9bea9;font-size:14px}
+footer{flex-wrap:wrap;font-size:14px;color:#c6baa5}
+dialog{max-width:min(460px,95vw);background:#24231d;color:#e9dfcc;padding:26px}
+dialog::backdrop{background:#070909cc}
+#message{flex:1}
+#counter{font:46px Georgia;text-align:center;padding:18px}
+@media(max-width:980px){
+section{grid-template-columns:1fr 1fr}
+aside{display:flex;grid-column:1/-1;gap:6px;height:auto;padding:3px}
+aside button{width:auto;white-space:nowrap;margin:0}
+article{height:auto;min-height:350px}
+#body{overflow:visible}
+header{flex-wrap:wrap}
+#message{flex-basis:100%}
+}
+@media(max-width:650px){section{display:block}article{margin-top:10px}h1{font-size:27px}}
+
+#pane button,#mid button{margin:3px 4px 3px 0}
+#pane{flex:1;overflow:auto;scrollbar-width:thin}
+#nav button{margin-bottom:6px;padding:7px}
+ #pane button.card{margin-right:0}
+input{padding:10px;background:#111719;color:inherit;font:inherit;width:100%;border:1px solid #7d6644;min-height:48px}
+select{max-width:100%}#quote{white-space:pre-line}
+#hero{margin:-16px -16px 14px}
+#status{flex:1}
+#mid .row{padding:5px 0}
+#pane .row{font-size:15px}
+#rankbar{display:flex;gap:5px;margin:12px 0}
+#rankbar i{display:block;flex:1;height:9px;background:#423d34}
+#rankbar .full{background:#d4a557}
+dialog p{white-space:pre-line}
+@media(max-width:980px){#main.tree{grid-template-columns:1fr}#nav button{margin:0}#pane{overflow:visible}}
+</style>
+<main>
+<header><div><small id="crumb"></small><h1 id="title"></h1></div><div id="stats"></div></header>
+<section id="main">
+<aside id="nav" aria-label="Kontakty i miasto"></aside>
+<article id="center"><div id="hero"><canvas width="240" height="128" id="art" aria-hidden="true"></canvas></div><div id="mid"></div></article>
+<article id="right"><div id="pane"></div><div id="buttons"></div></article>
+</section>
+<footer><span id="status" role="status"></span><button onclick="waitDay()">Czekaj dobę</button><button onclick="ask('Przywrócić profil?','Usuniesz zmiany w tym przykładzie.',reset)" id="restart">Reset makiety</button></footer>
+</main>
+<dialog id="modal"><small>Potwierdzenie</small><h2 id="question"></h2><p id="quote"></p><div class="bar"><button id="cancel" autofocus onclick="$('modal').close()">Wróć</button><button class="primary" id="yes">Potwierdź</button></div></dialog>
+<script>
+const {data,gifts,fav}={
+ "data": [
+  [
+   "Borys",
+   "karczmarz, Tawerna Pod Krzywym Groszem",
+   [
+    [
+     "20",
+     "Zaginiony przepis",
+     "odnajdź rodzinną księgę kucharską."
+    ],
+    [
+     "60",
+     "Długi ojca",
+     "ustal prawdziwe pochodzenie długu."
+    ],
+    [
+     "90",
+     "Ostatnia noc tawerny",
+     "zdobądź dowód własności i uratuj gospodę."
+    ]
+   ],
+   [
+    [
+     "20",
+     "Dodatkowe pogłoski"
+    ],
+    [
+     "40",
+     "Tańsze posiłki"
+    ],
+    [
+     "60",
+     "Prywatne spotkania"
+    ],
+    [
+     "80",
+     "Dodatkowe wiadomości o wydarzeniach"
+    ],
+    [
+     "100",
+     "Darmowy posiłek każdego dnia świata"
+    ]
+   ],
+   "Złoty Kufel Borysa, dekoracja kryjówki."
+  ],
+  [
+   "Miedzianek",
+   "paser, Ciemny zaułek",
+   [
+    [
+     "20",
+     "Fałszywa moneta",
+     "ustal pochodzenie podrobionej waluty."
+    ],
+    [
+     "60",
+     "Dawny wspólnik",
+     "odnajdź dokumenty utraconego majątku."
+    ],
+    [
+     "90",
+     "Cena nazwiska",
+     "odzyskaj sygnet i zdecyduj o losie wspólnika."
+    ]
+   ],
+   [
+    [
+     "20",
+     "Dodatkowe informacje o wartości łupu"
+    ],
+    [
+     "40",
+     "Minimalny skup łupu 72%"
+    ],
+    [
+     "60",
+     "Minimalny skup 74%"
+    ],
+    [
+     "80",
+     "Minimalny skup 76%"
+    ],
+    [
+     "100",
+     "Dodatkowa oferta specjalna w rotacji"
+    ]
+   ],
+   "Pierścień Miedzianka umożliwia wycenę części kosztowności bez rzeczoznawcy. Stawki są minimami przy limicie 80%."
+  ],
+  [
+   "Maurycy",
+   "pośrednik, tawerna",
+   [
+    [
+     "20",
+     "Podrobiony podpis",
+     "odnajdź pierwszy fałszywy kontrakt."
+    ],
+    [
+     "60",
+     "Łańcuch kłamstw",
+     "powiąż trzech poszkodowanych klientów."
+    ],
+    [
+     "90",
+     "Ostatnia umowa",
+     "ujawnij sprawcę oszustwa."
+    ]
+   ],
+   [
+    [
+     "20",
+     "Zapowiedzi części ofert"
+    ],
+    [
+     "40",
+     "Odświeżanie tańsze o 5%"
+    ],
+    [
+     "60",
+     "Prywatne zlecenia"
+    ],
+    [
+     "80",
+     "Zachowanie jednej nieprzyjętej oferty przy odświeżeniu"
+    ],
+    [
+     "100",
+     "Jedno darmowe odświeżenie dziennie w limicie trzech"
+    ]
+   ],
+   "Złote Pióro Pośrednika, dekoracja sali planowania."
+  ],
+  [
+   "Jednooki Wiktor",
+   "informator, tawerna",
+   [
+    [
+     "20",
+     "List bez nadawcy",
+     "ustal miejsce pochodzenia listu."
+    ],
+    [
+     "60",
+     "Zapomniane nazwisko",
+     "znajdź zapiski w archiwum."
+    ],
+    [
+     "90",
+     "Dwaj bracia",
+     "odkryj prawdę o rodzinie."
+    ]
+   ],
+   [
+    [
+     "20",
+     "Dodatkowe plotki o lokacjach"
+    ],
+    [
+     "40",
+     "Informacje tańsze o 5%"
+    ],
+    [
+     "60",
+     "Dokładność pogłosek +3 p.p."
+    ],
+    [
+     "80",
+     "Dodatkowe pakiety informacji"
+    ],
+    [
+     "100",
+     "Bezpłatny fakt podstawowy co trzy ukończone zlecenia"
+    ]
+   ],
+   "Mapa Wiktora, dekoracja gabinetu informatora."
+  ],
+  [
+   "Madame Rosa",
+   "właścicielka łaźni",
+   [
+    [
+     "20",
+     "Zgubiony pamiętnik",
+     "odnajdź właścicielkę zapisków."
+    ],
+    [
+     "60",
+     "Sześć tajemnic",
+     "oceń prawdziwość plotek."
+    ],
+    [
+     "90",
+     "Cena milczenia",
+     "zdecyduj o losie powierzonych sekretów."
+    ]
+   ],
+   [
+    [
+     "20",
+     "Informacje o relacjach NPC"
+    ],
+    [
+     "40",
+     "Tańsze profile postaci"
+    ],
+    [
+     "60",
+     "Specjalne dyskretne zlecenia"
+    ],
+    [
+     "80",
+     "Poznanie preferencji prezentowych wybranego NPC"
+    ],
+    [
+     "100",
+     "Unikalne spotkania towarzyskie"
+    ]
+   ],
+   "Broszka Czerwonej Latarni, +5% przyrostu zaufania w wydarzeniach społecznych."
+  ],
+  [
+   "Gunnar",
+   "kowal, Kuźnia Żelazny Kruk",
+   [
+    [
+     "20",
+     "Brakujące części",
+     "dostarcz materiały."
+    ],
+    [
+     "60",
+     "Projekt mistrza",
+     "odzyskaj zaginioną część projektu."
+    ],
+    [
+     "90",
+     "Dziewięć kruków",
+     "pomóż ukończyć i wystawić rzeźbę na festynie."
+    ]
+   ],
+   [
+    [
+     "20",
+     "Dodatkowe oferty materiałów"
+    ],
+    [
+     "40",
+     "Rabat na naprawy"
+    ],
+    [
+     "60",
+     "Specjalne schematy warsztatowe"
+    ],
+    [
+     "80",
+     "Trwałość kupionych narzędzi +5%"
+    ],
+    [
+     "100",
+     "Darmowa naprawa jednego przedmiotu co pięć zleceń, proponowany limit wartości 200 złota"
+    ]
+   ],
+   "Mechaniczny Kruk, animowana dekoracja warsztatu."
+  ],
+  [
+   "Eliza",
+   "alchemiczka, Zielona Fiolka",
+   [
+    [
+     "20",
+     "Zaginione nasiona",
+     "odnajdź egzotyczne nasiona."
+    ],
+    [
+     "60",
+     "Wspomnienia kryształu",
+     "zdobądź magiczny kryształ z ogrodu."
+    ],
+    [
+     "90",
+     "Echo przeszłości",
+     "odkryj historię rodzinnego reliktu."
+    ]
+   ],
+   [
+    [
+     "20",
+     "Nowe składniki w sklepie"
+    ],
+    [
+     "40",
+     "Tańsze mikstury"
+    ],
+    [
+     "60",
+     "Dodatkowe receptury"
+    ],
+    [
+     "80",
+     "Bezpłatna identyfikacja składników"
+    ],
+    [
+     "100",
+     "Unikalna receptura"
+    ]
+   ],
+   "Receptura Eliksiru Wspomnień pozwala poznać dodatkowy fakt o relikcie podczas wybranych wydarzeń."
+  ],
+  [
+   "Edmund",
+   "krawiec, Srebrna Igła",
+   [
+    [
+     "20",
+     "Kolor doskonały",
+     "dostarcz rzadki barwnik."
+    ],
+    [
+     "60",
+     "Skradzione wzory",
+     "odzyskaj oryginalny szkic."
+    ],
+    [
+     "90",
+     "Królewski pokaz",
+     "doprowadź do prezentacji kolekcji na dworze."
+    ]
+   ],
+   [
+    [
+     "20",
+     "Nowe kolory ubrań"
+    ],
+    [
+     "40",
+     "Tańsze przebrania"
+    ],
+    [
+     "60",
+     "Specjalne kroje"
+    ],
+    [
+     "80",
+     "Jedna darmowa zmiana koloru dziennie"
+    ],
+    [
+     "100",
+     "Ekskluzywne warianty kosmetyczne"
+    ]
+   ],
+   "Strój Nocnego Arystokraty, unikalny wygląd postaci."
+  ],
+  [
+   "Helena",
+   "bibliotekarka",
+   [
+    [
+     "20",
+     "Zagubiony tom",
+     "odnajdź księgę."
+    ],
+    [
+     "60",
+     "Wymazane strony",
+     "odtwórz kronikę."
+    ],
+    [
+     "90",
+     "Prawdziwa historia",
+     "zdecyduj o ujawnieniu odkrycia mieszkańcom."
+    ]
+   ],
+   [
+    [
+     "20",
+     "Dodatkowe kroniki"
+    ],
+    [
+     "40",
+     "Rabat na mapy"
+    ],
+    [
+     "60",
+     "Dostęp do zamkniętego archiwum"
+    ],
+    [
+     "80",
+     "Darmowa podstawowa mapa co pięć zleceń"
+    ],
+    [
+     "100",
+     "Jedna wybrana informacja dziennie zachowuje ważność o dzień dłużej"
+    ]
+   ],
+   "Księga Założycieli odblokowuje dodatkowe badanie w bibliotece kryjówki."
+  ],
+  [
+   "Henryk",
+   "woźnica, plac karawan",
+   [
+    [
+     "20",
+     "Spóźniona dostawa",
+     "pomóż zakończyć zamówienie."
+    ],
+    [
+     "60",
+     "Zaginiona karawana",
+     "ustal los kupców."
+    ],
+    [
+     "90",
+     "Ostatnia podróż ojca",
+     "dokończ rodzinną wyprawę."
+    ]
+   ],
+   [
+    [
+     "20",
+     "Wcześniejsze zapowiedzi karawan"
+    ],
+    [
+     "40",
+     "Rabat w stajni"
+    ],
+    [
+     "60",
+     "Specjalne kontrakty handlowe"
+    ],
+    [
+     "80",
+     "Wyjątkowi wędrowni handlarze"
+    ],
+    [
+     "100",
+     "Unikalna maść konia po wdrożeniu podróży"
+    ]
+   ],
+   "Pamiątkowe siodło Henryka, dekoracja i przyszła kosmetyka wierzchowca."
+  ],
+  [
+   "Otto",
+   "bankier, Złoty Gryf",
+   [
+    [
+     "20",
+     "Brakujący grosz",
+     "wyjaśnij rozbieżność w księgach."
+    ],
+    [
+     "60",
+     "Pusty skarbiec",
+     "odnajdź dokumentację zaginionego depozytu."
+    ],
+    [
+     "90",
+     "Dług honorowy",
+     "rozwiąż spór bankiera z dawnym przyjacielem."
+    ]
+   ],
+   [
+    [
+     "20",
+     "Darmowa podstawowa wycena raz dziennie"
+    ],
+    [
+     "40",
+     "Tańsza identyfikacja kosztowności"
+    ],
+    [
+     "60",
+     "Dodatkowe zamówienia kolekcjonerskie"
+    ],
+    [
+     "80",
+     "Opłata aukcyjna spada z 5% do 3%"
+    ],
+    [
+     "100",
+     "Wyjątkowe zamówienie co pięć zleceń"
+    ]
+   ],
+   "Liczydło Ottona, dekoracja skarbca i dodatkowy widok statystyk finansowych."
+  ],
+  [
+   "Hrabina Eleonora",
+   "dwór szlachecki",
+   [
+    [
+     "20",
+     "Zapomniany portret",
+     "odnajdź portret przodka."
+    ],
+    [
+     "60",
+     "Rodowa tajemnica",
+     "poznaj historię zaginionego dziedzica."
+    ],
+    [
+     "90",
+     "Dziedzictwo rodu",
+     "zdecyduj o przekazaniu kolekcji."
+    ]
+   ],
+   [
+    [
+     "20",
+     "Nowe dialogi dworskie"
+    ],
+    [
+     "40",
+     "Tańsze wejścia na przyjęcia"
+    ],
+    [
+     "60",
+     "Dodatkowe kontrakty arystokratyczne"
+    ],
+    [
+     "80",
+     "Prywatne aukcje"
+    ],
+    [
+     "100",
+     "Stałe zaproszenie na standardowe bale"
+    ]
+   ],
+   "Portret gracza w stroju szlacheckim do kryjówki."
+  ],
+  [
+   "Brat Mateusz",
+   "kościół św. Idziego",
+   [
+    [
+     "20",
+     "Pusty spichlerz",
+     "dostarcz żywność do przytułku."
+    ],
+    [
+     "60",
+     "Zaginione datki",
+     "wyjaśnij los darów mieszkańców."
+    ],
+    [
+     "90",
+     "Zima w Ravengradzie",
+     "zorganizuj pomoc najbiedniejszym rodzinom."
+    ]
+   ],
+   [
+    [
+     "20",
+     "Dodatkowe historie"
+    ],
+    [
+     "40",
+     "Darmowy wgląd do części kronik parafialnych"
+    ],
+    [
+     "60",
+     "Nowe zadania pomocowe"
+    ],
+    [
+     "80",
+     "Rzadsze zioła i nasiona"
+    ],
+    [
+     "100",
+     "Specjalne historie i dekoracje"
+    ]
+   ],
+   "Tytuł „Przyjaciel ubogich” i ozdobny witraż do kryjówki."
+  ],
+  [
+   "Baltazar",
+   "antykwariusz, Zakurzona Korona",
+   [
+    [
+     "20",
+     "Pęknięta pieczęć",
+     "poznaj pochodzenie znaleziska."
+    ],
+    [
+     "60",
+     "Trzy fragmenty",
+     "skompletuj mapę."
+    ],
+    [
+     "90",
+     "Komnata bez imienia",
+     "odkryj historię dawnej komnaty bractwa."
+    ]
+   ],
+   [
+    [
+     "20",
+     "Dodatkowa informacja o reliktach"
+    ],
+    [
+     "40",
+     "Rabat na identyfikację"
+    ],
+    [
+     "60",
+     "Prywatna kolekcja"
+    ],
+    [
+     "80",
+     "Specjalne zamówienia antykwariusza"
+    ],
+    [
+     "100",
+     "Mapa sekretnej lokacji"
+    ]
+   ],
+   "Fragment historii pierwszego złodzieja i unikalna gablota kolekcjonerska."
+  ],
+  [
+   "Czarny Kruk",
+   "Krucza Giełda",
+   [
+    [
+     "20",
+     "Próba milczenia",
+     "dotrzymaj powierzonej obietnicy."
+    ],
+    [
+     "60",
+     "Dziewięć imion",
+     "poznaj historię dawnych członków bractwa."
+    ],
+    [
+     "90",
+     "Ostatni świadek",
+     "odkryj tożsamość Czarnego Kruka."
+    ]
+   ],
+   [
+    [
+     "20",
+     "Dodatkowa oferta Kruczej Giełdy"
+    ],
+    [
+     "40",
+     "Rzadkie materiały"
+    ],
+    [
+     "60",
+     "Sekretny kontrakt"
+    ],
+    [
+     "80",
+     "Ekskluzywne schematy"
+    ],
+    [
+     "100",
+     "Wątek o pierwszym Lockpick Lordzie"
+    ]
+   ],
+   "Tytuł „Powiernik Kruków” i czarny sztandar do kryjówki."
+  ],
+  [
+   "Szary Kruk",
+   "Aleja Mistrzów",
+   [
+    [
+     "60",
+     "Ostatni uczeń",
+     "Poznaj los pierwszego ucznia"
+    ]
+   ],
+   [
+    [
+     "20",
+     "Dodatkowa historia mistrza"
+    ],
+    [
+     "40",
+     "Tańsze szkolenie indywidualne"
+    ],
+    [
+     "60",
+     "Osobiste zadanie nauczyciela"
+    ],
+    [
+     "80",
+     "Dodatkowa wskazówka do próby mistrzowskiej"
+    ],
+    [
+     "100",
+     "Pamiątka i trening odpowiedniej ścieżki krótszy o 20%"
+    ]
+   ],
+   "Portret mistrza"
+  ],
+  [
+   "Lis",
+   "Aleja Mistrzów",
+   [
+    [
+     "60",
+     "Prawdziwa twarz",
+     "Odkryj jego dawne życie"
+    ]
+   ],
+   [
+    [
+     "20",
+     "Dodatkowa historia mistrza"
+    ],
+    [
+     "40",
+     "Tańsze szkolenie indywidualne"
+    ],
+    [
+     "60",
+     "Osobiste zadanie nauczyciela"
+    ],
+    [
+     "80",
+     "Dodatkowa wskazówka do próby mistrzowskiej"
+    ],
+    [
+     "100",
+     "Pamiątka i trening odpowiedniej ścieżki krótszy o 20%"
+    ]
+   ],
+   "Maska kosmetyczna"
+  ],
+  [
+   "Wielki Bruno",
+   "Aleja Mistrzów",
+   [
+    [
+     "60",
+     "Obietnica siłacza",
+     "Pomóż rodzinie dawnego rywala"
+    ]
+   ],
+   [
+    [
+     "20",
+     "Dodatkowa historia mistrza"
+    ],
+    [
+     "40",
+     "Tańsze szkolenie indywidualne"
+    ],
+    [
+     "60",
+     "Osobiste zadanie nauczyciela"
+    ],
+    [
+     "80",
+     "Dodatkowa wskazówka do próby mistrzowskiej"
+    ],
+    [
+     "100",
+     "Pamiątka i trening odpowiedniej ścieżki krótszy o 20%"
+    ]
+   ],
+   "Puchar mistrza"
+  ],
+  [
+   "Trybik",
+   "Aleja Mistrzów",
+   [
+    [
+     "60",
+     "Mechaniczny ptak",
+     "Dokończ projekt z dzieciństwa"
+    ]
+   ],
+   [
+    [
+     "20",
+     "Dodatkowa historia mistrza"
+    ],
+    [
+     "40",
+     "Tańsze szkolenie indywidualne"
+    ],
+    [
+     "60",
+     "Osobiste zadanie nauczyciela"
+    ],
+    [
+     "80",
+     "Dodatkowa wskazówka do próby mistrzowskiej"
+    ],
+    [
+     "100",
+     "Pamiątka i trening odpowiedniej ścieżki krótszy o 20%"
+    ]
+   ],
+   "Mechaniczny ptak"
+  ],
+  [
+   "Matka Piołun",
+   "Aleja Mistrzów",
+   [
+    [
+     "60",
+     "Ostatni kwiat",
+     "Odnajdź zaginioną odmianę magicznej rośliny"
+    ]
+   ],
+   [
+    [
+     "20",
+     "Dodatkowa historia mistrza"
+    ],
+    [
+     "40",
+     "Tańsze szkolenie indywidualne"
+    ],
+    [
+     "60",
+     "Osobiste zadanie nauczyciela"
+    ],
+    [
+     "80",
+     "Dodatkowa wskazówka do próby mistrzowskiej"
+    ],
+    [
+     "100",
+     "Pamiątka i trening odpowiedniej ścieżki krótszy o 20%"
+    ]
+   ],
+   "Unikalne nasiona"
+  ],
+  [
+   "Archiwista",
+   "Aleja Mistrzów",
+   [
+    [
+     "60",
+     "Księga bez autora",
+     "Ustal autora tajemniczej księgi"
+    ]
+   ],
+   [
+    [
+     "20",
+     "Dodatkowa historia mistrza"
+    ],
+    [
+     "40",
+     "Tańsze szkolenie indywidualne"
+    ],
+    [
+     "60",
+     "Osobiste zadanie nauczyciela"
+    ],
+    [
+     "80",
+     "Dodatkowa wskazówka do próby mistrzowskiej"
+    ],
+    [
+     "100",
+     "Pamiątka i trening odpowiedniej ścieżki krótszy o 20%"
+    ]
+   ],
+   "Dodatkowe badanie"
+  ],
+  [
+   "Lady Violetta",
+   "Aleja Mistrzów",
+   [
+    [
+     "60",
+     "Pierwszy bal",
+     "Odzyskaj pamiątkę z młodości"
+    ]
+   ],
+   [
+    [
+     "20",
+     "Dodatkowa historia mistrza"
+    ],
+    [
+     "40",
+     "Tańsze szkolenie indywidualne"
+    ],
+    [
+     "60",
+     "Osobiste zadanie nauczyciela"
+    ],
+    [
+     "80",
+     "Dodatkowa wskazówka do próby mistrzowskiej"
+    ],
+    [
+     "100",
+     "Pamiątka i trening odpowiedniej ścieżki krótszy o 20%"
+    ]
+   ],
+   "Unikalny strój"
+  ],
+  [
+   "Stary Klucz",
+   "Aleja Mistrzów",
+   [
+    [
+     "60",
+     "Niedokończone dzieło",
+     "Odszukaj szkic ostatniego projektu"
+    ]
+   ],
+   [
+    [
+     "20",
+     "Dodatkowa historia mistrza"
+    ],
+    [
+     "40",
+     "Tańsze szkolenie indywidualne"
+    ],
+    [
+     "60",
+     "Osobiste zadanie nauczyciela"
+    ],
+    [
+     "80",
+     "Dodatkowa wskazówka do próby mistrzowskiej"
+    ],
+    [
+     "100",
+     "Pamiątka i trening odpowiedniej ścieżki krótszy o 20%"
+    ]
+   ],
+   "Dekoracja warsztatu"
+  ],
+  [
+   "Ruda Kotka",
+   "Aleja Mistrzów",
+   [
+    [
+     "60",
+     "Dziesiąte życie",
+     "Odnajdź kota dawnej trupy"
+    ]
+   ],
+   [
+    [
+     "20",
+     "Dodatkowa historia mistrza"
+    ],
+    [
+     "40",
+     "Tańsze szkolenie indywidualne"
+    ],
+    [
+     "60",
+     "Osobiste zadanie nauczyciela"
+    ],
+    [
+     "80",
+     "Dodatkowa wskazówka do próby mistrzowskiej"
+    ],
+    [
+     "100",
+     "Pamiątka i trening odpowiedniej ścieżki krótszy o 20%"
+    ]
+   ],
+   "Wyjątkowa skórka kota"
+  ],
+  [
+   "Milena",
+   "bardka",
+   [
+    [
+     "60",
+     "Zaginiona ballada",
+     "Pomóż mieszkańcowi w jego sprawie."
+    ]
+   ],
+   [
+    [
+     "60",
+     "Zadanie osobiste"
+    ],
+    [
+     "100",
+     "Nagroda po wykonaniu zadania"
+    ]
+   ],
+   "Pieśń o przygodach gracza"
+  ],
+  [
+   "Szczur",
+   "handlarz",
+   [
+    [
+     "60",
+     "Towar bez właściciela",
+     "Pomóż mieszkańcowi w jego sprawie."
+    ]
+   ],
+   [
+    [
+     "60",
+     "Zadanie osobiste"
+    ],
+    [
+     "100",
+     "Nagroda po wykonaniu zadania"
+    ]
+   ],
+   "Dodatkowa oferta specjalna"
+  ],
+  [
+   "Stara Wanda",
+   "Mieszkaniec Ravengradu",
+   [
+    [
+     "60",
+     "Mapa dzieciństwa",
+     "Pomóż mieszkańcowi w jego sprawie."
+    ]
+   ],
+   [
+    [
+     "60",
+     "Zadanie osobiste"
+    ],
+    [
+     "100",
+     "Nagroda po wykonaniu zadania"
+    ]
+   ],
+   "Darmowa pogłoska"
+  ],
+  [
+   "Klara",
+   "Mieszkaniec Ravengradu",
+   [
+    [
+     "60",
+     "Sekret przyjaciółki",
+     "Pomóż mieszkańcowi w jego sprawie."
+    ]
+   ],
+   [
+    [
+     "60",
+     "Zadanie osobiste"
+    ],
+    [
+     "100",
+     "Nagroda po wykonaniu zadania"
+    ]
+   ],
+   "Informacje o mieszkańcach"
+  ],
+  [
+   "Hugo",
+   "Mieszkaniec Ravengradu",
+   [
+    [
+     "60",
+     "Niedokończona umowa",
+     "Pomóż mieszkańcowi w jego sprawie."
+    ]
+   ],
+   [
+    [
+     "60",
+     "Zadanie osobiste"
+    ],
+    [
+     "100",
+     "Nagroda po wykonaniu zadania"
+    ]
+   ],
+   "Specjalne zlecenie"
+  ],
+  [
+   "Edgar",
+   "Mieszkaniec Ravengradu",
+   [
+    [
+     "60",
+     "Ostatni turniej",
+     "Pomóż mieszkańcowi w jego sprawie."
+    ]
+   ],
+   [
+    [
+     "60",
+     "Zadanie osobiste"
+    ],
+    [
+     "100",
+     "Nagroda po wykonaniu zadania"
+    ]
+   ],
+   "Ozdobne kości"
+  ],
+  [
+   "Róża",
+   "Mieszkaniec Ravengradu",
+   [
+    [
+     "60",
+     "Brakująca karta",
+     "Pomóż mieszkańcowi w jego sprawie."
+    ]
+   ],
+   [
+    [
+     "60",
+     "Zadanie osobiste"
+    ],
+    [
+     "100",
+     "Nagroda po wykonaniu zadania"
+    ]
+   ],
+   "Unikalna talia kart"
+  ],
+  [
+   "Gruby Leon",
+   "Mieszkaniec Ravengradu",
+   [
+    [
+     "60",
+     "Wielki finał",
+     "Pomóż mieszkańcowi w jego sprawie."
+    ]
+   ],
+   [
+    [
+     "60",
+     "Zadanie osobiste"
+    ],
+    [
+     "100",
+     "Nagroda po wykonaniu zadania"
+    ]
+   ],
+   "Darmowy udział w jednym turnieju tygodniowo"
+  ],
+  [
+   "Albert",
+   "Mieszkaniec Ravengradu",
+   [
+    [
+     "60",
+     "Pierwszy sklep",
+     "Pomóż mieszkańcowi w jego sprawie."
+    ]
+   ],
+   [
+    [
+     "60",
+     "Zadanie osobiste"
+    ],
+    [
+     "100",
+     "Nagroda po wykonaniu zadania"
+    ]
+   ],
+   "Promocyjna oferta handlowa"
+  ],
+  [
+   "Greta",
+   "Mieszkaniec Ravengradu",
+   [
+    [
+     "60",
+     "Rodzinny przepis",
+     "Pomóż mieszkańcowi w jego sprawie."
+    ]
+   ],
+   [
+    [
+     "60",
+     "Zadanie osobiste"
+    ],
+    [
+     "100",
+     "Nagroda po wykonaniu zadania"
+    ]
+   ],
+   "Dodatkowe posiłki"
+  ],
+  [
+   "Joachim",
+   "Mieszkaniec Ravengradu",
+   [
+    [
+     "60",
+     "Dom dla rodziny",
+     "Pomóż mieszkańcowi w jego sprawie."
+    ]
+   ],
+   [
+    [
+     "60",
+     "Zadanie osobiste"
+    ],
+    [
+     "100",
+     "Nagroda po wykonaniu zadania"
+    ]
+   ],
+   "Rabat na materiały budowlane"
+  ],
+  [
+   "Flora",
+   "Mieszkaniec Ravengradu",
+   [
+    [
+     "60",
+     "Ogród marzeń",
+     "Pomóż mieszkańcowi w jego sprawie."
+    ]
+   ],
+   [
+    [
+     "60",
+     "Zadanie osobiste"
+    ],
+    [
+     "100",
+     "Nagroda po wykonaniu zadania"
+    ]
+   ],
+   "Rzadkie nasiona"
+  ],
+  [
+   "Bruno Starszy",
+   "Mieszkaniec Ravengradu",
+   [
+    [
+     "60",
+     "Najpiękniejszy fotel",
+     "Pomóż mieszkańcowi w jego sprawie."
+    ]
+   ],
+   [
+    [
+     "60",
+     "Zadanie osobiste"
+    ],
+    [
+     "100",
+     "Nagroda po wykonaniu zadania"
+    ]
+   ],
+   "Unikalny mebel"
+  ],
+  [
+   "Witold",
+   "Mieszkaniec Ravengradu",
+   [
+    [
+     "60",
+     "Głos miasta",
+     "Pomóż mieszkańcowi w jego sprawie."
+    ]
+   ],
+   [
+    [
+     "60",
+     "Zadanie osobiste"
+    ],
+    [
+     "100",
+     "Nagroda po wykonaniu zadania"
+    ]
+   ],
+   "Wcześniejsze zapowiedzi wydarzeń"
+  ],
+  [
+   "Emilia",
+   "Mieszkaniec Ravengradu",
+   [
+    [
+     "60",
+     "Fałszywy klejnot",
+     "Pomóż mieszkańcowi w jego sprawie."
+    ]
+   ],
+   [
+    [
+     "60",
+     "Zadanie osobiste"
+    ],
+    [
+     "100",
+     "Nagroda po wykonaniu zadania"
+    ]
+   ],
+   "Darmowa wycena kosztowności"
+  ],
+  [
+   "Ludwik",
+   "Mieszkaniec Ravengradu",
+   [
+    [
+     "60",
+     "Moneta cesarza",
+     "Pomóż mieszkańcowi w jego sprawie."
+    ]
+   ],
+   [
+    [
+     "60",
+     "Zadanie osobiste"
+    ],
+    [
+     "100",
+     "Nagroda po wykonaniu zadania"
+    ]
+   ],
+   "Kolekcjonerska moneta"
+  ],
+  [
+   "Marta",
+   "Mieszkaniec Ravengradu",
+   [
+    [
+     "60",
+     "Zaginiony źrebak",
+     "Pomóż mieszkańcowi w jego sprawie."
+    ]
+   ],
+   [
+    [
+     "60",
+     "Zadanie osobiste"
+    ],
+    [
+     "100",
+     "Nagroda po wykonaniu zadania"
+    ]
+   ],
+   "Kosmetyka stajni"
+  ],
+  [
+   "Ibrahim",
+   "Mieszkaniec Ravengradu",
+   [
+    [
+     "60",
+     "List z dalekiego kraju",
+     "Pomóż mieszkańcowi w jego sprawie."
+    ]
+   ],
+   [
+    [
+     "60",
+     "Zadanie osobiste"
+    ],
+    [
+     "100",
+     "Nagroda po wykonaniu zadania"
+    ]
+   ],
+   "Egzotyczna dekoracja"
+  ],
+  [
+   "Oskar",
+   "Mieszkaniec Ravengradu",
+   [
+    [
+     "60",
+     "Próba czeladnika",
+     "Pomóż mieszkańcowi w jego sprawie."
+    ]
+   ],
+   [
+    [
+     "60",
+     "Zadanie osobiste"
+    ],
+    [
+     "100",
+     "Nagroda po wykonaniu zadania"
+    ]
+   ],
+   "Materiały warsztatowe"
+  ],
+  [
+   "Konrad",
+   "Mieszkaniec Ravengradu",
+   [
+    [
+     "60",
+     "Narzędzie doskonałe",
+     "Pomóż mieszkańcowi w jego sprawie."
+    ]
+   ],
+   [
+    [
+     "60",
+     "Zadanie osobiste"
+    ],
+    [
+     "100",
+     "Nagroda po wykonaniu zadania"
+    ]
+   ],
+   "Specjalistyczny schemat"
+  ],
+  [
+   "Tymon",
+   "Mieszkaniec Ravengradu",
+   [
+    [
+     "60",
+     "Zielnik północy",
+     "Pomóż mieszkańcowi w jego sprawie."
+    ]
+   ],
+   [
+    [
+     "60",
+     "Zadanie osobiste"
+    ],
+    [
+     "100",
+     "Nagroda po wykonaniu zadania"
+    ]
+   ],
+   "Nowa uprawa"
+  ],
+  [
+   "Isabella",
+   "Mieszkaniec Ravengradu",
+   [
+    [
+     "60",
+     "Suknia królowej",
+     "Pomóż mieszkańcowi w jego sprawie."
+    ]
+   ],
+   [
+    [
+     "60",
+     "Zadanie osobiste"
+    ],
+    [
+     "100",
+     "Nagroda po wykonaniu zadania"
+    ]
+   ],
+   "Nowy wygląd stroju"
+  ],
+  [
+   "Pola",
+   "Mieszkaniec Ravengradu",
+   [
+    [
+     "60",
+     "Kolor zachodu",
+     "Pomóż mieszkańcowi w jego sprawie."
+    ]
+   ],
+   [
+    [
+     "60",
+     "Zadanie osobiste"
+    ],
+    [
+     "100",
+     "Nagroda po wykonaniu zadania"
+    ]
+   ],
+   "Unikalny barwnik"
+  ],
+  [
+   "Samuel",
+   "Mieszkaniec Ravengradu",
+   [
+    [
+     "60",
+     "Nieznana wyspa",
+     "Pomóż mieszkańcowi w jego sprawie."
+    ]
+   ],
+   [
+    [
+     "60",
+     "Zadanie osobiste"
+    ],
+    [
+     "100",
+     "Nagroda po wykonaniu zadania"
+    ]
+   ],
+   "Mapa dodatkowej lokacji"
+  ],
+  [
+   "Filip",
+   "Mieszkaniec Ravengradu",
+   [
+    [
+     "60",
+     "Zaginiony rejestr",
+     "Pomóż mieszkańcowi w jego sprawie."
+    ]
+   ],
+   [
+    [
+     "60",
+     "Zadanie osobiste"
+    ],
+    [
+     "100",
+     "Nagroda po wykonaniu zadania"
+    ]
+   ],
+   "Dostęp do archiwum"
+  ],
+  [
+   "Konstancja",
+   "Mieszkaniec Ravengradu",
+   [
+    [
+     "60",
+     "Rodzinne listy",
+     "Pomóż mieszkańcowi w jego sprawie."
+    ]
+   ],
+   [
+    [
+     "60",
+     "Zadanie osobiste"
+    ],
+    [
+     "100",
+     "Nagroda po wykonaniu zadania"
+    ]
+   ],
+   "Kronika miasta"
+  ],
+  [
+   "Lucjan",
+   "Mieszkaniec Ravengradu",
+   [
+    [
+     "60",
+     "Ostatnie przedstawienie",
+     "Pomóż mieszkańcowi w jego sprawie."
+    ]
+   ],
+   [
+    [
+     "60",
+     "Zadanie osobiste"
+    ],
+    [
+     "100",
+     "Nagroda po wykonaniu zadania"
+    ]
+   ],
+   "Darmowe bilety teatralne"
+  ],
+  [
+   "Aurora",
+   "Mieszkaniec Ravengradu",
+   [
+    [
+     "60",
+     "Gwiazda sceny",
+     "Pomóż mieszkańcowi w jego sprawie."
+    ]
+   ],
+   [
+    [
+     "60",
+     "Zadanie osobiste"
+    ],
+    [
+     "100",
+     "Nagroda po wykonaniu zadania"
+    ]
+   ],
+   "Kostium teatralny"
+  ],
+  [
+   "Nikodem",
+   "Mieszkaniec Ravengradu",
+   [
+    [
+     "60",
+     "Wielka iluzja",
+     "Pomóż mieszkańcowi w jego sprawie."
+    ]
+   ],
+   [
+    [
+     "60",
+     "Zadanie osobiste"
+    ],
+    [
+     "100",
+     "Nagroda po wykonaniu zadania"
+    ]
+   ],
+   "Kosmetyczny efekt postaci"
+  ],
+  [
+   "Lord Wilhelm",
+   "Mieszkaniec Ravengradu",
+   [
+    [
+     "60",
+     "Honor przodków",
+     "Pomóż mieszkańcowi w jego sprawie."
+    ]
+   ],
+   [
+    [
+     "60",
+     "Zadanie osobiste"
+    ],
+    [
+     "100",
+     "Nagroda po wykonaniu zadania"
+    ]
+   ],
+   "Rodowa dekoracja"
+  ],
+  [
+   "Baron Rudolf",
+   "Mieszkaniec Ravengradu",
+   [
+    [
+     "60",
+     "Cena ambicji",
+     "Pomóż mieszkańcowi w jego sprawie."
+    ]
+   ],
+   [
+    [
+     "60",
+     "Zadanie osobiste"
+    ],
+    [
+     "100",
+     "Nagroda po wykonaniu zadania"
+    ]
+   ],
+   "Zaproszenie na prywatną aukcję"
+  ],
+  [
+   "Siostra Anna",
+   "Mieszkaniec Ravengradu",
+   [
+    [
+     "60",
+     "Ogród nadziei",
+     "Pomóż mieszkańcowi w jego sprawie."
+    ]
+   ],
+   [
+    [
+     "60",
+     "Zadanie osobiste"
+    ],
+    [
+     "100",
+     "Nagroda po wykonaniu zadania"
+    ]
+   ],
+   "Specjalna roślina"
+  ],
+  [
+   "Ojciec Benedykt",
+   "Mieszkaniec Ravengradu",
+   [
+    [
+     "60",
+     "Zapomniany święty",
+     "Pomóż mieszkańcowi w jego sprawie."
+    ]
+   ],
+   [
+    [
+     "60",
+     "Zadanie osobiste"
+    ],
+    [
+     "100",
+     "Nagroda po wykonaniu zadania"
+    ]
+   ],
+   "Starożytna kronika"
+  ],
+  [
+   "Sofia",
+   "Mieszkaniec Ravengradu",
+   [
+    [
+     "60",
+     "Tajemnica ruin",
+     "Pomóż mieszkańcowi w jego sprawie."
+    ]
+   ],
+   [
+    [
+     "60",
+     "Zadanie osobiste"
+    ],
+    [
+     "100",
+     "Nagroda po wykonaniu zadania"
+    ]
+   ],
+   "Mapa sekretnego zadania"
+  ],
+  [
+   "Bezimienny",
+   "Mieszkaniec Ravengradu",
+   [
+    [
+     "60",
+     "Kolekcja doskonała",
+     "Pomóż mieszkańcowi w jego sprawie."
+    ]
+   ],
+   [
+    [
+     "60",
+     "Zadanie osobiste"
+    ],
+    [
+     "100",
+     "Nagroda po wykonaniu zadania"
+    ]
+   ],
+   "Wyjątkowy relikt"
+  ],
+  [
+   "Szept",
+   "Mieszkaniec Ravengradu",
+   [
+    [
+     "60",
+     "Wiadomość sprzed lat",
+     "Pomóż mieszkańcowi w jego sprawie."
+    ]
+   ],
+   [
+    [
+     "60",
+     "Zadanie osobiste"
+    ],
+    [
+     "100",
+     "Nagroda po wykonaniu zadania"
+    ]
+   ],
+   "Unikalny kontrakt"
+  ]
+ ],
+ "gifts": [
+  [
+   "Bochenek świeżego chleba",
+   "5",
+   "Borys, Henryk"
+  ],
+  [
+   "Bukiet polnych kwiatów",
+   "10",
+   "Flora, Klara"
+  ],
+  [
+   "Miód",
+   "15",
+   "Greta, Brat Mateusz"
+  ],
+  [
+   "Suszone zioła",
+   "20",
+   "Eliza, Matka Piołun"
+  ],
+  [
+   "Rzadkie nasiona",
+   "40",
+   "Flora, Tymon"
+  ],
+  [
+   "Dobra tkanina",
+   "50",
+   "Edmund, Isabella"
+  ],
+  [
+   "Zdobiony kufel",
+   "60",
+   "Borys, Wielki Bruno"
+  ],
+  [
+   "Stara księga",
+   "80",
+   "Helena, Archiwista"
+  ],
+  [
+   "Mechaniczna zabawka",
+   "100",
+   "Trybik, Konrad"
+  ],
+  [
+   "Srebrna broszka",
+   "150",
+   "Madame Rosa, Aurora"
+  ],
+  [
+   "Kolekcjonerska moneta",
+   "200",
+   "Otto, Ludwik"
+  ],
+  [
+   "Jedwabny szal",
+   "250",
+   "Lady Violetta, Eleonora"
+  ],
+  [
+   "Antyczna mapa",
+   "350",
+   "Samuel, Baltazar"
+  ],
+  [
+   "Zapomniany manuskrypt",
+   "500",
+   "Archiwista, Sofia"
+  ],
+  [
+   "Rodowa pamiątka",
+   "Zadanie",
+   "Właściwy NPC"
+  ]
+ ],
+ "fav": [
+  [
+   "Borys",
+   "Darmowy nocleg",
+   "3"
+  ],
+  [
+   "Miedzianek",
+   "Rezerwacja oferty bez opłaty",
+   "3"
+  ],
+  [
+   "Maurycy",
+   "Zachowanie jednej oferty podczas odświeżenia",
+   "5"
+  ],
+  [
+   "Wiktor",
+   "Darmowa pogłoska",
+   "3"
+  ],
+  [
+   "Madame Rosa",
+   "Preferencje prezentowe innego NPC",
+   "4"
+  ],
+  [
+   "Gunnar",
+   "Rabat na jedną usługę warsztatową",
+   "4"
+  ],
+  [
+   "Eliza",
+   "Próbka podstawowej mikstury",
+   "5"
+  ],
+  [
+   "Edmund",
+   "Wypożyczenie podstawowego stroju",
+   "5"
+  ],
+  [
+   "Helena",
+   "Dostęp do dodatkowego opracowania",
+   "4"
+  ],
+  [
+   "Henryk",
+   "Rabat na transport",
+   "4"
+  ],
+  [
+   "Otto",
+   "Bezpłatna wycena kosztowności",
+   "3"
+  ],
+  [
+   "Eleonora",
+   "Zaproszenie na wydarzenie",
+   "5"
+  ],
+  [
+   "Brat Mateusz",
+   "Pakiet podstawowych ziół",
+   "5"
+  ],
+  [
+   "Baltazar",
+   "Bezpłatna identyfikacja reliktu",
+   "5"
+  ]
+ ]
+}
+const names=["Księga kontaktów","Profil NPC","Rozmowa z NPC","Wręczanie prezentów","Zadania osobiste","Przysługi i zobowiązania","Poczta i korespondencja","Wydarzenia miejskie","Gazeta i ogłoszenia"]
+const $=id=>document.getElementById(id)
+const row=(x,y)=>'<div class="row"><span>'+x+'</span><b>'+y+'</b></div>'
+const p=x=>'<p>'+x+'</p>'
+const btn=(id,x,fn,off=false,cls='')=>'<button id="'+id+'" class="'+cls+'" '+(off?'disabled':'')+' onclick="'+fn+'">'+x+'</button>'
+const primary=(id,x,fn,off=false)=>btn(id,x,fn,off,'primary')
+const goto=(j,x)=>btn('to'+j,x,'go('+j+')')
+const link=(file,name)=>'<a target="_blank" rel="noopener" href="Lockpick-Lords-'+file+'.html">'+name+' ↗</a>'
+const meter=(v,m)=>'<progress max="'+m+'" value="'+v+'"></progress>'
+const key='LL-contacts-v1'+location.search+location.hash
+let s,pg,k,stored=true
+const day=()=>1+Math.floor(s.time/1440)
+const clock=t=>'D'+(1+Math.floor(t/1440))+' • '+new Date((t+300)*60000).toISOString().slice(11,16)
+const tier=t=>[-70,-40,-1,19,39,59,79,99,100].findIndex(x=>t<=x)
+const rank=t=>['Wróg','Wrogi','Nieufny','Nieznajomy','Znajomy','Zaufany','Przyjaciel','Powiernik','Lojalny sojusznik'][tier(t)]
+const sign=n=>n>0?'+'+n:String(n)
+const card=(id,x,y,f,on=false)=>btn(id,x+'<span>'+y+'</span>',f,false,on?'card on':'card')
+const all=a=>a.join('')
+function ask(title,quote,fn){
+ $('question').textContent=title
+ $('quote').textContent=quote
+ $('yes').onclick=()=>{$('modal').close();fn();render()}
+ $('modal').showModal()
+}
+function sample(j){
+ s={time:7440,trust:data.map((_,i)=>i?i===8?65:10+i*13%65:55),gold:1200,xp:0,rudolf:0,
+ talk:{},stars:{0:true},log:{},given:{},stock:gifts.map((_,i)=>i===14?0:6),used:{},proof:[false,false],gift:6,mail:0,read:{},archive:{},event:0,visits:{},daily:{},filter:0}
+ k=0
+ if([21,23,24].includes(j)){s.trust[0]=60;s.due=s.time+7200}
+ go(j)
+}
+function reset(){sample(19)}
+function boot(){
+ let saved
+ try{saved=JSON.parse(sessionStorage.getItem(key))}catch{stored=false}
+ if(saved){s=saved.s;k=saved.k;go(saved.pg)}
+ else sample(names[+location.hash.slice(1)-19]?+location.hash.slice(1):19)
+}
+function go(j){pg=j;render();$('pane').scrollTop=$('center').scrollTop=0}
+function person(i){k=i;go(20)}
+function change(i,v,msg){
+ s.trust[i]=Math.max(-100,Math.min(100,s.trust[i]+v))
+ ;(s.log[i]??=[]).unshift(clock(s.time)+' · '+msg+' '+sign(v))
+}
+function gain(v,cap){
+ return v<0?v:Math.max(0,Math.min(v,cap-s.trust[k],10-(s.daily[k+'-'+day()]||0)))
+}
+function routine(v,msg){s.daily[k+'-'+day()]=(s.daily[k+'-'+day()]||0)+Math.max(v,0);change(k,v,msg)}
+function advance(n){
+ s.time+=n
+ if(s.due&&!s.end&&s.time>=s.due)finish(4)
+ for(let id of ['pledge','eventPledge']){
+ if(s[id]>0&&s[id]<=s.time){s[id]=-1;change(0,id==='pledge'?-5:-10,'Złamana obietnica')}}
+ if(!fresh())s.pinned=false
+ render()
+}
+const warning=t=>clock(t)+(['due','pledge','eventPledge'].some(x=>s[x]>s.time&&s[x]<=t&&!(x==='due'&&s.end))?' • Minie termin!':'')+(fresh()&&t>=8160?' • Pogłoska wygaśnie.':'')
+function waitDay(){ask('Poczekać dobę?',warning(s.time+1440),()=>advance(1440))}
+function contacts(){
+ let q=$('query').value.toLowerCase()
+ $('list').innerHTML=all(data.map(([n,r,qs],i)=>{
+ let t=s.trust[i]
+ if(!(n+' '+r).toLowerCase().includes(q)||s.filter===1&&!s.stars[i]||s.filter===2&&!s.log[i])return ''
+ return card('npc'+i,(s.stars[i]?'★ ':'')+n+' · '+t,r+' · '+rank(t),'person('+i+')',i===k)
+ }))||p('Brak wyników. Zmień filtr lub wyszukiwane imię.')
+}
+function talk(i){
+ let base=[50,35,50][i],skill=[20,15,10][i],rel=[[-30,-10,-20],[-20,-5,-15],[-10,0,-10],[0,0,0],[3,2,3],[5,3,5],[10,5,5],[15,5,0],[20,10,-5]][tier(s.trust[k])][i]
+ let mood=k===0&&s.due&&!s.end?-5:0,proof=k===0&&s.proof.includes(true)?15:0
+ let chance=Math.max(5,Math.min(95,base+skill+rel+mood+proof)),roll=[400,800,20][i]
+ let win=roll<chance*10,delta=win?gain(roll<50?3:1,20):-2
+ let line=['Ręczę za twoje słowo.','Porównajmy daty w księdze.','Powiedzmy, że znam już odpowiedź.'][i]
+ let desc=['Charyzma IV','Inteligencja III','Przebiegłość II'][i]+' · '+chance+'%'
+ return {line,desc,detail:desc+' = baza '+base+', umiejętność '+skill+', relacja '+sign(rel)+', nastrój '+sign(mood)+', dowód '+sign(proof),win,delta,roll}
+}
+function reply(i){
+ let a=talk(i)
+ ask(a.line,a.detail+'\nJedna próba. Porażka −2 zaufania.',()=>{
+ let result=a.roll<50?'Krytyczny sukces':a.win?'Sukces':'Porażka'
+ s.talk[k]={i,result:result+' · los '+a.roll+' / 1000',appeal:k===0&&s.due&&!s.end&&i===0&&a.win}
+ routine(a.delta,result)
+ })
+}
+function present(){
+ let i=s.gift,[name,cost,who]=gifts[i],id=k+'-'+i+'-'+Math.floor((day()-1)/7),count=s.used[id]||0
+ let v=i===14?10:k===0&&i===2?5:who.split(', ').some(n=>data[k][0]===n||data[k][0].endsWith(' '+n))?5:k===0&&i===9?-3:1
+ let mult=[100,50,25,0][Math.min(3,count)],delta=gain(v<0?v:Math.floor(v*mult/100),60)
+ return {name,cost,id,v,mult,delta}
+}
+function give(){
+ let a=present()
+ ask(a.name+' → '+data[k][0],'Zużyjesz 1 szt. Zaufanie '+sign(a.delta)+'. Kolejny dar od 05:00.',()=>{
+ s.stock[s.gift]--;s.used[a.id]=(s.used[a.id]||0)+1;s.given[k]=day();routine(a.delta,a.name)
+ })
+}
+const endings=['Pokaż oba dowody','Przekonaj kupca','Zawrzyj ugodę','Spłać dług','Upłynął termin']
+function finish(i){
+ if(s.end)return
+ s.end='ABCDE'[i];s.gold+=[450,350,300,-1000,0][i];s.xp+=[300,250,300,300,0][i]
+ s.rudolf=[-15,-5,5,0,0][i];s.debt=i===3
+ if(s.debt)s.stock[14]++
+ change(0,i===4?-5:15,'Długi ojca · '+s.end)
+}
+function proof(i){
+ let cost=i?75:100
+ ask('Potwierdzić dokument?',cost+' złota za opracowanie.',()=>{s.proof[i]=true;s.gold-=cost})
+}
+function pledge(id){
+ let event=id==='eventPledge',t=s.time+(event?7200:4320)
+ ask(event?'Pomoc na festynie':'Tkanina dla Borysa','Do '+clock(t)+' • '+(event?'±10':'±5')+' zaufania.',()=>s[id]=t)
+}
+const events=[['Festyn',7,12,21,'Pomoc przy stoisku Borysa'],['Turniej',10,8,17,'Rozmowy z przyjezdnymi'],['Bal maskowy',12,18,26,'Spotkanie z hrabiną'],['Noc Księżyca',14,21,29,'Ogród zielarski'],['Aukcja',15,17,21,'Wycena kolekcji'],['Zjazd kupców',18,8,17,'Nowe oferty'],['Święto plonów',20,8,17,'Tańsze składniki'],['Dzień założyciela',30,5,29,'Zlecenia miejskie']]
+function windowFor(i){
+ let [name,n,a,b,hint]=events[i],start=(Math.max(1,Math.floor(day()/n))*n-1)*1440+(a-5)*60,end=start+(b-a)*60
+ if(s.time>=end){start+=n*1440;end+=n*1440}
+ return {name,start,end,hint}
+}
+function attend(){
+ let {name,start,end}=windowFor(s.event),t=Math.max(start,s.time)+30
+ ask(name,warning(t)+' • 30 min na miejscu'+(s.event===0&&s.eventPledge>=t?' • Pomoc Borysowi':'') ,()=>{
+ s.visits[s.event+'-'+start]=true
+ if(s.event===0&&s.eventPledge>=t){s.helped=true;s.eventPledge=0;change(0,Math.min(10,Math.max(0,90-s.trust[0])),'Festyn')}
+ advance(t-s.time)
+ })
+}
+const fresh=()=>s.time<8160
+function render(){
+ let [n,r,qs,perks,reward]=data[k],t=s.trust[k],m='',a='',b='',active=s.due&&!s.end
+ $('title').textContent=names[pg-19]
+ $('crumb').textContent='Ravengrad   /   Solo   /   '+pg+' z 27'
+ $('stats').innerHTML=clock(s.time)+'　 <b>'+s.gold+' złota</b>　'+s.xp+' XP'
+ $('nav').innerHTML=all(names.map((x,i)=>btn('nav'+i,'<b>'+(19+i)+'</b>'+x,'go('+(19+i)+')',false,pg===19+i?'on':'')))
+ let profile='<small>'+rank(t)+' · Zaufanie '+t+'</small><h2>'+n+'</h2>'+p(r)
+ let star=btn('star',s.stars[k]?'★ W ulubionych':'☆ Dodaj do ulubionych','s.stars[k]=!s.stars[k];render()')
+ if(pg===19){
+ m=profile+star+goto(20,'Profil')+p('60 poznanych osób · próbna księga')
+ a='<input type="search" aria-label="Szukaj kontaktu" placeholder="Imię, fach lub miejsce…" id="query" oninput="contacts()">'+all(['Wszyscy','★ Ulubieni','Zmiany'].map((x,i)=>btn('filter'+i,x,'s.filter='+i+';render()',false,s.filter===i?'on':'')))+'<div id="list"></div>'
+ }else if(pg===20){
+ m=profile+meter(t+100,200)+row('Cena usług', ['Odmowa','+20%','+10%','Bez zmian','Bez zmian','−5%','−8%','−10%','−15%'][tier(t)])+star
+ a='<small>Korzyści z relacji</small>'+all(perks.map(([v,x])=>row(v+' '+(t>=v?'✓':'·'),x)))+p('Pamiątka • '+reward)+'<h3>Ostatnie zmiany</h3>'+all((s.log[k]||['Brak zmian od otwarcia księgi.']).map(p))
+ b=goto(21,'Rozmowa')+goto(22,'Prezent')+goto(23,'Zadania')
+ }else if(pg===21){
+ let d=s.talk[k]
+ m=profile+p(k===0&&active?'„Kupiec ma weksel ojca. Jak mam dowieść, że już spłacony?”':'„Po mieście chodzą dziwne wieści. Słucham cię.”')+row('Nastrój',k===0&&active?'Zmartwiony −5':'Spokojny')
+ a='<small>Wybierz odpowiedź · jedna próba</small>'+p(d?talk(d.i).line+' • '+d.result:'Potwierdzenie pokaże składniki szansy.')+all([0,1,2].map(i=>{
+ let x=talk(i);return btn('reply'+i,x.line+'<span>'+x.desc+'</span>','reply('+i+')',!!d,'card')
+ }))+p(d?.appeal?'Kupiec wysłucha twojej prośby.':'Możesz wrócić z dokumentami.')
+ b=goto(23,'Zadania')+goto(20,'Zakończ rozmowę')
+ }else if(pg===22){
+ let x=present(),spent=s.given[k]===day()
+ m=profile+row(x.name,s.stock[s.gift]+' szt.')+row('Zaufanie',t+' → '+(t+x.delta))
+ a='<small>Ze schowka · 15 rodzajów</small><h2>Wybierz dar</h2><select aria-label="Prezent" onchange="s.gift=+this.value;render()">'+all(gifts.map(([v],i)=>'<option value="'+i+'" '+(i===s.gift?'selected':'')+'>'+v+'</option>'))+'</select>'+row('Wartość',x.cost)+row('Upodobanie',sign(x.v))+row('Powtórzenie w tygodniu',x.v<0?'Bez ulgi':x.mult+'%')+row('Po limitach',sign(x.delta))+p(spent?'Dar wręczony. Wróć jutro o 05:00.':!s.stock[s.gift]?'Brak przedmiotu w schowku.':x.delta<=0?'Uwaga! Zużyjesz dar bez wzrostu relacji.':'Jeden dar dla tej osoby dziennie. Próg prezentów wynosi 60.')
+ b=goto(20,'Wróć')+primary('give','Wręcz prezent','give()',spent||!s.stock[s.gift])
+ }else if(pg===23){
+ m=profile+row('Sprawa',k?'Katalog':s.end?'Finał '+s.end:active?'Do '+clock(s.due):'Pierwszy etap ukończony')+p(reward)
+ a=all(qs.map(([v,x,y],i)=>'<h3>'+v+' · '+x+'</h3>'+p((!k&&(i===0||i===1&&s.end&&s.end!=='E'||i===2&&s.final)?'✓ ':t<v?'Wymaga '+v+' • ':'')+y)))
+ if(k)a+=p('Karta katalogowa. Przejście demonstracyjne u Borysa.')
+ else if(!s.due)b=goto(22,'Prezent')+primary('begin','Przyjmij Długi ojca · 60','ask(\'Długi ojca\',\'Pięć dób. Przekroczenie terminu −5.\',()=>{s.due=s.time+7200;delete s.talk[0]})',t<60)
+ else if(active){
+ a+=all(['Helena · wpis 100','Otto · kwit 75'].map((x,i)=>btn('proof'+i,x+(s.proof[i]?' ✓':''),'proof('+i+')',s.proof[i]||s.gold<(i?75:100))))
+ a+=all(['2 dowody · 450 złota, 300 XP · Rudolf −15','Charyzma ✓ wymagana · 350 złota, 250 XP · Rudolf −5','Int III i Cha III · 300 złota, 300 XP · Rudolf +5','−1000 złota · 300 XP, pamiątka i obietnica zwrotu'].map((x,i)=>btn('end'+i,endings[i]+'<span>'+x+'</span>',"ask('"+endings[i]+"?', 'Borys +15 • "+x+"',()=>finish("+i+"))",[!s.proof.every(Boolean),!s.talk[0]?.appeal,false,s.gold<1000][i],'card')))
+ b=goto(21,'Rozmowa')+goto(24,'Przysługi')
+ }else if(s.end==='E')a+=p('Sprawa wygasła. Naprawa • odszukaj odpis w archiwum.')+btn('repair','Odzyskaj odpis • 50 złota',"ask('Odzyskać termin?', '−50 złota, +5 zaufania. Jedna próba.',()=>{s.gold-=50;s.end=null;s.repaired=true;s.due=s.time+7200})",s.repaired||s.gold<50)
+ else{
+ a+=p(endings['ABCD'.indexOf(s.end)]+(s.debt?' · Borys winien 1000 złota':'')+' • Rudolf '+sign(s.rudolf))
+ b=s.final?goto(25,'Odbierz list'):goto(24,'Obietnice')+primary('final','Przedstaw akt własności',"ask('Zakończyć ostatnią noc?', 'Symulacja odzyskania aktu. Zaufanie 100 i list.',()=>{s.final=true;change(0,100-s.trust[0],'Akt własności');s.mail=1})",t<90)
+ }
+ }else if(pg===24){
+ let f=fav[k]
+ m=profile+p(f?f[1]+' • odnowienie po '+f[2]+' zleceniach':'Brak osobnej przysługi.')+row('Przysługa',!f?'—':t<60?'Wymaga 60':s['used'+k]?'Wykorzystana':'Dostępna')
+ a='<small>Tawerna • twoje słowo</small><h2>Obietnice dla Borysa</h2>'
+ for(let id of ['pledge','eventPledge']){
+ let v=s[id],e=id==='eventPledge',done=e?s.helped:s.delivered
+ a+=row(e?'Pomoc na festynie':'Dobra tkanina ×1',done?'Dotrzymana':v===-1?'Złamana':v?clock(v):e?'5 dób · ±10':'3 doby · ±5')
+ if(!v&&!done)a+=btn(id,'Obiecaj '+(e?'pomoc':'dostawę'),"pledge('"+id+"')",e&&(Math.max(s.time,windowFor(0).start)+30>s.time+7200||s.visits['0-'+windowFor(0).start]||s.time+30>windowFor(0).end))
+ if(v>0)a+=e?btn('fest','Idź do kalendarza','s.event=0;go(26)'):btn('deliver','Przekaż tkaninę',"ask('Dostarczyć?', 'Jedna sztuka, do +5 zaufania.',()=>{s.stock[5]--;s.delivered=true;s.pledge=0;change(0,Math.max(0,Math.min(5,90-s.trust[0])),'Tkanina')})",!s.stock[5])
+ }
+ a+=p('Pomoc wymaga 30 min podczas festynu. Obie przysługi dla Borysa podnoszą zaufanie do 90.')+(s.debt?row('Zwrot od Borysa','1000 złota'):'')
+ if(!k)b=primary('sleep','Darmowy nocleg',"ask('Do rana?',warning(day()*1440),()=>{s.used0=true;advance(day()*1440-s.time)})",t<60||s.used0)
+ else if(k===8)b=primary('study','Opracuj wpis',"ask('Użyć przysługi?', 'Potwierdza wpis bez opłaty.',()=>{s.used8=true;s.proof[0]=true})",t<60||s.used8||s.proof[0]||!active)
+ else a+=p('Podgląd katalogowy.')
+ b+=btn('debts','Sprawa Borysa','k=0;go(23)')
+ }else if(pg===25){
+ let letters=[['Zaproszenie z tawerny','Borys','Będę na festynie. Zajrzyj do mnie przy stoisku z miodem.'],['Ostatnia noc tawerny','Borys','Akt jest w moich rękach. Przyjmij Złoty Kufel Borysa do kryjówki.']]
+ let [title,from,body]=letters[s.mail]
+ m='<small>Od • '+from+'</small><h2>'+title+'</h2>'+p(body)+btn('archive',s.archive[s.mail]?'Przywróć':'Archiwizuj','s.archive[s.mail]=!s.archive[s.mail];render()')
+ a='<small>Skrzynka i archiwum</small><h2>Twoje listy</h2>'+all(letters.slice(0,s.final?2:1).map(([v,f],i)=>card('letter'+i,v,f+' · '+(s.archive[i]?'Archiwum':s.read[i]?'Przeczytany':'Nowy'),'s.mail='+i+';s.read[s.mail]=true;render()',s.mail===i)))+p('Otwarcie listu z listy potwierdza odczyt. Archiwizacja zachowuje załącznik.')
+ b=s.mail?primary('claim',s.cup?'Kufel odebrany':'Odbierz kufel',"ask('Odebrać?', 'Dekoracja trafi do kryjówki.',()=>{s.cup=true;s.read[1]=true})",s.cup):btn('invite','Sprawdź festyn','s.event=0;go(26)')
+ }else if(pg===26){
+ let w=windowFor(s.event)
+ m='<small>'+(w.start>s.time?'Nadchodzi':'Trwa')+'</small><h2>'+w.name+'</h2>'+p(w.hint)+row(clock(w.start),clock(w.end))
+ a='<small>Kalendarz • najbliższe terminy</small>'+all(events.map((_,i)=>({...windowFor(i),i})).sort((x,y)=>x.start-y.start).map(x=>card('event'+x.i,x.name,clock(x.start)+' – '+clock(x.end),'s.event='+x.i+';render()',x.i===s.event)))
+ b=primary('attend',s.visits[s.event+'-'+w.start]?'Odwiedzono':'Odwiedź • 30 min','attend()',s.visits[s.event+'-'+w.start]||s.time+30>w.end)
+ }else{
+ m='<small>Wydanie miejskie • dzień '+day()+'</small><h2>Goniec Ravengradu</h2>'+p(s.final?'Tawerna zostaje w rękach karczmarza.':'Na placu znów staną kramy. Ratusz potwierdza termin festynu.')+goto(26,'Kalendarz')
+ a='<small>Tablica ogłoszeń</small><h2>Głos z targu</h2>'+p('„Podobno ktoś szuka starej księgi rachunkowej. Zapytaj w tawernie.”')+row('Źródło','Przekupka · D6 09:00')+row('Wiarygodność','Pogłoska')+row('Ważność',fresh()?'Do D6 21:00':'Nieaktualna')+p('Przypięcie zachowuje trop do wygaśnięcia. Potrzebujesz osobnego dowodu.')+btn('pin',s.pinned?'Odepnij':'Przypnij trop','s.pinned=!s.pinned;render()',!fresh())
+ b=btn('source','Pytaj Borysa','k=0;go(21)')+goto(25,'Poczta')
+ }
+ $('mid').innerHTML=m;$('pane').innerHTML=a;$('buttons').innerHTML=b
+ if(pg===19)contacts()
+ draw()
+ try{sessionStorage.setItem(key,JSON.stringify({s,k,pg}))}catch{stored=false}
+ $('status').textContent=(stored?'Makieta • sesja karty':'Bez zapisu')+'　'+(active?'Długi ojca do '+clock(s.due):'Sprawa Borysa • '+(s.end||'przed przyjęciem'))+(s.pinned?'　◆ Trop przypięty':'')
+}
+function draw(){
+ const g=$('art').getContext('2d')
+ let seed=127
+ const rnd=n=>{seed=seed*16807%2147483647;return seed%n}
+ function B(x,y,w,h,c){g.fillStyle=c;g.fillRect(x,y,w,h)}
+ function P(c,...a){g.beginPath();g.fillStyle=c;for(let i=0;i<a.length;i+=2)g.lineTo(a[i],a[i+1]);g.closePath();g.fill()}
+ function D(x,y,r,c){for(let j=-r;j<=r;j++){let q=Math.floor(Math.sqrt(r*r-j*j));B(x-q,y+j,q*2+1,1,c)}}
+ let brass='#d7a058'
+ const black='#111518',gold='#e6ac58',pale='#ffdf95',shadow='#302321',red='#863b30',plank='#75462b'
+ B(0,0,240,128,black)
+ for(let y=0;y<128;y+=10)for(let x=-(y%20);x<240;x+=22){
+  B(x,y,21,9,['#353638','#373633','#262b2c','#282c2c'][rnd(4)]);B(x,y,20,1,'#474642')
+ }
+ for(let x of [6,54,180,228]){
+  B(x,0,7,128,shadow);B(x+1,0,1,128,plank)
+ }
+ function candle(x,y){
+  let l=g.createRadialGradient(x,y,0,x,y,43);l.addColorStop(0,'#ffb44597');l.addColorStop(1,'#f5780800')
+  B(x-43,y-43,86,86,l);B(x-3,y,6,21,'#b8834f');B(x-2,y,2,20,pale)
+  P(gold,x-3,y,x+1,y-12,x+3,y);B(x-1,y-5,2,5,'#ffffbe')
+  B(x-10,y+20,21,4,plank);B(x-6,y+24,12,4,shadow)
+ }
+ for(let x of [34,206]){
+  P('#602d27',x-11,0,x+11,0,x+11,45,x,57,x-11,45)
+  B(x-10,0,1,44,brass);B(x+9,0,1,44,brass)
+  P(brass,x,11,x+6,25,x,37,x-6,25)
+  candle(x,85)
+ }
+ B(0,110,240,18,shadow);B(0,111,240,3,plank)
+ if(pg<=21){
+ let hair=['#47271d','#241c19','#605852'][k%3],coat=['#384846','#4a3339','#474336'][k%3]
+ P(black,60,128,65,91,105,73,137,73,174,94,184,128)
+ P(coat,67,128,70,94,105,78,136,78,170,96,177,128)
+ P(plank,85,88,92,85,117,127,105,127);D(99,105,3,gold)
+ D(119,49,33,hair);B(93,39,52,36,'#a56543');B(96,40,26,29,'#ce8c5a')
+ P(hair,90,54,104,72,118,64,136,72,147,50,144,89,116,111,94,90)
+ for(let x of [98,126]){B(x,46,15,4,black);B(x+3,52,8,2,pale);B(x+6,51,3,4,black)}
+ P('#88442f',119,50,113,66,125,66);B(111,76,15,2,black)
+ for(let i=0;i<42;i++)B(101+rnd(33),79+rnd(12),1,3+rnd(7),shadow)
+ P(red,83,34,98,11,140,9,154,34);B(85,31,69,6,shadow);B(87,31,66,2,gold)
+ if(pg===19||pg===21){B(146,81,69,33,'#c59d62');for(let y of [87,93,99])B(154,y,32+rnd(22),2,plank);D(203,109,7,red)}
+ }else if(pg===22){
+ D(144,73,26,gold);D(144,73,20,black)
+ B(85,33,58,77,plank);for(let i=0;i<6;i++)B(88+i*9,33,2,77,shadow)
+ for(let y of [31,45,91,105]){B(82,y,64,7,gold);B(84,y,25,2,pale);B(82,y+6,64,2,shadow)}
+ D(114,72,15,gold);D(114,72,11,shadow);P(pale,114,64,120,72,114,80,108,72)
+ }else if(pg>=26){
+ B(57,0,123,110,'#233342');D(136,23,15,'#edc589')
+ for(let x=58;x<172;x+=19){let y=44+rnd(28);B(x,y,19,110-y,shadow);P(black,x-3,y,x+9,y-27,x+22,y);B(x+5,y+5,4,9,gold)}
+ for(let i=0;i<9;i++)P(i%2?red:gold,58+13*i,8,70+13*i,8,64+13*i,24)
+ for(let x of [72,125]){B(x,82,44,28,plank);B(x+4,85,36,17,black);for(let i=0;i<6;i++)B(x-2+8*i,72,8,13,i%2?red:pale)}
+ if(pg===27){B(70,31,65,82,'#ceb27d');for(let i=0;i<9;i++)B(78,39+i*7,29+rnd(22),i?2:5,shadow);D(113,102,7,red)}
+ }else{
+ B(69,23,103,84,plank);B(73,25,95,80,'#dab67d')
+ if(pg===25){P('#956035',73,25,120,80,168,25);P('#e9c691',73,25,120,74,168,25)}
+ else for(let j=0;j<8;j++){B(84,36+j*7,41+rnd(31),j?2:5,plank);if(pg===24)B(133,35,3,60,red)}
+ D(125,82,15,'#56261e');D(125,79,13,red);D(125,79,8,'#a44b32');P(gold,125,72,130,79,125,86,120,79)
+ }
+ for(let i=0;i<2300;i++)B(rnd(240),rnd(128),1,1,'#0000001f')
+}
+function tests(){
+ let n=0
+ function ok(v,label){n++;if(!v)throw Error(label+' '+n)}
+ function hit(id){ok($(id)&&!$(id).disabled,id);$(id).click()}
+ function yes(){hit('yes')}
+ function begin(){reset();go(22);hit('give');yes();ok(s.trust[0]===60,'threshold');go(23);hit('begin');yes()}
+ try{
+ for(let j=19;j<=27;j++){sample(j);ok($('title').textContent===names[j-19]&&document.documentElement.scrollWidth<=innerWidth,'screen '+j)}
+ reset()
+ for(let j=0;j<data.length;j++){person(j);ok($('mid').textContent.includes(data[j][0]),'profile');go(23);for(let q of data[j][2])ok($('pane').innerText.includes(q[1]),'quest')}
+ begin();hit('proof0');yes();hit('proof1');yes();hit('end0');hit('cancel');ok(!s.end,'cancel');hit('end0');yes()
+ ok(s.gold===1475&&s.xp===300&&s.trust[0]===75&&s.rudolf===-15,'truth')
+ boot();ok(s.gold===1475&&s.end==='A','resume')
+ go(24);hit('pledge');yes();hit('deliver');yes();hit('eventPledge');yes()
+ go(26);hit('attend');yes();ok(s.trust[0]===90&&s.helped,'festival')
+ go(23);hit('final');yes();go(25);if(!$('claim'))throw Error([s.mail,s.final,s.end,pg,$('buttons').innerText].join('-'));hit('claim');yes();ok(s.cup&&$('claim').disabled,'reward')
+ boot();ok(s.cup&&$('claim').disabled&&s.trust[0]===100,'resume reward');begin();hit('end2');yes();ok(s.gold===1500&&s.rudolf===5,'deal')
+ begin();hit('end3');yes();ok(s.gold===200&&s.debt,'loan')
+ begin();advance(5*1440);ok(s.end==='E'&&s.trust[0]===55,'expiry')
+ begin();go(21);hit('reply0');yes();ok(s.talk[0]&&$('reply0').disabled,'no reroll');go(23);hit('end1');yes();ok(s.end==='B','appeal')
+ reset();go(22);s.trust[0]=10;s.time=0;render()
+ for(let expected of [15,17,18,18]){hit('give');yes();ok(s.trust[0]===expected&&$('give').disabled,'gift');advance(1440)}
+ advance(3*1440);hit('give');yes();ok(s.trust[0]===23,'week')
+ reset();go(24);hit('pledge');yes();advance(3*1440);ok(s.trust[0]===50,'broken');advance(1440);ok(s.trust[0]===50,'once')
+ reset();go(27);hit('pin');ok(s.pinned,'source');advance(720);ok($('pin').disabled,'stale')
+ reset();s.time=11*1440+1150;go(26);hit('event2');hit('attend');yes();ok(day()===12&&clock(s.time).includes('00:40'),'midnight')
+ reset();go(24);s.eventPledge=9090;go(26);hit('attend');yes();ok(s.helped&&s.trust[0]===65,'exact')
+ begin();person(8);go(24);hit('study');yes();ok(s.proof[0]&&s.gold===1200,'study')
+ reset();document.body.dataset.result='OK '+n
+ }catch(e){document.body.dataset.result='ERROR '+e.message}
+ $('status').textContent=document.body.dataset.result
+}
+boot()
+if(location.search==='?qa')tests()
+</script>
+</html>
