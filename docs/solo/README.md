@@ -54,3 +54,9 @@ Po samouczku wybór następnego działania należy do gracza. Poniższe projekty
 4. W Rozbudowie zamów Akademię. Rozlicz trzy kontrakty przyciskiem testowym. W sali V sprawdź dwa różne miejsca na formę.
 
 Warunki odbioru opisane w dokumentach dotyczą przyszłej implementacji. Makiety używają uproszczeń wymienionych w opisach.
+
+## Priorytet 4 • budynki Ravengradu 28–43
+
+[Projekt i 16 podglądów](Lockpick-Lords-budynki.md) · [Makieta offline](Lockpick-Lords-budynki.html) · [LL-036](https://github.com/shivetay/ll/issues/36)
+
+Po resecie przejdź z łaźni do teatru i na dwór. Druga droga prowadzi przez bibliotekę, Kruczą Giełdę i Aleję Mistrzów do Sanktuarium. Profile testowe „Start” i „Legenda” pozwalają porównać blokady.

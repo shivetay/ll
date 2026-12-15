@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="pl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lockpick Lords • Budynki Ravengradu</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#ebdfc6;background:radial-gradient(ellipse at 30% 0,#3a3023,transparent 58%),#101515;font:16px/1.4 system-ui}
+main{max-width:1450px;margin:auto;padding:16px 3%}
+header,footer,.row,.bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+small{font:bold 12px system-ui;letter-spacing:1.55px;color:#ceaa69;text-transform:uppercase}
+h1,h2,h3{font:normal 34px Georgia;margin:5px 0 8px;color:#ffe8bc}
+h2{font-size:26px}h3{font-size:21px}
+p{margin:10px 0;color:#cfc4af}b{color:#f7ce82}em{color:#a1c9b9;font-style:normal}strong{color:#f0a282}
+button,select,a{font:inherit;font-size:15px;cursor:pointer;padding:9px 13px;color:inherit;background:#282823;border:1px solid #62533d;min-height:48px}
+button:hover,a:hover,.on{background:#47381f;border-color:#d6a757;color:#ffdd91}
+button:disabled,select:disabled{opacity:.55;cursor:default}
+.primary,#yes{font-weight:bold;background:linear-gradient(#e7ba6e,#b98241);color:#241b0e}
+.primary:disabled{background:#4b4539;color:#eee1c8}
+a{display:inline-block;text-decoration:none}
+section{display:grid;grid-template-columns:22fr 41fr 37fr;gap:16px;margin:12px 0}
+article,aside,dialog{min-width:0;background:#1e211e;border:1px solid #655238;padding:17px;box-shadow:0 6px 20px #0005}
+aside{padding:9px;background:#141817}
+aside button{display:flex;align-items:center;gap:12px;text-align:left;width:100%;margin-bottom:4px;background:none;border-color:transparent}
+aside button:last-child{margin:0}
+aside b{font:17px Georgia}
+article,aside{height:542px;overflow:auto;scrollbar-width:thin;scrollbar-color:#89744f #191b18}
+#right{display:flex;flex-direction:column}
+#body{flex:1;overflow:auto;padding-right:4px}
+#buttons{padding-top:10px;display:flex;gap:6px;flex-wrap:wrap}
+#buttons>*{flex:auto}
+#body button,#caption button{margin:3px 4px 3px 0}
+.row{border-bottom:1px solid #474237;padding:8px 0}
+.row b{text-align:right}
+figure{margin:-16px -16px 15px}
+canvas{display:block;width:100%;image-rendering:pixelated}
+progress{width:100%;height:17px;accent-color:#c49c50}
+.card{display:block;width:100%;text-align:left}
+.card span{display:block;color:#b9bea9;font-size:14px}
+footer{flex-wrap:wrap;font-size:14px;color:#c6baa5}
+dialog{max-width:min(460px,95vw);background:#24231d;color:#e9dfcc;padding:26px}
+dialog::backdrop{background:#070909cc}
+#message{flex:1}
+#counter{font:46px Georgia;text-align:center;padding:18px}
+@media(max-width:980px){
+section{grid-template-columns:1fr 1fr}
+aside{display:flex;grid-column:1/-1;gap:6px;height:auto;padding:3px}
+aside button{width:auto;white-space:nowrap;margin:0}
+article{height:auto;min-height:350px}
+#body{overflow:visible}
+header{flex-wrap:wrap}
+#message{flex-basis:100%}
+}
+@media(max-width:650px){section{display:block}article{margin-top:10px}h1{font-size:27px}}
+
+#pane button,#mid button{margin:3px 4px 3px 0}
+#pane{flex:1;overflow:auto;scrollbar-width:thin}
+#nav button{margin-bottom:6px;padding:7px}
+ #pane button.card{margin-right:0}
+input{padding:10px;background:#111719;color:inherit;font:inherit;width:100%;border:1px solid #7d6644;min-height:48px}
+select{max-width:100%}#quote{white-space:pre-line}
+#hero{margin:-16px -16px 14px}
+#status{flex:1}
+#mid .row{padding:5px 0}
+#pane .row{font-size:15px}
+#rankbar{display:flex;gap:5px;margin:12px 0}
+#rankbar i{display:block;flex:1;height:9px;background:#423d34}
+#rankbar .full{background:#d4a557}
+dialog p{white-space:pre-line}
+@media(max-width:980px){#main.tree{grid-template-columns:1fr}#nav button{margin:0}#pane{overflow:visible}}
+#nav button{font-size:14px;min-height:51px;margin:0}#nav{padding:4px}#pane button.card{margin:2px 0;padding:7px 10px} summary{cursor:pointer;color:#deb77b;padding:12px 0}#quote{white-space:pre-line}#mid p{margin:5px 0}#stats{font-size:15px}#status{min-width:190px}h1{font-size:30px}
+@media(min-width:981px){#main{grid-template-columns:23fr 38fr 39fr}}
+</style>
+<main>
+<header><div><small id="crumb"></small><h1 id="title"></h1></div><div id="stats"></div></header>
+<section id="main">
+<aside id="nav" aria-label="Budynki miasta"></aside>
+<article id="center"><div id="hero"><canvas width="240" height="128" id="art" aria-hidden="true"></canvas></div><div id="mid"></div></article>
+<article id="right"><div id="pane"></div><div id="buttons"></div></article>
+</section>
+<footer><span id="status" role="status"></span><button onclick="ask('Profil startowy?', 'Zeruje postęp makiety. R0 i pusty portfel.',()=>reset(0))">Start</button><button onclick="ask('Profil Legendy?', 'Zeruje postęp makiety. Otwiera budynki.',()=>reset(2))">Legenda</button><button onclick="passDay()">Czekaj dobę</button><button onclick="ask('Przywrócić profil?','Usuniesz zmiany w tym przykładzie.',reset)" id="restart">Reset makiety</button></footer>
+</main>
+<dialog id="modal"><small>Potwierdzenie</small><h2 id="question"></h2><p id="quote"></p><div class="bar"><button id="cancel" autofocus onclick="$('modal').close()">Wróć</button><button class="primary" id="yes">Potwierdź</button></div></dialog>
+<script>
+const places=[
+ [
+  "Łaźnia miejska",
+  100,
+  "Pod Czerwoną Latarnią",
+  "Madame Rosa · Klara · Hugo",
+  "Para nad kamiennym basenem, zasłony i trzy zakładki rozmów. Rosa pokazuje gotową premię, Klara źródło wiadomości, Hugo dyskretne zlecenia.",
+  "Kąpiel 15 daje +3 p.p. do Charyzmy na najbliższym wydarzeniu społecznym. Druga kąpiel przed wydarzeniem jest zablokowana. Wstęp do rozmowy ani podgląd próby nie zużywa premii. Brak wpływu na zmęczenie.",
+  "Plotka 20–60, profil 50–150, powiązania 80–200, historia rodu 100–250. Przy powtórzeniu pokaż istniejącą kartę. Hugo udostępnia bez opłaty ofertę odzyskania dokumentu. Otwórz warunki na wspólnej tablicy, bez automatycznego przyjęcia.",
+  "Po kąpieli wybierz spotkanie w teatrze. Premia znika raz. Plotka Klary nie stanowi dowodu, a ponowne czytanie nic nie kosztuje."
+ ],
+ [
+  "Dom gry „Trzy Kości”",
+  100,
+  "Sala graczy",
+  "Edgar · Róża · Gruby Leon",
+  "Stół z trzema kośćmi, rząd kart i drabinka. Najpierw pokaż regułę, stawkę i jawną nagrodę. Przeciwnik jest lokalnym NPC. Bez waluty premium, zakładów, losowych wypłat i wymiany nagród na pieniądze.",
+  "U Edgara wskaż parę o sumie 7 z 2, 4, 5. U Róży odpowiedz na deklarację sumy 12 przy dwóch kartach 1–5. Poprawna odpowiedź w sparingu daje +1 T raz dziennie do limitu rozmów. Błąd pokazuje rozwiązanie. Ćwiczenie jest bezpłatne.",
+  "Leon prowadzi turnieje raz na edycję i kategorię. Proponowane nagrody za wpisowe 30 to 2 materiały i +5 R, za 80 rzadki przedmiot, za 200 wygląd i tytuł. W grze trzy rundy, dwie wygrane wymagane. Zapisz opłacenie i układ przed rundą. Porażka zużywa podejście, wznowienie kontynuuje rundę.",
+  "Makieta skraca turniej miejski do jednej zagadki. Po opłacie odśwież kartę, wskaż parę i sprawdź saldo oraz blokadę drugiej wypłaty."
+ ],
+ [
+  "Kantor „Złoty Gryf”",
+  300,
+  "Sala wycen",
+  "Otto · Emilia · Ludwik",
+  "Waga, szkatuła i gniazda zestawu. Otto prowadzi bezpłatny rejestr wpływów i wydatków. Emilia pokazuje cenę ekspertyzy przed odsłonięciem wyniku. Ludwik podświetla wyłącznie pasujące egzemplarze.",
+  "Wycena 15, identyfikacja klejnotu 40, potwierdzenie autentyczności 100. Wystawienie na aukcji 5% wartości, zaokrąglone w górę. Rezerwacja wyklucza sprzedaż i donację do rozstrzygnięcia. Wycofanie zwraca przedmiot, opłata jest jawna i jednorazowa.",
+  "Monety pięciu królestw 5 różnych za 500, Klejnoty królowej 6 za 1200, Srebra rodowe 8 za 1800, Skarby dawnych królów 10 za 3500 i dekorację. Potwierdzenie wymienia tracone egzemplarze. Przekazanie trwale wyłącza ich sprzedaż.",
+  "Przy czterech monetach zdobądź piątą na placu. Przekaż komplet i wznów zapis. Zostaje 5/5, pojedynczy wpływ 500 i brak monety w torbie."
+ ],
+ [
+  "Stajnia i plac karawan",
+  100,
+  "Brama wschodnia",
+  "Henryk · Marta · Ibrahim",
+  "Plan drogi i dwa znaczniki czasu pokazują zapowiedź i rzeczywisty przyjazd. Henryk udostępnia listę tras, Marta opisuje transport, Ibrahim pojawia się po dotarciu karawany.",
+  "Lista ofert zamiejscowych jest darmowa. Wiadomość o karawanie 15–50 ujawnia towar i przewidywane okno. Przykład to dzień 7 od 08 do 17. Można poczekać do otwarcia. Pokaż koszt w minutach i zagrożone terminy. Po odjeździe zwolnij nieopłacone rezerwacje i wskaż następną edycję.",
+  "Podróże stanowią rozszerzenie. Wynajem konia 40–100, wozu 100–250, zakup 1500/3500/7500. Kucyk −10% kosztu, podróżny −15% czasu, kupiecki zwiększa transport, czarny −25% czasu, królewski daje specjalne spotkania. Do wdrożenia podróży ukryj płatności za transport.",
+  "Bez konia i bez informacji poczekaj na przyjazd. Ibrahim udostępnia zamówioną próbkę monety raz. Po zamknięciu pokaż kolejne okno."
+ ],
+ [
+  "Kuźnia „Żelazny Kruk”",
+  0,
+  "Stanowisko kowala",
+  "Gunnar · Oskar · Konrad",
+  "Kowadło i rozgrzane palenisko. Po wyborze egzemplarza pokaż trwałość, stan po naprawie, materiały i koszt każdego wiersza. Oskar sprzedaje narzędzia, Gunnar serwisuje, Konrad przyjmuje specjalne zlecenia.",
+  "Naprawa to 20% ceny bazowej razy ubytek trwałości, w górę na sztukę. Lina za 95 przy 60% kosztuje 8. Zbiorczo sumuj wiersze. Wyłącz pełną trwałość i sprzęt w aktywnej wizycie. Ulepszenie kosztuje 125% opłaty warsztatowej w górę oraz te same materiały. Bez premii prywatnego warsztatu.",
+  "Schematy 20–750, ekspertyza 30–100. Wytrych ucznia 12, lupa 65, zestaw techniczny 180. Zamówienie specjalne pokazuje wynik, wymagania i termin. Przykład makiety to usługa za 50 zamiast bazowych 40 i dwie sztuki żelaza. Zarezerwuj konkretny przedmiot, odbierz w tym samym oknie.",
+  "Napraw linę i zleć ulepszenie. Nie da się wydać ponownie żelaza ani naprawić pełnej trwałości."
+ ],
+ [
+  "Sklep „Zielona Fiolka”",
+  100,
+  "Skład alchemiczny",
+  "Eliza · Tymon · Matka Piołun",
+  "Podświetlona fiolka, półka składników, osobne karty zamówień. Eliza pokazuje preparat i miejsce w torbie, Tymon nasiona i identyfikację, Matka Piołun przyjmuje specjalne prośby.",
+  "Przykłady bazowe to Koci krok 60, Oko sowy 65, Srebrny język 100, Bystrość umysłu 110, Mikstura Cienia 140 i Szczęście błazna 200. Wymagania produktu sprawdzaj osobno. Widok odróżnia gotową porcję od receptury. Zakup nie uruchamia efektu.",
+  "Próbne zamówienie dwóch porcji ziół za 40 jest gotowe o kolejnym świcie. Pokaż liczbę porcji i blokadę kolejnego zamówienia. Brak miejsca zachowuje opłacony pakiet. Rosa pełni i Piąta Esencja zostają nagrodami niezależnych wyzwań. Warzenie należy do laboratorium.",
+  "Zamów składniki, sprawdź blokadę przed 05:00 i odbierz po świcie bez drugiej opłaty."
+ ],
+ [
+  "Zakład „Srebrna Igła”",
+  0,
+  "Przymierzalnia",
+  "Edmund · Isabella · Pola",
+  "Manekin na tle ciężkiej kotary, próbki barw i zestawienie przed i po. Edmund przyjmuje zamówienia, Isabella zmienia krój, Pola kolor. Cofnięcie próbki zachowuje wygląd.",
+  "Barwienie 25, krój 100, specjalne zamówienie 250–1000, wzór 150–500. Barwa i wygląd nie zmieniają roli, dokumentów ani wiarygodności. Naprawa według trwałości. Wyłącz usługę dla wypożyczenia i rzeczy zablokowanej.",
+  "Podstawowe ubranie od startu. Przykładowe przebrania według progów 100 Muzyk 150, 300 Kupiec 160 i Skryba 180, 700 Herold 350, 1500 Szlachcic 480, 3000 Poseł książęcy 650. Po zakupie otwórz garderobę z nowym egzemplarzem.",
+  "Zmień barwę własnej tuniki. Anuluj zakup stroju i porównaj cenę z wypożyczeniem w teatrze."
+ ],
+ [
+  "Aleja Mistrzów",
+  0,
+  "Dziewięć pracowni",
+  "Nauczyciele dziewięciu ścieżek",
+  "Dziewięć pieczęci pokazuje stopień, prowadzącego, próbę i stan reliktu. Po wyborze pracowni wyświetl koszt w PU, brakujący warunek i drogę do ćwiczeń. Ta sama osoba ma wspólny profil we wszystkich budynkach.",
+  "Stopnie I–VI kosztują 1/1/2/2/3/4 PU. Przy V bezpłatnie otwórz próbę. Zaliczenie daje prawo zakupu VI. Porażka pozwala poprawić plan. Pierwsza przebudowa darmowa, kolejne 50 × poziom. Trening osobisty 30–150, specjalne ćwiczenie 200, schemat 300–1500.",
+  "Każda pierwsza próba ma unikalny wpis w Sali Legend. Trzy różne mogą otworzyć Sanktuarium. Dziewięć uruchamia list w kryjówce niezależnie od Sanktuarium. Makieta udostępnia symulowany wynik i zakup VI, bez wypłat z prób.",
+  "Zacznij z dwiema próbami. Potwierdź trzecią, wydaj 4 PU i przejdź do 43. Ponowne otwarcie nie zmienia liczby prób."
+ ],
+ [
+  "Biblioteka miejska",
+  0,
+  "Czytelnia publiczna",
+  "Helena · Samuel · Archiwista",
+  "Katalog po jednej stronie, wypożyczony tom i pieczęć archiwum po drugiej. Kroniki miejskie bezpłatne. Archiwum wymaga zaufania Heleny 60 lub niezależnego zlecenia archiwalnego. Prywatna biblioteka nie jest wymagana.",
+  "Historia miejsca 15–50, plan B, szczegółowy 2 × B, kronika rodzinna 100–300, książka badawcza 200–1000, tłumaczenie 150–500. Przy K10 B wynosi 50 przed modyfikatorami. Każda karta podaje źródło i ważność. Stałe badania prowadzi się w kryjówce.",
+  "Jeden tom na 2880 minut, przykład z kaucją 100. Zwrot w terminie zwalnia kaucję. Po terminie wygasa dostęp i przepada wyłącznie kaucja. Zachowaj sporządzoną notatkę. Przy braku środków oferuj bezpłatną kronikę.",
+  "Wypożycz, sporządź notatkę i zwróć po dwóch dobach. Porównaj z powrotem po trzech. Notatka zostaje w obu przypadkach."
+ ],
+ [
+  "Ratusz",
+  0,
+  "Kancelaria miejska",
+  "Bernard · Filip · Konstancja",
+  "Pieczęć kancelarii, aktualny rozgłos H i podgląd kolejnego progu. Filip udostępnia bezpłatną historię wykroczeń, Konstancja dokumenty za 50–300, Bernard obniża rozgłos.",
+  "Opłata 30 × bieżący poziom za maksymalnie 20 H, także za ostatni punkt. Przy H0 bez opłaty i bez akcji. Przed zgodą pokaż nową cenę zakupów, informatorów i limit ofert. Zachowaj drogę naturalnego spadku. Grzywna z raportu została już pobrana.",
+  "Przy H 0/25/50/75 zakupy ×1/1,1/1,2/1,3, informator ×1/1,1/2/2. Na ostatnim progu maksymalnie trzy oferty i brak nowych pilnych. Odśwież prognozy przed startem, zachowaj aktywne umowy, reputację i relacje.",
+  "Dla poziomu 20 i H55 zapłać 600. H35 zmienia cenę preparatu za 60 z 72 na 66."
+ ],
+ [
+  "Teatr królewski",
+  300,
+  "Scena i kulisy",
+  "Lucjan · Aurora · Nikodem · Lis",
+  "Kurtyna, afisz i miejsca na widowni. Lucjan sprzedaje bilety, Aurora zaprasza za kulisy, Nikodem pokazuje iluzje, Lis prowadzi zajęcia aktorskie.",
+  "Bilet 20 na konkretny spektakl, lekcja 75, ćwiczenie Charyzmy 100, kostium specjalny 300–800. Proponowane przedstawienie od 18:00 do 19:00. Pokaż oczekiwanie i upływ godziny przed zakupem. Po spektaklu można wykorzystać znajomość do zdobycia Pierwszego zaproszenia.",
+  "Wypożyczenie na jeden kontrakt 30% ceny zakupu w górę. Strój Muzyka 45. Zwiąż z ID kontraktu przy przyjęciu, zwróć przy zamknięciu także po porażce. Próbne wykonanie nie zużywa stroju. Wyłącz sprzedaż i modyfikacje.",
+  "Odwiedź po kąpieli, sprawdź zużycie premii i rozmowę z Aurorą. Wróć po zaproszenie bez kupowania drugiego biletu."
+ ],
+ [
+  "Dwór szlachecki",
+  700,
+  "Galeria rodów",
+  "Eleonora · Wilhelm · Rudolf · Lady Violetta",
+  "Trzy herby oraz warunki wejścia w przedsionku. Wymagana ranga Rabusia i Pierwsze zaproszenie. Proponowana droga to spotkanie z Aurorą lub bezpłatna pomoc przy przygotowaniu przyjęcia. Dostęp do budynku jest trwałym odkryciem, odrębnie sprawdzaj rangę.",
+  "Prywatne oferty i rozmowy bezpłatne. Wejście na daną edycję przyjęcia z przepustką albo za 100–300. Aukcja 200, dekoracje 500–5000. Wybór patrona przed zatwierdzeniem pokazuje zmiany wszystkich trzech relacji.",
+  "Von Alten ceni honor i daje prestiżowe zlecenia, Di Monte handel i kontrakty kupieckie, Ravenholm wpływy i wiadomości. W przykładzie poparcie daje +10 wybranemu rodowi, −5 rywalowi i 0 trzeciemu. Po jednym wyborze na przyjęcie. Próba Charyzmy pozostaje osobną sprawą.",
+  "Przed wejściem sprawdź blokadę. Opłać przyjęcie, wskaż patrona i potwierdź jedną zmianę po odświeżeniu."
+ ],
+ [
+  "Kościół św. Idziego",
+  100,
+  "Plac publiczny",
+  "Brat Mateusz · Siostra Anna · Ojciec Benedykt",
+  "Świece, pulpit kronikarza i tablica potrzeb. Dostęp niezależny od dzielnicy szlacheckiej. Mateusz prowadzi przytułek, Anna zbiera zioła, Benedykt pokazuje źródła.",
+  "Rozmowy darmowe, księgi parafialne 10–40, historia reliktu 50–200, darowizna 25–250. Potwierdzenie podaje cel i kwotę. Darowizna zapisuje wpis dobroczynny, bez punktów gildii i bez obniżenia H.",
+  "Dobroczyńca wymaga trzech różnych form pomocy, proponujemy wpis w księdze potrzeb, dostarczenie ziół i pomoc przy posiłkach. Tytuł Przyjaciel ubogich i dekoracja raz. Nie trzeba płacić. Notatka Benedykta może potwierdzić pochodzenie reliktu.",
+  "Przekaż 25, porównaj R i H. Sprawdź bezpłatną pomoc oraz powiązanie z antykwariatem."
+ ],
+ [
+  "Antykwariat",
+  700,
+  "Zakurzona Korona",
+  "Baltazar · Sofia",
+  "Lupa nad reliktem i karta pochodzenia. Osobne pola na rozpoznanie, potwierdzenie autentyczności u Ottona oraz badanie historii u Sofii. Ekspertyza tego samego rodzaju nie powtarza opłaty.",
+  "Identyfikacja 100, historia 150, stara księga 200–800, mapa 500–1500, renowacja dekoracji 100–500. Historia wymaga rozpoznania. Pokazanie przedmiotu nie przenosi własności. Przed wymianą pokaż trwałą utratę egzemplarza.",
+  "Pierścień zaginionego króla, Sekret starej mennicy, Ostatni testament, Zaginiona wyprawa kupiecka i Dziewięć kruczych piór to niezależne tropy. Proponujemy potwierdzenie historii pierścienia wpisem Benedykta albo badaniem Sofii. Zadanie otwiera drogę do reliktu mitycznego.",
+  "Rozpoznaj pierścień i użyj notatki z kościoła. Otwórz trop bez drugiej opłaty za historię."
+ ],
+ [
+  "Krucza Giełda",
+  1500,
+  "Podziemna galeria",
+  "Czarny Kruk · Bezimienny · Szept",
+  "Zapieczętowana koperta i osobna gablota. Próg Mistrza cienia oraz Zaproszenie do podziemi. Bezpłatne zadanie wstępne od Szeptu dostępne przed drzwiami. Przykład to przekazanie potwierdzonego odpisu.",
+  "Materiały 40–150, schematy 500–2000, sprzęt epicki 1600–2200, dekoracje 1000–5000, wiadomość o zadaniu 300–1000. Zakup nie daje przedmiotu mistrzowskiego. Odczyt kontraktu jest bezpłatny.",
+  "Co pięć sukcesów jedna oferta wieloetapowa. Pokaż etapy, trudniejszy wariant, rzadki materiał i limit łącznej nagrody. Nie sumuj ofert. Przy H≥75 odrocz specjalną kopertę. Próg zleceń nie odnawia się od czekania. Osobne bezpłatne wyzwanie pozwala odkryć wejście do Sanktuarium.",
+  "Przy pięciu sukcesach i H55 otwórz kopertę. Ponowne czytanie pokazuje identyczny kontrakt. Odkrycie wejścia nie zastępuje wymaganej rangi."
+ ],
+ [
+  "Sanktuarium Bractwa",
+  3000,
+  "Komnata Dziedzictwa",
+  "Strażnik Dziedzictwa",
+  "Trzy pieczęcie przy wejściu pokazują utrzymaną Legendę, trzy różne zaliczone próby i odkryte wejście. Każda brakująca pieczęć prowadzi do właściwego źródła. Warunki można realizować w dowolnej kolejności.",
+  "Wstęp, dziewięć kronik i dodatkowe wyzwania bezpłatne. Badanie reliktu 500, rekonstrukcja manuskryptu 1000, dekoracje 2500–10 000. Pokaż wymagany egzemplarz, postęp badań i trwały wpis. Wyłącz podwójną rekonstrukcję.",
+  "Propozycja wyzwania „Czyja pieczęć?” wymaga zestawienia zapisków trzech mistrzów i wskazania zgodnego emblematu. Porażka pozwala wrócić do źródeł. Nagrodą jest wpis o pierwszym mistrzu i wygląd gabloty. List Dziesiątego mistrza trafia do kryjówki po dziewięciu próbach nawet przy zamkniętym wejściu.",
+  "W profilu Legendy odkryj wejście na Giełdzie, zalicz trzecią próbę w Alei, przeczytaj kroniki i odtwórz manuskrypt. Powtórzenie nie pobiera złota."
+ ]
+]
+const teachers=[["Szary Kruk","Człowiek, którego nie było"],["Lis","Bal tysiąca twarzy"],["Wielki Bruno","Ciężar królestwa"],["Trybik","Serce zegarmistrza"],["Matka Piołun","Piąta esencja"],["Archiwista","Partia z królem"],["Lady Violetta","Cena jednego słowa"],["Stary Klucz","Skarbiec siedmiu zamków"],["Ruda Kotka","Dziewięć żyć"]]
+const $=id=>document.getElementById(id)
+const row=(x,y)=>'<div class="row"><span>'+x+'</span><b>'+y+'</b></div>'
+const p=x=>'<p>'+x+'</p>'
+const btn=(id,x,fn,off=false,cls='')=>'<button id="'+id+'" class="'+cls+'" '+(off?'disabled':'')+' onclick="'+fn+'">'+x+'</button>'
+const primary=(id,x,fn,off=false)=>btn(id,x,fn,off,'primary')
+const goto=(j,x)=>btn('to'+j,x,'go('+j+')')
+const link=(file,name)=>'<a target="_blank" rel="noopener" href="Lockpick-Lords-'+file+'.html">'+name+' ↗</a>'
+const meter=(v,m)=>'<progress max="'+m+'" value="'+v+'"></progress>'
+const key='LL-city-4'+location.hash+location.search
+let pg,s,ops,saved=true
+function reset(mode=1){
+ s={r:[0,3000,3000][mode],g:mode?5000:0,h:mode?55:0,t:7440,pu:4,done:mode===2?[0,1,2]:mode?[0,1]:[],invite:mode===2,market:mode===2,door:mode===2,log:[],paid:{},teacher:2}
+ go(pg||28)
+}
+function boot(){
+ try{let prev=JSON.parse(sessionStorage.getItem(key));if(prev){s=prev.s;go(prev.pg);return}}catch{saved=false}
+ pg=places[+location.hash.slice(1)-28]?+location.hash.slice(1):28
+ reset(location.hash?2:1)
+}
+function go(i){pg=i;render();$('center').scrollTop=$('pane').scrollTop=0;$('n'+pg).scrollIntoView({block:'nearest',inline:'nearest'})}
+function ask(title,quote,fn){
+ $('question').textContent=title;$('quote').textContent=quote
+ $('yes').onclick=()=>{$('modal').close();fn();render()}
+ $('modal').showModal()
+}
+const day=()=>Math.floor(s.t/1440)+1
+const clock=t=>'D'+(Math.floor(t/1440)+1)+' • '+new Date((t+300)*60000).toISOString().slice(11,16)
+function advance(to){
+ s.t=to
+ if(s.due&&to>s.due){s.due=0;s.log.unshift('Minął termin • kaucja przepadła')}
+}
+const timeHint=t=>t>s.t?'\n'+clock(s.t)+' → '+clock(t)+(s.due&&t>s.due?' • przepadnie kaucja 100!':''):''
+function passDay(){ask('Poczekać dobę?',timeHint(s.t+1440),()=>advance(s.t+1440))}
+function choose(i){
+ let {title,info,cost,fn,end,id}=ops[i]
+ ask(title,info+'\nZłoto '+s.g+' → '+(s.g-cost)+timeHint(end),()=>{
+ if(ops[i]?.id!==id||$(id).disabled||s.g<cost)return
+ s.g-=cost;advance(end);fn()
+ s.log.unshift(clock(s.t)+' · '+title+(cost?' · '+(cost>0?'−':'+')+Math.abs(cost):''))
+ })
+}
+function render(){
+ let [title,min,district,npc,layout,rule,detail]=places[pg-28]
+ let m='',a='',b='',open=s.r>=min,stage=s.h>=75?3:s.h>=50?2:s.h>=25?1:0
+ const price=(v,info=false)=>Math.ceil(v*(info?[10,11,20,20]:[10,11,12,13])[stage]/10)
+ $('title').textContent=title
+ $('crumb').textContent='Ravengrad   /   '+pg+'   /   '+district
+ $('stats').innerHTML=clock(s.t)+'　 R '+s.r+'　 H '+s.h+'　 '+s.pu+' PU　 <b>'+s.g+' złota</b>'
+ $('nav').innerHTML=places.map(([x,v],i)=>btn('n'+(28+i),'<b>'+(28+i)+'</b>'+x+(s.r<v?' · '+v:''),'go('+(28+i)+')',false,i+28===pg?'on':'')).join('')
+ ops=[]
+ function act(id,title,info,cost=0,fn=()=>{},block='',end=s.t){
+ let i=ops.push({id,title,info,cost,fn,end})-1
+ let reason=block||(s.g<cost?'Brakuje '+(cost-s.g)+' złota':'')
+ a+=btn(id,title+' <b>'+(cost>0?'−'+cost:cost<0?'+'+(-cost):'')+'</b><span>'+(reason||info)+'</span>','choose('+i+')',!!reason,'card')
+ }
+ function once(id,title,info,cost=0,block='',fn=()=>{},end=s.t){
+ act(id,title,info,cost,()=>{s.paid[id]=true;fn()},s.paid[id]?'Zrealizowano ✓':block,end)
+ }
+ let q=s.paid
+ const next=i=>goto(i,places[i-28][0])
+ if(!open){
+ m=row('Brakuje do progu',min-s.r)
+ a='<h2>Wymagana ranga</h2>'+p('Zdobądź reputację, wykonując zlecenia. W makiecie możesz wybrać profil Legendy w stopce.')+p(layout)
+ b=next(37)
+ }else switch(pg){
+ case 28:
+ m=row('Następne spotkanie',s.bath?'+3 p.p.':'Bez premii')
+ act('bath','Przygotuj kąpiel','+3 p.p. do Charyzmy na wydarzeniu',15,()=>s.bath=true,s.bath?'Premia czeka na spotkanie':'')
+ once('rumor','Posłuchaj Klary','Pogłoska o Aurorze · baza 20',price(20,true))
+ once('hugo','Obejrzyj ofertę Hugona','Odpis testamentu · zapisz trop bez przyjęcia')
+ if(q.rumor)m+=p('Klara słyszała, że Aurora zaprasza gości na dwór.')
+ b=next(38);break
+ case 29:
+ m=row('Turniej miejski',s.play||'Jedno podejście')
+ if(!s.play)act('entry','Wpisowe u Leona','Wskaż parę o sumie 7. Wygrana to +5 R i 2 materiały.',30,()=>s.play='W toku')
+ if(s.play==='W toku'){
+ a+='<h3>Edgar • 2, 4, 5</h3>'
+ ;['2 + 4','2 + 5','4 + 5'].forEach((v,i)=>act('pair'+i,v,'Cel • suma 7',0,()=>{s.play=i===1?'Wygrana · 2 materiały':'Porażka · 2 + 5 = 7';if(i===1){s.r+=5;s.materials=2}}))
+ }else{
+ a+=p('Róża twierdzi, że dwie karty od 1 do 5 dają 12.')
+ for(let i of [0,1])act('card'+i,i?'Sprawdzam blef':'Wierzę','Sparing z Różą',0,()=>{s.card=i?'Blef! Maksimum 10. +1 T':'Maksimum 10. Spróbuj jutro.';s.played=day();if(i)s.trust=(s.trust||0)+1},s.played===day()?'Wróć jutro':'')
+ if(s.card)m+=p(s.card)
+ }
+ break
+ case 30:
+ m=row('Monety pięciu królestw',q.coin?'5 / 5':'4 / 5')+p(q.collection?'Komplet przekazany Ludwikowi.':q.value?'Wycena Emilii • 240 złota':'Naszyjnik czeka na wycenę.')
+ once('value','Wyceń naszyjnik','Emilia · wyłącznie wycena',15)
+ once('collection','Przekaż pięć monet','Trwale oddajesz cały komplet Ludwikowi.',-500,!q.coin?'Odbierz monetę od Ibrahima':'')
+ a+='<h3>Księga operacji</h3>'+s.log.slice(0,12).map(p).join('')
+ b=next(31);break
+ case 31:{
+ let start=(Math.max(1,Math.floor(day()/7))*7-1)*1440+180
+ if(s.t>=start+540)start+=10080
+ let here=s.t>=start
+ m=row('Karawana',here?'Na placu':'W drodze')+p(clock(start)+' – '+clock(start+540))
+ once('route','Zapytaj Henryka','Zapowiedź zawartości · baza 15',price(15,true))
+ if(q.route)a+=p('W przesyłce jest moneta z piątego królestwa.')
+ act('wait','Czekaj na przyjazd',clock(start),0,()=>{},here?'Karawana już jest': '',start)
+ once('coin','Odbierz przesyłkę','Ibrahim • piąta moneta',0,here?'':'Czekaj na kupca')
+ b=next(30);break}
+ case 32:
+ m=row('Lina z hakiem',q.fix?'100%':'60%')+row('Żelazo',q.upgrade?0:2)
+ once('fix','Napraw linę','95 × 20% × 40% → 8',8)
+ once('upgrade','Zleć wzmocnienie','2 żelaza i 125% opłaty 40 · realizacja od ręki',50,q.fix?'':'Najpierw napraw linę')
+ once('lens','Kup lupę','Oskar · baza 65',price(65))
+ b=link('warsztat','Warsztat');break
+ case 33:
+ m=row('Zioła',q.pickup?'2 porcje':s.ready?clock(s.ready):'Bez zamówienia')
+ once('bottle','Kup Koci krok','Do torby · baza 60',price(60))
+ once('order','Zamów u Tymona','Dwie porcje na kolejny świt · baza 40',price(40),'',()=>s.ready=day()*1440)
+ once('pickup','Odbierz zioła','Opłacono wcześniej',0,!s.ready?'Brak zamówienia':s.t<s.ready?'Wróć po świcie':'')
+ b=link('laboratorium','Laboratorium');break
+ case 34:
+ m=row('Tunika',q.dye?'Burgund':'Len naturalny')+row('Rola',q.coat?'Muzyk w szafie':'Bez zmian')
+ once('dye','Ufarb tunikę','Pola • burgund, bez zmian wiarygodności',25)
+ once('cut','Zmień krój','Isabella • haftowany kołnierz',100)
+ once('coat','Zamów strój Muzyka','Egzemplarz na własność · baza 150',price(150),s.r<100?'Wymaga 100 R':'')
+ b=next(38);break
+ case 35:{
+ let i=s.teacher,[name,test]=teachers[i]
+ m=row('Mistrzostwa',s.done.length+' / 9')+p(s.done.length===9?'List w kryjówce • Dziesiąty mistrz':test)
+ a+='<select aria-label="Nauczyciel" onchange="s.teacher=+this.value;render()">'+teachers.map(([x],j)=>'<option value="'+j+'" '+(i===j?'selected':'')+'>'+x+(s.done.includes(j)?' ✓':'')+'</option>').join('')+'</select><h3>'+test+'</h3>'
+ act('win','Symuluj zaliczenie V','Dopisuje próbę bez wypłaty',0,()=>s.done.push(i),s.done.includes(i)?'Zaliczono ✓':'')
+ once('six'+i,'Kup stopień VI','Wydasz 4 PU',0,!s.done.includes(i)?'Zalicz próbę':s.pu<4?'Brakuje PU':'',()=>s.pu-=4)
+ b=next(43);break}
+ case 36:
+ m=row('Kaucja',s.due?'100 do '+clock(s.due):'Brak')+p(q.note?'Odpis w notatniku':'Kroniki miejskie dostępne bez opłaty.')
+ act('loan','Wypożycz atlas','Kaucja na 2880 min do '+clock(s.t+2880),100,()=>s.due=s.t+2880,s.due?'Masz już tom':'')
+ once('note','Sporządź odpis','Potwierdzony wpis dla Szeptu',0,s.due?'':'Wypożycz atlas lub przepisz kronikę')
+ act('returnBook','Zwróć atlas','Zwolnij kaucję',-100,()=>s.due=0,s.due?'':'Brak wypożyczenia')
+ once('copy','Przepisz kronikę','Bezpłatna alternatywa dla atlasu',0,q.note?'Odpis gotowy':'',()=>q.note=true)
+ b=next(42);break
+ case 37:
+ m=row('Rozgłos',s.h+' → '+Math.max(0,s.h-20))+row('Limit ofert',stage===3?3:s.r>=1500?5:4)
+ act('reduce','Obniż rozgłos','Poziom 20 × 30 · H '+s.h+' → '+Math.max(0,s.h-20),600,()=>s.h=Math.max(0,s.h-20),s.h?'':'Rozgłos zerowy')
+ a+=row('Dopłata w sklepie',stage*10+'%')+row('Informator','+'+[0,10,100,100][stage]+'%')+p('Historia opłat u Bernarda • '+s.log.filter(x=>x.includes('Obniż')).length)
+ b=next(33);break
+ case 38:{
+ let start=(day()-1)*1440+780;if(start<s.t)start+=1440
+ m=row('Przedstawienie',clock(start))+p(s.show||'Premiera • Król bez herbu')
+ act('show','Kup bilet i obejrzyj','Do '+clock(start+60)+(s.bath?' · zużyjesz +3 p.p.':''),20,()=>{s.show=s.bath?'Spotkanie z premią +3 p.p.':'Spotkanie z Aurorą';s.bath=false},'',start+60)
+ act('invite','Porozmawiaj z Aurorą','Pierwsze zaproszenie na dwór',0,()=>s.invite=true,s.invite?'Masz zaproszenie':s.show?'':'Po spektaklu')
+ once('rent','Wypożycz strój Muzyka','Jedna umowa · 30% ze 150',45)
+ b=next(39);break}
+ case 39:
+ m=row('Pierwsze zaproszenie',s.invite?'Tak':'Brak')+p(s.house||'Von Alten · Di Monte · Ravenholm')
+ if(!s.invite)act('help','Pomóż przy przyjęciu','Zdobądź zaproszenie bez biletu',0,()=>s.invite=true)
+ else{
+ once('party','Wejdź na przyjęcie','Opłata za tę edycję',100)
+ let houses=['Von Alten','Di Monte','Ravenholm']
+ houses.forEach((v,i)=>{let x=v+' +10 · '+houses[(i+1)%3]+' −5';act('house'+i,'Poprzyj '+v,x,0,()=>s.house=x,s.house?'Patron wybrany':q.party?'':'Wejdź na przyjęcie')})
+ }
+ b=next(38);break
+ case 40:
+ m=row('Przytułek',(s.gift||0)+' złota')+p('Bez zmiany R i H')
+ for(let v of [25,100,250])act('give'+v,'Przekaż '+v,'Dar na przytułek',v,()=>s.gift=(s.gift||0)+v)
+ once('meal','Pomóż przy posiłkach','Dobroczyńca · jeden wpis')
+ once('source','Poznaj historię pierścienia','Wpis Benedykta',50,q.story?'Historia już znana':'')
+ b=next(41);break
+ case 41:
+ m=row('Pierścień',q.identify?'Królewski':'Nieznany')+p(q.trail?'Trop zapisany w księdze':'Pochodzenie wymaga potwierdzenia.')
+ once('identify','Zidentyfikuj relikt','Baltazar • bez oddania przedmiotu',100)
+ once('story','Zbadaj historię','Sofia • potwierdź pochodzenie',150,q.source?'Wpis Benedykta wystarczy':q.identify?'':'Najpierw identyfikacja')
+ once('trail','Otwórz trop','Pierścień zaginionego króla',0,q.identify&&(q.source||q.story)?'':'Potrzeba identyfikacji i źródła')
+ b=next(40);break
+ case 42:
+ m=row('Zaproszenie',s.market?'Tak':'Brak')+row('Sukcesy w cyklu','5 / 5')
+ if(!s.market)act('market','Przekaż odpis Szeptowi','Symuluj zakończenie Zaproszenia do podziemi',0,()=>s.market=true,q.note?'':'Przynieś odpis z biblioteki')
+ else{
+ once('offer','Otwórz kopertę','Dwa etapy • Archiwum i powrót',0,s.h>=75?'Odroczono przy H ≥ 75':'')
+ if(q.offer)a+=p('Odszukaj spis, zwróć go archiwiście. Dodatkowy cel • zachowaj pieczęć. Nagroda rzeczowa • rzadki jedwab.')
+ once('silk','Kup rzadki jedwab','Bezimienny · baza 100',price(100))
+ act('door','Odkryj wejście','Symuluj zaliczenie niezależnego wyzwania',0,()=>s.door=true,s.door?'Odkryto ✓':'')
+ }
+ b=next(36)+next(43);break
+ case 43:
+ m=row('Mistrzostwa',s.done.length+' / 9')+row('Wejście',s.door?'Odkryte':'Ukryte')
+ if(!s.door||s.done.length<3)a+=p('Potrzeba trzech różnych prób z Alei i odkrycia wejścia na Giełdzie.')
+ else{
+ once('read','Otwórz dziewięć kronik','Bezpłatny dostęp do archiwum')
+ if(q.read)a+=p('Kruk, Lis i Bruno wskazują ten sam znak • srebrne pióro.')
+ once('study','Zbadaj pierścień','Badanie mityczne',500,q.identify?'':'Wymaga identyfikacji w antykwariacie')
+ once('restore','Odtwórz manuskrypt','Własny fragment Bractwa',1000)
+ if(q.read)for(let i of [0,1])act('seal'+i,i?'Srebrne pióro':'Złota korona','Czyja pieczęć?',0,()=>s.answer=i?'Gablota odblokowana':'Sprawdź kroniki ponownie',s.answer==='Gablota odblokowana'?s.answer:'')
+ if(s.answer)m+=p(s.answer)
+ }
+ b=next(35)+next(42);break
+ }
+ $('mid').innerHTML='<small>'+district+' · próg '+min+'</small><h3>'+npc+'</h3>'+m
+ $('pane').innerHTML='<small>'+(open?'Usługi i decyzje':'Brak dostępu')+'</small>'+a+'<details><summary>Przewodnik po miejscu</summary>'+p(layout)+p(rule)+p(detail)+'</details>'
+ $('buttons').innerHTML=b
+ draw()
+ try{sessionStorage.setItem(key,JSON.stringify({s,pg}))}catch{saved=false}
+ $('status').textContent=(saved?'':'Bez zapisu • ')+(s.log[0]||'Makieta solo • profil testowy')+(s.due?' • Zwrot '+clock(s.due):'')
+}
+function draw(){
+ const g=$('art').getContext('2d')
+ let seed=127
+ const rnd=n=>{seed=seed*16807%2147483647;return seed%n}
+ function B(x,y,w,h,c){g.fillStyle=c;g.fillRect(x,y,w,h)}
+ function P(c,...a){g.beginPath();g.fillStyle=c;for(let i=0;i<a.length;i+=2)g.lineTo(a[i],a[i+1]);g.closePath();g.fill()}
+ function D(x,y,r,c){for(let j=-r;j<=r;j++){let q=Math.floor(Math.sqrt(r*r-j*j));B(x-q,y+j,q*2+1,1,c)}}
+ let brass='#d7a058'
+ const black='#111518',gold='#e6ac58',pale='#ffdf95',shadow='#302321',red='#863b30',plank='#75462b'
+ B(0,0,240,128,black)
+ for(let y=0;y<128;y+=10)for(let x=-(y%20);x<240;x+=22){
+  B(x,y,21,9,['#353638','#373633','#262b2c','#282c2c'][rnd(4)]);B(x,y,20,1,'#474642')
+ }
+ for(let x of [6,54,180,228]){
+  B(x,0,7,128,shadow);B(x+1,0,1,128,plank)
+ }
+ function candle(x,y){
+  let l=g.createRadialGradient(x,y,0,x,y,43);l.addColorStop(0,'#ffb44597');l.addColorStop(1,'#f5780800')
+  B(x-43,y-43,86,86,l);B(x-3,y,6,21,'#b8834f');B(x-2,y,2,20,pale)
+  P(gold,x-3,y,x+1,y-12,x+3,y);B(x-1,y-5,2,5,'#ffffbe')
+  B(x-10,y+20,21,4,plank);B(x-6,y+24,12,4,shadow)
+ }
+ for(let x of [34,206]){
+  P('#602d27',x-11,0,x+11,0,x+11,45,x,57,x-11,45)
+  B(x-10,0,1,44,brass);B(x+9,0,1,44,brass)
+  P(brass,x,11,x+6,25,x,37,x-6,25)
+  candle(x,85)
+ }
+ B(0,110,240,18,shadow);B(0,111,240,3,plank)
+ const iron='#819094',light='#bfc5af',oak='#452a1e',blue='#37717a'
+ function box(x,y,w,h){B(x,y,w,h,black);B(x+2,y+2,w-4,h-4,plank);B(x+4,y+4,w-8,h-8,oak)}
+ function coin(x,y,r){D(x,y,r,shadow);D(x,y,r-1,gold);D(x,y,r-4,plank);P(pale,x,y-r+4,x+4,y,x,y+r-4,x-4,y)}
+ function book(x,y){box(x,y,76,45);for(let i of [x+4,x+39]){B(i,y+3,33,37,'#d7ad75');for(let j=0;j<7;j++)B(i+4,y+9+j*4,12+rnd(13),1,oak)}}
+ function flag(x,y,c){P(c,x,y,x+30,y,x+30,y+65,x+15,y+79,x,y+65);B(x,y,30,3,gold);coin(x+15,y+31,11)}
+ function curtain(x,f){for(let i=0;i<7;i++){let w=38-i*3;P(i%2?red:'#572626',x,0,x+f*w,0,x+f*w*.38,65,x+f*w*.74,110,x,110)}B(f===1?x:x-17,65,17,5,gold)}
+ switch(pg){
+ case 28:
+ curtain(60,1);curtain(181,-1);box(74,76,94,37);B(77,78,88,9,blue)
+ for(let i=0;i<25;i++)B(80+rnd(74),79+rnd(7),6,1,light)
+ for(let i of [95,117,139])for(let y=0;y<52;y++)B(i+Math.round(Math.sin(y/6)*4),24+y,7,1,'#d2eceb45');break
+ case 29:
+ box(62,85,116,29)
+ for(let i=0;i<3;i++){let x=74+i*32,y=[59,34,63][i];B(x-2,y-2,33,33,black);B(x,y,29,29,'#e1bd87');for(let j=0;j<[2,4,5][i];j++)D(x+[7,22,22,7,14][j],y+[7,22,7,22,14][j],3,shadow)}
+ break
+ case 30:case 37:
+ if(pg===37){book(84,69);D(122,99,10,red)}
+ B(118,20,5,pg===30?86:54,gold);B(78,33,85,3,gold);coin(120,27,9)
+ for(let x of [83,157]){for(let y=0;y<29;y++){B(x-(y>>1),36+y,1,1,gold);B(x+(y>>1),36+y,1,1,gold)}P(brass,x-18,64,x+18,64,x+9,73,x-9,73)}
+ if(pg===30)for(let i=0;i<12;i++)coin(78+rnd(82),90+rnd(17),9);break
+ case 31:
+ B(60,0,120,110,'#54616a');D(148,24,16,'#e0b275');P('#333e38',60,50,91,31,147,67,180,43,180,110,60,110)
+ D(116,64,39,'#c29c68');B(77,60,79,22,'#d4ad74');D(136,63,20,oak);box(72,73,91,22);for(let x of [92,142]){D(x,96,16,black);D(x,96,13,plank);D(x,96,9,shadow);D(x,96,4,gold)}break
+ case 32:
+ D(122,67,43,black);for(let i=0;i<32;i++){let x=92+rnd(59);P(i%2?red:gold,x,87,x+6,30+rnd(42),x+12,87)}
+ P('#303941',67,71,164,71,153,86,139,87,139,99,154,109,91,109,105,98,105,87,83,85);B(68,70,97,5,light);break
+ case 33:
+ for(let [x,y,c] of [[90,89,red],[120,66,'#53855f'],[151,90,blue]]){B(x-6,y-35,12,25,light);B(x-7,y-39,14,7,plank);D(x,y,18,iron);D(x,y,15,c);B(x-11,y-8,3,10,pale);B(x-9,y,18,7,'#ebc98e')}break
+ case 34:case 38:
+ curtain(60,1);curtain(181,-1)
+ if(pg===34){D(120,27,12,plank);B(116,30,8,19,gold);P(qColor(),87,54,112,40,130,40,155,54,147,72,139,67,146,109,95,109,100,67,92,72);B(99,76,43,5,gold);coin(120,80,7)}
+ else{P('#e0b580',85,36,119,43,154,36,146,79,121,98,92,78);for(let x of [102,135])D(x,60,7,black);P(red,106,77,132,77,120,84)}
+ break
+ case 35:case 43:
+ if(pg===43){D(120,55,47,black);D(120,55,42,plank);D(120,55,40,'#18292b');book(82,71)}
+ for(let i=0;i<9;i++)coin(85+i%3*35,21+Math.floor(i/3)*(pg===43?18:34),pg===43?8:15);break
+ case 36:case 40:
+ if(pg===36)for(let i=0;i<15;i++){let h=26+rnd(34);B(63+i*8,68-h,7,h,[red,blue,plank][i%3]);B(63+i*8,61,7,2,gold)}
+ else{B(116,7,8,59,gold);B(101,22,38,7,gold);candle(78,80);candle(166,80)}
+ book(82,68);break
+ case 39:for(let i=0;i<3;i++)flag(69+i*36,i===1?8:21,[red,blue,'#67506f'][i]);break
+ case 41:
+ box(72,76,99,35);D(120,63,29,gold);D(120,63,23,shadow);P(blue,98,29,109,18,130,18,142,29,120,49);P('#88cdbd',110,21,128,21,120,46);break
+ case 42:
+ flag(105,0,red);box(72,55,98,55);B(74,78,94,4,gold);for(let x of [82,151])B(x,56,7,52,iron);coin(120,81,12);break
+ }
+ function qColor(){return s.paid.dye?red:'#bba477'}
+ for(let i=0;i<2400;i++)B(rnd(240),rnd(128),1,1,'#0000001f')
+}
+function tests(){
+ let n=0
+ function ok(v,label){n++;if(!v)throw Error(label+' '+n)}
+ function hit(id){ok($(id)&&!$(id).disabled,id);$(id).click()}
+ function doIt(id){hit(id);hit('yes')}
+ try{
+ reset(2)
+ for(let i=28;i<=43;i++){
+ hit('n'+i);ok($('title').textContent===places[i-28][0]&&document.documentElement.scrollWidth<=innerWidth,'layout '+i)
+ let ids=ops.filter(o=>!$(o.id).disabled).map(o=>o.id)
+ for(let id of ids){let before=JSON.stringify(s);hit(id);hit('cancel');ok(before===JSON.stringify(s),'cancel '+id)}
+ }
+ reset(0);go(28);ok(!$('bath'),'threshold');go(37);ok($('reduce').disabled,'empty')
+ reset();go(28);doIt('bath');ok($('bath').disabled,'bath');go(38);doIt('show');doIt('invite');go(39);doIt('party');doIt('house1');boot();ok(!s.bath&&$('house2').disabled&&s.g===4865,'party')
+ go(29);doIt('entry');boot();doIt('pair1');ok(s.r===3005&&s.materials===2&&!$('entry'),'tournament')
+ reset();go(31);doIt('wait');doIt('coin');go(30);doIt('collection');boot();ok(s.g===5500&&$('collection').disabled,'coins')
+ go(32);doIt('fix');doIt('upgrade');ok(s.g===5442&&$('fix').disabled,'forge')
+ go(33);ok(ops[0].cost===72,'heat');go(37);doIt('reduce');go(33);ok(ops[0].cost===66,'price')
+ doIt('order');ok($('pickup').disabled,'order');passDay();hit('yes');doIt('pickup');ok($('pickup').disabled,'once')
+ go(34);doIt('dye');ok(s.paid.dye,'dye')
+ reset();go(36);doIt('loan');doIt('note');advance(s.t+2880);render();doIt('returnBook');ok(s.g===5000,'refund')
+ doIt('loan');advance(s.t+2881);render();ok(!s.due&&s.g===4900&&s.paid.note,'expired')
+ go(42);doIt('market');doIt('offer');doIt('door');go(43);ok(!$('read'),'need mastery')
+ go(35);doIt('win');doIt('six2');ok(s.pu===0&&s.done.length===3,'master')
+ go(40);doIt('give25');doIt('source');go(41);doIt('identify');ok($('story').disabled,'source');doIt('trail')
+ go(43);doIt('study');doIt('restore');doIt('read');doIt('seal1');boot();ok($('restore').disabled&&s.r===3000&&s.h===55,'shrine')
+ reset();go(28);document.body.dataset.result='OK '+n
+ }catch(e){document.body.dataset.result='ERROR '+e.message}
+ $('status').textContent=document.body.dataset.result
+}
+boot()
+if(location.search==='?qa')tests()
+</script>
+</html>
