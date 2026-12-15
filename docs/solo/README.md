@@ -75,3 +75,7 @@ Po samouczku wybór następnego działania należy do gracza. Poniższe projekty
 4. W Rozbudowie zamów Akademię. Rozlicz trzy kontrakty przyciskiem testowym. W sali V sprawdź dwa różne miejsca na formę.
 
 Warunki odbioru opisane w dokumentach dotyczą przyszłej implementacji. Makiety używają uproszczeń wymienionych w opisach.
+
+## Księga postaci • priorytet 2
+
+[Widoki 11–18, wszystkie zdolności i synergie](Lockpick-Lords-postac.md) · [Makieta offline](Lockpick-Lords-postac.html). Przejdź z karty do drzewka, wybierz stopień, sprawdź saldo i porównaj skutki przebudowy. Dopisek `?qa` w lokalnym adresie uruchamia testy demonstratora.
