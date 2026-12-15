@@ -74,7 +74,7 @@ Sprawdź najwcześniejszą wykonalną kolejność czynności według #7. Zakup i
 
 ### 6. Wypłata i karta
 
-Dla dwóch sakiewek przed dodatkami podstawy wynoszą 40 + 25K złota, 30 + 12K XP oraz 6 + 2K reputacji gildii (R). Zastosuj odpowiednią kolumnę typu. Pilność daje +15% złota, „Pośpiech” +20%, „Burzowa noc” −10%. Przy K≤L−4 zostaje 60% złota oraz 50% XP i R. Gdy L przekracza limit rangi i K jest równy limitowi, zachowaj pełne XP i R oraz dodaj 0,25 do współczynnika R. Obniżka złota pozostaje przy dużej różnicy poziomów. Końcowe rozliczenie sakiewek, premii i kar należy do #40. Zaokrąglaj dodatnie wartości raz na końcu, połówki w górę.
+Dla dwóch sakiewek przed dodatkami podstawy wynoszą 40 + 25K złota, 30 + 12K XP oraz 6 + 2K reputacji gildii (R). Zastosuj odpowiednią kolumnę typu. Pilność daje +15% złota, „Pośpiech” +20%, „Burzowa noc” −10%. Przy K≤L−4 zostaje 60% złota oraz 50% XP i R. Ta sama redukcja obowiązuje na limicie rangi. Końcowe rozliczenie sakiewek, premii i kar należy do #40. Zaokrąglaj dodatnie wartości raz na końcu, połówki w górę.
 
 Karta pokazuje klienta, typ, cel, miejsce, K, czaszki, etapy, dodatki i osobne premie, wiedzę od klienta, minimalne przygotowania, liczbę wizyt, termin, modyfikatory, złoto, XP, R oraz skutki porażki z #40. Pokaż maksymalną grzywnę, możliwą utratę R, wzrost H, ochronę i możliwość ponowienia. Nie zdradzaj ukrytych faktów. Przyjmując jedną ofertę, zapisz jej komplet danych, wersję, mapę, stan etapów, termin, typ i ochronę pierwszych trzech przyjętych umów. Jedna aktywna umowa. Powtórzenie wizyty nie generuje nowej umowy.
 
@@ -95,7 +95,7 @@ Przykład z demonstratora po samouczku, ziarno 41, generacja 0, L2, Pętak, H0, 
 | Plan piętra | Warsztat | 2 | 4 | 63 | 49 | 8 |
 | Obrączka wdowy | Dom kupca | 5 | 4 | 165 | 99 | 19 |
 
-- L10, Kieszonkowiec, H100, zmęczenie 100, zero złota i pięć porażek. Po darmowym odpoczynku trzy niepilne oferty, pomoc oraz inny osiągalny kontrakt K5. Zwykły typ 100% na K5 daje 99 złota, 90 XP i 20 R.
+- L10, Kieszonkowiec, H100, zmęczenie 100, zero złota i pięć porażek. Po darmowym odpoczynku trzy niepilne oferty, pomoc oraz inny osiągalny kontrakt K5. Zwykły typ 100% na K5 daje 99 złota, 45 XP i 8 R.
 - Mistrz cienia z Gabinetem II ma sześć ofert przy H74 i trzy przy H75. Spadek H nie zmienia istniejącej umowy.
 - Nieobecny rozmówca, brak dostępnego faktu, nieosiągalna wartość łupu i sprzeczne cele wykluczają wariant. Przekroczenie budżetu obliczeń uruchamia ścieżkę rezerwową.
 - Sprawdź zapis w trakcie odświeżenia, ponowienie po przerwaniu i zmianę wersji. Brak podwójnej opłaty, wypłaty i nowego losowania przy wczytaniu.

@@ -131,7 +131,7 @@ Sterowanie dotykowe co najmniej 48 × 48 dp, przerwy 8 dp, osie i gesty z altern
 | Test | Oczekiwany wynik |
 |---|---|
 | R01 Cztery wyniki i pośredni sukces | Poprawny stan umowy, sakiewki, możliwość działania. Druga wizyta nie kasuje pierwszej. |
-| R02 Licznik, restart, poczta i archiwum | Brak przecieku, jedna pozycja i jedna transakcja. Samouczek 185/195 złota bez innych premii, 42+58 XP raz. |
+| R02 Licznik, restart, poczta i archiwum | Brak przecieku, jedna pozycja i jedna transakcja. Samouczek 120/130 złota bez innych premii, 42+58 XP raz. |
 | R03 Bilans 200, zwrot 20, wypłata 154, zapinka 36 | Portfel 354. W wariancie schwytania 170, jedna strata łupu, brak wtórnej grzywny. |
 | R04 Przewijanie przez A13, A23, A31 i A39 | Torba historyczna odpowiada chwili, profil i magazyn się nie zmieniają. |
 | R05 Start, pauza, ×1/2/4/8, koniec, ponowne odtworzenie | Ten sam stan w tej samej sekundzie i identyczny bilans. Brak zaległych dźwięków. |

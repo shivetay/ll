@@ -44,6 +44,13 @@ Zapisuj tylko potwierdzone zdarzenia z powtarzalną kontrolą. Nie wklejaj rozm�
 - **Kontrola** — włącz statystyki i raporty, wybierz „Wyłącz opcjonalne”, wznów sesję. Oba przełączniki mają pozostać wyłączone. W Godocie dodatkowo sprawdź stan usług.
 - **Stan** — aktywna. Test makiety `?qa` przeszedł po rozdzieleniu tych wartości.
 
+## L-006 · balans · Zgodność kalkulatorów z tabelą awansów
+
+- **Źródło** — przegląd PR #97, LL-003.
+- **Błąd i przyczyna** — kalkulator ekonomii zachował dawną krzywą XP i liczył szkolenie jak zwykłe zlecenie. Testy osobnego modelu progresji nie sprawdzały tabeli ekonomii. Grzywna po zastosowaniu ochrony mogła też zawierać pół złota.
+- **Kontrola** — po zmianie progów porównaj oba kalkulatory z tabelą. Uruchom [ekonomię w trybie kontroli](solo/Lockpick-Lords-ekonomia-solo.html?qa) w przeglądarce. Oczekuj `data-result="OK"`. Przy zerowej skuteczności po szkoleniu ma pozostać L2. Przy pełnej skuteczności i dwóch sakiewkach bez limitów rangi L3 wymaga trzech umów, a L30 łącznie 122. Model z ograniczeniami rangi mierzy osobny scenariusz.
+- **Stan** — aktywna. Przed poprawką test wykrył rozbieżności progów, szkolenia, liczby umów i grzywny.
+
 ## Szablon nowej lekcji
 
 ```md

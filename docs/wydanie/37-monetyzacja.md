@@ -2,27 +2,29 @@
 
 [Plan wydania](README.md) · LL-003, LL-004, LL-043, LL-058, LL-060, LL-061, LL-064, LL-070, LL-071, LL-078
 
-## Decyzja przed udostępnieniem gry
+## Wersja 1.0
 
-Wariant roboczy do akceptacji w LL-003 to płatna gra solo bez reklam i zakupów w aplikacji, z ceną testową 19,99 zł w Polsce. Zachowuje pełną pętlę offline po instalacji. Cena nie została zatwierdzona. Nie zmieniono ustawień sklepu. W [regułach ustalania ceny Google Play](https://support.google.com/googleplay/android-developer/answer/6334373?hl=en) bezpłatnie udostępnionej aplikacji nie można później przestawić na płatną pod tym samym pakietem. Potwierdź model i warunki kanału próbnego przed pierwszym udostępnieniem.
+Zgodnie z [ADR 0002](../adr/0002-zakres-solo.md) gra jest bezpłatna. W 1.0 przychód dają wyłącznie reklamy z nagrodą. Nie ma płatnego pobrania ani zakupów w aplikacji. Prototyp M0 pozostaje bez SDK.
 
-| Wariant | Korzyść | Koszt i kryterium wyboru |
+| Miejsce | Korzyść widoczna przed uruchomieniem | Kiedy pokazać |
 |---|---|---|
-| A • zakup gry | Prosty przepływ offline bez sklepu wewnątrz gry | Bariera ceny przed pierwszym skokiem. Ocenić zainteresowanie po pokazaniu prawdziwego planera i raportu. |
-| B • bezpłatna gra i kosmetyka | Dostęp bez opłaty wstępnej | Wymaga katalogu, obsługi zakupów, przywracania praw i wsparcia po zwrocie. |
-| C • opcjonalne reklamy z nagrodą | Możliwość gry bez zakupu | Dodatkowe SDK, komunikaty prywatności, testy braku sieci, ryzyko zaburzenia rytmu. Odłożone. |
+| Tawerna | Jedna nowa, niepotwierdzona plotka | Dostępna jest wskazówka do poznania |
+| Kowal | Naprawa wybranego przedmiotu, z podglądem zmiany trwałości | Sprzęt jest uszkodzony |
+| Paser | Dokładna premia w złocie za sprzedaż wskazanego łupu | Łup można sprzedać i premia jest dodatnia |
+
+Każdy rodzaj nagrody można odebrać raz dziennie. Maksymalnie trzy odbiory, także od poziomu 7. Brak przenoszenia niewykorzystanego limitu między rodzajami. Do kalibracji w LL-068 przyjmujemy naprawę do 25 pkt i premię pasera równą 20% sprzedaży z limitem 16% podstawy zlecenia, w dół do całego złota. To parametry próbne. Przed LL-061 ustal granicę dnia i zachowanie przy zmianie zegara.
+
+## Odbiór LL-061
+
+1. Reklamę uruchamia wyłącznie świadome wybranie oferty z opisaną nagrodą. Bez automatycznych filmów, banerów, ponagleń i reklam przy zmianie ekranu.
+2. Przy odmowie, braku sieci, niedostępności filmu lub przerwaniu bez nagrody zachowaj limit i środki. Pozostaw zwykłe działania, w tym własny zwiad i sprzedaż bez premii.
+3. Zapisz przyznanie korzyści i wykorzystanie limitu razem. Powtórzenie sygnału, restart i ponowne otwarcie widoku nie mogą powielić korzyści. Sprawdź trzy różne odbiory w jednym dniu, odmowę czwartego, odnowienie kolejnego dnia i przejście z L6 na L7.
+4. Przed betą zweryfikuj prywatność i zachowanie SDK w LL-058, 061 i 064. LL-071 opisuje faktyczne działanie wydawanego pakietu.
 
 ## Zasady uczciwej rozgrywki
 
 Nie sprzedawaj pewnego wyniku, cudzej wiedzy, PU, dodatkowego rzutu, awansu, skracania odliczania ani usunięcia konsekwencji już rozliczonego skoku. Nie umieszczaj oferty po porażce, przy pustej sakiewce ani w szkoleniu. Pomoc z [22](../mechaniki/22-powrot.md), kopie zapasowe, napisy i dostępność pozostają niezależne od zakupu. Płatny wygląd nie zmienia parametrów przebrania, maski logicznej, reakcji NPC ani śladu. Porównaj dwa wykonania z tym samym seedem.
 
-Przy wyborze B wcześniejsze propozycje „Nocny Kruk” 14,99 zł i „Gabinet mistrza” 19,99 zł pozostają pomysłami na pakiety wizualne. Nie zatwierdzają cen ani obecności IAP na premierę. Dla produktów cyfrowych ocenić [zasady płatności Play](https://support.google.com/googleplay/android-developer/answer/9858738?hl=en) dla wybranych rynków. W interfejsie pokazywać bieżącą cenę lokalną ze sklepu i dokładny zakres praw.
+## Po premierze
 
-## Warunki włączenia wariantów dodatkowych
-
-- B uruchamia LL-043, 058, 060 i ponowną kontrolę 064/071. PENDING pokazuje oczekiwanie. Uprawnienie dopiero po weryfikacji zakupu PURCHASED, raz na identyfikator zakupu. Potwierdzenie zgodnie z [obsługą transakcji Google Play](https://developer.android.com/google/play/billing/integrate). Sprawdzić ukończenie poza aplikacją, przerwanie, ponowienie, zwrot, odwołanie i przywrócenie na drugim urządzeniu. Prawa trwałe są odrębne od usuwanej postaci. Brak usługi nie odbiera własnego wyposażenia.
-- C uruchamia LL-058, 061 i ponowną kontrolę 064/071. Oddzielny ekran, widoczna zawartość kosmetycznej nagrody i świadome uruchomienie. Brak dostępnej reklamy pozwala wrócić bez straty. Przerwanie nie obciąża portfela. Ponowiony sygnał przyznania nie dubluje nagrody. Bez przymusowego filmu. Wariant pozostaje wyłączony do decyzji o SDK, odbiorcach i zgodach.
-
-## Próba produktowa
-
-Pokaż ten sam zrzut i opis, następnie zapytaj o rozumienie zakresu i akceptowalność ceny. Warianty 14,99 / 19,99 / 24,99 zł testuj jako oddzielne propozycje w badaniu, bez pobierania płatności. Raportuj liczbę odpowiedzi, powody rezygnacji, oczekiwanie dodatków i rozumienie rozgrywki offline. Nie przeliczaj deklaracji na prognozę sprzedaży. Przed akceptacją zanotuj cenę, regiony, dostęp do wsparcia, odpowiedzialność za zwroty, zakres danych i kolejność integracji. Brak decyzji blokuje publikację komercyjną, nie prace nad prototypem.
+Mikropłatności za wygląd i przedmioty wymagają oddzielnej decyzji o katalogu, cenach i wpływie na balans. Przed uruchomieniem wróć do LL-043, 060 i 075, sprawdź odtwarzanie praw i zwroty, ponownie oceń prywatność oraz deklaracje sklepu. Nie uzależniaj gry offline od dostępności sklepu.

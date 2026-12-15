@@ -39,7 +39,7 @@ Projekt szesnastu wnętrz rozwijających [mapę miasta LL-036](https://github.co
 
 Madame Rosa · Klara · Hugo
 
-Para nad kamiennym basenem, zasłony i trzy zakładki rozmów. Rosa pokazuje gotową premię, Klara źródło wiadomości, Hugo dyskretne zlecenia.
+Para nad kamiennym basenem, zasłony i trzy zakładki rozmów. Rosa pokazuje gotową premię, Klara źródło wiadomości, Hugo zlecenia „Poufne sprawy”.
 
 Kąpiel 15 daje +3 p.p. do Charyzmy na najbliższym wydarzeniu społecznym. Druga kąpiel przed wydarzeniem jest zablokowana. Wstęp do rozmowy ani podgląd próby nie zużywa premii. Brak wpływu na zmęczenie.
 

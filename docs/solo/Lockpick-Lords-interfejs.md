@@ -51,7 +51,7 @@ Po wybraniu kontynuacji 53 rozstrzyga priorytet. Najpierw odtwórz przerwaną op
 Proponujemy trzy imienne miejsca lokalne. Zajęte pokazuje imię, poziom, noc świata i etap. Dotknięcie wybiera postać. Puste otwiera roboczy formularz. Gdy wszystkie są zajęte, pokaż drogę do zarządzania danymi, bez nadpisywania najstarszego. Zmiana postaci podczas nierozliczonego zapisu czeka na wynik zapisu.
 
 1. Wybierz wolne miejsce. Nadaj imię długości 2–18 znaków. Usuń zewnętrzne spacje. Dopuszczaj litery, w tym polskie, cyfry, spacje i łączniki. Porównuj nazwy po ujednoliceniu wielkości liter. Pokaż błąd przy polu i zachowaj tekst.
-2. Przejdź do wyboru pochodzenia i wyglądu. Docelowo dziewięć pochodzeń oraz podsumowanie przed startem. Makieta udostępnia dwa przykłady ekonomiczne, zwykłe 120 złota i potomka kupca 155.
+2. Przejdź do wyboru pochodzenia i wyglądu. Docelowo dziewięć pochodzeń oraz podsumowanie przed startem. Makieta udostępnia dwa przykłady ekonomiczne, zwykłe 55 złota i potomka kupca 90.
 3. Potwierdzenie pokazuje imię, pakiet oraz pierwszy cel. Jedna operacja przydziela nowe trwałe ID, pakiet, stan szkolenia i aktywny profil. Przerwanie przed zatwierdzeniem pozwala wrócić bez wypłaty. Powtórzenie po zapisie otwiera gotową postać.
 4. Izoluj plany i kopie według ID, także po usunięciu i ponownym zajęciu tego samego miejsca. Nazwa postaci nie jest kluczem zapisu.
 
@@ -125,7 +125,7 @@ Przykładowe hasła to plan B, czekanie, mgła i wiedza, hałas, próba oraz zap
 | 7 | Otwórz skrzynię | Odkryty mechaniczny dzięcioł, rozstrzygnięty cel dodatkowy |
 | 8 | Przeczytaj raport, zwróć zestaw | Zamknięta pożyczka i rozliczenie, kryjówka bez kolejnego obowiązkowego listu |
 
-W makiecie wybór czekania chroni sen kota. Bez innych kosztów 120 + 65 = 185 złota albo 195 po premii 10. Potomek kupca ma dodatkowe 35, czyli 220 albo 230. Zlecenie daje 42 XP, pierwsze szkolenie 58 XP, razem 100. Poziom 2, jeden wolny PU, 0/162 do następnego poziomu. Wypłatę i oznaczenie ukończenia zapisz razem. Powrót z raportu otwiera swobodny wybór w kryjówce.
+W makiecie wybór czekania chroni sen kota. Bez innych kosztów 55 + 65 = 120 złota albo 130 po premii 10. Potomek kupca ma dodatkowe 35, czyli 155 albo 165. Zlecenie daje 42 XP, pierwsze szkolenie 58 XP, razem 100. Poziom 2, jeden wolny PU, 0/162 do następnego poziomu. Wypłatę i oznaczenie ukończenia zapisz razem. Powrót z raportu otwiera swobodny wybór w kryjówce.
 
 Po zakończeniu udostępnij osobno czekanie, plan B, mgłę, hałas i próbę. Powtórki korzystają z odizolowanego stanu, bez złota, XP, PU, zmiany reputacji, zużycia sprzętu czy postępu kontraktów. W HTML są to karty przypominające. Docelowo pokaż zadanie praktyczne oraz „Spróbuj ponownie” i „Wróć do gry” bez warunku wygranej.
 
@@ -161,8 +161,8 @@ Oddziel lokalny postęp, opcjonalne statystyki, raporty błędów i alerty urzą
 ## Jak odtworzyć test
 
 1. Otwórz HTML bez numeru. Utwórz Sowę, przejdź dwa kroki, odśwież. W 47 zasymuluj uszkodzenie. Anuluj, następnie przywróć kopię. Wrócisz do stanu po pierwszym kroku.
-2. Przejdź 53 i dokończ szkolenie z czekaniem. Sprawdź 195 złota, lekcję bez wypłaty i odczyt wpisu. Utwórz drugą postać jako potomka kupca. Bez czekania otrzymasz 220 złota.
-3. W 55 włącz opcje, wyłącz je zbiorczo i odśwież. Anuluj usuwanie, potem usuń drugą próbkę. Pierwsza zachowuje 195 złota. W 49 ustaw 150% i kontrast, w 51 wyszukaj “noise” po przełączeniu na EN.
-4. Adres z końcówką `?qa` uruchamia kontrole na osobnych danych. Wynik jest w stopce. Scenariusz dodatkowy odtwarza kopię sprzed wypłaty i sprawdza ponowne zamknięcie z 185 złota i jednym wpisem.
+2. Przejdź 53 i dokończ szkolenie z czekaniem. Sprawdź 130 złota, lekcję bez wypłaty i odczyt wpisu. Utwórz drugą postać jako potomka kupca. Bez czekania otrzymasz 155 złota.
+3. W 55 włącz opcje, wyłącz je zbiorczo i odśwież. Anuluj usuwanie, potem usuń drugą próbkę. Pierwsza zachowuje 130 złota. W 49 ustaw 150% i kontrast, w 51 wyszukaj “noise” po przełączeniu na EN.
+4. Adres z końcówką `?qa` uruchamia kontrole na osobnych danych. Wynik jest w stopce. Scenariusz dodatkowy odtwarza kopię sprzed wypłaty i sprawdza ponowne zamknięcie z 120 złota i jednym wpisem.
 
 **Granice prototypu.** Dane żyją w sesji karty, jeśli przeglądarka dopuszcza zapis. Czynności ładowania, awarii i samouczka są skrócone. Ustawienia dźwięku, wibracji i alertów zapisują wybór bez używania sprzętu. Makieta nie wykonuje migracji plików Godota, symulacji skoku ani operacji na prawdziwym profilu. Na urządzeniach pozostają do sprawdzenia przerwania zapisu, uprawnienia, brak miejsca, bezpieczne marginesy, TalkBack, zachowanie po aktualizacji i faktyczne wyłączenie usług opcjonalnych.

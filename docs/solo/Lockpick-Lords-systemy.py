@@ -23,7 +23,7 @@ def prog(l):
     return 100 if l == 1 else (30 + 12*l) * (3 if l <= 5 else 4 if l <= 15 else 5)
 
 
-def nagroda(l, k, limit, pomoc=True):
+def nagroda(l, k, limit, pomoc=False):
     # Typ bazowy, dwie sakiewki, bez premii za wykonanie.
     lag = pomoc and l > limit == k
     niski = k <= l - 4
@@ -168,7 +168,9 @@ def testuj():
             assert k2 == LIMITY[tier]
         licznik += 1
     assert tablica(10, 1, 100, 5, 1) == (3, 5, 5)
-    assert nagroda(10, 5, 5) == (99, 90, 20)
+    assert nagroda(10, 5, 5) == (99, 45, 8)
+    assert nagroda(8, 5, 5) == (165, 90, 16)
+    assert nagroda(9, 5, 5) == (99, 45, 8)
     assert sum(map(prog, range(1, 30))) == 28204
     assert [ranga(r, t) for r, t in [(255, 2), (254, 2), (299, 1), (300, 1)]] == [2, 1, 1, 2]
     proby = [("a", 23), ("b", 22), ("a", 32)]
@@ -176,7 +178,7 @@ def testuj():
     assert plany(20, proby, True) == "NO_PLAN"
     assert plany(20, proby + [("b", 23)], True) == "OK"
     # 10–14. Premia, pułapy, granice czasu i pełne rozkłady pogody.
-    assert [120+bonus+65+kot for bonus in (0, 35) for kot in (0, 10)] == [185, 195, 220, 230]
+    assert [55+bonus+65+kot for bonus in (0, 35) for kot in (0, 10)] == [120, 130, 155, 165]
     assert stan_frakcji(98, 5) == 100
     assert [0 <= t < 540 for t in (-1, 0, 539, 540)] == [False, True, True, False]
     assert [klimat(d, 0)[0] for d in (1, 28, 29, 57, 85, 113)] == [0, 0, 1, 2, 3, 0]

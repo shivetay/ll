@@ -120,7 +120,7 @@ const tr=x=>String(x).split('|')[+s.en]??String(x)
 const row=(x,y)=>'<div class="row"><span>'+tr(x)+'</span><b>'+tr(y)+'</b></div>'
 const p=x=>'<p>'+tr(x)+'</p>'
 const h=x=>'<h2>'+tr(x)+'</h2>'
-const profile=(name,merchant=false)=>({name,merchant,step:0,gold:merchant?155:120,quiet:true,notes:[],rev:1})
+const profile=(name,merchant=false)=>({name,merchant,step:0,gold:merchant?90:55,quiet:true,notes:[],rev:1})
 const current=()=>s.slots[s.i]
 const valid=()=>current()&&!current().bad
 function reset(example=false){
@@ -166,7 +166,7 @@ function create(i){
  if(!/^[\p{L}0-9 -]{2,18}$/u.test(value)||s.slots.some(c=>c&&c.name.toLowerCase()===value.toLowerCase())){
  $('invalid').textContent=tr('Podaj unikalne imię, 2–18 liter, cyfr, spacji lub łączników.|Use a unique name, 2–18 letters, digits, spaces or hyphens.');return 'invalid'
  }
- ask('Utworzyć postać?|Create character?',value+' • '+(merchant?155:120)+' '+tr('złota. Szkolenie w piwnicy.|gold. Cellar tutorial.'),()=>{
+ ask('Utworzyć postać?|Create character?',value+' • '+(merchant?90:55)+' '+tr('złota. Szkolenie w piwnicy.|gold. Cellar tutorial.'),()=>{
  if(!s.slots[i]){s.slots[i]=profile(value,merchant);selectSlot(i);go(52)}
  })
 }
@@ -390,17 +390,17 @@ function tests(){
  go(47);hit('damage');hit('yes');hit('to47');hit('restore');hit('cancel');ok(!valid(),'cancel')
  hit('restore');hit('yes');ok(current().step===1,'restore');hit('resume');for(let i=0;i<4;i++)hit('load')
  for(let i=0;i<7;i++)hit('step')
- boot();ok(current().gold===195&&current().step===8&&pg===45,'payout')
- hit('report');hit('lesson0');hit('bell');hit('msg0');ok(current().gold===195&&current().notes[0].read,'repeat')
+ boot();ok(current().gold===130&&current().step===8&&pg===45,'payout')
+ hit('report');hit('lesson0');hit('bell');hit('msg0');ok(current().gold===130&&current().notes[0].read,'repeat')
  add(1,'Ryś',true);for(let i=0;i<8;i++)hit(i===3?'rush':'step')
- ok(current().gold===220,'merchant');go(55);hit('optstats');hit('optdiag');hit('refuse');boot();ok(!s.stats&&!s.diag,'privacy')
- hit('erase');hit('cancel');ok(s.slots[1],'retain');hit('erase');hit('yes');ok(!s.slots[1]&&current().gold===195,'isolated')
+ ok(current().gold===155,'merchant');go(55);hit('optstats');hit('optdiag');hit('refuse');boot();ok(!s.stats&&!s.diag,'privacy')
+ hit('erase');hit('cancel');ok(s.slots[1],'retain');hit('erase');hit('yes');ok(!s.slots[1]&&current().gold===130,'isolated')
  go(48);let z=$('pane').querySelector('input');z.value=12;z.dispatchEvent(new Event('input'));hit('locale');go(49);hit('scale150');hit('optcontrast');hit('optlist');boot();ok(s.music===12&&s.en&&s.scale===150&&s.contrast&&s.list,'settings')
  go(51);$('query').value='noise';$('query').dispatchEvent(new Event('input'));hit('topic3');ok(s.help===3,'search')
  reset();add(0,'Cień');for(let i=0;i<8;i++)hit(i===3?'rush':'step')
- ok(current().gold===185,'no bonus');go(47);hit('damage');hit('yes');hit('to47');hit('restore');hit('yes')
- ok(current().step===7&&current().gold===120,'previous revision')
- go(52);hit('step');boot();ok(current().gold===185&&current().notes.length===1,'restore reward once')
+ ok(current().gold===120,'no bonus');go(47);hit('damage');hit('yes');hit('to47');hit('restore');hit('yes')
+ ok(current().step===7&&current().gold===55,'previous revision')
+ go(52);hit('step');boot();ok(current().gold===120&&current().notes.length===1,'restore reward once')
  go(55);hit('optalerts');hit('refuse');boot();ok(!s.alerts,'alerts off')
  reset();document.body.dataset.result='OK '+n
  }catch(e){document.body.dataset.result='ERROR '+e.message}
