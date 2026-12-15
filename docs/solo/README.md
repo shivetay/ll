@@ -9,6 +9,7 @@ Po samouczku gracz sam wybiera zlecenie. Generator ofert określa cel i warunki,
 | Oferty i wycena | [Generator zleceń](Lockpick-Lords-generator-zlecen.md) | [Tablica](Lockpick-Lords-generator-zlecen.html) | [LL-041](https://github.com/shivetay/ll/issues/41) |
 | Układ stref i wiedza gracza | [Generator map](Lockpick-Lords-generator-map.md) | [Atlas lokacji](Lockpick-Lords-atlas-lokacji.html) | [LL-054](https://github.com/shivetay/ll/issues/54) |
 | Moduły, warianty i połączenia | [Katalog 48 prefabów](Lockpick-Lords-prefaby.md) | [Atlas prefabów](Lockpick-Lords-prefaby.html) | [LL-055](https://github.com/shivetay/ll/issues/55) |
+| Obraz i dźwięk | [Księga oprawy](Lockpick-Lords-oprawa.md) · [Reżyseria 55 widoków](Lockpick-Lords-rezyseria.md) | [Katalog offline](Lockpick-Lords-oprawa.html) · [Odsłuch WAV](Lockpick-Lords-oprawa.wav) | [LL-014](https://github.com/shivetay/ll/issues/14) · [LL-026](https://github.com/shivetay/ll/issues/26) |
 
 Pobierz plik HTML i otwórz go w przeglądarce. Każdy podgląd działa samodzielnie. Ziarna mają znaczenie tylko w obrębie danego demonstratora.
 
