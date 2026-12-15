@@ -2,6 +2,8 @@
 
 Po samouczku gracz sam wybiera zlecenie. Generator ofert określa cel i warunki, generator map dobiera lokację, a katalog prefabów opisuje jej części.
 
+**Widoki 01–10** • [Karta zlecenia, przygotowanie, wizyta i rozliczenie](Lockpick-Lords-kontrakt.md) · [Wspólna makieta offline](Lockpick-Lords-kontrakt.html). Zacznij od tablicy, wybierz „Sygnaturę cechu” i sprawdź oba etapy. Do lokalnego adresu HTML dopisz `?qa`, aby uruchomić kontrolę demonstratora.
+
 | Obszar | Dokumentacja | Podgląd offline | Powiązane zgłoszenie |
 |---|---|---|---|
 | Oferty i wycena | [Generator zleceń](Lockpick-Lords-generator-zlecen.md) | [Tablica](Lockpick-Lords-generator-zlecen.html) | [LL-041](https://github.com/shivetay/ll/issues/41) |

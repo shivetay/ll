@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="pl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lockpick Lords • Księga zleceń</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#ebdfc6;background:radial-gradient(ellipse at 30% 0,#3a3023,transparent 58%),#101515;font:16px/1.4 system-ui}
+main{max-width:1450px;margin:auto;padding:16px 3%}
+header,footer,.row,.bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+small{font:bold 12px system-ui;letter-spacing:1.55px;color:#ceaa69;text-transform:uppercase}
+h1,h2,h3{font:normal 34px Georgia;margin:5px 0 8px;color:#ffe8bc}
+h2{font-size:26px}h3{font-size:21px}
+p{margin:10px 0;color:#cfc4af}b{color:#f7ce82}em{color:#a1c9b9;font-style:normal}strong{color:#f0a282}
+button,select,a{font:inherit;font-size:15px;cursor:pointer;padding:9px 13px;color:inherit;background:#282823;border:1px solid #62533d;min-height:48px}
+button:hover,a:hover,.on{background:#47381f;border-color:#d6a757;color:#ffdd91}
+button:disabled,select:disabled{opacity:.55;cursor:default}
+.primary,#yes{font-weight:bold;background:linear-gradient(#e7ba6e,#b98241);color:#241b0e}
+.primary:disabled{background:#4b4539;color:#eee1c8}
+a{display:inline-block;text-decoration:none}
+section{display:grid;grid-template-columns:22fr 41fr 37fr;gap:16px;margin:12px 0}
+article,aside,dialog{min-width:0;background:#1e211e;border:1px solid #655238;padding:17px;box-shadow:0 6px 20px #0005}
+aside{padding:9px;background:#141817}
+aside button{display:flex;align-items:center;gap:12px;text-align:left;width:100%;margin-bottom:4px;background:none;border-color:transparent}
+aside button:last-child{margin:0}
+aside b{font:17px Georgia}
+article,aside{height:536px;overflow:auto;scrollbar-width:thin;scrollbar-color:#89744f #191b18}
+#right{display:flex;flex-direction:column}
+#body{flex:1;overflow:auto;padding-right:4px}
+#buttons{padding-top:10px;display:flex;gap:6px;flex-wrap:wrap}
+#buttons>*{flex:auto}
+#body button,#caption button{margin:3px 4px 3px 0}
+.row{border-bottom:1px solid #474237;padding:8px 0}
+.row b{text-align:right}
+figure{margin:-16px -16px 15px}
+canvas{display:block;width:100%;image-rendering:pixelated}
+progress{width:100%;height:17px;accent-color:#c49c50}
+.card{display:block;width:100%;text-align:left}
+.card span{display:block;color:#b9bea9;font-size:14px}
+footer{flex-wrap:wrap;font-size:14px;color:#c6baa5}
+dialog{max-width:min(460px,95vw);background:#24231d;color:#e9dfcc;padding:26px}
+dialog::backdrop{background:#070909cc}
+#message{flex:1}
+#counter{font:46px Georgia;text-align:center;padding:18px}
+@media(max-width:980px){
+section{grid-template-columns:1fr 1fr}
+aside{display:flex;grid-column:1/-1;gap:6px;height:auto;padding:3px}
+aside button{width:auto;white-space:nowrap;margin:0}
+article{height:auto;min-height:350px}
+#body{overflow:visible}
+header{flex-wrap:wrap}
+#message{flex-basis:100%}
+}
+@media(max-width:650px){section{display:block}article{margin-top:10px}h1{font-size:27px}}
+</style>
+<main>
+<header><div><small id="crumb"></small><h1 id="title"></h1></div><div id="stats"></div></header>
+<section>
+<aside id="nav" aria-label="Etapy i usługi"></aside>
+<article><figure><canvas id="art" width="240" height="132" aria-hidden="true"></canvas></figure><div id="caption"></div></article>
+<article id="right"><div id="body"></div><div id="buttons"></div></article>
+</section>
+<footer><span id="message" role="status"></span>
+<label>Test wizyty <select id="fixture" onchange="outcome=Number(this.value);trial=''">
+<option value="0">Udana</option><option value="1">Częściowa</option><option value="2">Ucieczka</option><option value="3">Schwytanie</option></select></label>
+<button id="reset" onclick="ask('Nowy profil próbny','Usuniesz wyłącznie stan tego demonstratora w tej karcie.',()=>reset(1))">Reset makiety</button></footer>
+</main>
+<dialog id="modal"><small>Potwierdzenie</small><h2 id="question"></h2><p id="quote"></p>
+<div class="bar"><button id="cancel" autofocus onclick="$('modal').close()">Wróć</button><button id="yes">Potwierdź</button></div></dialog>
+<script>
+const $=id=>document.getElementById(id)
+const titles=["Karta aktywnego zlecenia","Tablica zleceń","Szczegóły oferty","Kalendarz świata","Torba i sakiewka","Weryfikacja planu","Skok w toku","Etapy zlecenia","Nieudany skok","Odbiór nagrody"]
+const nav=['Aktywna umowa','Tablica','Oferta','Kalendarz','Przygotowanie','Weryfikacja','Skok w toku','Etapy','Niepowodzenie','Nagroda']
+const offers=[
+ ['Srebrny guzik','Gospoda pod Dębem','Greta',2,2,[100,100,100],['Odbierz guzik i wróć'], 'Nie narusz opakowania','Gospodyni wyda zgubę po okazaniu kwitu.','Kradzież przedmiotu'],
+ ['Sygnatura cechu','Dom kartografów','Helena',4,4,[110,110,120],['Potwierdź sygnaturę','Dostarcz odpis'], 'Zachowaj pieczęć','Spis potwierdza sygnaturę atlasu.','Dokumenty'],
+ ['Bursztynowa brosza','Dom kupiecki','Emilia',4,3,[100,110,120],['Oddaj broszę właścicielce'], 'Przynieś też futerał','Właścicielka potwierdziła numer partii.','Odzyskanie własności'],
+ ['Księga barwników','Warsztat tkaczy','Edmund',6,5,[110,110,120],['Potwierdź wydanie','Dostarcz kopię wzornika'],'Zachowaj kartę barw','Katalog podaje numer wydania wzornika.','Dokumenty']
+]
+const kit=['Kwit klienta','Arkusz','Lupa','Prowiant','Szkicownik']
+const outcomes=['Udana','Częściowa','Ucieczka','Schwytanie']
+const key='LL-contract-v1'+location.search+location.hash
+let s,outcome=0,trial='',filter=0,order=false,compare=-1,accept=null,timerEnd=0,storage=true
+const num=n=>String(n).padStart(2,'0')
+const time=m=>'D'+(1+Math.floor(m/1440))+' · '+num(Math.floor((m+300)/60)%24)+':'+num(m%60)
+const row=(a,b)=>'<div class="row"><span>'+a+'</span><b>'+b+'</b></div>'
+const p=x=>'<p>'+x+'</p>'
+const btn=(id,text,fn,off=false,cls='')=>'<button id="'+id+'" class="'+cls+'" onclick="'+fn.replaceAll('"','&quot;')+'"  '+(off?'disabled':'')+'>'+text+'</button>'
+const to=(j,text,main=false)=>btn('to'+j,text,'go('+j+')',false,main?'primary':'')
+const link=(id,text)=>'<a target="_blank" rel="noopener" href="Lockpick-Lords-'+id+'.html">'+text+' ↗</a>'
+const plus=x=>(x>0?'+':'')+x
+const job=()=>offers[s.i],K=()=>job()[3],risk=()=>K()>5?2:1,steps=()=>job()[6].length
+const goldBase=()=>40+25*K(),repBase=()=>6+2*K()
+function pay(i,r=100,x=100,y=100){
+ const d=offers[i],k=d[3]
+ return [40+25*k,30+12*k,6+2*k].map((v,j)=>Math.floor((v*d[5][j]*Math.min(150,[r,x,y][j])+5000)/10000))
+}
+const amt=a=>a[0]+' zł · '+a[1]+' XP · '+a[2]+' R'
+const fine=w=>Math.floor(Math.min(50*goldBase(),15*w)/100)
+const need=()=>steps()===2&&s.done===1?[0,1]:[0]
+const known=()=>K()<=3||s.factUntil>s.t
+const load=()=>s.bag.reduce((n,i)=>n+[1,1,2,2,1][i],0)
+const left=()=>s.deadline-s.t-1440*(steps()-s.done)
+const active=()=>s.signed&&!s.final
+const mins=()=>Math.ceil((s.route?25:20)*(s.f>=90?115:s.f>=75?110:s.f>=50?105:100)/100)
+const duration=()=>Math.max(30,Math.min(180,10+3*mins()))
+function save(){
+ try{sessionStorage.setItem(key,JSON.stringify(s));storage=true}catch{storage=false}
+}
+function go(i){
+ if(i===2&&filter&&steps()>1)filter=0
+ if(s.pending)i=7
+ s.page=i
+ save();render()
+}
+function reset(i){
+ s={i,page:2,t:780,f:10,gold:200,h:10,r:420,totalXP:0,bag:[],purse:0,route:0,done:0,visits:[],caught:0,alert:0,signed:false,final:false,ack:false,failed:false,scouted:false,factUntil:0,partial:false,pin:-1}
+ outcome=0;trial='';filter=0;order=false;compare=-1;go(2)
+}
+function ask(q,detail,fn){
+ $('question').textContent=q;$('quote').textContent=detail;accept=fn;$('modal').showModal()
+}
+$('yes').onclick=()=>{if(!$('modal').open||!accept)return;const fn=accept;accept=null;$('modal').close();fn()}
+function signContract(){
+ if(s.signed)return
+ s.signed=true;s.deadline=s.t+job()[4]*1440
+ go(1)
+}
+function change(fn){if(!active()||s.pending)return;fn();trial='';go(s.page)}
+function selectJob(i){if(!s.signed){s.i=i;compare=-1;go(3)}}
+function put(i){change(()=>{if(s.bag.includes(i))s.bag=s.bag.filter(j=>j!==i);else if(s.bag.length<4)s.bag.push(i)})}
+function requestTerms(){
+ if(s.signed)return
+ ask('Uzgodnij warunki','Klient zgadza się zapewnić arkusz na drugą wizytę bez dopłaty. Wynagrodzenie nie zmienia się.',()=>{s.agreed=s.i;go(3)})
+}
+function advance(dt,kind){
+ if(!active()||s.pending)return
+ const end=s.t+dt
+ ask(kind+' • '+time(end), (dt===720&&kind==='Zwiad'?'F +6. ':'')+(left()<dt?'Uwaga! Po tej zmianie zabraknie czasu na wymagane wizyty.':'Pozostanie '+(left()-dt)+' min zapasu.'),()=>{
+  s.t=end;trial=''
+  if(kind==='Zwiad'){s.f=Math.min(100,s.f+6);s.scouted=true;s.factUntil=end+2880;s.scans=(s.scans||0)+1;if(s.scans%2===0)s.h=Math.max(0,s.h-3)}
+  if(kind==='Odpoczynek')s.f=0
+  if(s.t>=s.deadline)closeLost(false);else go(4)
+ })
+}
+function closeLost(quit){
+ if(!active()||s.pending)return
+ const penalty=Math.min(s.r,Math.round(repBase()*.35))
+ const xp=quit?0:partialXP()
+ s.final=true;s.r-=penalty;s.totalXP+=xp;s.h=Math.min(100,s.h+(quit?0:5))
+ s.last={title:quit?'Porzucono':'Termin minął',reason:quit?'Rezygnacja gracza':'Upłynął termin umowy',xp,rep:-penalty,change:0,fee:0,spent:0,returned:0}
+ go(9)
+}
+function partialXP(){return Math.floor((30+12*K())*job()[5][1]*s.done/(400*steps()))}
+function blocks(){
+ const errors=[]
+ if(!known())errors.push('Brak aktualnego potwierdzenia • kalendarz')
+ if(need().some(x=>!s.bag.includes(x)))errors.push('Brak • '+need().filter(x=>!s.bag.includes(x)).map(i=>kit[i]).join(', '))
+ const entry=(s.hour?935:900)
+ if((entry-s.t%1440+1440)%1440+mins()>1440)errors.push('Wyjście poza dobą wizyty')
+ if(s.bag.length>4||load()>6)errors.push('Przekroczono pojemność torby')
+ if(s.route&&s.purse<10)errors.push('Wariant B wymaga 10 zł w sakiewce')
+ if(s.purse>s.gold)errors.push('Za mało złota')
+ if(left()<(steps()-s.done>1&&K()>3&&s.factUntil<=s.t+1440?720:0))errors.push('Brak czasu na pozostałe wizyty')
+ if(s.hour===1&&mins()>=25)errors.push('Wyjście musi nastąpić przed 21:00')
+ return errors
+}
+function start(){
+ if(!active()||s.pending||blocks().length)return
+ const seconds=duration()
+ const snapshot=structuredClone(s)
+ const computed=result(snapshot,outcome)
+ s.pending={seconds,computed}
+ timerEnd=performance.now()+seconds*1000;trial=''
+ go(7)
+}
+function result(v,o){
+ const ok=o<2,spent=v.route?10:0,fee=o===3?fine(v.gold-spent):0
+ const f=16+2*(risk()-1)+2+(load()*4>18?4:0)
+ const r={title:outcomes[o],when:time(v.t+1440),stage:v.done+1,fee,spent,returned:v.purse-spent,xp:0,rep:0,reward:0,rating:0,reason:['Warunki spełnione','Pominięto cel dodatkowy','Nie dostarczono celu','Wizyta przerwana'][o]}
+ v.t+=1440;v.f=Math.min(100,v.f+f)
+ if(ok)v.done++
+ if(o===1)v.partial=true
+ if(o===3){v.caught++;v.alert=Math.min(100,v.alert+40)}
+ v.final=v.done===steps()||(!ok&&(v.caught===2||v.deadline-v.t<1440*(steps()-v.done)+(K()>3&&v.factUntil<=v.t?720:0)))
+ if(!ok){
+  v.failed=true
+  r.rep=-Math.min(v.r,Math.round(repBase()*(o===3 ? .5 : v.final ? .25 : 0)))
+  if(v.final)r.xp=partialXP()
+ }else if(v.final){
+  r.rating=v.partial?1:v.failed?2:3
+  const factor=[0,80,100,120][r.rating]
+  const [g,x,y]=pay(v.i,factor+(v.failed?0:10),factor+(v.failed?0:15)+(v.scouted?10:0),factor+(v.failed?0:10))
+  r.reward=g;r.xp=x;r.rep=y
+ }
+ const dh=(o===3?20:o===2?5:0)-3-(r.rating>=2?8:0)
+ r.heat=Math.min(100,Math.max(0,v.h+dh))-v.h;v.h+=r.heat
+ r.change=r.reward-spent-fee;v.gold+=r.change;v.r+=r.rep;v.totalXP+=r.xp
+ v.purse=0;v.route=0;v.hour=0
+ if(ok&&v.done===1&&v.agreed===v.i&&steps()===2&&!v.bag.includes(1)&&v.bag.length<4)v.bag.push(1)
+ if(ok&&r.stage===2)v.bag=v.bag.filter(x=>x!==1)
+ v.last=r;v.visits.push(r)
+ v.page=!ok?9:v.final?10:8
+ return v
+}
+function reveal(){
+ if(!s.pending)return
+ s=s.pending.computed;outcome=0;go(s.page)
+}
+function tick(){
+ if(!s.pending)return
+ let n=Math.max(0,Math.ceil((timerEnd-performance.now())/1000))
+ if(!n){reveal();return}
+ $('counter').textContent=num(Math.floor(n/60))+':'+num(n%60)
+ $('bar').value=s.pending.seconds-n
+}
+setInterval(tick,250)
+function sample(i){
+ reset(1)
+ if(i===2||i===3){go(i);return}
+ signContract()
+ if(i>=5){s.t+=720;s.factUntil=s.t+2880;s.scouted=true;s.f=16;s.bag=[0]}
+ if(i===7){start();return}
+ if(i===8||i===10)s=result(structuredClone(s),0)
+ if(i===9)s=result(structuredClone(s),3)
+ if(i===10){s.bag=[0,1];s=result(structuredClone(s),0)}
+ go(i)
+}
+function render(){
+ const i=s.page,d=job(),r=s.last,can=active(),a=pay(s.i),pr=steps()-s.done
+ let h=d[0],tag=d[1]+'　 /　 K '+K(),desc=d[6][s.done]||'Cele wymagane zakończone',b='',c='',extra=''
+ const primary=(id,label,fn,off=false)=>btn(id,label,fn,off,'primary')
+ const stageRows=d[6].map((x,j)=>row(x,(j<s.done?'✓ ':j===s.done?'◆ ':'○ ')+100/steps()+'%')).join('')
+ const budget=s.signed?row('Termin',time(s.deadline))+row('Zapas bez zwiadu',left()+' min'):''
+ const q=known()?'<em>Potwierdzono</em>':'<strong>Do sprawdzenia</strong>'
+ $('title').textContent=titles[i-1]
+ $('crumb').textContent='Lockpick Lords　 /　 Solo　 /　 '+num(i)+' z 10'
+ $('stats').innerHTML=time(s.t)+'　 /　 F '+s.f+'　 /　 R '+s.r+'　 /　 H '+s.h+'　 /　 <b>◈ '+s.gold+' zł</b>'
+ $('nav').innerHTML=nav.map((v,j)=>btn('n'+(j+1),'<b>'+num(j+1)+'</b>'+v,'go('+(j+1)+')',!!s.pending&&j!==6,i===j+1?'on':'')).join('')
+ $('fixture').value=outcome;$('fixture').disabled=!!s.pending||!!s.final
+ $('fixture').parentElement.hidden=!!s.pending
+ $('reset').disabled=!!s.pending
+ $('message').textContent=(storage?'Profil próbny · zapis w tej karcie':'Zapis niedostępny · tylko pamięć')+'　 /　 '+(s.pending?'Trwa odliczanie':s.final?'Zamknięto umowę':can?'Umowa aktywna':'Wybierz ofertę')
+ if(i===2){
+  h='Tablica Maurycego';tag='Włamywacz　 /　 L 4　 /　 4 oferty';desc='Wybierz umowę, porównaj ją z drugą lub przypnij do późniejszego przeglądu.'
+  extra=btn('single',filter?'Pokaż wszystkie':'Jedna wizyta','filter=1-filter;if(filter&&steps()>1&&!s.signed)s.i=0;go(2)',false,filter?'on':'')+btn('sort',order?'Kolejność tablicy':'Najwyższa wypłata','order=!order;render()')
+  let set=[0,1,2,3].filter(j=>!filter||offers[j][6].length===1)
+  if(order)set.sort((x,y)=>pay(y)[0]-pay(x)[0])
+  b=set.map(j=>btn('o'+j,'<b>'+(s.pin===j?'◆ ':'')+offers[j][0]+'</b><span>K'+offers[j][3]+' · '+offers[j][4]+' dób · '+offers[j][6].length+' wiz. · '+pay(j)[0]+' zł</span>','selectJob('+j+')',s.signed,'card'+(s.i===j?' on':''))).join('')
+  if(s.signed)b+=p(s.final?'Umowa zamknięta. Nową pulę testową otwiera reset.':'W profilu jest już aktywna umowa.')
+  c=s.signed?to(1,'Stan umowy',true):to(3,'Zobacz wybraną',true)
+ }else if(i===3){
+  desc=d[2]+' • '+d[9]+'. '+d[6].join(' → ')+'. Dodatkowo • '+d[7].toLowerCase()+'.'
+  extra=btn('pin',s.pin===s.i?'Odepnij':'Przypnij','s.pin=s.pin===s.i?-1:s.i;go(3)',s.signed)+' <select aria-label="Porównaj z ofertą" onchange="compare=Number(this.value);render()"><option value="-1">Porównaj…</option>'+offers.map((x,j)=>j===s.i?'':'<option value="'+j+'" '+(compare===j?'selected':'')+'>'+x[0]+'</option>').join('')+'</select>'
+  b='<h3>Oferta • '+d[2]+'</h3>'+row('Wizyty / trudność',steps()+' / '+risk()+' z 5')+row('Termin od podpisu',d[4]+' dób')+row('Baza • 2 sakiewki',amt(a))+row('Grzywna do',fine(s.gold)+' zł')+row('Schwytanie','−'+Math.round(repBase()/2)+' R · +20 H')+p('Bez ochrony nowicjusza. Pierwsze schwytanie dopuszcza powrót, jeśli wystarczy czasu. Kwit zapewnia klient. Podstawowy arkusz masz w magazynie.')
+  if(steps()===2&&!s.signed)b+=btn('terms',s.agreed===s.i?'Arkusz zapewni klient':'Poproś o arkusz od klienta','requestTerms()',s.agreed===s.i)
+  if(compare>=0&&compare!==s.i)b+=row(offers[compare][0],amt(pay(compare)))+p(offers[compare][4]+' dób · '+offers[compare][6].length+' wiz.')
+  c=to(2,'Wróć')+(s.signed?to(1,'Umowa',true):primary('sign','Przyjmij','ask(job()[0],"Termin "+time(s.t+job()[4]*1440)+". Przyjęcie jest bezpłatne. Zajmie miejsce na umowę.",signContract)'))
+ }else if(!s.signed){
+  h='Nie masz aktywnej umowy';desc='Otwórz tablicę i wybierz ofertę.';tag='Kryjówka';b=p('Termin zaczyna biec po przyjęciu. Każda oferta ma własną liczbę etapów.');c=to(2,'Przeglądaj oferty',true)
+ }else if(i===1){
+  tag=d[2]+'　 /　 '+(s.final?'Zamknięto':'Etap '+(s.done+1)+' z '+steps())
+  desc=d[1]+' • '+d[9]+'. '+(s.final?r.title:'Dodatkowo • '+d[7].toLowerCase()+'.')
+  extra='<progress max="'+steps()+'" value="'+s.done+'"></progress>'
+  b='<h3>Cele obowiązkowe</h3>'+stageRows+budget+row('Wiedza',q)+p(known()?d[8]:'Zwiad uzupełni brakujący wpis.')+row('Baza nagrody',amt(a))+link('atlas-lokacji','Atlas lokacji')
+  if(can)b+=btn('leave','Porzuć umowę','ask("Porzucić umowę?","Utracisz "+Math.round(repBase()*.35)+" R. Bez wypłaty i częściowych XP.",()=>closeLost(true))')
+  c=can?to(8,'Etapy')+to(4,'Kalendarz',!known())+primary('pack','Pakuj torbę','go(5)'):to(r.rating?10:9,'Rozliczenie',true)
+ }else if(i===8){
+  tag='Postęp　 /　 '+s.done+' z '+steps();desc=steps()===1?'Jedna wizyta. Kwit wraca do klienta.':'Kwit jest potrzebny aż do finału. Po potwierdzeniu wzoru zabierz arkusz na drugą wizytę.'
+  extra='<progress max="'+steps()+'" value="'+s.done+'"></progress>'
+  b=stageRows+row('Lokalna czujność',s.alert+'/100')+row('Potwierdzenie',K()<=3?'Od klienta':known()?time(s.factUntil):'Brak aktualnego wpisu')+p('Historia wizyt')+(s.visits.map((x,n)=>row((n+1)+'. '+x.title,x.when+' • '+plus(x.change)+' zł')).join('')||p('Jeszcze bez wizyt.'))
+  c=can?to(4,'Terminy')+to(5,'Przygotuj etap',true):to(r.rating?10:9,'Wynik',true)
+ }else if(s.final&&i!==9&&i!==10){
+  b=p('Umowa zakończona. Odczyt historii nie ponawia wypłaty.');c=to(r.rating?10:9,'Otwórz wynik',true)
+ }else if(i===4){
+  tag='Doba od 05:00　 /　 świt za '+(1440-s.t%1440)+' min';h='Terminarz';desc='Lokalne okno 20:00–21:00. Wizyta kosztuje dobę świata, niezależnie od długości prezentacji.'
+  extra=p('Pogoda • mgła nad rzeką. Wydawca przyjmuje w godzinach okna.')
+  b=budget+row('Pozostało wizyt',pr)+row('Najwcześniej',time(s.t+1440*pr+(known()&&!(pr>1&&K()>3&&s.factUntil<=s.t+1440)?0:720)))+row('Wpis klienta',q)+p(known()?d[8]:'Brakujący fakt uzyskasz przez zwiad.')+btn('scout','Zwiad · 12 h / +6 F',"advance(720,'Zwiad')")+btn('rest','Odpoczynek · 12 h',"advance(720,'Odpoczynek')")+btn('wait','Czekaj · 15 min',"advance(15,'Czekanie')")+btn('day','Czekaj · 24 h',"advance(1440,'Czekanie')")
+  c=to(1,'Umowa')+to(5,'Do torby',true)
+ }else if(i===5){
+  h='Torba podróżna';tag='Miejsca '+s.bag.length+' / 4　 /　 Masa '+load()+' / 6';desc='Wymagane • '+need().map(x=>kit[x]).join(', ')+'. Lupa ma 80/100 trwałości. Zmiana zestawu unieważnia próbę.'
+  extra='<progress value="'+load()+'" max="6"></progress>'
+  b='<h3>Przedmioty</h3>'+kit.map((x,n)=>btn('item'+n,(s.bag.includes(n)?'✓ ':'+ ')+x,'put('+n+')',s.bag.length>=4&&!s.bag.includes(n),s.bag.includes(n)?'on':'')).join('')+row('Sakiewka',s.purse+' zł')+btn('less','−10','change(()=>s.purse-=10)',s.purse<10)+btn('more','+10','change(()=>s.purse+=10)',s.purse+10>s.gold)+p('Wariant A jest darmowy. B wymaga 10 zł na usługę skryby. Niewydana kwota wróci do portfela.')+row('Dopłata F za ciężar',load()>6?'Blokada':load()>4.5?'+4':'0')
+  c=btn('auto','Spakuj wymagane','change(()=>s.bag=need())')+to(6,'Sprawdź plan',true)
+ }else if(i===6){
+  const errors=blocks()
+  h='Plan '+(s.route?'B':'A');tag='Kontrola　 /　 '+(errors.length?'Blokady '+errors.length:'Gotowy')
+  desc=(s.hour?'20:35':'20:00')+' · '+mins()+' min · '+d[6][s.done]+'. Wyjście przed 21:00.'
+  extra=btn('route',s.route?'Wybierz A':'Wybierz B','change(()=>s.route=1-s.route)')+btn('hour',s.hour?'Wejdź 20:00':'Wejdź 20:35','change(()=>s.hour=s.hour?0:1)')
+  b=row('Trasa','Hol → '+(s.route?'Skryba':'Galeria')+' → Powrót')+row('Szansa / schwytanie',known()?'Próba poniżej':'Brak danych')+row('Czas świata','24 h')+row('Prezentacja',duration()+' s')+(errors.map(x=>p('<strong>'+x+'</strong>')).join('')||p('<em>Wymagania spełnione.</em>'))+btn('dry','Próba na sucho','dry()',!!errors.length)+p(trial)+link('planer','Osobny planer')
+  c=to(4,'Czas')+to(5,'Torba')+primary('start','Ruszamy','ask("Zatwierdzić wizytę?","Zablokujesz torbę i "+s.purse+" zł. Powrót "+time(s.t+1440)+".",start)',!!errors.length)
+ }else if(i===7&&s.pending){
+  h='Wizyta '+(s.visits.length+1);tag='Wykonanie　 /　 Stan zamrożony';desc='Torba i sakiewka są zajęte. Zegar świata zostanie zaktualizowany po zakończeniu.'
+  b='<h2>Trwa skok</h2><div id="counter"></div><progress id="bar" max="'+s.pending.seconds+'" value="0"></progress>'+p('Możesz poczekać albo przyspieszyć test prezentacji. Wynik został już ustalony.')
+  c=primary('skip','Test • zakończ odliczanie','reveal()')
+ }else if(i===9&&r&&!r.rating&&r.title!=='Udana'&&r.title!=='Częściowa'){
+  h=r.title;tag=s.final?'Umowa zamknięta':'Możesz ponowić';desc=r.reason+'. '+(r.fee?'Grzywna uwzględnia dostępne środki.':'')+(can?' Sprawdź aktualność wpisu i zapas czasu.':'')
+  b=row('Grzywna',r.fee)+row('Wydano / zwrot',r.spent+' / '+r.returned)+row('Zmiana portfela',plus(r.change))+row('Reputacja / XP',plus(r.rep)+' / '+r.xp)+row('Rozgłos',s.h)+row('Zaliczone etapy',s.done+' / '+steps())+row('Schwytania',s.caught+' / 2')+p(can?'Bez częściowego XP podczas ponowienia.':'To ostateczne rozliczenie umowy.')
+  c=to(8,'Historia')+(can?to(1,'Popraw przygotowania',true):to(2,'Tablica'))
+ }else if(i===10&&r&&r.rating){
+  tag='Ukończono　 /　 '+r.rating+' z 3 sakiewek';h=s.ack?'Pokwitowanie':'Nagroda zaksięgowana';desc=(s.partial?'Cel dodatkowy pominięty.':'Zachowano cel dodatkowy.')+' Potwierdzenie zamyka powiadomienie. Saldo już uwzględnia wypłatę.'
+  b=row('Ocena wizyty',r.title)+row('Nagroda',r.reward+' zł')+row('XP / reputacja','+'+r.xp+' / +'+r.rep)+row('Wydano / odblokowano',r.spent+' / '+r.returned)+row('Netto całej umowy',plus(s.gold-200)+' zł')+row('Saldo',s.gold+' zł')+p((s.scouted?'Zwiad +10% XP. ':'')+(s.failed?'Bez premii pierwszej próby.':'Pierwsze podejście +10% zł i R, +15% XP.'))+link('powtorka','Przykład powtórki')
+  c=to(8,'Historia')+primary('ack',s.ack?'Odebrano':'Potwierdź odbiór','s.ack=true;go(10)',s.ack)
+ }else{
+  h='Brak wyniku tego typu';desc='Sprawdź postęp i ostatni zapis wizyty.';b=p('Ten widok otwiera się automatycznie po odpowiednim zdarzeniu.');c=to(1,'Do umowy',true)
+ }
+ $('caption').innerHTML='<small>'+tag+'</small><h2>'+h+'</h2>'+p(desc)+extra
+ $('body').innerHTML=b;$('buttons').innerHTML=c
+ draw(i);if(s.pending)tick()
+}
+function dry(){
+ const loss=s.f>=90?10:s.f>=75?6:s.f>=50?3:0
+ trial='Przykład • sukces '+((s.route?85:75)-loss)+'%, schwytanie '+(s.route?5:10)+'%. Nieznane zdarzenia poza oceną.'
+ render()
+}
+function draw(i){
+ const g=$('art').getContext('2d')
+ let seed=73
+ function rnd(n){seed=seed*16807%2147483647;return seed%n}
+ function box(x,y,w,h,t){g.fillStyle=t;g.fillRect(x,y,w,h)}
+ function poly(t,...pts){g.fillStyle=t;g.beginPath();for(let j=0;j<pts.length;j+=2)g.lineTo(pts[j],pts[j+1]);g.closePath();g.fill()}
+ const ink='#12181a',gold='#deac58',oak='#794a2c',dark='#402920',paper='#c7a46d',red='#8f3828',light='#ffdf98'
+ const sky=g.createLinearGradient(0,0,0,132)
+ sky.addColorStop(0,'#14222d');sky.addColorStop(1,i===9?'#b45435':'#75918a');box(0,0,240,132,sky)
+ for(let n=0;n<75;n++)box(rnd(240),rnd(58),1,1,'#e7d4a976')
+ for(let y=-10;y<=10;y++)for(let x=-10;x<=10;x++)if(x*x+y*y<105)box(177+x,22+y,1,1,'#f9d79a')
+ function house(x,y,w,h,t,d){
+  box(x,y,w,h,t);box(x+w-4,y,4,h,'#10121655')
+  poly(d,x-4,y,x+Math.floor(w/2),y-Math.floor(w*.75),x+w+4,y)
+  box(x-2,y,w+4,2,ink)
+  for(let j=4;j<w-3;j+=7)for(let k=6;k<h-4;k+=12)box(x+j,y+k,3,6,rnd(4)?ink:gold)
+ }
+ for(let n=0;n<14;n++)house(n*19-3,55+rnd(22),20,58,'#414943','#303837')
+ for(let n=0;n<7;n++)house(n*36-5,83+rnd(12),36,60,'#2b2e2c','#202525')
+ house(62,45,34,81,'#615043','#282d30')
+ house(139,46,34,80,'#695341','#2c3030')
+ house(95,54,45,78,'#806345','#44322b')
+ box(113,81,12,23,ink);box(115,75,8,7,ink)
+ for(let x of [70,148]){box(x,47,10,26,red);box(x+4,50,2,18,gold)}
+ box(0,103,240,29,dark)
+ for(let n=0;n<120;n++)box(rnd(240),104+rnd(28),rnd(17),1,oak)
+ function page(x,y,w,h){
+  box(x+3,y+4,w,h,ink);box(x,y,w,h,paper);box(x+2,y+2,w-4,2,gold)
+  for(let j=8;j<h-4;j+=5)box(x+5,y+j,rnd(w-14)+5,1,oak)
+ }
+ function seal(x,y){box(x,y,13,9,red);box(x+2,y-2,9,13,red);box(x+5,y,3,8,gold)}
+ function bag(x,y,t){
+  poly(ink,x-17,y,x-13,y-17,x-6,y-23,x-11,y-34,x+11,y-34,x+6,y-23,x+14,y-15,x+18,y,x+8,y+5,x-8,y+5)
+  poly(t,x-14,y,x-11,y-15,x-4,y-22,x-8,y-32,x+8,y-32,x+5,y-21,x+13,y-14,x+12,y)
+  box(x-9,y-24,18,3,gold);box(x-8,y-14,3,11,'#ffffff2b')
+ }
+ if(i===1||i===3){page(22,76,61,45);seal(61,106);box(180,84,17,32,red);box(182,84,3,30,gold)}
+ if(i===2){
+  box(43,15,155,100,dark);box(46,18,149,92,oak)
+  for(let j=0;j<4;j++){let x=51+j*36,y=26+j%2*9;page(x,y,30,61);seal(x+11,y+42);box(x+13,y-2,4,5,ink)}
+ }
+ if(i===4){
+  page(55,29,130,86)
+  for(let j=0;j<28;j++)box(63+j%7*17,38+Math.floor(j/7)*18,14,15,j===Math.floor(s.t/1440)?red:'#a98550')
+  for(let j=0;j<7;j++)box(68+j*17,25,4,9,dark)
+ }
+ if(i===5){bag(86,111,oak);bag(125,110,red);page(154,75,32,40);seal(165,97)}
+ if(i===6||i===8){
+  page(40,25,160,91)
+  for(let n=0;n<3;n++){
+   const x=52+48*n,y=n===1?41:64
+   if(n<2){box(x+14,58,4,23,oak);box(x+14,57,51,4,oak)}
+   box(x,y,37,29,dark);box(x+3,y+3,31,23,n<=s.done?'#526b5b':'#9b7952')
+   box(x+15,y+10,6,9,light)
+  }
+ }
+ if(i===7){
+  poly(gold,45,30,83,30,51,91,78,91);box(44,28,40,5,oak);box(44,91,40,5,oak)
+  box(47,32,3,59,paper);box(78,32,3,59,paper)
+ }
+ if(i===9){page(71,45,96,62);seal(110,79);poly(dark,120,45,110,70,122,75,115,107,130,72,117,68,124,45)}
+ if(i===10&&s.last?.rating){for(let j=0;j<3;j++)bag(68+49*j,109,j<s.last.rating?oak:'#303431');for(let j=0;j<24;j++)box(55+rnd(130),112+rnd(13),7,3,gold)}
+ for(let j=0;j<1150;j++)box(rnd(240),rnd(132),1,1,'#0000001c')
+}
+function boot(){
+ const preview=Number(location.hash.slice(1))
+ try{s=JSON.parse(sessionStorage.getItem(key))}catch{storage=false}
+ if(!s&&preview>=1&&preview<=10&&Number.isInteger(preview)){sample(preview);return}
+ if(!s){reset(1);return}
+ if(s.pending)reveal();else go(s.page)
+}
+boot()
+window.addEventListener('hashchange',()=>location.reload())
+</script>
+<script>
+if(location.search==="?qa"){
+try{
+ let checks=0
+ const assert=(v,msg)=>{if(!v)throw Error(msg+' / '+checks);checks++}
+ const hit=id=>{assert($(id)&&!$(id).disabled,id);$(id).click()}
+ function yes(){hit('yes')}
+ function checkStart(){
+  go(6);hit('start');yes();assert(s.pending&&s.page===7,'timer');let old=s.gold;go(5);assert(s.page===7,'lock');hit('skip');assert(!s.pending,'reveal')
+ }
+ function setup(i){reset(i);go(3);hit('sign');yes();hit('pack');hit('auto');go(6)}
+ for(let j=1;j<=10;j++){sample(j);assert($('fixture').selectedIndex===0,'default '+j);assert(s.page===j&&$('title').textContent===titles[j-1],'view '+j);assert(document.documentElement.scrollWidth<=innerWidth,'width '+j)}
+ setup(1);assert($('start').disabled,'missing knowledge');go(4);hit('scout');yes();assert(s.t===1500&&s.f===16,'scout')
+ go(6);hit('dry');assert(s.gold===200&&s.f===16,'dry')
+ checkStart();assert(s.page===8&&s.done===1&&s.gold===200&&!s.final,'phase')
+ go(5);hit('auto');checkStart();assert(s.page===10&&s.final&&s.totalXP>0,'complete')
+ assert(s.gold===400&&s.totalXP===124&&s.r===442&&s.h===0&&s.f===52,'receipt totals');let w=s.gold;hit('ack');go(10);assert(w===s.gold&&s.ack,'once')
+ setup(0);$('fixture').value='3';$('fixture').dispatchEvent(new Event('change'));assert(outcome===3,'fixture');checkStart();assert(s.page===9&&s.gold===170&&s.h===27,'fine')
+ outcome=3;checkStart();assert(s.final&&s.gold===145,'second fine')
+ setup(0);outcome=1;checkStart();assert(s.final&&s.page===10&&s.last.rating===1,'partial')
+ setup(0);outcome=2;checkStart();assert(!s.final&&s.page===9&&s.gold===200,'escape')
+ go(1);hit('leave');hit('cancel');assert(!s.final,'cancel');hit('leave');yes();assert(s.final&&s.totalXP===0,'left')
+ setup(0);go(4);hit('rest');yes();hit('rest');yes();assert(s.t+1440===s.deadline,'exact');go(6);assert(!$('start').disabled,'exact allowed')
+ go(4);hit('wait');yes();go(6);assert($('start').disabled,'late')
+ setup(1);go(4);hit('scout');yes();go(5);hit('more');hit('more');go(6);hit('route');hit('hour');assert($('start').disabled,'window');hit('hour');checkStart();assert(s.gold===190&&s.last.returned===10,'purse')
+ outcome=3;go(5);hit('auto');checkStart();assert(s.page===9&&s.done===1,'capture 1')
+ go(4);hit('scout');yes();outcome=3;checkStart();assert(s.totalXP===10&&s.final,'partial XP')
+ reset(1);hit('single');assert(s.i===0,'filter');hit('o0');hit('sign');yes();hit('pack');hit('auto');go(6);hit('start');yes();boot();assert(s.final&&s.visits.length===1,'reload');let old=s.gold;boot();assert(old===s.gold,'reload again')
+ reset(1);go(3);hit('terms');yes();hit('sign');yes();go(4);hit('scout');yes();hit('day');yes();go(5);hit('auto');checkStart();assert(s.bag.includes(1)&&!known(),'client sheet and expired fact')
+ go(6);assert($('start').disabled,'stale fact');go(4);hit('scout');yes();assert(left()===0,'new fact exact');checkStart();assert(s.final&&s.gold===400,'exact deadline receipt')
+ setup(0);go(4);hit('day');yes();hit('day');yes();assert(s.final&&s.last.title==='Termin minął'&&s.visits.length===0,'expiry')
+ document.body.dataset.result='OK '+checks
+}catch(e){document.body.dataset.result='ERROR '+e.message+' '+e.stack}
+$('message').textContent=document.body.dataset.result
+}
+</script>
+</html>
