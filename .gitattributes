@@ -3,3 +3,4 @@
 /game/assets/**/*.aseprite filter=lfs diff=lfs merge=lfs -text
 /game/assets/**/*.ogg filter=lfs diff=lfs merge=lfs -text
 /game/assets/**/*.wav filter=lfs diff=lfs merge=lfs -text
+/.github/lfs-probe.txt filter=lfs diff=lfs merge=lfs -text
