@@ -35,11 +35,13 @@ Ostatnie polecenie uruchamia samodzielny test bez dodatkowego frameworka. Oczeku
 
 ## APK testowe na telefon ARM64
 
-1. W GitHub Actions wybierz [Android Debug APK](.github/workflows/android-debug.yml) i zielony przebieg dla swojego commita. Każdy push gałęzi uruchamia build. Po dodaniu workflow do gałęzi domyślnej dostępny będzie też przycisk Run workflow.
-2. W sekcji Artifacts pobierz `Lockpick-Lords-Android-arm64-<numer>` w ciągu 14 dni. Rozpakuj ZIP. Zawiera APK oraz sumę SHA-256.
-3. Przenieś `Lockpick-Lords-debug.apk` na telefon i otwórz instalator Androida. Oczekiwany ekran to Lockpick Lords z komunikatem o stanie profilu.
+1. Otwórz [Android Debug APK](https://github.com/shivetay/ll/actions/workflows/android-debug.yml). Każdy push gałęzi uruchamia testy, eksport, podpisanie i weryfikację APK. Aby zbudować nową wersję ręcznie, wybierz **Run workflow** i gałąź `main`.
+2. W podsumowaniu zielonego przebiegu kliknij **Pobierz ZIP z APK i sumą SHA-256**. Pobieranie wymaga zalogowania do GitHuba. Artefakt jest dostępny przez 14 dni.
+3. Rozpakuj ZIP i zainstaluj `Lockpick-Lords-debug.apk` na telefonie ARM64. Oczekiwany ekran to Lockpick Lords z komunikatem o stanie profilu.
 
-Pakiet `pl.shivetay.lockpicklords.debug` używa tymczasowego podpisu na każdy build. Przy konflikcie podpisów odinstalowanie poprzedniej wersji debug usuwa jej lokalny profil. Do testów aktualizacji z zachowaniem danych potrzebny będzie stały klucz testowy. Workflow nie publikuje gry w Google Play.
+**Aktualizacje z zachowaniem profilu** wymagają kolejnych buildów z `main`. Pakiet `pl.shivetay.lockpicklords.debug` używa wtedy stałego klucza debug. Każdy nowy przebieg otrzymuje `versionCode` równy numerowi workflow. Ponowienie tego samego przebiegu zachowuje numer.
+
+Gałęzie robocze i starsze APK mają tymczasowe podpisy. Przy konflikcie podpisów odinstalowanie poprzedniej aplikacji usuwa jej lokalny profil. Do testów aktualizacji używaj wyłącznie APK z nowym podpisem z `main`.
 
 ## Fundament aplikacji
 

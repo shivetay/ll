@@ -1,9 +1,17 @@
 # Automatyzacja wydań
 
-**Lockpick Lords — 14.12.2026.** [Android Debug APK](../.github/workflows/android-debug.yml)
+**Lockpick Lords — 15.12.2026.** [Android Debug APK](../.github/workflows/android-debug.yml)
 buduje testowe APK ARM64 po pushu gałęzi lub ręcznie. Sprawdza start, testy podstawowe,
 podpis i identyfikator pakietu. [Instrukcja pobierania](../README.md#apk-testowe-na-telefon-arm64).
 Eksport debug nie zamyka LL-005, LL-031 ani LL-032. Nie ma publikacji AAB ani wdrożeń usług.
+
+## Podpis APK debug
+
+- Środowisko GitHub `android-debug` dopuszcza tylko gałąź `main`. Sekrety `ANDROID_DEBUG_KEYSTORE_BASE64` (PKCS12, alias `androiddebugkey`) oraz `ANDROID_DEBUG_PASSWORD` trafiają do kroku podpisywania. Weryfikacja sprawdza odcisk SHA-256 certyfikatu przed udostępnieniem APK. Brak klucza blokuje build z `main`.
+- Pozostałe gałęzie używają środowiska `android-preview` bez sekretów i klucza generowanego na runnerze. Klucz debug służy wyłącznie testom. Zmiana klucza przerywa zgodność aktualizacji. GitHub nie pozwala odczytać sekretu z panelu po zapisaniu.
+- Kontrola `apk` wymagana na `main` obejmuje wszystkie etapy. Numer przebiegu ustala `versionCode` w kopii presetu na runnerze. Przed zastąpieniem workflow sprawdź ciągłość numeracji.
+
+## Projekt wzorcowy
 
 Poniżej jest opis automatyzacji działającej w projekcie wzorcowym (Castle Defender,
 Godot 4.7, Android, Supabase) i plan przeniesienia. Opis powstał z plików repozytorium; ustawień na
