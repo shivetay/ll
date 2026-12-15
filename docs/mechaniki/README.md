@@ -10,6 +10,8 @@ Kontynuacja [GDD 3.0](../start/01-gdd.md) i [produkcji 07–20](../produkcja/REA
 | [24 • Różnorodność](24-roznorodnosc.md) | Czy zlecenia rzeczywiście się różnią? | Klucze podobieństwa, remisy, historia częściowej wymiany i wyróżnione wydarzenia |
 | [25 • Spójność](25-spojnosc.md) | Co stanie się z przyjętą sprawą po zmianie świata? | Kolejność konfliktów, ochrona przed niedostępnością i zamknięcie wadliwej umowy |
 
+Kolejna część to [produkcja i wydanie 26–40](../wydanie/README.md) wraz z rejestrami, planem testów i materiałami sklepowymi.
+
 ## Próba łączona do wdrożenia w Godot
 
 1. Profil L30 z limitem K5, H100, F100, zerowym saldem i pięcioma porażkami. Po bezpłatnym odpoczynku oczekuj F0. Sprawdź trzy osiągalne oferty, w tym pomocową i zwykłą K5 z różnymi celami.
