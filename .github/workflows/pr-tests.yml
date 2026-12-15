@@ -43,7 +43,6 @@ jobs:
           "$RUNNER_TEMP/godot" --version | grep -Fx '4.6.stable.official.89cea1439'
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
 
-
       - name: Validate catalogs and reference models
         run: |
           set -euo pipefail

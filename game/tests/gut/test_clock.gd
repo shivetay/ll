@@ -11,7 +11,7 @@ func after_each() -> void:
 
 func test_one_second_is_one_tick() -> void:
 	assert_eq(GameClock.advance(), OK)
-	assert_eq(GameClock.tick, 2)
+	assert_eq(GameClock.tick, 1)
 
 
 func test_overflow_preserves_tick() -> void:
