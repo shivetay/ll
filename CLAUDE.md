@@ -61,7 +61,7 @@ godot --headless --path game --quit-after 2
 ```
 
 - Godot potrafi zakończyć się kodem 0 mimo błędów, więc czytaj log: `SCRIPT ERROR` i `ERROR:` to porażka.
-- Framework testów (GUT albo GdUnit4) wybiera i podpina LL-005. Do tego czasu nie twierdź, że są testy.
+- Uruchom `scripts/ci/test-godot.sh` zgodnie z README. Testy GUT 9.6.1 dziel według obszaru w `game/tests/gut/`.
 - Determinizm testuj wprost: dwa przebiegi z tym samym seedem dają identyczny wynik.
 - Sprawdzaj to, czego dotyka zmiana. Sama dokumentacja nie wymaga testów.
 - Jeśli nie da się czegoś sprawdzić (brak Godota, telefon, AAB), napisz to wprost.

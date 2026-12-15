@@ -68,7 +68,7 @@ Projekt LL-007 wykorzystuje istniejący PCG32. Klucz strumienia to wersja, domen
 
 ## Odbiór techniczny
 
-- LL-005 rozszerza istniejące testy fundamentów. Wybrać GUT lub GdUnit4 po próbie zgodności 4.6, dołączyć test kontrolowany kończący CI błędem. Import, Boot i test muszą mieć poprawny kod oraz log bez ERROR: i SCRIPT ERROR. Eksport sprawdzać z szablonami czystego runnera.
+- LL-005 rozszerza istniejące testy fundamentów. Wybrano GUT 9.6.1 dla Godota 4.6. [Kontrolowany błąd zegara](https://github.com/shivetay/ll/actions/runs/49656795930) zablokował PR mimo zielonego APK. Import, Boot i test muszą mieć poprawny kod oraz log bez ERROR: i SCRIPT ERROR. Eksport sprawdzać z szablonami czystego runnera.
 - LL-007 wymaga tych samych danych, wersji i skrótów na x86_64 oraz ARM64. LL-010 wymaga identycznego podglądu po zmianie wyłącznie tajnych danych. LL-012 uruchamia rdzeń bez UI. LL-015 przerywa zapis według macierzy 04.
 - Cele LL-067 na słabym urządzeniu obejmują 30 FPS, próbę do 0,3 s, ocenę do 2,5 s i generację p95 do 1,5 s. Zmierzyć osobno import, obliczenia i rysowanie. Raportować model, wersję, liczbę próbek i zimny start. Najpierw redukować dekoracje. Nie zmieniać reguł symulacji w zależności od sprzętu.
 - Diagnostyka lokalna zawiera kod, wersję i etap. Bez nazw graczy, całych zapisów i ukrytych danych w interfejsie. Wersja testowa może porównać syntetyczne ślady offline.

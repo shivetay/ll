@@ -52,6 +52,9 @@ jobs:
           mkdir -p "$dest"
           unzip -qj templates.tpz templates/android_debug.apk templates/android_release.apk -d "$dest"
 
+      - name: Run foundation and GUT before signing
+        run: scripts/ci/test-godot.sh
+
       - name: Configure Android SDK and temporary debug signing
         run: |
           set -euo pipefail
@@ -73,7 +76,7 @@ jobs:
           export/android/debug_keystore_pass = "android"
           SETTINGS
 
-      - name: Test import, Boot and foundation
+      - name: Import clean Android project and smoke test Boot
         run: |
           set -euo pipefail
           check_godot() {
@@ -84,8 +87,6 @@ jobs:
           }
           check_godot --editor --quit
           check_godot --quit-after 2
-          check_godot --script res://tests/foundation.gd --quit-after 120
-          grep -Fx 'Foundation failures: 0' "$RUNNER_TEMP/godot.log"
 
       - name: Build debug APK
         run: |

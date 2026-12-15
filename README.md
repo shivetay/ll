@@ -33,6 +33,24 @@ Docelowa platforma to Android w poziomie. Bazowy widok 1280×720, renderer Compa
 
 Ostatnie polecenie uruchamia samodzielny test bez dodatkowego frameworka. Oczekuj `Foundation failures: 0`, kodu 0 i braku błędów w logu. Test używa osobnego katalogu w `user://`.
 
+## Kontrola PR
+
+[Pull request tests](.github/workflows/pr-tests.yml) sprawdza wynik połączenia z `main` na czystym runnerze. Kontrola `pr-tests` działa bez sekretów wydania. Dla gałęzi w tym repozytorium push uruchamia też wymagany `apk`. Obecna konfiguracja nie uruchamia `apk` dla pushów do forków.
+
+Uruchom z katalogu repozytorium po pobraniu LFS. Potrzebne są Bash, Python 3, Godot 4.6-stable, curl, unzip, rsync i shasum.
+
+```bash
+python3 docs/produkcja/sprawdz.py
+python3 docs/mechaniki/proby.py
+python3 docs/solo/Lockpick-Lords-systemy.py
+python3 docs/wydanie/sprawdz.py
+scripts/ci/test-godot.sh
+```
+
+[Skrypt](scripts/ci/test-godot.sh) sprawdza SHA-256 archiwum [GUT 9.6.1](https://github.com/bitwes/Gut/releases/tag/v9.6.1) ([MIT](https://github.com/bitwes/Gut/blob/c80954f47bed74a0a2c471d472c0389f98e0a8f6/addons/gut/LICENSE.md)). Opcjonalnie ustaw `GODOT` na ścieżkę do silnika i `GUT_ZIP` na lokalne archiwum przypiętego commita. Skrypt tworzy tymczasową kopię, importuje ją, uruchamia Boot, dotychczasowe testy fundamentów i GUT. Oczekuj kodu 0 oraz podsumowania GUT.
+
+Nowe testy dodawaj według obszaru w [game/tests/gut](game/tests/gut) jako `test_*.gd` dziedziczące po `GutTest`. Plik `.gdignore` ukrywa je w zwykłym projekcie i przy eksporcie. Kopia testowa pomija ten plik. Każdy zestaw musi mieć wynik w raporcie JUnit. Błąd silnika w logu, nieudany lub pominięty test i brak raportu zatrzymują przebieg.
+
 ## APK testowe na telefon ARM64
 
 1. Otwórz [Android Debug APK](https://github.com/shivetay/ll/actions/workflows/android-debug.yml). Każdy push gałęzi uruchamia testy, eksport, podpisanie i weryfikację APK. Aby zbudować nową wersję ręcznie, wybierz **Run workflow** i gałąź `main`.
