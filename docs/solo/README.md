@@ -12,6 +12,12 @@ Po samouczku gracz sam wybiera zlecenie. Generator ofert określa cel i warunki,
 
 Pobierz plik HTML i otwórz go w przeglądarce. Każdy podgląd działa samodzielnie. Ziarna mają znaczenie tylko w obrębie danego demonstratora.
 
+## Priorytet 5 • interfejs i obsługa gry 44–55
+
+[Projekt i 12 podglądów](Lockpick-Lords-interfejs.md) · [Makieta PL/EN](Lockpick-Lords-interfejs.html) · [LL-015](https://github.com/shivetay/ll/issues/15)
+
+Otwórz menu, utwórz profil i rozegraj skrócone szkolenie. W zarządzaniu zapisami możesz zasymulować błąd, sprawdzić kopię i wrócić do poprzedniego kroku. Test dotyczy danych makiety.
+
 ## Jak sprawdzić przykłady
 
 1. Na tablicy wybierz „Po samouczku”. Dla ziarna 41 i generacji 0 porównaj cztery oferty z tabelą w opisie generatora.

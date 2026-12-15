@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="pl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lockpick Lords • Solo</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#ebdfc6;background:radial-gradient(ellipse at 30% 0,#3a3023,transparent 58%),#101515;font:16px/1.4 system-ui}
+main{max-width:1450px;margin:auto;padding:16px 3%}
+header,footer,.row,.bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+small{font:bold 12px system-ui;letter-spacing:1.55px;color:#ceaa69;text-transform:uppercase}
+h1,h2,h3{font:normal 34px Georgia;margin:5px 0 8px;color:#ffe8bc}
+h2{font-size:26px}h3{font-size:21px}
+p{margin:10px 0;color:#cfc4af}b{color:#f7ce82}em{color:#a1c9b9;font-style:normal}strong{color:#f0a282}
+button,select,a{font:inherit;font-size:15px;cursor:pointer;padding:9px 13px;color:inherit;background:#282823;border:1px solid #62533d;min-height:48px}
+button:hover,a:hover,.on{background:#47381f;border-color:#d6a757;color:#ffdd91}
+button:disabled,select:disabled{opacity:.55;cursor:default}
+.primary,#yes{font-weight:bold;background:linear-gradient(#e7ba6e,#b98241);color:#241b0e}
+.primary:disabled{background:#4b4539;color:#eee1c8}
+a{display:inline-block;text-decoration:none}
+section{display:grid;grid-template-columns:24fr 38fr 38fr;gap:16px;margin:12px 0}
+article,aside,dialog{min-width:0;background:#1e211e;border:1px solid #655238;padding:17px;box-shadow:0 6px 20px #0005}
+aside{padding:9px;background:#141817}
+aside button{display:flex;align-items:center;gap:12px;text-align:left;width:100%;margin-bottom:4px;background:none;border-color:transparent}
+aside button:last-child{margin:0}
+aside b{font:17px Georgia}
+article,aside{height:542px;overflow:auto;scrollbar-width:thin;scrollbar-color:#89744f #191b18}
+#right{display:flex;flex-direction:column}
+#body{flex:1;overflow:auto;padding-right:4px}
+#buttons{padding-top:10px;display:flex;gap:6px;flex-wrap:wrap}
+#buttons>*{flex:auto}
+#body button,#caption button{margin:3px 4px 3px 0}
+.row{border-bottom:1px solid #474237;padding:8px 0}
+.row b{text-align:right}
+figure{margin:-16px -16px 15px}
+canvas{display:block;width:100%;image-rendering:pixelated}
+progress{width:100%;height:17px;accent-color:#c49c50}
+.card{display:block;width:100%;text-align:left}
+.card span{display:block;color:#b9bea9;font-size:14px}
+footer{flex-wrap:wrap;font-size:14px;color:#c6baa5}
+dialog{max-width:min(460px,95vw);background:#24231d;color:#e9dfcc;padding:26px}
+dialog::backdrop{background:#070909cc}
+#message{flex:1}
+#counter{font:46px Georgia;text-align:center;padding:18px}
+@media(max-width:980px){
+section{grid-template-columns:1fr 1fr}
+aside{display:flex;grid-column:1/-1;gap:6px;height:auto;padding:3px}
+aside button{width:auto;white-space:nowrap;margin:0}
+article{height:auto;min-height:350px}
+#body{overflow:visible}
+header{flex-wrap:wrap}
+#message{flex-basis:100%}
+}
+@media(max-width:650px){section{display:block}article{margin-top:10px}h1{font-size:27px}}
+
+#pane button,#mid button{margin:3px 4px 3px 0}
+#pane{flex:1;overflow:auto;scrollbar-width:thin}
+#nav button{margin-bottom:6px;padding:7px}
+ #pane button.card{margin-right:0}
+input{padding:10px;background:#111719;color:inherit;font:inherit;width:100%;border:1px solid #7d6644;min-height:48px}
+select{max-width:100%}#quote{white-space:pre-line}
+#hero{margin:-16px -16px 14px}
+#status{flex:1}
+#mid .row{padding:5px 0}
+#pane .row{font-size:15px}
+#nav{padding:5px}#nav button{margin:0;min-height:48px;padding:5px 9px;font-size:14px}
+#pane button.card{margin:2px 0}#pane button{margin-right:3px}
+#pane h2{margin-top:7px}#pane label{display:block;padding:5px 0}
+input[type=range]{padding:0;accent-color:#e6bc76}
+#quote{white-space:pre-line}#stats{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+body{overflow-wrap:anywhere;font-size:calc(16px * var(--s,1))}
+body :is(button,input,select,.card span,#nav button,#pane .row,footer){font-size:calc(15px * var(--s,1))}
+small{font-size:calc(12px * var(--s,1))}
+h1{font-size:calc(30px * var(--s,1))}h2,h3{font-size:calc(23px * var(--s,1))}
+.big .card{min-height:78px}
+.hc,.hc :is(article,aside,button,p,em,dialog,.card span,small){background:#080909;color:white;border-color:white}
+.hc button.on,.hc .primary,.hc #yes{background:#ffdf80;color:#111}
+.hc button.on b{color:#111}
+:focus-visible{outline:3px solid #85d9ff;outline-offset:-3px}
+dialog{max-height:90vh}#nav button.on{box-shadow:inset 4px 0 #f4c578}
+#nav button{min-width:0}#stats button{flex:none}
+@media(min-width:981px){#nav button{font-size:calc(14px * var(--s,1))}#right{overflow:auto}#pane{min-height:190px}}
+@media(max-width:980px){#nav button{flex:none}#pane{overflow:visible}main{padding:10px}#status{flex-basis:100%}}
+@media(max-width:720px){section{display:block}article{margin-top:8px}}
+</style>
+<main>
+<header><div><small id="crumb"></small><h1 id="title"></h1></div><div id="stats"></div></header>
+<section id="main">
+<aside id="nav"></aside>
+<article id="center"><div id="hero"><canvas width="240" height="128" id="art" aria-hidden="true"></canvas></div><div id="mid"></div></article>
+<article id="right"><div id="pane"></div><div id="buttons"></div></article>
+</section>
+<footer><span id="status" role="status"></span><button id="back" onclick="back()"></button><button id="restart" onclick="restart()"></button></footer>
+</main>
+<dialog id="modal" aria-labelledby="question"><small id="confirm"></small><h2 id="question"></h2><p id="quote"></p><div class="bar"><button id="cancel" autofocus onclick="$('modal').close()"></button><button id="yes"></button></div></dialog>
+<script>
+const names=["Ekran startowy|Title screen","Menu główne|Main menu","Nowa gra i profile|New game and profiles","Zarządzanie zapisami|Manage saves","Grafika, dźwięk i język|Graphics, audio and language","Dostępność|Accessibility","Powiadomienia|Notifications","Encyklopedia i pomoc|Encyclopedia and help","Samouczek i lekcje|Tutorial and lessons","Ładowanie i wskazówki|Loading and tips","Ostrzeżenia i błędy|Warnings and errors","Prywatność i dane|Privacy and data"]
+const tips=[
+ ['Plan B|Plan B','Przypisz działanie awaryjne do konkretnego kroku. Przećwicz obie drogi.|Attach a fallback to a specific step. Rehearse both routes.'],
+ ['Czekanie|Waiting','Dodaj czekanie przed ruchem. Czas próby nie przesuwa zegara miasta.|Wait before moving. A rehearsal leaves the city clock unchanged.'],
+ ['Mgła i wiedza|Fog and knowledge','Puste pole może być nieznane. Porównaj pogłoskę z obserwacją i datą źródła.|A blank area may be unknown. Compare rumours with dated observations.'],
+ ['Hałas|Noise','Porównaj podłoże i tempo. Napisy określają kierunek dźwięku w powtórce.|Compare terrain and pace. Captions describe sound direction in replay.'],
+ ['Próba|Rehearsal','Próba korzysta z wiedzy gracza. Nie zużywa sprzętu ani wizyty.|Rehearsal uses your knowledge and consumes neither gear nor a visit.'],
+ ['Zapis i kopia|Save and backup','Zapis zawiera postęp postaci. Kopia może być o krok starsza. Sprawdź etap przed zgodą.|A backup may be one step older. Check progress before restoring.']
+]
+const lessons=[
+ ['Rozmowa z Borysem|Meet Borys','W piwnicy tawerny coś stuka. Znajdź źródło hałasu.|Find the source of a tapping sound in the tavern cellar.'],
+ ['Rozpoznanie|Observe','Zaznacz skrzynię i śpiącego kota.|Mark the chest and the sleeping cat.'],
+ ['Sprzęt|Equipment','Pożycz zestaw szkoleniowy. Oddasz go po powrocie.|Borrow the practice kit. Return it on your way back.'],
+ ['Plan|Plan','Obierz drogę do skrzyni. Zaczekaj, żeby nie obudzić kota.|Plan a route to the chest. Wait to avoid waking the cat.'],
+ ['Próba na sucho|Rehearse','Sprawdź kroki i drogę awaryjną bez wydatków.|Check the steps and fallback route at no cost.'],
+ ['Wykonanie|Execute','Zatwierdź plan. Po wznowieniu obowiązuje ten sam wybór.|Commit the plan. Resuming keeps the same choice.'],
+ ['Otwórz skrzynię|Open the chest','To mechaniczny dzięcioł! Skrzynia wyjaśnia stukanie.|A mechanical woodpecker! That explains the tapping.'],
+ ['Raport i powrót|Report and return','Oddaj zestaw i wróć do kryjówki. Dalsza gra jest swobodna.|Return the kit and head home. You decide what comes next.']
+]
+const $=id=>document.getElementById(id)
+const key='LL-ui5-v1'+location.search+location.hash
+let s,pg,actions,stored=true,historyStack=[],draft=null,query=''
+const tr=x=>String(x).split('|')[+s.en]??String(x)
+const row=(x,y)=>'<div class="row"><span>'+tr(x)+'</span><b>'+tr(y)+'</b></div>'
+const p=x=>'<p>'+tr(x)+'</p>'
+const h=x=>'<h2>'+tr(x)+'</h2>'
+const profile=(name,merchant=false)=>({name,merchant,step:0,gold:merchant?155:120,quiet:true,notes:[],rev:1})
+const current=()=>s.slots[s.i]
+const valid=()=>current()&&!current().bad
+function reset(example=false){
+ const one=profile('Wrona')
+ if(example){one.step=3;one.rev=4;one.copy={...profile('Wrona'),step:2,rev:3};one.notes=[{msg:'Atlas do zwrotu • D8 09:00|Atlas due • D8 09:00',page:51},{msg:'Kopia profilu gotowa|Profile backup ready',page:47}]}
+ s={slots:[example?one:null,null,null],i:0,en:false,scale:100,music:35,fx:65,quality:1,subs:true,tip:0,help:0,stage:0}
+ historyStack=[];draft=null;query='';pg=example?+location.hash.slice(1):44;render()
+}
+function boot(){
+ let prev
+ try{prev=JSON.parse(sessionStorage.getItem(key))}catch{stored=false}
+ if(prev){s=prev.s;pg=prev.pg;render()}else reset(!!names[+location.hash.slice(1)-44]&&location.hash!=='#44')
+}
+function go(x,remember=true){
+ if(remember&&pg!==x)historyStack.push(pg)
+ pg=x;draft=null;query='';render();$('pane').scrollTop=$('center').scrollTop=0
+ $('n'+pg).scrollIntoView({block:'nearest',inline:'nearest'})
+}
+function back(){go(historyStack.pop()||45,false)}
+function ask(title,quote,fn){
+ $('question').textContent=tr(title);$('quote').textContent=tr(quote)
+ $('yes').onclick=()=>{$('modal').close();fn();render()}
+ $('modal').showModal()
+}
+function restart(){ask('Reset makiety?|Reset demo?','Usuniesz wyłącznie przykłady tej sesji.|Only demo data for this session will be removed.',()=>reset())}
+function button(id,title,fn,disabled=false,cls=''){
+ let i=actions.push(fn)-1
+ return '<button id="'+id+'" class="'+cls+'" '+(disabled?'disabled':'')+' onclick="act('+i+')">'+tr(title)+'</button>'
+}
+function act(i){let id=document.activeElement.id,old=pg,fn=actions[i]
+ if(fn()==='invalid')return
+ if(!$('modal').open){render();if(old===pg&&id)$(id)?.focus({preventScroll:true})}}
+const primary=(id,x,f,off=false)=>button(id,x,f,off,'primary')
+const goto=(i,label=names[i-44])=>button('to'+i,label,()=>go(i))
+const card=(id,x,y,f,off=false,on=false)=>button(id,tr(x)+'<span>'+tr(y)+'</span>',f,off,'card'+(on?' on':''))
+const toggle=(k,label)=>card('opt'+k,label,s[k]?'✓ Włączone|✓ On':'○ Wyłączone|○ Off',()=>s[k]=!s[k],false,s[k])
+function save(){
+ try{sessionStorage.setItem(key,JSON.stringify({s,pg}))}catch{stored=false}
+}
+function selectSlot(i){s.i=i;draft=null;s.practice=false;s.unread=false;s.stage=0;s.issue=null;historyStack=[];go(45,false)}
+function create(i){
+ let value=$('alias').value.trim(),merchant=$('origin').value==='1'
+ if(!/^[\p{L}0-9 -]{2,18}$/u.test(value)||s.slots.some(c=>c&&c.name.toLowerCase()===value.toLowerCase())){
+ $('invalid').textContent=tr('Podaj unikalne imię, 2–18 liter, cyfr, spacji lub łączników.|Use a unique name, 2–18 letters, digits, spaces or hyphens.');return 'invalid'
+ }
+ ask('Utworzyć postać?|Create character?',value+' • '+(merchant?155:120)+' '+tr('złota. Szkolenie w piwnicy.|gold. Cellar tutorial.'),()=>{
+ if(!s.slots[i]){s.slots[i]=profile(value,merchant);selectSlot(i);go(52)}
+ })
+}
+function checkpoint(c){
+ const {copy,...body}=c
+ c.copy=JSON.parse(JSON.stringify(body));c.rev++
+}
+function step(quiet){
+ let c=current()
+ if(!valid()||c.step>=8)return
+ checkpoint(c)
+ if(c.step===3)c.quiet=quiet
+ c.step++
+ if(c.step===8){
+ c.gold+=65+(c.quiet?10:0)
+ c.notes.unshift({msg:'Raport ze szkolenia • odebrano|Tutorial report • claimed',page:52})
+ historyStack=[];go(45,false)
+ }
+}
+function beginLoad(){s.stage=0;s.issue=null;go(53)}
+function errorScreen(k){s.issue=k;go(54)}
+function removeSlot(){
+ let i=s.i,c=current()
+ ask('Usunąć profil z makiety?|Delete demo profile?',c.name+tr(' • Postęp i kopia znikną. Pozostałe profile zostaną.| • Progress and backup will be lost. Other profiles stay.'),()=>{
+ if(s.slots[i]===c){s.slots[i]=null;selectSlot(Math.max(0,s.slots.findIndex(Boolean)));go(46)}
+ })
+}
+function helpResults(){
+ $('results').innerHTML=tips.map(([label,txt],i)=>
+ (tr(label)+' '+tr(txt)).toLowerCase().includes(query.toLowerCase())?card('topic'+i,label,i===s.help?txt:'Otwórz hasło|Open entry',()=>s.help=i,false,i===s.help):'').join('')||p('Brak wyników. Zmień zapytanie.|No matches. Try another term.')
+}
+function render(){
+ actions=[]
+ let c=current(),ok=valid(),finished=ok&&c.step===8,notes=ok?c.notes:[],unread=notes.filter(x=>!x.read).length
+ let m='',a='',b=''
+ document.documentElement.lang=s.en?'en':'pl'
+ document.body.style.setProperty('--s',s.scale/100)
+ document.body.className=(s.contrast?'hc ':'')+(s.large?'big':'')
+ $('title').textContent=tr(names[pg-44])
+ $('crumb').textContent='Lockpick Lords   /   '+pg+'   /   '+tr('Solo offline|Offline solo')
+ $('stats').innerHTML=(c?c.name:'')+' '+(ok?c.gold+' '+tr('złota|gold'):'')+button('bell',tr('Poczta zdarzeń|Alerts')+' · '+unread,()=>go(50))+button('language',s.en?'PL':'EN',()=>s.en=!s.en)
+ $('nav').innerHTML=names.map((x,i)=>button('n'+(44+i),'<b>'+(44+i)+'</b>'+tr(x),()=>go(44+i),false,pg===44+i?'on':'')).join('')
+ $('cancel').textContent=$('back').textContent=tr('Wróć|Back');$('restart').textContent=tr('Reset makiety|Reset demo')
+ $('confirm').textContent=tr('Decyzja|Decision');$('yes').textContent=tr('Potwierdź|Confirm')
+ let state=!c?'Brak postaci|No character':!ok?'Błąd odczytu|Read error':finished?'Kryjówka|Hideout':lessons[c.step][0]
+ let identity=h(c?c.name:'Wolne miejsce|Empty slot')+row('Etap|Stage',state)
+ switch(pg){
+ case 44:
+ m='<small>Ravengrad</small>'+h('Lockpick Lords')+p('Miasto śpi. Ty wybierasz, kiedy ruszyć.|The city sleeps. You decide when to move.')
+ a=h('Graj offline|Play offline')+p('Postęp zostaje na urządzeniu. Opcjonalne statystyki i raporty błędów są domyślnie wyłączone.|Progress stays on this device. Optional analytics and crash reports are off by default.')+row('Statystyki|Analytics',s.stats?'Tak|Yes':'Nie|No')+row('Diagnostyka|Diagnostics',s.diag?'Tak|Yes':'Nie|No')+goto(55)+goto(49)
+ b=primary('enter','Do menu|Enter menu',()=>go(45));break
+ case 45:
+ m=identity+(finished?p('Noc 1 • 21:00 · F0 · 1 PU · 0/162 XP|Night 1 • 21:00 · F0 · 1 SP · 0/162 XP'):p('Piwnica tawerny • noc 1|Tavern cellar • night 1'))
+ a=h(finished?'Swobodna gra|Free play':'Twoja przygoda|Your adventure')
+ if(ok)a+=card('continue',finished?'Wróć do kryjówki|Return to hideout':'Kontynuuj|Continue',state,beginLoad)
+ if(finished)a+=card('report','Raport szkolenia|Tutorial report','+65 + '+(c.quiet?10:0)+' · 42 + 58 XP',()=>go(52))+p('Wybierz zlecenie w kryjówce. Dalsze lekcje są dobrowolne.|Pick a contract at home. Further lessons are optional.')
+ a+=card('new',names[2],'3 '+tr('miejsca lokalne|local slots'),()=>go(46))+goto(47)+goto(48)+goto(51)
+ b=goto(49)+goto(55);break
+ case 46:{
+ m=h('Księga postaci|Character ledger')+p('Wybierz wolne miejsce. Zajęte otwiera istniejącą postać.|Pick a free slot. An occupied slot opens its character.')
+ a=s.slots.map((x,i)=>card('slot'+i,(i+1)+' · '+(x?x.name:tr('Wolne|Empty')),x?x.bad?'Błąd|Error':'#'+x.rev:'Utwórz postać|Create character',()=>{if(x)selectSlot(i);else draft=i},false,draft===i)).join('')
+ if(draft!==null&&s.slots[draft]==null){
+ a+='<label>'+tr('Imię|Name')+'<input id="alias" maxlength="18" autocomplete="off"></label><label>'+tr('Pochodzenie|Origin')+' <select id="origin"><option value="0">'+tr('Ulica|Street')+'</option><option value="1">'+tr('Potomek kupca|Merchant heir')+'</option></select></label><p id="invalid" role="alert"></p>'
+ b=primary('create','Rozpocznij|Start',()=>create(draft))
+ }else b=goto(47)
+ break}
+ case 47:
+ m=identity+(c?row('Wersja zapisu|Save revision','#'+c.rev):'')
+ a=h('Zapis lokalny|Local save')+p('Kopia przechowuje poprzedni krok. Test uszkodzenia dotyczy tylko tej makiety.|The backup holds the previous step. The damage test affects only this demo.')
+ if(c){
+ a+=row('Kopia|Backup',c.copy?'#'+c.copy.rev:'Brak|None')
+ if(ok)a+=button('damage','Test • uszkodzenie|Test • corruption',()=>ask('Symulować błąd?|Simulate a fault?','Zablokuje odczyt próbki.|Reading this sample will be blocked.',()=>{c.bad=true;errorScreen('bad')}))
+ else a+=button('restore','Przywróć kopię|Restore backup',()=>ask('Przywrócić kopię?|Restore backup?',tr('Powrót do kroku|Return to step')+' '+c.copy.step,()=>{s.slots[s.i]=c.copy;s.issue=null;s.stage=0}),!c.copy)+button('undo','Zakończ test|End test',()=>{c.bad=false;s.issue=null})
+ if(ok)b=primary('resume','Wczytaj|Load',beginLoad)
+ }
+ b+=goto(46)+goto(55);break
+ case 48:
+ m=h('Podgląd|Preview')+p('Makieta zapisuje wartości suwaków bez odtwarzania dźwięku.|The demo stores slider values without playing audio.')
+ a=h('Obraz i dźwięk|Display and audio')+button('quality',s.quality?'Detale • pełne|Detail • full':'Detale • niskie|Detail • low',()=>s.quality=1-s.quality)
+ for(let k of ['music','fx'])a+='<label>'+tr(k==='music'?'Muzyka|Music':'Efekty|Effects')+' <output>'+s[k]+'</output><input type="range" min="0" max="100" value="'+s[k]+'" oninput="s.'+k+'=+this.value;this.previousElementSibling.value=this.value;save()"></label>'
+ a+=toggle('vibe','Wibracje|Vibration')+button('locale',s.en?'Polski':'English',()=>s.en=!s.en)
+ b=goto(49);break
+ case 49:
+ m=h('Podgląd kroku|Step preview')+p(s.list?'1. Stój · 2. Czekaj · 3. Idź|1. Stop · 2. Wait · 3. Move':'◆ → ◷ → ◇')+(s.subs?p('[Kroki z lewej]|[Steps on the left]'):'')
+ a=h('Skala tekstu|Text size')+[100,125,150].map(v=>button('scale'+v,v+'%',()=>s.scale=v,false,s.scale===v?'on':'')).join('')+[['contrast','Kontrast|Contrast'],['large','Duże karty|Large cards'],['list','Lista kroków|Step list'],['subs','Napisy|Captions'],['still','Ogranicz ruch|Reduce motion']].map(([k,x])=>toggle(k,x)).join('')
+ b=goto(48);break
+ case 50:
+ m=h('Skrzynka profilu|Profile inbox')+row('Nowe|Unread',unread)+p('Odczyt nie przyznaje nagród.|Reading never grants rewards.')
+ a=button('filter',s.unread?'Wszystkie|All':'Nieprzeczytane|Unread',()=>s.unread=!s.unread)+button('readAll','Oznacz przeczytane|Mark all read',()=>notes.forEach(x=>x.read=true),!unread)
+ a+=notes.map((x,i)=>s.unread&&x.read?'':card('msg'+i,x.msg,x.read?'Przeczytano|Read':'● Nowe|● New',()=>{x.read=true;go(x.page)})).join('')||p('Brak wiadomości.|No messages.')
+ b=goto(55);break
+ case 51:
+ m=h(tips[s.help][0])+p(tips[s.help][1])
+ a='<input type="search" id="query" aria-label="'+tr('Szukaj|Search')+'" placeholder="'+tr('Szukaj hasła…|Find a topic…')+'" oninput="query=this.value;helpResults()"><div id="results"></div>'
+ b=goto(52);break
+ case 52:{
+ let i=ok?c.step:0
+ m=h('Tajemnica zamkniętej skrzyni|The mystery of the locked chest')+p('Borys · '+tr('piwnica tawerny|tavern cellar'))+'<progress max="8" value="'+i+'"></progress>'
+ if(!ok){a=p('Wybierz profil, żeby zacząć.|Choose a profile to begin.');b=goto(46)}
+ else if(finished){
+ a=h('Poziom 2|Level 2')+row('Złoto|Gold',c.gold)+row('Nagroda|Reward','42 + 58 XP · 1 PU|42 + 58 XP · 1 SP')+p('Lekcje bez nagród|Lessons without rewards')+tips.slice(0,5).map(([x,y],j)=>card('lesson'+j,x,s.practice===j?y:'Ćwicz|Practice',()=>s.practice=j)).join('')
+ b=goto(45,'Kryjówka|Hideout')
+ }else{
+ a='<small>'+tr('Krok|Step')+' '+(i+1)+' / 8</small>'+h(lessons[i][0])+p(lessons[i][1])
+ if(i>3)a+=row('Kot|Cat',c.quiet?'Śpi|Asleep':'Obudzony|Awake')
+ if(i===7)a+=row('Wypłata|Payout','+'+(c.quiet?75:65)+' · 100 XP')
+ b=primary('step',i===3?'Zaczekaj|Wait':i===7?'Wróć do kryjówki|Return home':'Dalej|Next',()=>step(true))
+ if(i===3)b+=button('rush','Idź od razu|Move now',()=>step(false))
+ a+=goto(51)
+ }break}
+ case 53:
+ m=h('Ravengrad')+p(tips[s.tip][1])+button('tip','Inna wskazówka|Another tip',()=>s.tip=(s.tip+1)%tips.length)
+ a=h('Wczytywanie|Loading')+p('Tryb testowy • etapy ręczne|Test mode • manual steps')+['Odczyt profilu|Read profile','Kontrola spójności|Verify integrity','Odtworzenie etapu|Restore progress'].map((x,i)=>row(x,i<s.stage?'✓':i===s.stage?'◆':'○')).join('')
+ b=primary('load',s.stage===3?'Otwórz|Open':'Następny etap|Next stage',()=>{if(!ok)errorScreen('bad');else if(s.stage<3)s.stage++;else go(finished?45:52)},!c)+goto(c?45:46)
+ break
+ case 54:{
+ let err=s.issue||'space'
+ m=h('! '+tr(err==='bad'?'Nie można odczytać zapisu|Cannot read save':err==='version'?'Nowszy format|Newer format':'Brak miejsca|Storage full'))+p(err==='bad'?'Sprawdź kopię. Nie nadpisano pliku.|Check the backup. File not overwritten.':err==='version'?'Zaktualizuj grę. Nie cofaj zapisu.|Update the game. Do not downgrade.':'Zwolnij miejsce i ponów. Ostatni zapis pozostaje bez zmian.|Free space and retry. The last save is unchanged.')
+ a=h('Przykłady komunikatów|Message examples')+[['space','Brak miejsca|Storage full'],['bad','Błąd odczytu|Read error'],['version','Inna wersja|Version mismatch']].map(([k,x])=>button('err'+k,x,()=>s.issue=k,false,err===k?'on':'')).join('')+p('Symulacja bez zapisu na dysku gry.|Simulation without writing game files.')
+ b=err==='space'?primary('retry','Ponów test|Retry test',beginLoad,!ok):goto(47)
+ break}
+ case 55:
+ m=h('Dane na urządzeniu|On-device data')+p('Makieta nie wysyła danych. Wybory są lokalne. Odmowa nie ogranicza gry.|The demo sends no data. Choices are local. Refusal does not restrict play.')+row('Profile|Profiles',s.slots.filter(Boolean).length+' / 3')
+ a=toggle('stats','Statystyki gry|Game analytics')+toggle('diag','Raporty błędów|Crash reports')+toggle('alerts','Alerty urządzenia|Device alerts')+button('refuse','Wyłącz opcjonalne|Disable optional',()=>s.stats=s.diag=s.alerts=false)
+ if(c)a+=p(tr('Wybrany profil|Selected profile')+' · '+c.name)+button('erase','Usuń profil demonstracyjny|Delete demo profile',removeSlot)
+ b=goto(45)+goto(46);break
+ }
+ $('mid').innerHTML=m;$('pane').innerHTML=a;$('buttons').innerHTML=b
+ if(pg===51){$('query').value=query;helpResults()}
+ $('status').textContent=tr(stored?'Makieta • sesja karty|Demo • tab session':'Makieta • brak zapisu|Demo • no storage')+'　'+tr(state)
+ draw();save()
+}
+function draw(){
+ const g=$('art').getContext('2d')
+ let seed=127
+ const rnd=n=>{seed=seed*16807%2147483647;return seed%n}
+ function B(x,y,w,h,c){g.fillStyle=c;g.fillRect(x,y,w,h)}
+ function P(c,...a){g.beginPath();g.fillStyle=c;for(let i=0;i<a.length;i+=2)g.lineTo(a[i],a[i+1]);g.closePath();g.fill()}
+ function D(x,y,r,c){for(let j=-r;j<=r;j++){let q=Math.floor(Math.sqrt(r*r-j*j));B(x-q,y+j,q*2+1,1,c)}}
+ let brass='#d7a058'
+ const black='#111518',gold='#e6ac58',pale='#ffdf95',shadow='#302321',red='#863b30',plank='#75462b'
+ B(0,0,240,128,black)
+ for(let y=0;y<128;y+=10)for(let x=-(y%20);x<240;x+=22){
+  B(x,y,21,9,['#353638','#373633','#262b2c','#282c2c'][rnd(4)]);B(x,y,20,1,'#474642')
+ }
+ for(let x of [6,54,180,228]){
+  B(x,0,7,128,shadow);B(x+1,0,1,128,plank)
+ }
+ function candle(x,y){
+  let l=g.createRadialGradient(x,y,0,x,y,43);l.addColorStop(0,'#ffb44597');l.addColorStop(1,'#f5780800')
+  B(x-43,y-43,86,86,l);B(x-3,y,6,21,'#b8834f');B(x-2,y,2,20,pale)
+  P(gold,x-3,y,x+1,y-12,x+3,y);B(x-1,y-5,2,5,'#ffffbe')
+  B(x-10,y+20,21,4,plank);B(x-6,y+24,12,4,shadow)
+ }
+ for(let x of [34,206]){
+  P('#602d27',x-11,0,x+11,0,x+11,45,x,57,x-11,45)
+  B(x-10,0,1,44,brass);B(x+9,0,1,44,brass)
+  P(brass,x,11,x+6,25,x,37,x-6,25)
+  candle(x,85)
+ }
+ B(0,110,240,18,shadow);B(0,111,240,3,plank)
+ const iron='#819094',light='#bfc5af',oak='#452a1e',blue='#37717a'
+ function box(x,y,w,h){B(x,y,w,h,black);B(x+2,y+2,w-4,h-4,plank);B(x+4,y+4,w-8,h-8,oak)}
+ function coin(x,y,r){D(x,y,r,shadow);D(x,y,r-1,gold);D(x,y,r-4,plank);P(pale,x,y-r+4,x+4,y,x,y+r-4,x-4,y)}
+ function book(x,y){box(x,y,76,45);for(let i of [x+4,x+39]){B(i,y+3,33,37,'#d7ad75');for(let j=0;j<7;j++)B(i+4,y+9+j*4,12+rnd(13),1,oak)}}
+function tower(x,y,w){
+ B(x,y,w,110-y,black);P('#111719',x-3,y,x+w/2,y-22,x+w+3,y)
+ for(let j=y+5;j<96;j+=12)for(let i=x+3;i<x+w-3;i+=7)B(i,j,2,5,rnd(4)?'#493329':gold)
+}
+function lock(x,y){
+ D(x,y-14,17,gold);D(x,y-14,11,black);box(x-23,y-13,46,36);B(x-20,y-9,40,28,brass);D(x,y,5,black);B(x-2,y,5,12,black)
+}
+if([44,45,53].includes(pg)){
+ B(0,0,240,120,'#202e3a')
+ for(let j=0;j<90;j++)B(rnd(240),rnd(54),1,1,'#afa991')
+ D(157,36,24,'#e1b976');D(151,31,20,'#ebcf92')
+ for(let i=0;i<24;i++)B(rnd(240),rnd(46),14+rnd(54),2,'#19273748')
+ P('#36414a',0,62,69,32,115,73,176,51,240,66,240,120,0,120)
+ for(let i=0;i<240;i+=16)tower(i,60+rnd(31),16)
+ tower(58,41,21);tower(85,31,16);tower(105,50,24)
+ B(0,103,240,25,shadow)
+ for(let i=0;i<15;i++)B(rnd(240),103+rnd(25),38,2,oak)
+ if(pg===44){
+ P(black,138,128,150,93,158,88,157,72,172,54,185,69,185,88,200,94,217,128)
+ P('#383939',158,77,172,54,185,72,173,68);P('#632f26',155,88,185,82,191,91,157,99,126,91)
+ B(162,77,5,1,pale)
+ }else if(pg===45)book(88,76)
+ else{B(79,98,85,5,gold);B(81,99,81,3,black);B(81,99,27*s.stage,3,pale)}
+}else if(pg===46){
+ for(let x of [88,120,152]){box(x-15,29,30,61);D(x,50,9,plank);P(red,x-12,80,x,55,x+12,80);coin(x,89,8)}
+}else if(pg===47||pg===52){
+ box(71,45,98,65);B(74,70,94,4,gold);for(let x of [81,151])B(x,46,7,62,iron)
+ if(pg===47)lock(120,76)
+ else{B(91,16,5,44,plank);D(111,36,13,iron);P(gold,101,32,89,39,103,39);D(109,32,3,black);P(red,112,23,127,13,121,29);coin(120,75,12)}
+}else if(pg===48){
+ box(78,19,84,86);for(let i=0;i<3;i++){B(95+23*i,29,4,65,iron);coin(97+23*i,92-Math.floor([s.music,s.fx,s.quality*85][i]*.55),9)}
+}else if(pg===49){
+ P(gold,65,62,99,36,141,36,175,62,141,88,99,88);D(120,62,27,blue);D(120,62,17,black);D(112,54,6,pale)
+}else if(pg===50){
+ B(76,36,88,61,'#b99156');P(pale,76,36,120,72,164,36);D(120,71,13,red);coin(120,71,8)
+}else if(pg===51){
+ for(let i=0;i<15;i++){let h=26+rnd(34);B(63+i*8,68-h,7,h,[red,blue,plank][i%3]);B(63+i*8,61,7,2,gold)}book(82,68)
+}else if(pg===54){
+ P(red,120,13,172,102,68,102);P(gold,120,24,162,96,78,96);B(116,48,8,26,shadow);D(120,84,5,shadow)
+}else{P(red,82,24,158,24,154,84,120,108,86,84);lock(120,65)}
+if(s.quality)for(let i=0;i<2200;i++)B(rnd(240),rnd(128),1,1,'#0000001f')
+}
+function tests(){
+ let n=0
+ function ok(v,label){n++;if(!v)throw Error(label+' '+n)}
+ function hit(id){ok($(id)&&!$(id).disabled,id);$(id).click()}
+ function add(i,name,merchant=false){go(46);hit('slot'+i);$('alias').value=name;$('origin').value=+merchant;hit('create');hit('yes')}
+ try{
+ reset()
+ for(let en of [false,true])for(let scale of [100,125,150]){
+ s.en=en;s.scale=scale;render()
+ for(let j=44;j<=55;j++){hit('n'+j);ok($('title').textContent===tr(names[j-44])&&document.documentElement.scrollWidth<=innerWidth,'layout '+j+' '+scale)}
+ }
+ reset();hit('enter');ok(!$('continue'),'empty');hit('new');hit('slot0');hit('create');ok($('invalid').textContent,'empty name')
+ add(0,'Sowa');hit('step');hit('step');boot();ok(current().step===2,'resume')
+ go(47);hit('damage');hit('yes');hit('to47');hit('restore');hit('cancel');ok(!valid(),'cancel')
+ hit('restore');hit('yes');ok(current().step===1,'restore');hit('resume');for(let i=0;i<4;i++)hit('load')
+ for(let i=0;i<7;i++)hit('step')
+ boot();ok(current().gold===195&&current().step===8&&pg===45,'payout')
+ hit('report');hit('lesson0');hit('bell');hit('msg0');ok(current().gold===195&&current().notes[0].read,'repeat')
+ add(1,'Ryś',true);for(let i=0;i<8;i++)hit(i===3?'rush':'step')
+ ok(current().gold===220,'merchant');go(55);hit('optstats');hit('optdiag');hit('refuse');boot();ok(!s.stats&&!s.diag,'privacy')
+ hit('erase');hit('cancel');ok(s.slots[1],'retain');hit('erase');hit('yes');ok(!s.slots[1]&&current().gold===195,'isolated')
+ go(48);let z=$('pane').querySelector('input');z.value=12;z.dispatchEvent(new Event('input'));hit('locale');go(49);hit('scale150');hit('optcontrast');hit('optlist');boot();ok(s.music===12&&s.en&&s.scale===150&&s.contrast&&s.list,'settings')
+ go(51);$('query').value='noise';$('query').dispatchEvent(new Event('input'));hit('topic3');ok(s.help===3,'search')
+ reset();add(0,'Cień');for(let i=0;i<8;i++)hit(i===3?'rush':'step')
+ ok(current().gold===185,'no bonus');go(47);hit('damage');hit('yes');hit('to47');hit('restore');hit('yes')
+ ok(current().step===7&&current().gold===120,'previous revision')
+ go(52);hit('step');boot();ok(current().gold===185&&current().notes.length===1,'restore reward once')
+ go(55);hit('optalerts');hit('refuse');boot();ok(!s.alerts,'alerts off')
+ reset();document.body.dataset.result='OK '+n
+ }catch(e){document.body.dataset.result='ERROR '+e.message}
+ $('status').textContent=document.body.dataset.result
+}
+boot()
+if(location.search==='?qa')tests()
+</script>
+</html>
