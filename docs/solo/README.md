@@ -98,3 +98,9 @@ Warunki odbioru opisane w dokumentach dotyczą przyszłej implementacji. Makiety
 ## Księga postaci • priorytet 2
 
 [Widoki 11–18, wszystkie zdolności i synergie](Lockpick-Lords-postac.md) · [Makieta offline](Lockpick-Lords-postac.html). Przejdź z karty do drzewka, wybierz stopień, sprawdź saldo i porównaj skutki przebudowy. Dopisek `?qa` w lokalnym adresie uruchamia testy demonstratora.
+
+## Priorytet 4 • budynki Ravengradu 28–43
+
+[Projekt i 16 podglądów](Lockpick-Lords-budynki.md) · [Makieta offline](Lockpick-Lords-budynki.html) · [LL-036](https://github.com/shivetay/ll/issues/36)
+
+Po resecie przejdź z łaźni do teatru i na dwór. Druga droga prowadzi przez bibliotekę, Kruczą Giełdę i Aleję Mistrzów do Sanktuarium. Profile testowe „Start” i „Legenda” pozwalają porównać blokady.
