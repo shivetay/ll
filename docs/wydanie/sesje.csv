@@ -1,0 +1,7 @@
+round,session_code,build,device_class,language,task,outcome,help_0_3,seconds,steps,errors,reason,followup
+M0,,,,,Korekta A do B,NOT_RUN,,,,,,
+M1,,,,,Rozpoznanie i próba,NOT_RUN,,,,,,
+M1,,,,,Interpretacja raportu,NOT_RUN,,,,,,
+BETA,,,,,Swobodny wybór po szkoleniu,NOT_RUN,,,,,,
+BETA,,,,,8–12 kroków,NOT_RUN,,,,,,
+BETA,,,,,Powrót po porażkach,NOT_RUN,,,,,,

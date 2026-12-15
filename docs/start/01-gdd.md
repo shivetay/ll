@@ -11,6 +11,8 @@ Dokument porządkuje projekt na 15 grudnia 2026. **Ustalone** oznacza kierunek w
 | 05 | [Nawigacja](05-nawigacja.md) | Wejścia, powroty i przerwania |
 | 06 | [Prototyp](06-prototyp.md) | Jedno miejsce, plany odniesienia, próba na telefonie |
 
+Dalsze prace opisuje [plan produkcji 07–20](../produkcja/README.md) z rejestrami grafiki, audio i tekstów oraz kontrolą modelu balansu.
+
 ## Obietnica dla gracza
 
 Gracz zarabia na trafnym planowaniu w brudnym, średniowiecznym Ravengradzie. Zbiera niepełne informacje, wybiera moment i kolejność czynności, ogląda konsekwencje i potrafi wskazać jedną zmianę, którą warto sprawdzić. O wyniku decydują przygotowania. Po starcie gracz nie musi reagować w czasie rzeczywistym.
