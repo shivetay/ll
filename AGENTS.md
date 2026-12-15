@@ -19,6 +19,12 @@ Obowiązuje w całym repozytorium. Rozmawiaj z właścicielem po polsku. Zanim z
 - Utrzymaj kampanię offline. Usługi platformowe ukryj za interfejsami. PvP rozlicza serwer. Dla zmian bazy sprawdź RLS, minimalne uprawnienia, ponowienie żądania i nowe migracje. Nie zapisuj sekretów ani danych graczy w kodzie, logach lub dokumentacji.
 - Trwałe decyzje projektowe dokumentuj jako ADR według CLAUDE.md. Lekcja opisuje sposób unikania błędu i nie zastępuje decyzji właściciela.
 
+## Organizacja testów w CI
+
+- Dziel testy według obszaru na małe, niezależne pliki w `game/tests/`, np. osobno zegar, RNG, zapis i Boot. Przy rozbudowie `foundation.gd` wydziel przypadki danego obszaru do osobnego pliku. W skrypcie uruchamiającym zostaw wybór zestawów, wspólną inicjalizację i podsumowanie.
+- Każdy zestaw musi działać samodzielnie i w pełnym przebiegu, bez zależności od kolejności. Izoluj pliki tymczasowe i stan testów. W logu podaj nazwę zestawu i wynik. Błąd dowolnego zestawu musi zatrzymać publikację APK.
+- W CI wykonuj import raz na zadanie i uruchamiaj krótkie zestawy w jednym procesie Godota. Dłuższe, niezależne zestawy uruchamiaj równolegle, jeśli pomiar całego przebiegu potwierdza oszczędność czasu. Zachowaj pełny zakres testów przed udostępnieniem APK.
+
 ## Weryfikacja przed oddaniem
 
 | Zmiana | Dowód odbioru |
