@@ -5,14 +5,14 @@ Dokumentacja techniczna 2.4 z 11.12.2026, zwłaszcza §2.9, §6, §20–22. Każ
 - **P0** blokuje premierę. **P1** należy do planu bazowego, przesunięcie wymaga decyzji zakresowej. **Warunkowe** realizujemy tylko po przyjęciu odpowiedniego wariantu.
 - Przy zakładaniu issue użyj tytułu z ID i przypisz milestone oraz etykiety obszaru i priorytetu. Numery w nawiasach kwadratowych wskazują bezpośrednie zależności. Po utworzeniu zgłoszeń dopisz linki.
 - Zamknięcie zadania wymaga przeglądu zmian i dowodu odbioru w issue (wynik testu, nagranie, pomiar lub zaakceptowana decyzja). Dla UI sprawdź PL/EN oraz telefon w poziomie. Dla zmian zapisu dołącz test migracji.
-- Plan bazowy z §22 zakłada PvP na premierę. Propozycja hybrydowa z §3 wymaga osobnej decyzji. Przy sprzecznościach w mechanice stosujemy §2 — planer punktowy, przygotowanie, licznik bez podglądu, wynik i opcjonalne odtworzenie. Pełny planer swobodnej trasy i wojny bractw pozostają poza zakresem bazowym.
-- Ścieżka prac biegnie od M0 przez M1 do M2b i M3. M2 można prowadzić równolegle od ustalenia formatu danych, M2c po ustabilizowaniu symulacji, M4 po ustaleniu usług. Wszystkie obowiązkowe ścieżki łączą się w M5 przed M6.
+- [GDD 3.0 i projekt startowy](docs/start/01-gdd.md) porządkują zakres solo. Po jednym szkoleniu gracz wybiera zlecenia. Planer punktowy, przygotowanie, neutralny licznik, wynik i opcjonalna powtórka. [ADR 0001](docs/adr/0001-solo.md) zastępuje wcześniejszy kierunek kampanii i PvP.
+- Projekt zależności solo do przeglądu w LL-003 prowadzi przez M0, M1, M2, M2b i M3 do M5 oraz M6. Z M4 obowiązują prywatność i sprawdzenie wymogów dystrybucji. Integracje dodatkowe wymagają decyzji przed betą. W odłożonych grupach priorytety i czasy dotyczą wyłącznie ich przyszłej realizacji. Dotychczasowe szacunki tygodniowe wymagają aktualizacji po M0.
 
 ## M0 — pierwszy commit i grywalny prototyp (5–7 tygodni)
 
 - [x] **LL-001 · P0 · repo · Utworzyć szkielet projektu** — pierwszy commit zawiera projekt Godot 4.6.x, scenę Boot, katalogi z §6.2, reguły Git/LFS, README i backlog. Bez sekretów i artefaktów eksportu.
 - [ ] **LL-002 · P0 · build · Zweryfikować środowisko** [001] — przypiąć poprawkę 4.6.x i szablony eksportu, uruchomić Boot z czystego klona i headless, sprawdzić pobranie przykładowego zasobu LFS.
-- [ ] **LL-003 · P0 · design · Zatwierdzić zakres 1.0** [001] — zapisać decyzje D1–D11 oraz §3.10, model kampanii, próg PvP, długość sezonu, ekonomię i monetyzację. Wskazać zadania odłożone i zaktualizować zależności.
+- [ ] **LL-003 · P0 · design · Zatwierdzić zakres 1.0** [001] — rozpatrzyć D1–D11 i §3.10 z GDD, ustalić wydawany zestaw treści, ekonomię i monetyzację. Zweryfikować proponowane zależności solo.
 - [ ] **LL-004 · P0 · release · Przygotować konto Play Console** [003] — potwierdzić typ konta, rozpocząć weryfikację, ustalić własny applicationId, wymagania testów i plan rekrutacji. Nie używać domeny przykładowej.
 - [ ] **LL-005 · P0 · ci · Uruchomić GitHub Actions dla PR** [002] — import projektu, start headless i testy GUT lub GdUnit4 przechodzą na czystym runnerze. Błędny test blokuje PR.
 - [ ] **LL-006 · P0 · sim · Zdefiniować dane wejściowe** [002] — wersjonowane przykłady zamku, kontraktu, faktów, planu i profilu z §8–11 przechodzą walidację. Błędne ID i połączenia zwracają lokalizację błędu.
@@ -51,8 +51,8 @@ Dokumentacja techniczna 2.4 z 11.12.2026, zwłaszcza §2.9, §6, §20–22. Każ
 
 ## M2b — siedziba, miasto i progresja (8–10 tygodni)
 
-- [ ] **LL-033 · P0 · meta · Zbudować profil gracza** [015,017] — XP, poziomy, PU, pięć gałęzi, limity statystyk, reputacja i rangi z histerezą przechodzą testy progowe.
-- [ ] **LL-034 · P0 · ui · Połączyć siedzibę z usługami** [024,033] — skrzynia, stół, informacje, poczta z raportami i ofertami, umiejętności, ćwiczenia i warsztat mają działające przejścia. Obrona pokazuje próg odblokowania.
+- [ ] **LL-033 · P0 · meta · Zbudować profil gracza** [015,017] — XP, poziomy, PU, dziewięć ścieżek po sześć rang, limity statystyk, reputacja i rangi z histerezą przechodzą testy progowe.
+- [ ] **LL-034 · P0 · ui · Połączyć siedzibę z usługami** [024,033] — skrzynia, stół, informacje, poczta z raportami i ofertami, umiejętności, ćwiczenia i warsztat mają działające przejścia. Po szkoleniu dostępne są też miasto i ekwipunek.
 - [ ] **LL-035 · P0 · meta · Obsłużyć gospodarkę przedmiotami** [034] — zużycie i naprawa, receptury, trening i sprzedaż respektują zasoby oraz blokadę sprzętu w użyciu. Ponowne otwarcie nie dubluje efektów.
 - [ ] **LL-036 · P0 · ui · Zbudować mapę miasta** [034,035] — paser, tawerna, sklep trzech profesji, władza, rynek i mistrzowie realizują transakcje z §2.3. Niedostępne miejsca pokazują warunek wejścia.
 - [ ] **LL-037 · P1 · content · Dodać bibliotekę i dyskretne zlecenia** [003,036] — plany, receptury i pogłoski mają źródła, koszty, wymagane rangi i zaakceptowane nazwy lokacji.
@@ -64,7 +64,7 @@ Dokumentacja techniczna 2.4 z 11.12.2026, zwłaszcza §2.9, §6, §20–22. Każ
 
 ## M2c — usługi online i PvP (10–12 tygodni)
 
-Zadania PvP są P0 dla premiery z PvP. Przy odroczeniu trybu w LL-003 zachować deterministyczny rdzeń, warstwę usług oraz backend potrzebny do zakupów.
+LL-043–051 są odłożone. W solo zachowujemy lokalną część LL-052, deterministyczny rdzeń i interfejsy usług. Ewentualne zakupy wymagają osobnego przeglądu backendu.
 
 - [ ] **LL-043 · P0 · backend · Rozdzielić środowiska Supabase** [003,005] — migracje, Edge Functions, sekrety, monitoring i kopie są odseparowane dla testów i produkcji. Odtworzenie bazy testowej zostało sprawdzone.
 - [ ] **LL-044 · P0 · auth · Obsłużyć opcjonalne konto** [015,043] — Credential Manager i Supabase Auth obsługują logowanie z nonce, odświeżenie, anulowanie, wylogowanie i konflikt profili. Kampania nadal działa offline.
@@ -75,42 +75,42 @@ Zadania PvP są P0 dla premiery z PvP. Przy odroczeniu trybu w LL-003 zachować 
 - [ ] **LL-049 · P0 · pvp · Połączyć dobór rywali z najazdem** [047,048] — trzy cele, rewanż, zastępcze kryjówki NPC, żetony zwiadu, zestaw ligowy, trzy stawki i ochrona nowicjuszy. Po czterech tygodniach M2c udokumentować test wewnętrzny.
 - [ ] **LL-050 · P0 · pvp · Dodać cynki i limity** [049] — gra pokazuje koszt, czas oraz ocenę z cynkiem i bez. Testy obejmują limity powtarzanych ataków, blokowanie i zgłaszanie graczy.
 - [ ] **LL-051 · P0 · pvp · Uruchomić ligi i sezony** [049] — ranking, historia sławy, kontrakty rankingowe, dziennik obrony z powtórkami i zamknięcie sezonu działają także przy remisie i ponowieniu zadania.
-- [ ] **LL-052 · P1 · net · Obsłużyć powrót do gry i powiadomienia** [024,047] — lokalny koniec skoku, Realtime z odpytywaniem awaryjnym i FCM z outbox. Odmowa zgody nie blokuje odbioru raportów.
+- [ ] **LL-052 · P1 · net · Obsłużyć powrót do gry i powiadomienia** [024] — lokalny licznik i raport działają bez sieci i zgody na powiadomienia. Część online z Realtime i FCM odłożona z LL-047.
 
 ## M3 — produkcja treści (12–16 tygodni)
 
-- [ ] **LL-053 · P0 · content · Zbudować samouczek** [027,033] — „Spiżarnia karczmarza” i kolejne lekcje §12.7 uczą czekania, próby, planu B, mgły, hałasu i zdobywania wiedzy. Postęp można wznowić.
-- [ ] **LL-054 · P0 · content · Wyprodukować kampanię** [003,030,040,053] — bazowo 10–12 zamków i ok. 30 kontraktów albo, po przyjęciu hybrydy, prolog i pięć rozdziałów Aktu I z 12–15 kontraktami. Każdy zamek ma dwa sprawdzone podejścia.
+- [ ] **LL-053 · P0 · content · Zbudować samouczek** [027,033] — „Tajemnica zamkniętej skrzyni” uczy podstaw w jednym wznawialnym zadaniu. Po nim kryjówka i swobodny wybór. Wskazówki o czekaniu, planie B, mgle, hałasie i wiedzy dostępne dobrowolnie.
+- [ ] **LL-054 · P0 · content · Przygotować pulę niezależnych zleceń solo** [003,030,040,053] — 10–12 lokalizacji, około 30 niezależnych kontraktów i dwa sprawdzone podejścia na lokalizację.
 - [ ] **LL-055 · P0 · content · Uzupełnić katalogi** [035,042] — co najmniej 40 prefabów, przedmioty, eliksiry, ceny i receptury przechodzą walidację odwołań oraz test balansu dla kilku profili.
-- [ ] **LL-056 · Warunkowe · design · Połączyć Akt I z PvP** [051,054] — dla hybrydy sprawdzić odblokowanie około poziomu 10, gotową obronę, ochronę początkującego, kontrakt dnia i możliwość pozostania offline.
+- [ ] **LL-056 · Warunkowe · design · Integracja PvP odłożona poza zakres solo** [051,054] — ewentualny powrót do rywalizacji wymaga nowej decyzji zakresowej.
 - [ ] **LL-057 · P0 · l10n · Domknąć PL/EN i dostępność** [014,036,054] — wszystkie teksty i fonty obsługują oba języki, skale 100/125/150%, wycięcia, kontrast, alternatywy dla koloru oraz listę kroków. Cele dotyku ≥48 dp.
 
 ## M4 — integracje i monetyzacja (5 tygodni)
 
 - [ ] **LL-058 · P0 · privacy · Wdrożyć preferencje prywatności** [003,015] — ekran startowy, odmowa i późniejsza zmiana wyboru działają offline. Test potwierdza brak opcjonalnej telemetrii przed zgodą.
-- [ ] **LL-059 · P0 · ops · Podłączyć Analytics i Crashlytics** [032,058] — sprawdzić zdarzenia §18 dla planera, licznika, porażek i PvP oraz symbolikację kontrolowanego błędu bez danych osobowych.
+- [ ] **LL-059 · Warunkowe · ops · Podłączyć Analytics i Crashlytics** [032,058] — sprawdzić zdarzenia §18 dla planera, licznika, porażek i PvP oraz symbolikację kontrolowanego błędu bez danych osobowych.
 - [ ] **LL-060 · Warunkowe · billing · Uruchomić zakupy w PLN** [043,058] — dla IAP testy licencyjne obejmują weryfikację na serwerze, potwierdzenie, powtórzenie tokenu, oczekiwanie, zwrot przez RTDN i odtworzenie uprawnień.
 - [ ] **LL-061 · Warunkowe · ads · Dodać reklamy z nagrodą** [058] — dla AdMob sprawdzić UMP, brak reklamy, przerwanie i jednokrotną nagrodę. Wykluczyć wpływ reklam na PvP.
-- [ ] **LL-062 · P0 · android · Zweryfikować Play Integrity** [044,047] — serwer obsługuje werdykt przy logowaniu i zgłoszeniu rankingowym. Awaria usługi nie blokuje gry jednoosobowej.
-- [ ] **LL-063 · P0 · privacy · Obsłużyć usuwanie konta** [044,045] — żądanie z gry i WWW przechodzi pełną procedurę usuwania. Sprawdzić retencję, blokady, zgłoszenia i publikację regulaminu PvP w PL/EN.
+- [ ] **LL-062 · Warunkowe · android · Zweryfikować Play Integrity** [044,047] — serwer obsługuje werdykt przy logowaniu i zgłoszeniu rankingowym. Awaria usługi nie blokuje gry jednoosobowej.
+- [ ] **LL-063 · Warunkowe · privacy · Obsłużyć usuwanie konta** [044,045] — żądanie z gry i WWW przechodzi pełną procedurę usuwania. Sprawdzić retencję, blokady, zgłoszenia i publikację regulaminu PvP w PL/EN.
 
 ## M5 — beta zamknięta i kandydat do wydania (5–7 tygodni)
 
 - [ ] **LL-064 · P0 · release · Sprawdzić wymagania dystrybucji** [004,032] — porównać §21 z aktualnymi wymogami dla konta i aplikacji. Sprawdzić minSdk 26, założony target 36, arm64, strony pamięci 16 KB, wersje SDK i pluginów. Zapisać wyniki oraz datę przeglądu.
-- [ ] **LL-065 · P0 · release · Uruchomić zamkniętą betę** [054,055,057,059,064] — gotowe funkcje wybranego zakresu M2c/M4, testerzy i kanał opinii. Zaplanować minimum projektowe 12 testerów przez 14 kolejnych dni i spełnić wymagania zweryfikowane w LL-064.
+- [ ] **LL-065 · P0 · release · Uruchomić zamkniętą betę** [054,055,057,058,064] — gotowe funkcje solo oraz LL-059, jeśli wybrano telemetrię, testerzy i kanał opinii. Zaplanować minimum projektowe 12 testerów przez 14 kolejnych dni i spełnić wymagania zweryfikowane w LL-064.
 - [ ] **LL-066 · P0 · qa · Przetestować urządzenia i przerwania** [065] — słaby i średni telefon, 16:9–21:9, brak miejsca, restart w każdej fazie, zmiana zegara, utrata sieci, migracja i odmowa uprawnień. Zero utraconych wypłat i podwójnych nagród.
 - [ ] **LL-067 · P0 · perf · Zmierzyć budżety §19–20** [065] — na słabym urządzeniu stabilne 30 FPS, próba ≤0,3 s, ocena ≤2,5 s, generacja p95 ≤1,5 s. Na średnim 60 FPS. Instalacja bazowa <150 MB.
 - [ ] **LL-068 · P0 · balance · Skalibrować trudność** [065] — przy pełnej wiedzy błąd prognozy ≤5 p.p., nowy tester układa 8–12 kroków do 90 s. Przejrzeć porzucenia licznika, tempo rang i serie porażek.
-- [ ] **LL-069 · P0 · pvp · Rozegrać mini-sezon** [050,051,062,065] — dwa tygodnie bez krytycznych nadużyć, 100% zgodnych hashy, zielone RLS/pgTAP, obliczenie wyniku p95 ≤3 s mierzone osobno od oczekiwania na ujawnienie.
+- [ ] **LL-069 · Warunkowe · pvp · Rozegrać mini-sezon** [050,051,062,065] — dwa tygodnie bez krytycznych nadużyć, 100% zgodnych hashy, zielone RLS/pgTAP, obliczenie wyniku p95 ≤3 s mierzone osobno od oczekiwania na ujawnienie.
 - [ ] **LL-070 · P0 · release · Przygotować kartę Google Play** [057,064] — opisy PL/EN, ikona 512×512, grafika promocyjna, minimum cztery rzeczywiste zrzuty, kontakt, kraje, ceny, kategoria i dostęp dla recenzenta.
-- [ ] **LL-071 · P0 · privacy · Uzupełnić deklaracje sklepu** [058,063,064] — publiczna polityka PL/EN, linki w grze, IARC, odbiorcy, Data safety, reklamy i ID reklamowe odpowiadają faktycznym usługom finalnego buildu.
-- [ ] **LL-072 · P0 · qa · Zatwierdzić RC 1.0.0** [066,067,068,069,070,071] — brak blockerów i krytycznych problemów pre-launch. Cele §20.4: crash rate <1%, ANR <0,47%, user-perceived crash <1,09%. Wszystkie kontrakty, seedy i plany wzorcowe zielone. Załączyć raport i decyzję o wydaniu.
+- [ ] **LL-071 · P0 · privacy · Uzupełnić deklaracje sklepu** [058,064] — publiczna polityka PL/EN, linki w grze, IARC, odbiorcy, Data safety, reklamy i ID reklamowe odpowiadają faktycznym usługom finalnego buildu.
+- [ ] **LL-072 · P0 · qa · Zatwierdzić RC 1.0.0** [066,067,068,070,071] — brak blockerów i krytycznych problemów pre-launch. Cele §20.4: crash rate <1%, ANR <0,47%, user-perceived crash <1,09%. Wszystkie kontrakty, seedy i plany wzorcowe zielone. Załączyć raport i decyzję o wydaniu.
 
 ## M6 — wdrożenie 1.0.0 (2 tygodnie)
 
 - [ ] **LL-073 · P0 · ops · Sprawdzić gotowość produkcji** [072] — potwierdzić dostęp do produkcji w Play Console, kopie, odtwarzanie, alerty, dyżur i procedurę wyłączenia usług. Przećwiczyć wycofanie zmian na środowisku testowym.
-- [ ] **LL-074 · P0 · release · Zamrozić wersję 1.0.0** [073] — oznaczyć zatwierdzony commit tagiem v1.0.0, zapisać sumę AAB, versionCode, symbole, identyfikator obrazu weryfikatora i informacje o zmianach PL/EN.
-- [ ] **LL-075 · P0 · backend · Wdrożyć usługi produkcyjne** [074] — zastosować kompatybilne migracje, funkcje i obraz weryfikatora. Test na koncie kontrolnym sprawdza logowanie, rozliczenie, kolejkę i działanie poprzedniego klienta.
-- [ ] **LL-076 · P0 · release · Opublikować zatwierdzony AAB** [075] — po recenzji wypuścić sprawdzony pakiet na wybrane rynki zgodnie z dostępnym trybem pierwszej publikacji. Potwierdzić instalację ze sklepu i przejście pierwszego skoku.
+- [ ] **LL-074 · P0 · release · Zamrozić wersję 1.0.0** [073] — oznaczyć zatwierdzony commit tagiem v1.0.0, zapisać sumę AAB, versionCode, symbole, identyfikator obrazu weryfikatora (jeśli dotyczy) i informacje o zmianach PL/EN.
+- [ ] **LL-075 · Warunkowe · backend · Wdrożyć usługi produkcyjne** [074] — zastosować kompatybilne migracje, funkcje i obraz weryfikatora. Test na koncie kontrolnym sprawdza logowanie, rozliczenie, kolejkę i działanie poprzedniego klienta.
+- [ ] **LL-076 · P0 · release · Opublikować zatwierdzony AAB** [074] — po LL-075, jeśli wybrano backend. Po recenzji wypuścić sprawdzony pakiet na wybrane rynki zgodnie z dostępnym trybem pierwszej publikacji. Potwierdzić instalację ze sklepu i przejście pierwszego skoku.
 - [ ] **LL-077 · P0 · ops · Potwierdzić wdrożenie 1.0** [076] — uruchomić sezon 1, jeśli dotyczy, sprawdzić vitals, błędy, wypłaty i kolejki po 24 i 72 h. Przy przekroczeniu progów wstrzymać rozszerzanie dystrybucji, wdrożyć procedurę naprawczą i powtórzyć odbiór. Zamknąć milestone po potwierdzeniu dostępności na docelowych rynkach.
 - [ ] **LL-078 · Warunkowe · marketing · Uruchomić kampanię premierową** [059,076] — po akceptacji budżetu i zgód sprawdzić atrybucję Google Ads na małej kampanii przed zwiększeniem wydatków.
