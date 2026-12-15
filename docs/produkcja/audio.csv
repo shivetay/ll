@@ -1,0 +1,43 @@
+id,title_pl,kind,ref_ms,bpm,channel,loop_target,action_ids,trigger_pl
+S01,Wybór • drewno,sfx,140,,ui,no,A04 A23 A35,"Wybór pola, bez dźwięku przy samym przewijaniu"
+S02,Powrót • skóra,sfx,240,,ui,no,A15,Zamknięcie panelu lub przesunięcie sakwy
+S03,Potwierdzenie • wosk,sfx,340,,ui,no,A17,Dopiero po zapisanej decyzji
+S04,Odmowa • zasuwka,sfx,260,,signal,no,A11,"Zablokowany zamiar, pokaż powód"
+S05,Przewrócenie strony,sfx,490,,ui,no,A22 A27 A28,"List, kronika lub potwierdzony wpis"
+S06,Grafit na mapie,sfx,420,,ui,no,A12 A36,Zmiana trasy
+S07,Monety na ladzie,sfx,550,,action,no,A06 A16 A39,"Zaksięgowana transakcja, jeden akcent na koszyk"
+S08,Szkło na desce,sfx,690,,action,no,A20,Porcja w magazynie
+S09,Krok na łupku,sfx,310,,action,no,A03 A14,"Posadzka, wyłącznie w odtwarzaniu"
+S10,Krok na deskach,sfx,380,,action,no,,Pomost lub deski
+S11,Krok w błocie,sfx,380,,action,no,,Dziedziniec po deszczu
+S12,Szelest tkaniny,sfx,500,,action,no,A02 A13 A19 A33,Płaszcz lub zasłona
+S13,Krople deszczu,sfx,1600,,ambience,no,,"Pogoda, nie używaj jako pętli bez obróbki"
+S14,Dzwon dzielnicy,sfx,2400,,signal,no,A40,Zmiana pory lub punkt orientacyjny
+S15,Obrót klucza,sfx,400,,action,no,A08 A18,Rygiel i techniczne potwierdzenie
+S16,Naprężenie liny,sfx,660,,action,no,A09,Lina i praca materiału
+S17,Żar paleniska,sfx,850,,ambience,no,A10,Kuźnia i palenisko
+S18,Szuflada,sfx,530,,action,no,A24,Otwarcie schowka
+S19,Stalówka,sfx,420,,action,no,A31 A37,"Notatka, odpis lub podpis"
+S20,Wahadło,sfx,200,,ui,no,A01,"Położenie kursora, nie tykaj w czasie licznika"
+S21,Trzask pergaminu,sfx,290,,action,no,A29 A34,Rozwinięcie mapy
+S22,Paczka na ladzie,sfx,450,,action,no,A38,Dostawa lub przesunięcie paczki
+S23,Zamknięcie skrzyni,sfx,650,,action,no,,Zabezpieczenie pojemnika
+S24,Mechaniczny dzięcioł,sfx,1040,,signal,no,,Dopiero po odkryciu źródła w samouczku
+S25,Przychylność,sfx,1100,,signal,no,A05 A26 A30,Jawna przychylna odpowiedź
+S26,Wątpliwość,sfx,1150,,signal,no,,Jawna odmowa w rozmowie
+S27,Cel osiągnięty,sfx,1600,,signal,no,,Pierwszy odczyt osiągnięcia po rozliczeniu
+S28,Niepowodzenie,sfx,1700,,signal,no,,Ujawniony wynik negatywny
+S29,Sygnał w powtórce,sfx,1500,,signal,no,,"Zdarzenie na śladzie, poza odliczaniem"
+S30,Wiadomość,sfx,900,,signal,no,,"Nowa wiadomość, grupowanie po powrocie"
+S31,Daleki pomruk,sfx,1150,,ambience,no,A07 A21 A25,Niski pomruk w scenie
+S32,Oddech ulicy,sfx,2000,,ambience,no,A32,"Dalekie otoczenie, bez informacji taktycznej"
+M01,Kryjówka • Popiół pod belkami,music,16000,60,music,yes,,"Lutnia blisko stołu, niska smyczkowa podstawa i szum paleniska."
+M02,Biedota • Rynsztok o świcie,music,13333,72,music,yes,,"Pojedynczy bęben obręczowy, krótka fraza grana tuż nad burdonem."
+M03,Handel • Sól i miedź,music,10667,90,music,yes,,"Szarpana struna, blacha odważników, nieregularne odpowiedzi."
+M04,Rzemiosło • Miara cechu,music,12000,80,music,yes,,Matowe drewno i puls paleniska. Nie synchronizuj z zakończeniem produkcji.
+M05,Szlachta • Puste loże,music,15000,64,music,yes,,"Dwie przeplatające się struny, długa odpowiedź smyczka."
+M06,Podziemia • Zasypane przejście,music,20000,48,music,yes,,"Osamotniona niska struna, półton i dalekie odbicie."
+M07,Planer • Linie na wosku,music,16000,60,music,yes,,"Rzadkie wejścia, bez perkusji odmierzającej wynik."
+M08,Powtórka • Odcisk na łupku,music,12000,80,music,yes,,"Równy puls i ostinato, bez uprzedzania zwrotów zdarzeń."
+M09,Sanktuarium • Dziewiąty głos,music,19200,50,music,yes,,Długi rezonans kamienia i spokojny głos bez słów.
+M10,Menu • Mgła nad bramą,music,16000,60,music,yes,,"Pierwsza prezentacja motywu miasta, wygaszenie do kryjówki."
