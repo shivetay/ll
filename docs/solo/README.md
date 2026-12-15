@@ -45,6 +45,25 @@ Po samouczku wybór następnego działania należy do gracza. Poniższe projekty
 | Ogród zielarski | [Opis](Lockpick-Lords-ogrod.md) | [HTML](Lockpick-Lords-ogrod.html) | [Obraz](Lockpick-Lords-ogrod.png) | [LL-034](https://github.com/shivetay/ll/issues/34#issuecomment-7713268321) |
 | Biblioteka | [Opis](Lockpick-Lords-biblioteka.md) | [HTML](Lockpick-Lords-biblioteka.html) | [Obraz](Lockpick-Lords-biblioteka.png) | [LL-037](https://github.com/shivetay/ll/issues/37#issuecomment-7713530069) |
 | Sala treningowa | [Opis](Lockpick-Lords-trening.md) | [HTML](Lockpick-Lords-trening.html) | [Obraz](Lockpick-Lords-trening.png) | [LL-034](https://github.com/shivetay/ll/issues/34#issuecomment-7713811247) |
+| Garderoba | [Opis](Lockpick-Lords-garderoba.md) | [HTML](Lockpick-Lords-garderoba.html) | [Obraz](Lockpick-Lords-garderoba.png) | [LL-034](https://github.com/shivetay/ll/issues/34#issuecomment-7714145530) |
+| Pracownia mechanika | [Opis](Lockpick-Lords-mechanik.md) | [HTML](Lockpick-Lords-mechanik.html) | [Obraz](Lockpick-Lords-mechanik.png) | [LL-034](https://github.com/shivetay/ll/issues/34#issuecomment-7714391177) |
+
+## Miasto i kryjówka
+
+[Projekt dziesięciu ekranów z tabelami i scenariuszem kontroli](Lockpick-Lords-miasto-kryjowka.md). Otwórz [wspólną makietę offline](Lockpick-Lords-miasto-kryjowka.html) po pobraniu katalogu. Zmiany w tych dziesięciu widokach są widoczne w obrębie jednej sesji. Odświeżenie resetuje profil. Starsze makiety otwierają się niezależnie.
+
+| Widok | Makieta | Podgląd | Powiązanie |
+|---|---|---|---|
+| 1. Skarbiec | [Otwórz](Lockpick-Lords-miasto-kryjowka.html#skarbiec) | [PNG](Lockpick-Lords-skarbiec.png) | [LL-035](https://github.com/shivetay/ll/issues/35) |
+| 2. Gabinet informatora | [Otwórz](Lockpick-Lords-miasto-kryjowka.html#informator) | [PNG](Lockpick-Lords-informator.png) | [LL-034](https://github.com/shivetay/ll/issues/34) |
+| 3. Sypialnia | [Otwórz](Lockpick-Lords-miasto-kryjowka.html#sen) | [PNG](Lockpick-Lords-sen.png) | [LL-034](https://github.com/shivetay/ll/issues/34) |
+| 4. Kryjówka | [Otwórz](Lockpick-Lords-miasto-kryjowka.html#kryjowka) | [PNG](Lockpick-Lords-kryjowka.png) | [LL-034](https://github.com/shivetay/ll/issues/34) |
+| 5. Mapa miasta | [Otwórz](Lockpick-Lords-miasto-kryjowka.html#miasto) | [PNG](Lockpick-Lords-miasto.png) | [LL-036](https://github.com/shivetay/ll/issues/36) |
+| 6. Kupcy i sklepy | [Otwórz](Lockpick-Lords-miasto-kryjowka.html#kupcy) | [PNG](Lockpick-Lords-kupcy.png) | [LL-035](https://github.com/shivetay/ll/issues/35) |
+| 7. Tawerna | [Otwórz](Lockpick-Lords-miasto-kryjowka.html#tawerna) | [PNG](Lockpick-Lords-tawerna.png) | [LL-036](https://github.com/shivetay/ll/issues/36) |
+| 8. Gildia złodziei | [Otwórz](Lockpick-Lords-miasto-kryjowka.html#gildia) | [PNG](Lockpick-Lords-gildia.png) | [LL-033](https://github.com/shivetay/ll/issues/33) |
+| 9. Sala Legend | [Otwórz](Lockpick-Lords-miasto-kryjowka.html#legendy) | [PNG](Lockpick-Lords-legendy.png) | [LL-033](https://github.com/shivetay/ll/issues/33) |
+| 10. Kronika kariery | [Otwórz](Lockpick-Lords-miasto-kryjowka.html#kronika) | [PNG](Lockpick-Lords-kronika.png) | [LL-025](https://github.com/shivetay/ll/issues/25) |
 
 ## Przykład kontroli sali treningowej
 

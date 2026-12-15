@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="pl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lockpick Lords • Pod czarną wieżą</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#352d24,#101415 65%);color:#e6d8bc;font:16px/1.45 system-ui;min-height:100vh}
+main{max-width:1460px;margin:auto;padding:16px 3%}
+header,footer,.line,nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1,h2,h3{font:normal 35px Georgia;margin:5px 0 10px;color:#ffe5b6}h2{font-size:26px}h3{font-size:21px}
+small{font:bold 12px system-ui;letter-spacing:1.6px;color:#cc9f62;text-transform:uppercase}
+button,a{color:inherit;background:#262722;border:1px solid #62523c;min-height:48px;padding:8px 13px;font:inherit;cursor:pointer}
+a{display:inline-block;margin:4px 0;text-decoration:none}
+button:hover,a:hover,.on{background:#49371f;color:#ffdc91;border-color:#c49b58}
+button:disabled{opacity:.55;cursor:default}
+b{color:#f1c782}em{color:#abcdb6;font-style:normal}p{color:#cec3ac;margin:11px 0}
+nav{border-block:1px solid #79603c;overflow:auto;gap:0;margin:6px 0 16px}
+nav button{background:transparent;white-space:nowrap;border:0;border-bottom:3px solid transparent;font-size:15px;flex:auto;padding:8px 10px}
+nav .on{border-bottom-color:#cf9845}
+section{display:grid;grid-template-columns:24fr 43fr 33fr;gap:15px}
+article,aside,dialog{background:#1d201e;border:1px solid #574c38;padding:16px;box-shadow:0 6px 22px #0005;min-width:0}
+article,aside{height:480px;overflow:auto;scrollbar-color:#776042 #161816;scrollbar-width:thin}
+aside{background:#141817;padding:11px}
+aside button{display:flex;align-items:center;width:100%;margin:7px 0;text-align:left;gap:10px;padding:8px;font-size:15px}
+aside b{font:15px Georgia}
+figure{margin:-15px -15px 15px;position:relative;background:#0f1617}
+canvas{image-rendering:pixelated;width:100%;display:block}
+#pins button{position:absolute;transform:translate(-50%,-50%);background:#201c16;border:2px solid #dbb26b;min-height:34px;width:34px;padding:0;border-radius:50%;font:bold 15px Georgia}
+#pins button.on{background:#ffcf77;color:#241e14;box-shadow:0 0 0 4px #ffcd7444}
+#pins button.lock{border-style:dashed;color:#d0ccc0;border-color:#8f8777}
+.line{border-bottom:1px solid #514537;padding:8px 0}
+#panel{display:flex;flex-direction:column}
+#detail{flex:1;overflow:auto}
+#action,#accept{background:linear-gradient(#e2b569,#af7438);font-weight:bold;color:#211809;margin-top:8px}
+#action:disabled{background:#574e40;color:#fff4d4}
+footer{font-size:14px;color:#c5b89f;margin-top:12px}
+#note{flex:1}
+dialog{max-width:min(440px,95vw);color:#f0dcbb}
+dialog::backdrop{background:#030706cc}
+#detail button{margin:3px 4px 3px 0;font-size:14px}
+#detail strong{color:#ffb784}
+#stats{font-size:17px}
+@media(max-width:980px){section{grid-template-columns:1fr 1fr}aside{grid-column:1/-1;display:flex;overflow:auto;gap:6px;height:auto;padding:2px}aside small{display:none}aside button{min-width:164px;margin:0}header,footer{flex-wrap:wrap}nav{justify-content:start}article{height:auto;min-height:340px}#detail{overflow:visible}#note{flex-basis:100%}}
+@media(max-width:650px){section{display:block}article{margin-top:10px}h1{font-size:28px}#stats{font-size:14px}}
+</style>
+<main>
+<header><div><small>Lockpick Lords　 /　 Solo　 /　 Profil próbny</small><h1 id="title"></h1></div><div id="stats"></div></header>
+<nav id="tabs" aria-label="Widoki"></nav>
+<section>
+<aside id="list"></aside>
+<article><figure><canvas width="240" height="140" id="scene" aria-hidden="true"></canvas><div id="pins"></div></figure><div id="caption"></div></article>
+<article id="panel"><div id="detail"></div><button id="action"></button></article>
+</section>
+<footer><span id="note" role="status"></span><button onclick="show(3)">Do kryjówki</button><button onclick="show(9)">Dziennik</button><button onclick="location.reload()">Reset makiety</button></footer>
+</main>
+<dialog id="confirmBox"><small>Potwierdzenie</small><h2 id="question"></h2><p id="quote"></p><div class="line"><button autofocus onclick="$('confirmBox').close()">Wróć</button><button id="accept">Potwierdź</button></div></dialog>
+<script>
+const $=id=>document.getElementById(id)
+const names=['Skarbiec','Gabinet informatora','Sypialnia','Kryjówka','Mapa miasta','Kupcy i sklepy','Tawerna','Gildia złodziei','Sala Legend','Kronika kariery']
+const short=['Skarbiec','Informator','Sen','Kryjówka','Miasto','Kupcy','Tawerna','Gildia','Legendy','Kronika']
+const ids=['skarbiec','informator','sen','kryjowka','miasto','kupcy','tawerna','gildia','legendy','kronika']
+const places=[
+ ['Pod Krzywym Groszem',0,'Borys','Odpoczynek, informacje i tablica',6],
+ ['Ciemny zaułek',0,'Miedzianek','Wycena i sprzedaż łupu','czarny-rynek'],
+ ['Pod Czerwoną Latarnią',100,'Madame Rosa','Łaźnia i spotkania'],
+ ['Trzy Kości',100,'Edgar','Turnieje i gry stołowe'],
+ ['Wielki rynek',0,'Greta i Joachim','Materiały do produkcji',5],
+ ['Tablica informacyjna',0,'Witold','Ogłoszenia i terminy',7],
+ ['Złoty Gryf',300,'Otto','Historia obrotów',0],
+ ['Plac karawan',100,'Henryk','Rozkład przyjazdów'],
+ ['Żelazny Kruk',0,'Gunnar','Narzędzia i serwis',5,4],
+ ['Zielona Fiolka',100,'Eliza','Składniki i eliksiry',5,3],
+ ['Srebrna Igła',0,'Edmund','Usługi krawieckie','garderoba'],
+ ['Aleja Mistrzów',0,'Dziewięciu nauczycieli','Trening i mistrzostwa','trening'],
+ ['Biblioteka miejska',0,'Helena','Studia i mapy','biblioteka'],
+ ['Ratusz',0,'Bernard','Sprawy miejskie i rozgłos','reputacja-solo'],
+ ['Teatr królewski',300,'Lucjan','Bilet na przedstawienie za 20 złota'],
+ ['Dwór szlachecki',700,'Eleonora','Spotkanie z rodami'],
+ ['Kościół św. Idziego',100,'Mateusz','Kroniki i pomoc'],
+ ['Zakurzona Korona',700,'Baltazar','Identyfikacja reliktu za 100 złota'],
+ ['Krucza Giełda',1500,'Szept','Oferty specjalne','czarny-rynek'],
+ ['Sanktuarium Bractwa',3000,'Strażnik Dziedzictwa','Kroniki mistrzów',8]
+]
+const rooms=['Sala planowania','Magazyn','Warsztat','Sypialnia','Sala treningowa','Laboratorium','Biblioteka','Garderoba','Pracownia mechanika','Skarbiec','Gabinet informatora','Ogród','Sala Legend']
+const links=['planer','magazyn','warsztat',2,'trening','laboratorium','biblioteka','garderoba','mechanik',0,1,'ogrod',8]
+const goods=[['Drewno',5,'Joachim','Rama przyrządu'],['Len',6,'Greta','Kalibracja narzędzia'],['Mosiądz',10,'Greta','Regulator i optyka'],['Szkło',4,'Eliza','Fiolki i soczewki'],['Lupa',65,'Gunnar','Porównanie wzoru'],['Przenośna waga',80,'Gunnar','Porównanie znanego łupu']]
+const buffs=['Wypoczęty −10% F','Lekki krok −5% hałasu','Pełen energii +1 udźwigu','Jasny umysł +5% analizy','Pewny siebie +5 pp','Skupienie +3 pp do rozmów']
+const trials=[["Ukrywanie", "Człowiek, którego nie było", "Płaszcz Szarego Kruka", "800", "500", "100"], ["Przebiegłość", "Bal tysiąca twarzy", "Maska Lisa", "900", "550", "100"], ["Siła", "Ciężar królestwa", "Pas Tytana", "1200", "450", "80"], ["Mechanizmy i pułapki", "Serce zegarmistrza", "Monokl Zegarmistrza", "850", "600", "110"], ["Alchemia", "Piąta esencja", "Fiolka Pierwszego Alchemika", "750", "600", "100"], ["Inteligencja", "Partia z królem", "Notatnik Archiwisty", "1000", "700", "120"], ["Charyzma", "Cena jednego słowa", "Sygnet Lady Violetty", "1100", "500", "150"], ["Ślusarstwo", "Skarbiec siedmiu zamków", "Złoty Klucz", "950", "650", "120"], ["Zręczność", "Dziewięć żyć", "Buty Rudej Kotki", "850", "600", "110"]]
+const jobs=['Zagubiony kwit','Tkanina z jarmarku','Pieczęć introligatora','Księga kupiecka','Nocna aukcja','Zlecenie sieci','Złoty cynk']
+const s={gold:1240,time:1320,f:70,logs:[],sold:false,display:false,free:1,facts:{},meal:false,rumor:false,job:'',stars:8,letter:false,bag:goods.map(()=>0),buffs:[],day:-1,pin:'',closed:0,tip:true,next:0,visits:[]}
+const clock=t=>'Dzień '+(Math.floor((t-300)/1440)+1)+' · '+String(Math.floor(t/60)%24).padStart(2,'0')+'.'+String(t%60).padStart(2,'0')
+const day=t=>Math.floor((t-300)/1440)
+const line=(a,b)=>'<div class="line"><span>'+a+'</span><b>'+b+'</b></div>'
+const para=a=>'<p>'+a+'</p>'
+const button=(id,label,fn,on=false)=>'<button id="'+id+'" class="'+(on?'on':'')+'" onclick="'+fn+'">'+label+'</button>'
+const ref=(to,label)=>'<a target="_blank" rel="noopener" href="Lockpick-Lords-'+to+'.html">'+label+' ↗</a>'
+let page=3,k=0,qty=1,selected=[],pending=null
+function show(i,j=0){
+ if($('confirmBox').open){$('confirmBox').close();pending=null}
+ page=i;k=j;qty=1;selected=[]
+ history.replaceState(null,'','#'+ids[i])
+ render();$('list').scrollTop=0
+}
+function pick(i){let pos=$('list').scrollTop,left=$('list').scrollLeft;show(page,i);$('list').scrollTop=pos;$('list').scrollLeft=left}
+function toggle(j){if(selected.includes(j))selected=selected.filter(x=>x!==j);else if(selected.length<2)selected.push(j);render()}
+function record(label,delta,fn,description=''){
+ $('question').textContent=label
+ $('quote').textContent=description+'  Złoto '+s.gold+' → '+(s.gold+delta)
+ pending=()=>{s.gold+=delta;fn();s.logs.unshift([clock(s.time),label,delta]);render();$('note').textContent='✓ '+label+'　 /　 '+clock(s.time)}
+ $('confirmBox').showModal()
+}
+$('accept').onclick=()=>{if(!$('confirmBox').open||!pending)return;const fn=pending;pending=null;$('confirmBox').close();fn()}
+function settle(){
+ if(!s.job)return
+ const name=s.job, played=s.time+60<=s.deadline
+ record((played?'Próba zakończona • ':'Upłynął termin • ')+name,0,()=>{
+  if(played){
+   s.time+=60
+   s.closed++
+   s.buffs=[];s.meal=false
+   if(s.closed%2===0)s.free=1
+   if(s.closed%3===0){s.sold=false;s.next++}
+   if(s.closed%5===0)s.tip=true
+   s.visits.unshift([name,clock(s.time)])
+  }
+  s.job=''
+ },played?'Test samych liczników po sukcesie. Bez wypłaty i zmiany reputacji. Zużyje posiłek i premie snu.':'Brak godziny na etap. Test wygaśnięcia bez nagrody, kary i postępu.')
+}
+function render(){
+ let list=[],title='',sub='',body='',text='',label='',run=null,stop=false
+ function action(name,delta,fn,why=''){
+  label=name;stop=s.gold+delta<0
+  if(stop)body+=para('Brak złota • potrzeba jeszcze '+(-delta-s.gold))
+  run=()=>record(name,delta,fn,why)
+ }
+ function route(dest,j=0){
+  if(typeof dest==='number'){label='Przejdź • '+names[dest];run=()=>show(dest,j)}
+  else if(dest){label='Otwórz osobną makietę ↗';run=()=>window.open('Lockpick-Lords-'+dest+'.html','_blank','noopener')}
+ }
+ $('title').textContent=names[page]
+ $('stats').innerHTML=clock(s.time)+'　 /　 F '+s.f+'　 /　 R 1 650　 /　 <b>◈ '+s.gold+' zł</b>'
+ $('tabs').innerHTML=short.map((x,i)=>button('t'+i,x,'show('+i+')',i===page)).join('')
+ if(page===0){
+  const cup=s.next?'Kielich cechowy nr '+(s.next+1):'Kielich cechowy'
+  list=['Kielich cechowy','Gablota reliktów','Księga obrotów','Rozbudowa']
+  sub='Skarbiec V　 /　 Kolekcjoner'
+  if(k===0){
+   title=cup;text='Srebrna czara z mennicy. Kolekcjoner poszukuje dziś wyrobów cechowych.'
+   body='<h2>Wycena łupu</h2>'+line('Wartość rozpoznana',200)+line('Zwykły skup · 70%',140)+line('Kolekcjoner · 80%',160)+para(s.sold?'Wpis o sprzedaży pozostał w księdze.':'Oferta na jedną sztukę. Następna po trzech rozegranych zleceniach.')+ref('czarny-rynek','Porównaj zasady skupu')
+   action('Sprzedaj kielich · +160',160,()=>s.sold=true);stop=s.sold
+  }else if(k===1){
+   title='Monokl Zegarmistrza';text='Pamiątka po próbie Trybika. W gablocie zostaje wizerunek przedmiotu.'
+   body=line('Stan',s.display?'Wystawiony':'W kolekcji')+line('Własność','Zachowana')+para('Ekspozycja nie tworzy drugiej sztuki i nie wyłącza efektów wyposażenia.')
+   action(s.display?'Zdejmij z wystawy':'Wystaw monokl',0,()=>s.display=!s.display)
+  }else if(k===2){
+   title='Bilans sesji';text='Suma przychodów i wydatków od otwarcia makiety.'
+   body=line('Stan otwarcia',1240)+line('Przychód',s.logs.reduce((a,x)=>a+Math.max(0,x[2]),0))+line('Wydatki',s.logs.reduce((a,x)=>a-Math.min(0,x[2]),0))+line('Saldo',s.gold)+s.logs.filter(x=>x[2]).map(x=>line(x[1],x[2])).join('')
+   route(9,2)
+  }else{
+   text='Wyposażenie na V sprzedasz z premią 10%. Premie kolejnych poziomów zastępują wcześniejsze.'
+   body=['Skrzynia','Mały skarbiec','Komnata kupiecka','Wielki skarbiec','Skarbiec legendy'].map((x,i)=>line(x,[400,900,2000,4500,9000][i])).join('')+line('Razem',16800);route(3)
+  }
+ }
+ if(page===1){
+  list=['Rejestr aukcji','Godzina jarmarku','Pieczęć cechu','Złoty cynk']
+  sub='Tajna kancelaria V　 /　 K 10'
+  let fact=['Wykaz aukcji jest w czytelni.','Jarmark otwiera się o 08.00.','Na odpisie widnieje znak cechu.'][k]
+  let price=s.free?0:50
+  if(k<3){
+   text=['Helena · wpis w katalogu','Witold · afisz na rynku','Wiktor · kopia dokumentu'][k]
+   body=line('Źródło',text.split(' ·')[0])+line('Cena bazowa','10 + 4 × 10')+line('Bezpłatne fakty',s.free)+line('Następny kredyt','Co 2 zlecenia')+para(s.facts[k]?fact+' Potwierdzono '+s.facts[k]+'.':'Treść pojawi się po odbiorze. Drugi odczyt tego wpisu jest bezpłatny.')+ref('rozpoznanie','Atlas wiedzy')
+   action('Odbierz fakt · '+price+' zł',-price,()=>{s.free=0;s.facts[k]=clock(s.time)});stop=!!s.facts[k]||stop
+  }else{body=line('Dodatkowa wypłata','+20% bazy')+para('Oferta za pięć sukcesów. Dodatkowy cel • zachowaj pieczęć.');text='Osobna koperta na tablicy gildii.';route(7,6)}
+ }
+ if(page===2){
+  list=['Drzemka · 4 h','Sen · 8 h','Odpoczynek · 12 h']
+  let end=s.time+[240,480,720][k],after=Math.max(0,s.f-[25,60,100][k]),can=k&&s.day!==day(end)
+  let alert=s.job&&end+60>s.deadline?'Uwaga! Brak czasu na godzinny etap. ':''
+  sub='Komnata V　 /　 −20% przyrostu F';text='Zakończenie • '+clock(end)+'. Świt o 05.00. '+(s.job?'Termin • '+clock(s.deadline):'Brak aktywnych terminów.')
+  body=line('Zmęczenie',s.f+' → '+after)+line('Koszt','0 zł')+'<strong>'+alert+'</strong>'+para(can?'Wybierz do dwóch premii na następny skok.':'Brak nowego wyboru premii.')+(can?buffs.map((x,i)=>button('buff'+i,x,'toggle('+i+')',selected.includes(i))).join(''):'')+para('Aktywne • '+(s.buffs.map(i=>buffs[i]).join(', ')||'brak'))
+  action('Odpocznij do '+clock(end),0,()=>{s.f=after;s.time=end;if(can&&selected.length){s.buffs=selected;s.day=day(end)}selected=[]},alert+'F '+after+'. '+selected.map(i=>buffs[i]).join(', '))
+ }
+ if(page===3){
+  list=rooms;sub='Siedziba V　 /　 12 pomieszczeń + sala'
+  text=['Ułóż kolejność działań i wariant B.','Sprawdź sprzęt i wolne miejsca.','Wykonaj lub napraw wyposażenie.','Odzyskaj siły przed wizytą.','Przećwicz jedną z dziewięciu ścieżek.','Wybierz recepturę i uwarz miksturę.','Przejrzyj badania i manuskrypty.','Dobierz strój do roli.','Przygotuj prototyp na jeden skok.','Sprawdź bilans i kolekcję.','Odbierz potwierdzony wpis.','Zaplanuj sadzenie i zbiór.','Obejrzyj pamiątki mistrzów.'][k]
+  body='<h2>Przed wyjściem</h2>'+line('Zlecenie',s.job||'Brak')+line('Posiłek',s.meal?'Przygotowany':'Brak')+line('Premie snu',s.buffs.length+'/2')+line('Mistrzostwa',s.stars+'/9')+para(s.letter?'Poczta • Dziesiąty mistrz':s.pin?'Cel • '+s.pin:'Poczta • brak nowych listów')+button('city','Mapa miasta','show(4)')+button('board','Tablica','show(7)')
+  route(links[k])
+ }
+ if(page===4){
+  list=places.map(x=>x[0])
+  let [n,r,who,what,to,idx]=places[k],why=({15:'Pierwsze zaproszenie',18:'Zaproszenie do podziemi',19:'3 mistrzostwa i odkryte wejście'})[k]
+  sub=k<4?'Dzielnica biedoty':k<8?'Dzielnica handlowa':k<12?'Dzielnica rzemieślnicza':[12,13,16].includes(k)?'Plac publiczny':k<18?'Dzielnica szlachecka':'Podziemne miasto'
+  title=n;text=who+' • '+what
+  body=line('Reputacja',r||'Od początku')+line('Stan',why?'Zamknięte':'Dostępne')+para(why?'Potrzebujesz • '+why:'Koszt sprawdzenia • 0 zł. Wizyta na mapie nie przesuwa zegara.')+para('Cel • '+(s.pin||'nie wybrano'))
+  if(to!==undefined)route(to,idx)
+  else action('Zaznacz na mapie',0,()=>s.pin=n)
+  stop=!!why
+ }
+ if(page===5){
+  list=goods.map(x=>x[0])
+  let [n,price,who,use]=goods[k],total=price*qty
+  text=use+'. Dostawca • '+who+'.';sub='Stoisko　 /　 '+who
+  body=line('Cena za sztukę',price)+line('Rabat / dopłata H','0% / 0%')+line('Masz w sesji',s.bag[k])+line(button('less','−','qty=Math.max(1,qty-1);render()'),qty+'　'+button('more','+','qty=Math.min(5,qty+1);render()'))+line('Po zakupie',s.gold-total+' zł')+para('Do 5 sztuk w jednej transakcji. Rozliczenie pojawi się w skarbcu.')
+  action('Kup '+qty+' × '+n+' · '+total,-total,()=>{s.bag[k]+=qty;qty=1})
+ }
+ if(page===6){
+  list=['Borys · posiłek','Borys · pokój','Milena · rozmowa','Wiktor · wieści','Maurycy · tablica','Mistrz · zaplecze']
+  sub='Pod Krzywym Groszem';text='Światła nad kontuarem gasną o świcie. Spotkanie z każdym z gości ma osobny skutek.'
+  if(k===0){body=line('Posiłek','10 zł')+line('Przyrost F','−10%')+para(s.meal?'Posiłek już czeka na skok.':'Ważny na jedną wizytę, także nieudaną.');action('Zamów posiłek',-10,()=>s.meal=true);stop=stop||s.meal}
+  if(k===1){
+   let end=(day(s.time)+1)*1440+300,warn=s.job&&end+60>s.deadline?'Uwaga! Brak czasu na powrót.':''
+   body=line('Pokój','25 zł')+line('Pobudka',clock(end))+line('Zmęczenie',0)+para('Czas pobytu • '+(end-s.time)+' min. Bez premii sypialni. '+warn)
+   action('Wynajmij pokój',-25,()=>{s.time=end;s.f=0},warn+' Pobudka '+clock(end))
+  }
+  if(k===2){
+   let fresh=s.rumor&&s.time<s.rumor+720
+   body=line('Źródło','Milena')+para(s.rumor?'„Podobno odwołają występ”. '+(fresh?'Pogłoska do '+clock(s.rumor+720):'Wygasła.'):'Jedna pogłoska dziennie. Rozmowa nie gwarantuje prawdziwości.')
+   action('Wypytaj gości',0,()=>s.rumor=s.time);stop=s.rumor&&day(s.rumor)===day(s.time)
+  }
+  if(k>=3){body=para(['Wspólna kartoteka informatora.','Przejrzyj dostępne zlecenia.','Sprawdź rangę i próby nauczycieli.'][k-3]);route([1,7,8][k-3])}
+ }
+ if(page===7){
+  list=jobs;sub='Mistrz cienia　 /　 L 25 · R 1 650';text='Utrzymanie od 1275 R. Legenda od 3000 R. Cztery oferty podstawowe, piąta z rangi, szósta z gabinetu i specjalna koperta.'
+  let level=22,base=40+25*level
+  body=line('Poziom / termin','K '+level+' · 12 h')+line('Baza złota',base)+line('Przed limitami',k===6?base*1.2:base)+para(k===6?'Cel dodatkowy • zachowaj pieczęć.':'Cel • przynieś oznaczony przedmiot. Ryzyko utraty premii dodatkowej.')+para(s.job?'Aktywne • '+s.job+' do '+clock(s.deadline):'Termin po przyjęciu • '+clock(s.time+720))+ref('generator-zlecen','Pełny generator')
+  if(s.job)body+=button('finish',s.time+60<=s.deadline?'Test • zakończ skok':'Test • rozlicz termin','settle()')
+  if(k===6&&!s.tip)body+=para('Następny cynk po pięciu sukcesach.')
+  action('Przyjmij • '+list[k],0,()=>{s.job=jobs[k];s.deadline=s.time+720;if(k===6)s.tip=false});stop=!!s.job||(k===6&&!s.tip)
+ }
+ if(page===8){
+  list=trials.map(x=>x[0])
+  let [path,name,item,g,x,r]=trials[k]
+  sub='Próby mistrzowskie　 /　 '+s.stars+' z 9';title=name;text=path+' • '+item+'. '+(s.letter?'List „Dziesiąty mistrz” czeka w kryjówce.':'Ostatnia próba czeka na przykładowy wynik.')
+  body=line('Złoto / XP / R',g+' / '+x+' / '+r)+line('Status',k<s.stars?'Ukończono':'Stopień V')+para('Nagroda za pierwsze ukończenie. Zakup VI stopnia wymaga 4 PU.')+para('Test wpisu do gabloty pomija rozliczenie nagród za skok.')+button('home','Poczta kryjówki','show(3)')
+  action('Test • Mistrzostwo '+path,0,()=>{s.stars=9;s.letter=true});stop=k<s.stars
+ }
+ if(page===9){
+  list=['Oś zdarzeń','Osiągnięcia','Finanse','Archiwum skoków']
+  sub='Kronika　 /　 '+s.logs.length+' wpisów';text='Dziennik tej sesji. Zapisane wyniki można oglądać wielokrotnie.'
+  if(k===0||k===2){let records=s.logs.filter(x=>!k||x[2]);body=records.map(x=>line(x[0]+' · '+x[1],x[2]||'◇')).join('')||para('Brak wpisów. Kup towar lub odwiedź skarbiec.');route(k?0:3,k?2:0)}
+  if(k===1){body=line('Mistrzostwo',s.stars+'/9')+['Uczeń mistrza','Człowiek wielu talentów','Wielki złodziej','Bohater półświatka','Legenda dziewięciu'].map((x,i)=>line(x,s.stars>=1+2*i?'✓':(1+2*i)+' prób')).join('');route(8,8)}
+  if(k===3){body=s.visits.map(x=>line(x[0],x[1])).join('')+para('Przykład archiwalny • K4. Przejdź do demonstratora raportu, aby obejrzeć mapę i wskazać zdarzenie.');route('powtorka')}
+ }
+ $('list').innerHTML='<small>'+short[page]+'　 /　 '+list.length+'</small>'+list.map((x,i)=>button('l'+i,'<b>'+String(i+1).padStart(2,'0')+'</b>'+x,'pick('+i+')',k===i)).join('')
+ $('caption').innerHTML='<small>'+sub+'</small><h2>'+(title||list[k])+'</h2>'+para(text)
+ $('detail').innerHTML=body
+ $('action').textContent=stop?'Niedostępne · '+label:label
+ $('action').disabled=!!stop||!run
+ $('action').onclick=run
+ $('note').textContent='Profil pokazowy　 /　 H 0　 /　 '+(s.job?(s.time>s.deadline?'Termin minął • ':'Umowa • ')+s.job:'Wybierz dowolne zlecenie')+'　 /　 Reset czyści sesję'
+ draw()
+}
+function draw(){
+ const c=$('scene').getContext('2d')
+ let seed=501
+ function roll(n){seed=seed*16807%2147483647;return seed%n}
+ function box(x,y,w,h,t){c.fillStyle=t;c.fillRect(Math.floor(x),Math.floor(y),w,h)}
+ function poly(t,...pts){c.fillStyle=t;c.beginPath();for(let i=0;i<pts.length;i+=2)c.lineTo(pts[i],pts[i+1]);c.closePath();c.fill()}
+ const ink='#151819',gold='#daa450',light='#ffdf86',oak='#744024',red='#823b2c',paper='#c29a61',dark='#392820'
+ function flame(x,y){
+  let g=c.createRadialGradient(x,y,0,x,y,39);g.addColorStop(0,'#ffb44c80');g.addColorStop(1,'#ff8b1800')
+  box(x-39,y-39,78,78,g);box(x-2,y,5,11,paper);box(x-2,y,2,11,light);poly('#ffb230',x-3,y,x+2,y-9,x+3,y);box(x-1,y-4,2,4,'#ffffce')
+ }
+ function coin(x,y){box(x,y,9,4,'#8e5525');box(x,y,9,2,gold);box(x+1,y,4,1,light)}
+ function book(x,y,w,h){
+  box(x-3,y-2,w+6,h+7,dark);box(x,y,w,h+2,'#765138');box(x,y,w,h,paper);box(x+w/2-2,y,3,h,'#855a35')
+  for(let i=6;i<h-4;i+=5)for(let j of [0,w/2])box(x+j+4,y+i,5+roll(w/2-10),1,'#674530')
+ }
+ function banner(x,y,t){
+  poly(t,x-13,y,x+13,y,x+13,y+49,x,y+62,x-13,y+49)
+  box(x-12,y,2,49,gold);box(x+10,y,1,49,gold);box(x-16,y,33,3,oak)
+  poly(gold,x,y+12,x+8,y+27,x,y+42,x-8,y+27)
+  box(x-2,y+22,4,11,dark)
+ }
+ function mug(x,y){box(x+14,y+3,8,13,gold);box(x+15,y+6,5,7,dark);box(x,y,16,20,oak);for(let z of [1,15])box(x,y+z,16,3,gold);box(x-1,y-1,18,3,'#ffdfae');box(x+1,y,3,7,'#ffdfae')}
+ function chest(x,y){
+  box(x-4,y+12,88,39,ink);box(x,y+2,80,46,oak);box(x+4,y,72,3,paper)
+  for(let i=5;i<49;i+=8)box(x,y+i,80,2,dark)
+  for(let i of [6,64]){box(x+i,y,9,48,'#493531');box(x+i,y,2,48,gold);for(let j of [5,23,41])box(x+i+4,y+j,2,2,light)}
+  box(x,y+18,80,5,ink);box(x,y+17,80,2,gold);box(x+32,y+13,16,17,'#915629');box(x+33,y+13,14,14,gold);box(x+38,y+16,4,7,ink)
+ }
+ $('pins').innerHTML=''
+ box(0,0,240,140,ink)
+ for(let y=0;y<115;y+=9)for(let x=-(y%2)*11;x<240;x+=22){
+  box(x,y,21,8,['#34322e','#37352f','#292b29','#403b33'][roll(4)])
+  box(x,y,20,1,'#47423a')
+ }
+ for(let x of [7,44,187,224]){box(x,0,10,110,dark);box(x+1,0,2,110,oak)}
+ for(let y=105;y<140;y+=7){box(0,y,240,6,'#51311f');for(let j=0;j<20;j++)box(roll(240),y+roll(6),roll(23),1,oak)}
+ if(page===4){
+  box(0,0,240,140,'#53583e')
+  for(let i=0;i<600;i++)box(roll(240),roll(140),roll(6)+1,3,['#394d38','#64674a','#293c31'][roll(3)])
+  poly('#284d55',0,49,82,60,159,75,240,48,240,62,162,88,79,73,0,65)
+  for(let pos=0;pos<20;pos++){
+   let i=[11,14,15,17,16,10,12,13,5,6,8,9,4,7,19,1,0,2,3,18][pos]
+   let x=24+pos%5*48,y=18+Math.floor(pos/5)*34
+   if(pos%5!==4)box(x,y,49,3,paper)
+   if(pos<15)box(x,y,4,34,paper)
+   for(let z of [-17,10]){
+    let a=x+z,b=y-6+roll(12)
+    box(a,b,10,10,'#b38959');box(a+2,b+4,3,6,ink);poly(red,a-2,b,a+5,b-10,a+12,b)
+   }
+   $('pins').innerHTML+='<button aria-label="'+places[i][0]+'" class="'+(k===i?'on':[15,18,19].includes(i)?'lock':'')+'" style="left:'+x/2.4+'%;top:'+y/1.4+'%" onclick="pick('+i+')">'+(i+1)+'</button>'
+  }
+  return
+ }
+ if(page===3){
+  for(let i=0;i<13;i++){
+   let x=25+(i%5)*47+(i>=10?47:0),y=22+Math.floor(i/5)*45
+   box(x-21,y-20,44,42,k===i?gold:ink);box(x-19,y-18,40,38,k===i?'#895432':'#443229')
+   box(x-18,y+11,36,6,oak);box(x-10,y-12,20,21,ink);box(x-8,y-10,16,19,'#735234')
+   flame(x+13,y+1)
+   $('pins').innerHTML+='<button aria-label="'+rooms[i]+'" class="'+(k===i?'on':'')+'" style="left:'+x/2.4+'%;top:'+y/1.4+'%" onclick="pick('+i+')">'+(i+1)+'</button>'
+  }
+  return
+ }
+ banner(30,0,page===8?'#24504c':red);banner(210,0,red)
+ if(page===0){
+  chest(78,43)
+  for(let x of [58,72,154,166,178])for(let n=0,N=2+roll(7);n<N;n++)coin(x,107-n*3)
+  for(let i=0;i<23;i++)coin(40+roll(160),110+roll(22))
+  if(!s.sold){poly(gold,104,75,134,75,129,91,121,96,121,107,130,111,108,111,117,107,117,96,109,91);box(104,75,30,3,light);box(117,82,5,7,red)}
+ }else if(page===2){
+  box(91,4,58,50,ink);box(94,8,52,43,'#30434f');box(125,12,10,10,'#e1cf9e');box(94,24,52,3,ink);box(118,6,3,46,ink)
+  box(51,73,132,34,oak);box(50,67,133,19,'#c7ab79');box(56,58,40,13,'#e9cea0');box(87,65,91,32,red)
+  for(let x of [92,96,160,164])box(x,65,2,32,gold)
+  for(let x of [46,178]){box(x,49,9,68,oak);box(x-1,45,11,6,gold)}
+  box(76,119,90,16,'#693326');box(80,121,81,1,paper)
+ }else if(page===8){
+  for(let i=0;i<9;i++){
+   let x=64+(i%3)*53,y=5+Math.floor(i/3)*36
+   box(x-17,y,34,34,i===k?light:oak);box(x-15,y+2,30,30,ink)
+   if(i<s.stars){poly(gold,x-10,y+6,x+10,y+6,x+7,y+21,x,y+28,x-7,y+21);box(x-5,y+9,10,9,i%2?red:'#386056');box(x-1,y+8,2,15,light)}
+  }
+ }else if(page===5||page===6){
+  for(let y of [42,76]){
+   box(51,y,138,4,oak)
+   for(let i=0;i<11;i++){let x=54+i*12,h=9+roll(12),t=['#465c43','#916034','#753c35'][roll(3)];box(x,y-h,9,h,t);box(x+3,y-h-5,4,6,t);box(x+2,y-h+2,1,h-4,paper)}
+  }
+  box(27,91,187,31,dark);box(27,91,187,6,oak)
+  if(page===6){mug(82,73);mug(134,78);mug(165,83)}
+  else{box(68,76,45,31,oak);box(70,80,41,20,dark);for(let i=0;i<9;i++)coin(74+roll(25),78+roll(16));book(132,81,44,28)}
+ }else if(page===7){
+  box(57,9,126,87,oak);box(61,13,118,79,dark)
+  for(let i=0;i<7;i++){let x=65+i%4*29,y=17+Math.floor(i/4)*38;box(x,y,23,32,i===k?light:paper);for(let j=0;j<4;j++)box(x+3,y+6+4*j,11+roll(7),1,oak);box(x+14,y+23,6,6,red)}
+ }else{
+  if(page===1){box(69,10,102,65,oak);box(73,14,94,57,paper);for(let i=0;i<28;i++)box(78+roll(70),18+roll(48),roll(15)+1,4,'#967245');for(let i=0;i<4;i++)box(86+20*i,25+roll(30),5,5,red)}
+  else banner(120,0,'#27514f')
+  book(67,74,108,52);poly('#e7d6a9',141,114,169,58,181,50,174,75)
+ }
+ flame(30,90);flame(199,89)
+ for(let i=0;i<1500;i++)box(roll(240),roll(140),1,1,'#0000001e')
+}
+function start(){let i=ids.indexOf(location.hash.slice(1));show(i<0?3:i)}
+window.onhashchange=start
+start()
+</script>
+</html>

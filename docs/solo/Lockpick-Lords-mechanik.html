@@ -1,0 +1,76 @@
+<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pracownia mechanika • Lockpick Lords</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#eadac0;background:radial-gradient(ellipse at 42% 5%,#3a3024,transparent 65%),#121210;font:16px/1.45 system-ui}main{max-width:1440px;margin:auto;padding:16px 3%}header,nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}h1,h2,h3{font:normal 34px Georgia;margin:4px 0 8px}h2{font-size:27px}h3{font-size:21px}b,strong{color:#f3cb80}small,label{font:bold 12px system-ui;letter-spacing:1.6px;color:#c39b63;text-transform:uppercase}button{font:inherit;color:inherit;background:#26241f;border:1px solid #665337;padding:9px 14px;cursor:pointer;min-height:48px}button:hover,button.on{border-color:#d6a35c;background:linear-gradient(110deg,#5b4022,#302619);color:#ffda90}button:disabled{opacity:.55;cursor:default}nav{justify-content:start;overflow:auto;border-block:1px solid #73532f;margin:10px 0 16px}nav button{background:none;border:0;border-bottom:3px solid transparent;padding:8px 22px}section{display:grid;grid-template-columns:26fr 39fr 31fr;gap:16px}article,aside{border:1px solid #5b492f;padding:17px;background:#1c1b18;box-shadow:0 6px 20px #0005}aside{background:#121412;padding:10px}aside button{display:flex;align-items:center;width:100%;margin-top:5px;text-align:left;gap:10px;padding:8px;font-size:15px}aside button span{margin-left:auto;color:#c6ae89}aside label{display:block;margin:6px}svg{display:block}figure{margin:-16px -16px 14px;background:#131819}p{color:#c6bea9;margin:9px 0}article .row{padding:7px 0;border-bottom:1px solid #463c2b}em{color:#a3c7b1;font-style:normal}#act{width:100%;font-weight:bold;background:linear-gradient(#d5a35b,#ad773c);color:#211709;margin-top:12px}#right{display:flex;flex-direction:column}#info{flex:1}footer{margin-top:14px;font-size:14px;color:#cdc1ab}footer button{font-size:13px}dialog{background:#24221c;color:#f6e5cb;border:1px solid #bd975d;max-width:min(440px,93vw);padding:26px}dialog::backdrop{background:#080909cc}#note{flex:1}#wallet{font:24px Georgia}#hint{font-size:14px;color:#bda783}.bad{color:#ffac82}
+@media(max-width:980px){section{grid-template-columns:1fr 1fr}aside{grid-column:1/-1;display:flex;overflow:auto;gap:6px}aside button{min-width:210px}aside label{display:none}footer,header{flex-wrap:wrap}nav button{padding:7px 12px}}
+@media(max-width:640px){section{display:block}article{margin-top:12px}h1{font-size:28px}#note{flex-basis:100%}}
+</style>
+<main><header><div><small>Lockpick Lords　 /　 Kryjówka V</small><h1>Pracownia mechanika</h1></div><div id="status"></div><strong id="wallet"></strong></header>
+<nav id="tabs"></nav><section><aside id="list"></aside><article id="view"></article><article id="right"><div id="info"></div><div id="hint"></div><button id="act" onclick="confirmIt()"></button></article></section>
+<footer><span id="note" role="status"></span><button onclick="tick()">Rozegraj skok testowy</button><button onclick="location.reload()">Reset makiety</button></footer></main>
+<dialog id="dlg"><small>Potwierdzenie</small><h2 id="title"></h2><p id="desc"></p><div class="row"><button autofocus onclick="dlg.close()">Anuluj</button><button id="yes" onclick="commit()">Potwierdź</button></div></dialog>
+<script>
+const data=[[124,"Przenośna waga",1,80,0,"AB",{"186":1},12,"Porównuje masę dwóch znanych łupów i pokazuje zapas udźwigu po wyborze jednego z nich.","A13 · Zabierz łup","waga"],[119,"Lupa",1,65,0,"B",{"181":1,"185":1},14,"Powiększa jawny znak. Pozwala zestawić go ze wzorem z holu bez zmiany premii karty.","A27 · Porównaj wzór","oko"],[121,"Szkicownik",1,50,0,"A",{"189":2},6,"Przypina do mapy jeden poznany fakt z datą wygaśnięcia i źródłem.","A32 · Obserwuj zdarzenie","notes"],[120,"Zestaw krawiecki",2,105,90,"AC",{"177":2},12,"Pozwala zapisać wariant barwy dla posiadanego stroju w podglądzie planu. Rola pozostaje ta sama.","A19 · Przebierz się","szpula"],[126,"Przybornik pisarza",2,165,140,"AC",{"188":2,"189":3},28,"Oznacza odpis nazwą teczki i spina go z wpisem w raporcie. Wciąż wymaga arkusza i zgody.","A31 · Wykonaj odpis","pióro"],[123,"Zestaw techniczny",3,180,160,"ACC",{"185":2},24,"Na oznaczonym stanowisku cechu umożliwia opcjonalny test dopasowania kół modelu zegara.","Test cechowy · Mechanizmy","koło"],[127,"Cyrkiel kartografa",3,220,190,"BC",{"187":1,"192":2},30,"Porównuje długości dwóch odkrytych tras na planie. Luki w pomiarze pozostają oznaczone.","A34 · Przeczytaj plan","cyrkiel"],[125,"Luneta kupiecka",4,250,220,"ABC",{"184":3,"186":2,"193":1},40,"Na oznaczonym punkcie widokowym pozwala wybrać dalszy, już znany temat obserwacji.","A32 · Obserwuj zdarzenie","luneta"]],mat={"177":["Len",6],"179":["Skóra",12],"181":["Drewno",5],"184":["Szkło",4],"185":["Miedź",8],"186":["Mosiądz",10],"187":["Stal",14],"188":["Atrament",9],"189":["Pergamin",6],"192":["Srebro",30],"193":["Kryształ",35]},parts={"A":{"181":2,"185":1},"B":{"184":2,"186":1},"C":{"186":2,"187":1}}
+const $=id=>document.getElementById(id),R=['—','I','II','III','IV','V'],tabs=['Montaż','Mechanizmy','Schematy','Kalibracja','Prototyp','Rozbudowa'],room=['','Stół konstruktora','Pracownia czeladnika','Pracownia inżyniera','Warsztat precyzyjny','Pracownia zegarmistrza'],price=[0,350,700,1600,3500,7000],dur=[0,0,10,10,20,30],rec=[0,0,0,5,5,10],modes=['Osłona · +10 trwałości','Tempo · −10% czasu','Precyzja · +5 pp','Rezerwa · +1 użycie']
+let tab=0,k=0,lvl=4,gold=8350,work=0,mode=0,proto=null,stock=Object.fromEntries(Object.keys(mat).map(x=>[x,12])),known=data.map((d,i)=>i<6),items=data.map((d,i)=>i===0||i===5?[0]:[]),txn=null
+const icons=[
+'<path d="M50 10V88M25 90H75M12 30L88 22M8 65L16 30L30 65M70 58L84 23L94 58"/><path fill="#947040" d="M5 65H33Q19 89 5 65M67 58H97Q82 82 67 58"/><circle cx="50" cy="26" r="6"/>',
+'<circle cx="38" cy="38" r="28" fill="#46625d"/><path d="M58 58L90 90M21 37Q22 23 37 21"/>',
+'<path fill="#6a4128" d="M18 12H80V89H18ZM30 13V89M40 40H70M40 52H66"/>',
+'<path fill="#864b37" d="M28 20H72V80H28Z M17 18H83M17 82H83M28 39L72 30M28 53L72 44M28 67L72 58"/>',
+'<path d="M15 90L72 20M34 65Q30 20 89 9Q85 72 34 65M58 85H89V65H58Z"/>',
+'<circle cx="50" cy="50" r="28"/><circle cx="50" cy="50" r="12"/>'+Array.from({length:12},(_,i)=>'<path transform="rotate('+30*i+' 50 50)" stroke-width="9" d="M50 21V10"/>').join(''),
+'<path d="M12 90L50 22L88 90M22 51Q50 68 78 51M50 20V6"/><circle cx="50" cy="22" r="7"/>',
+'<g transform="rotate(-32 50 50)"><path fill="#66462b" d="M7 43H29V37H59V30H90V70H59V63H29V57H7ZM29 41V60M59 35V65M83 31V70"/></g>']
+function icon(i,n=29){return '<svg width="'+n+'" height="'+n+'" viewBox="0 0 100 100" fill="#30241b" stroke="#e1b877" stroke-width="5">'+icons[i]+'</svg>'}
+function art(i){
+let ticks=Array.from({length:72},(_,x)=>'<path transform="rotate('+5*x+' 220 140)" d="M220 14v'+(x%3?5:12)+'"/>').join('')
+return '<figure><svg viewBox="0 0 440 280" role="img" aria-label="'+data[i][1]+'"><defs><pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" stroke="#869582" opacity=".21" fill="none"/></pattern><radialGradient id="gl"><stop stop-color="#455344"/><stop offset="1" stop-color="#151d1d"/></radialGradient><linearGradient id="br" x2="0.3" y2="1"><stop stop-color="#ffdf91"/><stop offset=".5" stop-color="#965a29"/><stop offset="1" stop-color="#e7b874"/></linearGradient></defs><rect width="440" height="280" fill="url(#gl)"/><rect width="440" height="280" fill="url(#grid)"/><g stroke="#ad995f" fill="none" opacity=".65">'+ticks+'<circle cx="220" cy="140" r="128"/><circle cx="220" cy="140" r="110" stroke-dasharray="3 6"/><path d="M20 140H420M220 6V274" stroke-dasharray="8 8"/><path d="M12 35V12H37M403 268H428V245"/></g><text x="24" y="34" fill="#c6ab70" font-family="monospace">MK.0'+(i+1)+'</text><text x="365" y="253" fill="#c6ab70" font-family="monospace">1 : 4</text>'+(i?'<g transform="translate(117 37) scale(2.06)" fill="#30241b" stroke="url(#br)" stroke-width="4">'+icons[i]+'</g>':scaleArt())+'</svg></figure>'}
+function scaleArt(){
+let s='<g stroke="#321e0c" stroke-width="2" fill="url(#br)"><path d="M211 220L216 58H224L229 220M164 235V225L199 217L208 202H232L241 217L276 225V235Z"/><path d="M214 54L220 28L226 54L220 67ZM198 91H242L236 101H204ZM205 184H235V192H205Z"/><path d="M98 82L180 67L220 56L264 61L342 61L339 70L258 73L220 69L180 80L100 91Z"/><circle cx="220" cy="64" r="15"/><circle cx="220" cy="64" r="7" fill="#355552"/>'
+for(let [x,y] of [[105,86],[335,66]])s+='<g transform="translate('+x+' '+y+')"><circle r="6"/><path stroke="#e3b362" stroke-width="1.5" fill="none" d="M-46 98L0 6L46 98M0 6V98"/><path d="M-50 98H50Q41 120 0 121Q-41 120 -50 98Z"/><path stroke="#fddc97" d="M-47 101H47M-30 113H30"/></g>'
+return s+'</g>'}
+const row=(a,b)=>'<div class="row"><span>'+a+'</span><b>'+b+'</b></div>',p=x=>'<p>'+x+'</p>',head=x=>'<h3>'+x+'</h3>',btn=(x,fn,on)=>'<button class="'+(on?'on':'')+'" onclick="'+fn+'">'+x+'</button>'
+function req(d){let m={...d[6]};for(let c of d[5])for(let [i,n] of Object.entries(parts[c]))m[i]=(m[i]||0)+n;return m}
+function value(m){return Object.entries(m).reduce((s,[id,n])=>s+n*mat[id][1],0)}
+function costs(m){return Object.entries(m).map(([id,n])=>row(n+' × '+mat[id][0],'<span class="'+(stock[id]<n?'bad':'')+'">'+stock[id]+' → '+(stock[id]-n)+'</span>')).join('')}
+function go(t,i=k){tab=t;k=i;render()}
+function render(){
+let d=data[k],m=req(d),v=value(m),g=items[k][0],a='',b='',note='',action='',pay=0,use={},block='',apply,lab=d[1],cnt=items[k].length
+$('status').innerHTML='Poziom <b>'+R[lvl]+'</b>　 /　 Trwałość <em>+'+dur[lvl]+'%</em>　 /　 Odzysk <em>+'+rec[lvl]+' pp</em>'
+$('wallet').innerText='◈ '+gold+' zł'
+$('tabs').innerHTML=tabs.map((x,i)=>btn(x,'go('+i+')',tab===i)).join('')
+$('list').innerHTML='<label>Narzędzia　 /　 08</label>'+data.map((x,i)=>btn(icon(i)+x[1]+'<span>'+(known[i]?R[x[2]]:'◇')+'</span>','go('+tab+','+i+')',k===i)).join('')
+a=art(k)+'<small>MK.0'+(k+1)+'　 /　 Poziom '+R[d[2]]+'　 /　 W magazynie '+cnt+'</small><h2>'+lab+'</h2><em>'+d[9]+'</em>'+p(d[8])
+if(tab===0){
+pay=d[7];use=m;action='Zmontuj';apply=()=>items[k].push(0)
+b='<small>Magazyn　 /　 stan po montażu</small>'+head('Potrzebne materiały')+costs(m)+row('Wartość materiałów',v)+row('Opłata za montaż',pay)+row('Łączny koszt',v+pay+' zł')+p('W sklepie '+d[3]+' zł　 ·　 <em>Oszczędzasz '+(d[3]-v-pay)+' zł</em>')
+block=!known[k]?'Poznaj schemat w zakładce Schematy':lvl<d[2]?'Wymagany poziom '+R[d[2]]:''
+note='Z sakiewki ubędzie tylko opłata.'
+}else if(tab===1){
+b=head('Podzespoły')+['Rama','Optyka','Regulator'].map((x,i)=>{let c='ABC'[i];return row(c+' · '+x,d[5].split(c).length-1+' szt.')+p(Object.entries(parts[c]).map(([j,n])=>n+' × '+mat[j][0]).join(' + '))}).join('')+row('Z dodatkami',v+' zł')
+note='Podzespoły mieszczą się w kosztach montażu.';action='Wróć do montażu';apply=()=>tab=0
+}else if(tab===2){
+pay=d[4];action='Poznaj schemat';block=known[k]?'Schemat już poznany':'';apply=()=>known[k]=true
+b=head('Księga mechanika')+row('Znane plany',known.filter(Boolean).length+' / 8')+row('Dostęp',known[k]?'Poznany':'Do kupienia')+row('Wymagany stół',R[d[2]])+row('Cena planu',pay)+row('Zwrot przy produkcji',pay?Math.ceil(pay/(d[3]-v-d[7]))+' szt.':'Od razu')+p(pay?'W makiecie kupisz plan u dostawcy. W grze możesz też otrzymać go za zlecenie cechu.':'Plan w księdze od pierwszego poziomu.')
+}else if(tab===3){
+let n=g||0;pay=n===0?40:n===1?80:0;use=n===0?{177:1}:n===1?{179:2}:{};action='Kalibruj';block=!cnt?'Najpierw zmontuj narzędzie':n>=2?'Maksymalna kalibracja':lvl<n+2?'Wymagana pracownia '+R[n+2]:''
+b=head('Kalibracja trwałości')+row('Egzemplarz',cnt?'#1 · +'+n:'Brak')+row('Maksimum',cnt?(100+dur[lvl]+n*5)+' → '+(100+dur[lvl]+Math.min(2,n+1)*5):'—')+costs(use)+p('Każdy stopień dodaje 5 pp trwałości. Zostaje zachowany procent zużycia.')+row('Łącznie',pay+value(use))
+apply=()=>items[k][0]++
+}else if(tab===4){
+b=head('Na jeden skok')+modes.map((x,i)=>'<div style="margin:5px 0">'+btn(x,'mode='+i+';render()',i===mode)+'</div>').join('')
+use=[{185:1},{186:1},{184:2},{181:2}][mode];pay=[6,8,10,8][mode];action='Przygotuj';block=lvl<5?'Wymagana pracownia V':proto?'Prototyp już przypisany':!cnt?'Brak egzemplarza':mode===1&&![1,4,5,6].includes(k)||mode===2&&k!==5||mode===3&&k!==5?'Niezgodny tryb dla narzędzia':''
+b+=costs(use)+row('Łącznie',pay+value(use));lab+=' • '+modes[mode];apply=()=>proto=lab
+}else{
+let n=lvl+1;lab=room[n]||room[5];action='Rozbuduj';pay=price[n]||0;block=work?'Pozostało zleceń '+work:lvl===5?'Pełna rozbudowa':''
+b=head('Rozwój pracowni')+room.slice(1).map((x,i)=>row(R[i+1]+' · '+x,i<lvl?'✓':price[i+1])).join('')+p('Poziom V daje +30% trwałości, +10 pp odzysku i dostęp do prototypów.')+row('Budowa',work||Math.max(0,Math.min(5,n)-2)+' zlec.')
+apply=()=>{work=Math.max(0,n-2);if(!work)lvl++}
+}
+block=block||(gold<pay?'Za mało złota':Object.keys(use).some(i=>stock[i]<use[i])?'Brakuje materiałów':'')
+$('view').innerHTML=a;$('info').innerHTML=b;$('hint').innerText=block||note;$('act').disabled=!!block;$('act').innerText=action+(pay?'　 ·　 '+pay+' zł':'')
+txn=block?null:{lab,action,pay,use,apply};$('note').innerText=proto?'Prototyp • '+proto:work?'Budowa • pozostało zleceń '+work:'◇　 Profil testowy　 /　 Materiały pochodzą z magazynu'
+}
+function confirmIt(){if(!txn)return;if(tab===1){go(0);return}let t=txn;$('title').innerText=t.action+' • '+t.lab;$('desc').innerText='Złoto '+gold+' → '+(gold-t.pay)+'\n'+Object.entries(t.use).map(([i,n])=>mat[i][0]+' '+stock[i]+' → '+(stock[i]-n)).join('\n');$('dlg').showModal()}
+function commit(){if(!$('dlg').open||!txn)return;let t=txn;$('dlg').close();gold-=t.pay;for(let i in t.use)stock[i]-=t.use[i];t.apply();render();$('note').innerText='✓ '+t.lab+' • zapłacono '+t.pay+' zł'+(work?' • pozostało zleceń '+work:'')}
+function tick(){if(work&&!--work)lvl++;proto=null;render()}
+render()
+</script></html>
