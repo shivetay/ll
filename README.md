@@ -10,9 +10,18 @@ Zacznij od [instrukcji agenta](AGENTS.md) i [rejestru lekcji](docs/LESSONS.md).
 
 ## Start
 
-1. Przygotuj Godot 4.6.x stable (standard, GDScript) i Git LFS. Przed dodaniem binarnych zasobów wykonaj `git lfs install --local` oraz `git lfs pull` w repozytorium.
-2. Zaimportuj [game/project.godot](game/project.godot) w Godot i uruchom projekt (F5). Oczekiwany widok to złoty napis „Lockpick Lords” na granatowym tle.
-3. Z katalogu repozytorium sprawdź start bez okna, jeśli plik wykonywalny silnika jest dostępny jako `godot`.
+1. Przygotuj [Godot 4.6-stable](https://github.com/godotengine/godot/releases/tag/4.6-stable) (standard, GDScript) i Git LFS. Do eksportu użyj `Godot_v4.6-stable_export_templates.tpz` z tego samego wydania. [Workflow Android](.github/workflows/android-debug.yml) zawiera sumy SHA-512 edytora Linux x86_64 i szablonów. Dla archiwum `Godot_v4.6-stable_macos.universal.zip` SHA-256 wynosi `fc15ceb6280420f117ab4ef62332654db0088078faeeb9025dd814276185ed3b`.
+2. W świeżym klonie sprawdź wersję i pobranie próbki LFS. Oczekuj `4.6.stable.official.89cea1439` oraz pustego wyniku `diff`. Próbka jest poza katalogiem gry.
+
+```bash
+godot --version
+git lfs install --local
+git lfs pull
+git lfs pointer --file=.github/lfs-probe.txt | diff -u <(git show HEAD:.github/lfs-probe.txt) -
+```
+
+3. Zaimportuj [game/project.godot](game/project.godot) w Godot i uruchom projekt (F5). Oczekiwany widok to złoty napis „Lockpick Lords” na granatowym tle.
+4. Z katalogu repozytorium sprawdź start bez okna.
 
 ```sh
 godot --headless --path game --editor --quit
