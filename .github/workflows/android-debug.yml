@@ -14,6 +14,7 @@ concurrency:
 
 jobs:
   apk:
+    environment: ${{ github.ref == 'refs/heads/main' && 'android-debug' || 'android-preview' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -58,7 +59,7 @@ jobs:
           echo "JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;35.0.0" "platforms;android-35"
           "$JAVA_HOME/bin/keytool" -genkeypair -noprompt -keystore "$RUNNER_TEMP/debug.keystore" \
-            -storepass android -keypass android -alias androiddebugkey -keyalg RSA \
+            -storetype PKCS12 -storepass android -keypass android -alias androiddebugkey -keyalg RSA \
             -keysize 2048 -validity 365 -dname "CN=Android Debug,O=Android,C=US"
           mkdir -p "$HOME/.config/godot"
           cat > "$HOME/.config/godot/editor_settings-4.6.tres" <<SETTINGS
@@ -72,7 +73,7 @@ jobs:
           export/android/debug_keystore_pass = "android"
           SETTINGS
 
-      - name: Import, smoke test, foundation tests and export APK
+      - name: Test import, Boot and foundation
         run: |
           set -euo pipefail
           check_godot() {
@@ -81,12 +82,39 @@ jobs:
               exit 1
             fi
           }
-          mkdir -p build
           check_godot --editor --quit
           check_godot --quit-after 2
           check_godot --script res://tests/foundation.gd --quit-after 120
           grep -Fx 'Foundation failures: 0' "$RUNNER_TEMP/godot.log"
-          check_godot --export-debug "Android Debug" "$GITHUB_WORKSPACE/build/Lockpick-Lords-debug.apk"
+
+      - name: Build debug APK
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          sed -i "s/^version\/code=.*/version\/code=$GITHUB_RUN_NUMBER/" game/export_presets.cfg
+          godot --headless --path game --export-debug "Android Debug" "$GITHUB_WORKSPACE/build/Lockpick-Lords-debug.apk" 2>&1 | tee "$RUNNER_TEMP/export.log"
+          if grep -E 'SCRIPT ERROR|ERROR:' "$RUNNER_TEMP/export.log"; then
+            exit 1
+          fi
+
+      - name: Sign APK with branch-specific debug key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_DEBUG_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_DEBUG_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          key="$RUNNER_TEMP/debug.keystore"
+          if [[ "$GITHUB_REF" == refs/heads/main ]]; then
+            key="$RUNNER_TEMP/main-debug.p12"
+            trap 'rm -f "$key"' EXIT
+            printf '%s' "${KEYSTORE_BASE64:?}" | base64 --decode > "$key"
+          else
+            export KEYSTORE_PASSWORD=android
+          fi
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" sign --ks "$key" --ks-type PKCS12 \
+            --ks-key-alias androiddebugkey --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEYSTORE_PASSWORD \
+            build/Lockpick-Lords-debug.apk
 
       - name: Verify signature, package and architecture
         working-directory: build
@@ -94,13 +122,17 @@ jobs:
           set -euo pipefail
           apk=Lockpick-Lords-debug.apk
           tools="$ANDROID_HOME/build-tools/35.0.0"
-          "$tools/apksigner" verify --verbose "$apk"
+          "$tools/apksigner" verify --verbose --print-certs "$apk" | tee "$RUNNER_TEMP/signature.txt"
+          if [[ "$GITHUB_REF" == refs/heads/main ]]; then
+            grep -Fx 'Signer #1 certificate SHA-256 digest: 0da9eaabe42c336a5c759e9935d245506113b6084ef7562735be179824709097' "$RUNNER_TEMP/signature.txt"
+          fi
           "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/badging.txt"
-          grep -F "package: name='pl.shivetay.lockpicklords.debug'" "$RUNNER_TEMP/badging.txt"
+          grep -F "package: name='pl.shivetay.lockpicklords.debug' versionCode='$GITHUB_RUN_NUMBER'" "$RUNNER_TEMP/badging.txt"
           grep -E "^native-code: 'arm64-v8a'[[:space:]]*$" "$RUNNER_TEMP/badging.txt"
           sha256sum "$apk" | tee "$apk.sha256"
 
       - name: Upload phone test APK
+        id: upload
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: Lockpick-Lords-Android-arm64-${{ github.run_number }}
@@ -109,3 +141,22 @@ jobs:
             build/Lockpick-Lords-debug.apk.sha256
           if-no-files-found: error
           retention-days: 14
+
+      - name: Show download link and build details
+        env:
+          ARTIFACT_URL: ${{ steps.upload.outputs.artifact-url }}
+        run: |
+          set -euo pipefail
+          signing="Tymczasowy podpis gałęzi"
+          if [[ "$GITHUB_REF" == refs/heads/main ]]; then
+            signing="Stały podpis debug dla main"
+          fi
+          {
+            echo "## Lockpick Lords · Android ARM64 · debug"
+            echo "[Pobierz ZIP z APK i sumą SHA-256](${ARTIFACT_URL:?}) · dostępny przez 14 dni"
+            echo
+            echo "- versionCode $GITHUB_RUN_NUMBER"
+            echo "- $signing"
+            echo "- Commit \`$GITHUB_SHA\`"
+            echo "- SHA-256 APK \`$(cut -d ' ' -f1 build/Lockpick-Lords-debug.apk.sha256)\`"
+          } >> "$GITHUB_STEP_SUMMARY"
