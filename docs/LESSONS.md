@@ -36,6 +36,14 @@ Zapisuj tylko potwierdzone zdarzenia z powtarzalną kontrolą. Nie wklejaj rozm�
 - **Kontrola** — uruchom Android Debug APK na czystym runnerze i sprawdź podpis, ABI oraz obecność artefaktu. Sam test Boot nie weryfikuje eksportu.
 - **Stan** — aktywna. W przebiegu 49235025248 eksport przeszedł do podpisu. Kontrola logów wykryła dodatkowo brak ikony aplikacji mimo utworzenia APK. Zachowaj też poprawny wpis `config/icon`.
 
+## L-005 · UI · Zapamiętanie odmowy
+
+- **Źródło** — 2026-12-15, LL-058, makieta 55.
+- **Błąd i przyczyna** — po wyłączeniu opcjonalnych ustawień wracały poprzednie wartości. Obsługa przycisku traktowała wynik przypisania `false` jako błąd walidacji i pomijała zapis.
+- **Reguła** — oddziel stan przełącznika od sygnału nieudanej walidacji. Kontroluj oba kierunki zmiany po ponownym odczycie.
+- **Kontrola** — włącz statystyki i raporty, wybierz „Wyłącz opcjonalne”, wznów sesję. Oba przełączniki mają pozostać wyłączone. W Godocie dodatkowo sprawdź stan usług.
+- **Stan** — aktywna. Test makiety `?qa` przeszedł po rozdzieleniu tych wartości.
+
 ## Szablon nowej lekcji
 
 ```md
