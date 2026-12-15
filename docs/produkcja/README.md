@@ -19,6 +19,8 @@ Kontynuacja [projektu solo 01–06](../start/01-gdd.md) z [PR #90](https://githu
 | [19 • Automatyzacja testów](19-testy.md) | Kontrole danych i 16 scenariuszy regresji |
 | [20 • Wydajność na Androidzie](20-wydajnosc.md) | Budżet paczki, pamięć i protokół pomiarów |
 
+Dalsze reguły i próby integracyjne zawiera [pakiet mechanik 21–25](../mechaniki/README.md).
+
 ## Materiały robocze
 
 - [Grafika](grafika.csv) zawiera 382 wpisy planistyczne. Jednostkę określa kolumna unit. Nie utożsamiaj kompozycji ekranów z pojedynczymi plikami graficznymi.
