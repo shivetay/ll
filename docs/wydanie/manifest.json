@@ -1,0 +1,55 @@
+{
+  "status": "TEMPLATE",
+  "version_name": null,
+  "version_code": null,
+  "package_id": null,
+  "git_commit": null,
+  "build_id": null,
+  "track": null,
+  "countries": [],
+  "toolchain": {
+    "godot": null,
+    "templates_sha256": null,
+    "jdk": null,
+    "android_sdk": null,
+    "build_tools": null,
+    "plugins": []
+  },
+  "manifest": {
+    "min_sdk": null,
+    "target_sdk": null,
+    "abis": [],
+    "page_size_16k_evidence": null,
+    "permissions": [],
+    "backup_rules": null
+  },
+  "versions": {
+    "schema": null,
+    "content": null,
+    "generator": null,
+    "sim": null,
+    "trace": null
+  },
+  "artifacts": {
+    "aab_sha256": null,
+    "upload_cert_sha256": null,
+    "signing_cert_sha256": null,
+    "symbols_sha256": null,
+    "archive_ref": null
+  },
+  "evidence": {
+    "previous_build": null,
+    "update_test": null,
+    "devices": null,
+    "assets": null,
+    "privacy_review": null,
+    "play_console_review": null,
+    "release_notes_pl": null,
+    "release_notes_en": null
+  },
+  "approval": {
+    "owner": null,
+    "decision": null,
+    "date": null
+  }
+}
