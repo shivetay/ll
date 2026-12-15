@@ -163,7 +163,7 @@ ReturnView przechowuje tylko visit_id, odnośnik do rozliczenia, aktualny panel,
 | P10 | Brak środków, zmiana wersji i dwuklik w warsztacie nie powodują częściowej opłaty ani podwójnego zużycia. |
 | P11 | Osobne gałęzie i powtórzenie nie zawyżają ani nie zaniżają rezerwacji. Zestaw V nie kupuje braków samoczynnie. |
 | P12 | Po schwytaniu nie można sprzedać utraconego łupu. Zamknięta umowa otwiera tablicę, aktywna właściwy etap. |
-| P13 | Po samouczku sprawdź 185/195 złota bez innych premii, 1 wolny PU i wybór dalszego działania bez listu. |
+| P13 | Po samouczku sprawdź 120/130 złota bez innych premii, 1 wolny PU i wybór dalszego działania bez listu. |
 | P14 | Przerwanie zapisu rozładunku, zakupu, naprawy i snu kończy się stanem sprzed albo po operacji. |
 | P15 | Wariant bez środków i z pełną skrzynią daje drogę do bezpłatnej organizacji zasobów oraz odpoczynku. |
 | P16 | PL/EN, duża czcionka, sterowanie bez gestów, czytnik, ograniczenie ruchu oraz brak sieci. |

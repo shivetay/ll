@@ -41,6 +41,6 @@ Pierwsze trzy przyjęte losowe umowy mają ochronę przez wszystkie wizyty. Mno�
 
 ## Odbiór skrajnego przypadku
 
-L10, limit K5, H100, F100, brak złota i pięć porażek. Po odpoczynku pierwsza karta pomocowa i druga zwykła mają K5 oraz różne cele. Cała tablica ma trzy karty. Zwykła umowa za dwie sakiewki bez premii daje 99 złota, 90 XP, 20 R. Pomocowa przy tej samej podstawie daje 89 złota po jednokrotnym zaokrągleniu 165 × 0,6 × 0,9. Nie stosuj −10% do drugiej karty. Odbiór przez pocztę i raport pozostawia jedno przysporzenie.
+L10, limit K5, H100, F100, brak złota i pięć porażek. Po odpoczynku pierwsza karta pomocowa i druga zwykła mają K5 oraz różne cele. Cała tablica ma trzy karty. Zwykła umowa za dwie sakiewki bez premii daje 99 złota, 45 XP, 8 R. Pomocowa przy tej samej podstawie daje 89 złota po jednokrotnym zaokrągleniu 165 × 0,6 × 0,9. Nie stosuj −10% do drugiej karty. Odbiór przez pocztę i raport pozostawia jedno przysporzenie.
 
 Powtórz z pełnymi schowkami, przy utracie rangi, anulowaniu odpoczynku, zablokowanym narzędziu, niedostępnym Borysie i przerwaniu zapisu. Kryterium LL-068 to istnienie osiągalnego następnego kroku. Mierz liczbę wizyt do pierwszego sukcesu, wypłacalność po kosztach oraz liczbę sytuacji bez legalnej drogi powrotu. Ostatnia wartość musi wynosić zero.

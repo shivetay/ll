@@ -4,6 +4,8 @@
 
 LL-017, 033, 039, 055, 068. Badamy, czy każda inwestycja otwiera użyteczny sposób ukończenia umowy i ma koszt alternatywny. Pochodzenie, sprzęt i dostępna wiedza są odrębnymi zmiennymi. Nazwy i zakresy z projektu #84.
 
+**Filtr wydania 1.0.** Tabela obejmuje pełny katalog. W LL-033 uwzględnij wyłącznie efekty dostępne w A01–A14 lub przygotowaniu. Dla każdej z 54 inwestycji pokaż różnicę przed i po zakupie. W szczególności sprawdź Przebiegłość bez przebrań, Zręczność bez kradzieży kieszonkowej i Alchemię bez karty A20. Próba każdej ścieżki ma działać na V bez zdolności z VI. Brak użytecznego efektu lub wymaganie odłożonej karty blokuje odbiór.
+
 | Ścieżka | Test na randze I | Test na randze III | Po próbie mistrzowskiej, VI | Co mierzyć |
 |---|---|---|---|---|
 | Ukrywanie | Cichy krok, −15% hałasu ruchu | Czas pozostania w ukryciu | Pierwsze użycie Ducha i kolejne zdarzenie | Liczba przerw planu |

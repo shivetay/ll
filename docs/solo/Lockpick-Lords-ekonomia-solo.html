@@ -17,11 +17,11 @@
 <label>Krzywa XP<select id="curve"><option value="0">Podstawowa §13.3</option><option value="1">Szybki start §3.2</option></select></label>
 <label>Sprzęt u kowala<select id="gear"></select></label>
 <label>Brak trwałości (pkt)<input id="missing" type="number" min="0" max="100" value="25"></label>
-<label>Paser<select id="sales"><option value="2">Limit wg poziomu</option><option value="1">Do 1 filmu</option><option value="0">Wyłącz</option></select></label>
+<label>Paser<select id="sales"><option value="1">Do 1 filmu</option><option value="0">Wyłącz</option></select></label>
 <label>Plotka<select id="rumour"><option value="1">Odbierz</option><option value="0">Pomiń</option></select></label>
 <label>Kowal<select id="smith"><option value="1">Napraw</option><option value="0">Pomiń</option></select></label>
 </div>
-<p><b>Limit 5 filmów na dzień.</b> Do poziomu 6 paser płaci raz, od 7 dwa razy. Plotka, kowal i wcześniejszy dostęp do tajnego zlecenia przysługują po razie, pieczęcie do dwóch razy. Najpierw wykorzystujemy oferty ekonomiczne. <a href="Lockpick-Lords-monetyzacja.html#solo">Zobacz zasady i wycenę nagród</a>.</p>
+<p><b>Do trzech nagród dziennie.</b> Plotka, naprawa i premia pasera mają osobne limity po jednym odbiorze. Każdą reklamę uruchamia gracz.</p>
 <div class="grid" id="adSummary"></div>
 <h3>Dzienny bilans na każdym poziomie</h3>
 <p>Pełny dzień po odblokowaniu reklam. Dwie ostatnie kolumny pokazują liczbę prób potrzebną do uzbierania celu od zera przy średnim zarobku na próbę na danym poziomie, zaokrągloną w górę. Kreska oznacza brak dodatniego dochodu lub brak podstawy do porównania.</p>
@@ -32,9 +32,9 @@
 <p id="progressNote"></p>
 <details><summary>Jak liczymy postęp i limity?</summary>
 <p>Próg awansu z L to 100 × L¹·⁵ po zaokrągleniu. Wariant szybszy mnoży próg przez 0,3 do L=10, dalej dodaje 0,14 na poziom do 1 na L=15. Za próbę przypisujemy średnie XP z sukcesu ważone skutecznością. Zakładamy schwytanie przed ukończeniem etapu, bez XP za porażkę. Nadwyżka XP przechodzi dalej. Pomijamy trening, premie fabularne i inne jednorazowe bonusy. Dni oznaczają liczbę rozpoczętych dni gry.</p>
-<p>Model przejścia kampanii zakłada trzy pierwsze zwykłe kontrakty po samouczku z połową grzywny i bez reklam. Limity odnawiają się z początkiem dnia, także gdy awans przypada w połowie sesji. Grzywna zależy od portfela odniesienia z ustawień skoku. Nie symulujemy bankructwa ani zmian cen w czasie. Ujemny wynik oznacza deficyt.</p>
+<p>Model porównawczy zakłada trzy pierwsze zwykłe kontrakty po samouczku z połową grzywny i bez reklam. Limity odnawiają się z początkiem dnia, także gdy awans przypada w połowie sesji. Grzywna zależy od portfela odniesienia z ustawień skoku. Nie symulujemy bankructwa ani zmian cen w czasie. Ujemny wynik oznacza deficyt.</p>
 <p>Paser dodaje 20% sprzedaży łupu, maksymalnie 16% bazy poziomu, zaokrąglone w dół. Liczymy prawdopodobieństwo dostępności premii po wcześniejszych próbach. Plotka zastępuje koszt jednej kupowanej plotki w dniu, z korektą grzywny. Wybierz „Plotka” w polu „Informacje”, aby zobaczyć oszczędność. W kontrakcie wieloetapowym zastępuje jedną z dwóch plotek.</p>
-<p>Kowal oszczędza koszt przywrócenia do 25 pkt trwałości wybranego sprzętu. Łączna oszczędność nie przekracza serwisu z prób objętych reklamami tego dnia. To górna granica przy regularnym zużyciu. Tajne zlecenie zastępuje skok o tej samej wartości, pieczęcie nie mają ceny w złocie. Wpływ informacji na skuteczność pozostaje nieznany.</p></details>
+<p>Kowal oszczędza koszt przywrócenia do 25 pkt trwałości wybranego sprzętu. Łączna oszczędność nie przekracza serwisu z prób objętych reklamami tego dnia. To górna granica przy regularnym zużyciu. Wpływ informacji na skuteczność pozostaje nieznany.</p></details>
 <button id="exportDaily">Pobierz bilans CSV</button> <button id="exportJourney">Pobierz progresję CSV</button>
 </section>
 <section id="handel"><h2>II. Cennik i skup</h2><p>Podstawa oznacza cenę katalogową albo wycenę łupu. Kliknij kwotę, by ją zmienić. Kreska oznacza brak transakcji. Ceny za jedną sztukę w pełnej kondycji. Ostatnia kolumna pokazuje liczbę udanych skoków od zera przy wybranym wyniku netto.</p>
@@ -45,7 +45,7 @@
 <h3>Koszt przywrócenia pełnej trwałości</h3><div class="grid"><label>Sprzęt lub narzędzie<select id="which"></select></label><label>Trwałość (%)<input type="number" id="dur" min="0" max="100" value="60"></label><article id="repair"></article></div>
 <p>Naprawa kosztuje 20% ceny bazowej × zużyta część trwałości, zaokrąglone w górę. Dla L wycena serwisowa to 2400, dla M 3200. Cena nie rośnie po ulepszeniu. Biżuteria, kosmetyka i przedmioty na sztuki nie wymagają napraw. Proponowane zużycie po wizycie wynosi 2 punkty dla użytego sprzętu lub 1 dla L/M, 5 za użycie narzędzia wielorazowego. Można serwisować zbiorczo po zejściu poniżej 50%. Od 25% do 1% premie liczbowe spadają o połowę, przy 0% są wyłączone. Próba na sucho niczego nie zużywa.</p></section>
 <section id="zasady"><h2>V. Zasady kampanii offline</h2>
-<p><b>Start.</b> 120 złota, zwykła sakwa, znoszone buty i trzy wytrychy ucznia. Zlecenie samouczka zapewnia niezbędne przedmioty. Pierwsze trzy losowe kontrakty mają kary o połowę niższe. Po trzech porażkach dostępna łatwa oferta bez opłaty wstępnej i kary za porzucenie. Ostatni wytrych jest chroniony.</p>
+<p><b>Start.</b> 55 złota przy tworzeniu, +65 za szkolenie, +10 za sen kota, +35 dla potomka kupca przy tworzeniu. Wyposażenie to zwykła sakwa, znoszone buty i trzy wytrychy ucznia. Zlecenie samouczka zapewnia niezbędne przedmioty. Pierwsze trzy losowe kontrakty mają kary o połowę niższe. Po trzech porażkach dostępna łatwa oferta bez opłaty wstępnej i kary za porzucenie. Ostatni wytrych jest chroniony.</p>
 <p><b>Handel.</b> Cena zakupu = baza × (1 − rabat) × mnożnik rozgłosu, w górę. Rabat łącznie do 20%. Rozgłos 0/25/50/75 podnosi ceny o 0/10/20/30%. Informator od 50 liczy podwójnie zamiast sklepowej zwyżki. Skup w dół od ceny bazowej. Sprzęt 35%, narzędzia i stroje 30%, materiały 40%, użytkowe 25%, mikstury 20%. Premia sprzedaży do 25%. Łup osobno 70–80% wyceny. Używany sprzęt mnożymy przez pozostałą trwałość. Ulepszenia nie podnoszą skupu. Wytworzone sztuki oznaczamy jako własne, ich skup ogranicza 40% rzeczywistego kosztu partii podzielone przez uzysk, także przy dodatkowej porcji. Pozyskane za darmo składniki liczymy po cenie skupu. Plany są trwałe i poza skupem.</p>
 <p><b>Progresja.</b> P i N w zwykłych sklepach, R od 300 reputacji, E od 700 w rotacji lub z kampanii. Rotacja po trzech zakończonych zleceniach, również przegranych. Niezbędne przedmioty stale dostępne. Dziewięć L z prób mistrzowskich, korona z finału, pozostałe M z proponowanych misji sekretnych. Wózek jest wypożyczeniem. Rosa pełni i jej plan z ogrodów, Piąta Esencja i receptura z próby Alchemii. Bez handlu za prawdziwe pieniądze.</p>
 <p><b>Dodatkowe premie poza tabelą.</b> Zwiad +10% XP, sukces za pierwszym wykonaniem +10% złota i reputacji oraz +15% XP, zatarcie śladów +10% każdej nagrody. Proponowany sufit po ocenie i premiach to 150% kwoty po typie. Gdy kontrakt jest ponad trzy poziomy niżej od gracza, po premiach zostaje 60% złota i 50% XP oraz reputacji. Zlecenia na czas mogą dostać +15% złota w ramach sufitu. Co piąte ukończenie daje niepoznany plan lub przedmiot z rotacji. Nagrody mistrzowskie są stałe i jednorazowe, bez mnożników.</p>
@@ -79,14 +79,10 @@ function progress(jobs){
  const attempts=x=>x>0?ceil(goal*n/x):'—'
  const daily=[['Poz.','Bez reklam','Z reklamami','Różnica','Wzrost','Paser','Plotka','Kowal','Próby bez','Próby z']]
  const journey=[['Poz.','Próby łącznie','Dni','Złoto bez','Złoto z','Różnica','XP do awansu']]
- const reset=()=>({zero:1,one:0,tip:true,remaining:serviceBudget})
+ const reset=()=>({zero:1,tip:true,remaining:serviceBudget})
  function step(state,r){
-  const before=state.zero,once=state.one
-  const sale=r.unit*p*(before+(r.limit===2?once:0))*(r.limit>0)
-  if(r.unit>0&&r.limit){
-   state.zero=before*q
-   state.one=before*p+once*(r.limit===1?1:q)
-  }
+  const sale=r.unit*p*state.zero*r.limit
+  if(r.unit>0&&r.limit)state.zero*=q
   const tip=state.tip?r.tip:0
   state.tip=false
   const repair=Math.min(r.wear,state.remaining)
@@ -98,7 +94,7 @@ function progress(jobs){
   const base=40+25*l,cost=f+u+w,fine=-fail-cost,avg=p*ok+q*fail
   const saved=val('intel')===2&&val('rumour')?round(f/(val('type')===4?2:1)):0
   const changed=floor(Math.min(base*.5,Math.max(0,val('cash')-cost+saved)*.15))
-  const r={limit:Math.min(val('sales'),l<=6?1:2),unit:floor(Math.min(b*.2,base*.16)),tip:saved-q*(changed-fine),wear:w}
+  const r={limit:val('sales'),unit:floor(Math.min(b*.2,base*.16)),tip:saved-q*(changed-fine),wear:w}
   const day=reset(),parts=[0,0,0]
   for(let i=0;i<n;i++)step(day,r).forEach((a,j)=>parts[j]+=a)
   const gain=parts.reduce((a,b)=>a+b),start=avg*n,end=start+gain

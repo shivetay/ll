@@ -45,10 +45,10 @@ Pozostałe rodziny używają wartości z katalogu, przy braku wpisu 1,0 z ostrze
 1. Jedna, dwie i trzy sakiewki dają współczynnik 0,8 / 1 / 1,2.
 2. Dodaj 0,10 za wykonanie wymaganych wizyt bez wcześniejszego niepowodzenia i 0,10 za faktycznie zrealizowany warunek zatarcia śladów przy czujności poniżej 25. Obowiązkowe etapy nie są ponowieniami.
 3. Dla jawnie oferowanego bonusu reputacji „bez zauważenia” dodaj 0,25 lub „bez alarmu” 0,15. Za ten sam rezultat tylko wyższa premia. Nie punktuj ponownie tego samego warunku w ocenie reputacji ani pod dwiema nazwami. Cele bez odrębnej premii wpływają na ocenę sakiewek.
-4. Jeżeli L przewyższa limit rangi i K jest równy temu limitowi, dodaj 0,25 i zachowaj pełne XP oraz R. W pozostałych przypadkach przy K ≤ L−4 po premiach zostaje 50% R i XP. Złoto w obu przypadkach pozostaje na 60% dla K ≤ L−4.
+4. Przy K ≤ L−4 po premiach zostaje 50% R i XP oraz 60% złota. Limit rangi nie zmienia wypłaty.
 5. Przyrost R = B × typ × min(1,50, suma współczynnika i premii) × współczynnik niskiego poziomu. Obliczaj na liczbach całkowitych o stałej precyzji. Dopiero końcowy dodatni wynik zaokrąglaj do najbliższej liczby, połówki w górę. Straty reputacji zaokrąglaj tak samo jako moduł, potem odejmij. R nie spada poniżej 0.
 
-Przykład. K=10, dokument, 3 sakiewki, pierwsze podejście i bonus bez zauważenia. Wynik to 26 × 1,2 × min(1,50, 1,20 + 0,10 + 0,25) = 46,8, czyli +47 R. Na poziomie postaci 10 z limitem rangi 5 zwykła oferta K=5, dwie sakiewki i brak innych premii daje +20 R zamiast +8.
+Przykład. K=10, dokument, 3 sakiewki, pierwsze podejście i bonus bez zauważenia. Wynik to 26 × 1,2 × min(1,50, 1,20 + 0,10 + 0,25) = 46,8, czyli +47 R. Na poziomie postaci 10 z limitem rangi 5 zwykła oferta K=5, dwie sakiewki i brak innych premii daje +8 R.
 
 ## 4. Rozgłos
 
@@ -120,7 +120,7 @@ W przypadku „bez śladów” pierwszeństwo ma §14.11.1 (40%). Wariant −15%
 |---|---|
 | K=10, W=375 po wydatkach 125 z 500, R=267 Włamywacz, H=40, końcowe schwytanie, połowa celu bazowego | Grzywna 56, portfel 319, strata łącznie 181, R=254 i spadek, H=57 po +20−3, 18 XP. |
 | Ten sam przypadek z ochroną | Grzywna 28, portfel 347, R=260, ranga utrzymana, H=47, 15% ryzyka, 18 XP. |
-| L=10, K=5, R=285 Kieszonkowiec, H=40, dwie sakiewki bez innych premii | R=305, Włamywacz, H=29. PU tylko jeżeli to pierwszy awans. |
+| L=10, K=5, R=285 Kieszonkowiec, H=40, dwie sakiewki bez innych premii | R=293, Kieszonkowiec, H=29. Bez awansu i PU. |
 | K=10, R=267, H=40, bazowy typ, 3 sakiewki, pełne premie | Limit +39 R, wynik 306. H=29 bez dodatkowej zdolności. |
 | Pierwsze schwytanie z czasem, potem sukces | Kara pierwszej wizyty pozostaje. Jedna końcowa nagroda, brak premii za pierwszą próbę, zero częściowych XP. |
 | Schwytanie i koniec terminu w tym samym rozliczeniu | Jedna grzywna, jedna strata 50% B, jeden wzrost H, jedna porażka. |

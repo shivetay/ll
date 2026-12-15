@@ -17,7 +17,7 @@ Plan dla gry solo offline na Androida. Kontynuacja [mechanik 21–25](../mechani
 | [34 • Badanie grywalności](34-grywalnosc.md) | [6 zadań](sesje.csv) w trzech rundach badań |
 | [35 • Ikona i ekran startowy](35-ikona.md) | [Ikona](ikona.png) i [panorama](start.png) |
 | [36 • Materiały Google Play](36-sklep.md) | [Karta PL](karta-pl.txt), [EN](karta-en.txt) i plan zrzutów |
-| [37 • Monetyzacja solo](37-monetyzacja.md) | Trzy modele do decyzji właściciela |
+| [37 • Monetyzacja solo](37-monetyzacja.md) | Reklamy z nagrodą w 1.0 i odłożone mikropłatności |
 | [38 • Prywatność i wymagania sklepu](38-prywatnosc.md) | [Robocze teksty polityki](polityka-robocza.md) i źródła Play |
 | [39 • Zgłaszanie i obsługa błędów](39-bledy.md) | [Formularz błędu](blad.md), klasyfikacja i weryfikacja |
 | [40 • Premiera i aktualizacje](40-aktualizacje.md) | [29 kryteriów](odbior.csv), kolejność premiery i aktualizacji |

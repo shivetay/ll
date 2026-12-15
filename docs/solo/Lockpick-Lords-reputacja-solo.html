@@ -4,7 +4,7 @@
 <small>LOCKPICK LORDS　/　BALANS SOLO　/　04</small>
 <h1>Reputacja i rozgłos</h1>
 <p>Porównaj konsekwencje pojedynczej wizyty lub zamknięcia kontraktu. Poziom postaci i ranga w formularzu dotyczą chwili przyjęcia oferty. Przykłady zakładają, że ranga nie zmieniła się przed rozliczeniem.</p>
-<section><button onclick="preset(0)">Schwytanie</button><button onclick="preset(1)">Ochrona nowicjusza</button><button onclick="preset(2)">Odzyskanie rangi</button><button onclick="preset(3)">Cichy sukces</button></section>
+<section><button onclick="preset(0)">Schwytanie</button><button onclick="preset(1)">Ochrona nowicjusza</button><button onclick="preset(2)">Oferta na limicie rangi</button><button onclick="preset(3)">Cichy sukces</button></section>
 <form id="inputs"><fieldset><legend>Stan przed rozliczeniem</legend>
 <label>Poziom postaci<input id="l" type="number" min="1" max="30" value="10"></label><label>Poziom oferty<input id="k" type="number" min="1" max="30" value="10"></label>
 <label>Reputacja<input id="r" type="number" min="0" max="9999999" value="267"></label>
@@ -27,8 +27,8 @@ function rank(r,g){while(g<5&&r>=gates[g+1])g++;while(g>0&&r*100<85*gates[g])g--
 function settle(p){
 const {l,k,r,h,w,kind,early,type,bags,first,clean,side,done}=p;
 const g=rank(r,p.g),base=6+2*k,win=kind==='win',capture=kind==='caught'||kind==='retry',escape=kind==='escape'||kind==='back',open=kind==='retry'||kind==='back',visit=win||capture||escape||kind==='trace',soft=early?50:100;
-const help=l>caps[g]&&k===caps[g],low=k<=l-4,discount=low&&!help?50:100;
-const factor=Math.min(150,60+20*bags+first*10+clean*10+side+(help?25:0));
+const discount=k<=l-4?50:100;
+const factor=Math.min(150,60+20*bags+first*10+clean*10+side);
 const loss={caught:50,retry:50,escape:25,back:0,late:35,quit:35,trace:40};
 const delta=win?Math.round(base*type*factor*discount/1e6):-Math.round(base*loss[kind]*soft/10000);
 const after=Math.max(0,r+delta),next=rank(after,g);

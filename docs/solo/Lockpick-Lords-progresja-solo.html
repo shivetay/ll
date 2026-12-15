@@ -13,7 +13,7 @@
 <label>Minuty na próbę <output id="omins"></output><input type="range" id="mins" min="2" max="30" value="10"></label>
 </div><select id="grade" aria-label="Ocena"><option value="0.8">1 sakiewka</option><option value="1" selected>2 sakiewki</option><option value="1.2">3 sakiewki</option></select>
 <select id="curve" aria-label="Progi"><option value="0">Nowe progi</option><option value="1">Progi z dokumentacji 2.4</option></select>
-<label><input type="checkbox" checked id="guard">Pomoc przy limicie rangi</label></section>
+<label><input type="checkbox" id="guard">Porównanie z odrzuconą premią za niską rangę</label></section>
 <section class="grid" aria-live="polite" id="score"></section>
 <details open><summary>Jak czytać wyniki</summary><p>Mediana i zakres od 10. do 90. percentyla z 501 przebiegów przy stałych ziarnach. Zmiana progu XP i pomoc przy limicie to niezależne opcje. Aby odtworzyć wariant bazowy 2.4, wybierz stare progi i wyłącz pomoc. Czas wynika z wybranej liczby minut na próbę.</p>
 <p>Typ bazowy ×1. Poziom oferty mieści się między 1 a limitem rangi. Skuteczność jest założeniem niezależnym od trudności. Sukces daje (30 + 12 × poziom oferty) XP oraz (6 + 2 × poziom oferty) reputacji, z mnożnikiem oceny 0,8 / 1 / 1,2. Premię XP dodajemy do mnożnika, maksymalnie 1,5. Model pomija pozostałe premie reputacji. Przy porażce zakładamy wykonanie połowy celu i schwytanie, czyli 12,5% bazowego XP w dół oraz stratę połowy bazowej reputacji. Bez gotówki, kosztów i powtórek etapów.</p>
@@ -23,7 +23,7 @@
 <script>
 const gates=[0,100,300,700,1500,3000],caps=[5,5,10,15,22,30],names=['Pętak','Kieszonkowiec','Włamywacz','Rabuś','Mistrz cienia','Legenda'];
 const need=(l,old=false)=>l>=30?0:old||l===1?Math.round(100*l**1.5):(30+12*l)*(l<=5?3:l<=15?4:5);
-function sim(rate=75,bonus=10,diff=0,old=false,protect=true,seed=1,grade=1){
+function sim(rate=75,bonus=10,diff=0,old=false,protect=false,seed=1,grade=1){
 let l=2,xp=0,r=0,g=0,n=0,s=0,locked=0,best=0,rows=[],ranks=[0],tot=100;
 while(l<30 && n<5000){
 let c=Math.min(caps[g],Math.max(1,l+diff)),b=30+12*c,a=6+2*c,low=c<l-3,help=protect&&c===caps[g],pen=low && !help ? 0.5 : 1;

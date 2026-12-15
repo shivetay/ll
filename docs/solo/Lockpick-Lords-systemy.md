@@ -115,13 +115,13 @@ Rozróżniaj minuty, rozegrane zamknięcia i sukcesy. Po sukcesie lub rzeczywist
 
 Serię zeruje wykonanie celu głównego. Porzucenie ani wygaśnięcie bez gry jej nie zmienia. Wygaśnięcie po rozegraniu liczy się jako końcowa porażka. Trzy pierwsze przyjęte losowe umowy mają ochronę przez wszystkie ponowienia. Mnożnik 0,5 dla strat R, dodatniego H i grzywny, 15% ryzyka konfiskaty. Nie konfiskuj ostatniego wytrycha, rzeczy klienta i podstawowego trwałego sprzętu.
 
-**Test wyjścia.** L10 z limitem 5, złoto 0, F100, H100, sprzęt zużyty. Bezpłatny odpoczynek, potem zwykła druga karta K5, typ bazowy i dwie sakiewki bez dodatkowych premii. Po sukcesie 99 złota, 90 XP, 20 R. Grzywna przy zerze dostępnych środków wynosi 0. Pomoc sama nie wypłaca pieniędzy.
+**Test wyjścia.** L10 z limitem 5, złoto 0, F100, H100, sprzęt zużyty. Bezpłatny odpoczynek, potem zwykła druga karta K5, typ bazowy i dwie sakiewki bez dodatkowych premii. Po sukcesie 99 złota, 45 XP, 8 R. Grzywna przy zerze dostępnych środków wynosi 0. Pomoc sama nie wypłaca pieniędzy.
 
 ## 08. Balans długoterminowy
 
 **LL-033, 040, 068.** [Progresja](Lockpick-Lords-progresja-solo.md) od L1 do L30 wymaga 28 204 XP. L1 kosztuje 100, potem 3/4/5 razy (30 + 12L) na zakresach 2–5/6–15/16–29. Nadwyżka przechodzi przez kolejne progi. Razem 29 PU za awanse, 6 za wielokrotności pięciu i 5 za pierwsze awanse rangi. Pełne drzewo kosztuje 117 PU. Nie zakładaj wszystkich zdolności jednocześnie.
 
-Model startuje po szkoleniu z L2, R0. Zawsze wybiera K = min(L, limit rangi), podstawowy typ, dwie sakiewki, bez premii zachowania i kosztów. Sukces daje 40 + 25K złota, 30 + 12K XP, 6 + 2K R przed korektami. Przy K≤L−4 zostaje 60% złota, 50% XP i R. Jeżeli L przewyższa limit, a K jest na limicie, pomoc zachowuje pełne XP i zwiększa mnożnik R o 0,25. Obniżka złota zostaje. Porażka co N prób oznacza schwytanie po połowie celu, 1/8 bazowego XP w dół i stratę połowy bazowego R z ochroną pierwszych trzech umów. Uwzględnij utrzymanie rangi.
+Model startuje po szkoleniu z L2, R0. Zawsze wybiera K = min(L, limit rangi), podstawowy typ, dwie sakiewki, bez premii zachowania i kosztów. Sukces daje 40 + 25K złota, 30 + 12K XP, 6 + 2K R przed korektami. Przy K≤L−4 zostaje 60% złota, 50% XP i R. Wersja 1.0 stosuje redukcję również na limicie rangi. Wiersze „Tak” dotyczą historycznego porównania. Porażka co N prób oznacza schwytanie po połowie celu, 1/8 bazowego XP w dół i stratę połowy bazowego R z ochroną pierwszych trzech umów. Uwzględnij utrzymanie rangi.
 
 | Pomoc rangi | Porażka | L5 | L10 | L15 | L20 | L25 | L30 |
 |---|---|---:|---:|---:|---:|---:|---:|
@@ -132,7 +132,7 @@ Model startuje po szkoleniu z L2, R0. Zawsze wybiera K = min(L, limit rangi), po
 | Nie | Co 5 | 11 | 37 | 63 | 93 | 124 | 156 |
 | Nie | Co 3 | 13 | 46 | 79 | 124 | 170 | 244 |
 
-**Wniosek.** Przy porażce co 5 prób 153 mieści się w roboczym celu 140–165. Przy porażce co 3 próby pomoc skraca ścieżkę o 62 zamknięcia. Zachowaj ją do testów. Ten model celowo pomija decyzje gracza, wyposażenie, trening, H i atrakcyjność alternatywnych specjalizacji. Nie wyprowadza z wyników czasu rzeczywistej sesji.
+**Wniosek.** Bez premii przy porażce co 5 prób wynik 156 mieści się w celu 140–165. Przy porażce co 3 próby wynik rośnie do 244. W LL-068 zmierz czas utknięcia na granicy rangi. Ten model celowo pomija decyzje gracza, wyposażenie, trening, H i atrakcyjność alternatywnych specjalizacji. Nie wyprowadza z wyników czasu rzeczywistej sesji.
 
 **Plan kalibracji.** Porównaj dziewięć specjalizacji oraz profil mieszany na tych samych mapach, z wyrównanym kosztem PU, wyposażenia i wiedzy, dla każdego pochodzenia. Na progach tabeli zbieraj medianę i 90. percentyl liczby umów, czasu planowania, złota netto po wydatkach, serii strat i udziału ofert na limicie. Proponowany sygnał do analizy to ponad 15% różnicy mediany zysku na minutę między specjalizacjami przez dwa progi. Najpierw porównaj dostępność pasujących zadań, dopiero potem ceny. Przy pełnej wiedzy testuj błąd prognozy ≤5 p.p. na odrębnej próbie oraz ułożenie 8–12 kroków do 90 s przez nowego testera.
 
@@ -154,7 +154,7 @@ Po ośmiu odrzuceniach użyj lokalnego banku, minimum 200 sprawdzonych ziaren na
 
 | Etap | Czynność i informacja zwrotna | Odzyskanie |
 |---|---|---|
-| Kreator | Zatwierdź imię i pochodzenie. 120 złota, potomek kupca +35. | Jedno nadanie pakietu. |
+| Kreator | Zatwierdź imię i pochodzenie. 55 złota, potomek kupca +35. | Jedno nadanie pakietu. |
 | Tawerna | Borys słyszy stukanie. Przyjmij ustalenie źródła. | Zostaje jedna umowa, bez następnego listu. |
 | Obserwacja | Oznacz skrzynię i kota. Wyjaśnij mgłę i różnicę między plotką i potwierdzeniem. | Podpowiedź wskazuje brakujący znacznik bez opłaty. |
 | Pakowanie | Weź szkoleniowy zestaw i pokaż wolne miejsce. | Odtwórz użyczenie, bez sprzedaży i ponownej kopii. |
@@ -164,7 +164,7 @@ Po ośmiu odrzuceniach użyj lokalnego banku, minimum 200 sprawdzonych ziaren na
 | Raport | Zwróć zestaw i rozlicz cel. Pokaż różnicę między próbą i wykonaniem. | To samo ID nagrody po restarcie i odczycie skrzynki. |
 | Kryjówka | Swobodny wybór tablicy, miasta albo ćwiczeń. | Noc 1 o 21:00, F0. Brak kolejnego obowiązkowego kroku. |
 
-Złoto +65 i dodatkowo 10 za sen kota. Bez wydatków 185/195 lub 220/230 u potomka kupca. 42 XP za zadanie i 58 za pierwsze szkolenie dają poziom 2, 1 PU i 0/162 XP. Powtórki na odizolowanej kopii nie zmieniają profilu. Sprawdź oba cele dla każdego pochodzenia, odtworzenie po każdym etapie i ponowienie przed wypłatą.
+Złoto +65 i dodatkowo 10 za sen kota. Bez wydatków 120/130 lub 155/165 u potomka kupca. 42 XP za zadanie i 58 za pierwsze szkolenie dają poziom 2, 1 PU i 0/162 XP. Powtórki na odizolowanej kopii nie zmieniają profilu. Sprawdź oba cele dla każdego pochodzenia, odtworzenie po każdym etapie i ponowienie przed wypłatą.
 
 # B. Rozszerzenia do kalibracji
 

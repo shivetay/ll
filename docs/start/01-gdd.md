@@ -1,6 +1,6 @@
 # 01. Lockpick Lords • GDD 3.0 dla solo
 
-Dokument porządkuje projekt na 15 grudnia 2026. **Ustalone** oznacza kierunek wybrany przez właściciela. **Projekt** oznacza rekomendację do przeglądu w LL-003. **Stan kodu** wymaga weryfikacji w repozytorium i testach. Wersja GDD nie zmienia wersji programu ani formatu zapisu.
+Dokument porządkuje projekt na 15 grudnia 2026. **Ustalone** oznacza kierunek wybrany przez właściciela. **Projekt** oznacza propozycję poza zatwierdzonym zakresem ADR 0002. **Stan kodu** wymaga weryfikacji w repozytorium i testach. Wersja GDD nie zmienia wersji programu ani formatu zapisu.
 
 | Kolejność | Dokument | Wynik pracy |
 |---|---|---|
@@ -29,15 +29,19 @@ Gracz zarabia na trafnym planowaniu w brudnym, średniowiecznym Ravengradzie. Zb
 6. Przy otwartym etapie wróć do tej samej umowy z zachowanymi zmianami miejsca. Przy zamknięciu zwróć rezerwacje i przyznaj prawa do odbioru. Łup przenoś po identyfikatorze egzemplarza. Po porażce pozostaw dostęp do pomocy i osiągalnego zlecenia bez wymaganego zakupu.
 7. W kryjówce wybierz odpoczynek, naprawę, sprzedaż, rozwój albo kolejne zlecenie. Miasto pamięta skutki poprzez relacje, rozgłos i dostępność ofert. Każda zmiana progu ma widoczne źródło i warunek odzyskania dostępu.
 
-## Zakres rekomendowany do odbioru
+## Zakres 1.0
+
+[ADR 0002](../adr/0002-zakres-solo.md) ustala 10–12 lokalizacji, około 30 zleceń, co najmniej 40 prefabów i 14 akcji A01–A14. Zwykła postać zaczyna z 55 złota. Po szkoleniu bez wydatków ma 120 albo 130 z premią. [Porównanie wariantów](../produkcja/12-gospodarka.md#porównanie-startu-ll-003) opisuje test po dwóch porażkach.
+
+## Etapy odbioru
 
 | Etap | Zawartość | Dowód przejścia |
 |---|---|---|
 | M0 | Stały profil, zamek testowy, pięć czynności, próba i wynik | LL-013, samodzielna poprawa planu na telefonie |
 | M1 | Jeden kompletny zamek, 14 czynności, rozpoznanie, torba, B, odruchy, licznik, raport, powtórka i zapis | LL-027, offline od rozpoznania do poprawy po porażce |
 | M2 i M2b | Walidator, solver, profil, gospodarka, miasto, kryjówka, generatory, bank seedów | Każdy oferowany kontrakt ma osiągalne rozwiązanie i drogę wyjścia, awaria generatora korzysta ze sprawdzonej oferty |
-| M3 i zakres solo 1.0 | Szkolenie, niezależne oferty, PL/EN, dostępność, lokalne profile, rozwój i powroty | LL-053–055, 057, 065–068. Test od nowego profilu po odbiór i ponowne uruchomienie w trybie samolotowym |
-| Rozszerzenia | Pełne 40 kart, warianty usług, próby mistrzowskie, Sala Legend, opcjonalne wyzwanie finałowe, systemy 11–22 z #88 | Osobny odbiór zakresu i balansu. Żadna próba nie uruchamia kampanii |
+| M3 i zakres solo 1.0 | Szkolenie, niezależne oferty, PL/EN, dostępność, lokalne profile, rozwój, dziewięć prób mistrzowskich i powroty | LL-053–055, 057, 065–068. Test od nowego profilu po odbiór i ponowne uruchomienie w trybie samolotowym |
+| Rozszerzenia | Karty A15–A40, warianty usług, Sala Legend, opcjonalne wyzwanie finałowe, systemy 11–22 z #88 | Osobny odbiór zakresu i balansu. Żadna próba nie uruchamia kampanii |
 
 Dziewięć ścieżek po sześć rang obejmuje ukrywanie, przebiegłość, siłę, mechanizmy i pułapki, alchemię, inteligencję, charyzmę, ślusarstwo i zręczność. Awans daje zasoby rozwoju. Rangi otwierają warianty działań i synergie. Zmiana wyposażenia przelicza wynik pochodny. Sprawdzać możliwość ukończenia ofert startowych bez wyspecjalizowanego zestawu.
 
@@ -48,21 +52,21 @@ Złoto pochodzi z rozliczeń i handlu. Wydatki obejmują informacje, usługi, ma
 | Decyzja | Rozstrzygnięcie dla solo |
 |---|---|
 | D1 | Ustalono kryjówkę solo. Powiązanie z obroną odłożone. |
-| D2 | Projekt zakłada dostęp do gildii przez miasto, pocztę i tawernę. |
-| D3 | Projekt treningu daje „W formie” i limitowane XP. Wymóg wprawy do awansu pozostaje otwarty. |
-| D4 | Projekt przewiduje zużycie i naprawę narzędzi wielorazowych, zużycie porcji jednorazowych. |
-| D5–D6 | Projekt M1 przewiduje 30–180 s bez płatnego pomijania. Darmowe skracanie pozostaje do oceny po testach. |
-| D7–D8 | Opcjonalna powtórka, planer punktowy według wariantu 4. W M0 wystarczy lista zdarzeń. Swobodne rysowanie trasy poza M0. |
-| D9 | 40 × ranga² traktować jako starszą hipotezę. Przed LL-033 porównać z progami i cennikiem #84. Nie pobierać dwóch opłat za ten sam awans. |
-| D10 | Nazwę dyskretnej usługi zweryfikować w LL-037 i LL-064 przed publikacją. |
+| D2 | Dostęp do gildii przez miasto, pocztę i tawernę. |
+| D3 | Trening daje „W formie” i limitowane XP. Wprawa nie jest warunkiem awansu. |
+| D4 | Zużycie i naprawę narzędzi wielorazowych, zużycie porcji jednorazowych. |
+| D5–D6 | Od M1 neutralny licznik 30–180 s bez pomijania, również za reklamę. |
+| D7–D8 | Opcjonalna powtórka, planer punktowy według wariantu 4. W M0 wystarczy lista zdarzeń. Swobodne rysowanie trasy poza 1.0. |
+| D9 | Koszt I–VI to 1/1/2/2/3/4 PU bez dopłaty złota. Po V bezpłatna próba mistrzowska wymagana do zakupu VI. [Progi XP i reputacji](../solo/Lockpick-Lords-progresja-solo.md) bez premii za niską rangę. |
+| D10 | „Poufne sprawy” w łaźni miejskiej, bez treści seksualnych. Kontrola nazwy i klasyfikacji w LL-037 i LL-064. |
 | D11 | Poza solo. |
 | P1, P2, P4, P8 z §3.10 | Brak hybrydy, poziomu otwarcia PvP, obowiązkowego tempa aktów i PvP na premierę solo. |
 | P3, P5, P6 | Sezony, ochrona ligowa i wojny odłożone. Lokalne wydarzenia miejskie pozostają niezależne. |
-| P7 | Model przychodów otwarty. M0 bez SDK, zakupów i reklam. Przed M4 ocenić wpływ na dostęp offline i prywatność. |
+| P7 | M0 bez SDK. W 1.0 tylko [dobrowolne reklamy z nagrodą](../wydanie/37-monetyzacja.md). Mikropłatności po premierze. |
 
 ## Zależności i źródła
 
-[Backlog](../../BACKLOG.md) prowadzi zadania. LL-002 i LL-005 wymagają dowodów mimo istniejącego APK. LL-006 poprzedza 007, 008 i 015. LL-004 dotyczy publikacji. LL-043–051, 056, 062, 063 i 069 poza ścieżką solo. Lokalna część 052 zależy od 024. Integracje warunkowe wymagają ponownego przeglądu przed betą. Przed LL-065 przejrzeć pozycje P1 spoza grafu obowiązkowego, zwłaszcza LL-020, 026, 037, 039 i lokalne 052. Odłożenie wymaga decyzji zakresowej. LL-003 pozostaje otwarte do decyzji właściciela o wydaniu, progach i monetyzacji.
+[Backlog](../../BACKLOG.md) prowadzi zadania. LL-006 poprzedza 007, 008 i 015. LL-004 dotyczy publikacji. LL-065 wymaga LL-020 bez przebrań, 026, 037, lokalnej części 052 i 061 obok podstawowej pętli solo. LL-039, 043–051, 056, 060, 062, 063, 069 i 075 pozostają poza premierą. Telemetria i marketing wymagają odrębnej decyzji. LL-068 sprawdza tempo rozwoju i skutki serii porażek.
 
 W razie konfliktu kierunek właściciela i przyjęte ADR mają pierwszeństwo. Projekty liczb wymagają kalibracji. Przykład makiety nie definiuje wartości domyślnej. Starsza specyfikacja 2.4 jest lokalna. Poniższe odnośniki przypinają konkretne projekty niezależnie od kolejności scalania.
 

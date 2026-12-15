@@ -146,7 +146,8 @@ def qualified(k, score, margin, successes):
 def balance():
     check(sum(map(threshold, range(1, 30))) == 28204, "XP")
     check(rank(255, 2) == 2 and rank(254, 2) == 1, "Ochrona rangi")
-    check(reward(10, 5, 5, True) == (99, 90, 20), "Wyjście z kryzysu")
+    check(reward(10, 5, 5, False) == (99, 45, 8), "LL-003 • oferta na limicie")
+    check(reward(10, 5, 5, True) == (99, 90, 20), "Wariant porównawczy")
     for help_enabled, expected in (
         (True, [[9,30,50,74,100,125], [11,37,62,92,123,153], [13,44,74,110,146,182]]),
         (False, [[9,30,50,75,100,125], [11,37,63,93,124,156], [13,46,79,124,170,244]]),

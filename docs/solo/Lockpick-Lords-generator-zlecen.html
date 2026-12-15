@@ -39,10 +39,10 @@ let loc=tiers[t].filter(a=>![1,8,9,12].includes(id)||![2,5].includes(a)),unused=
 let place=places[pick(unused.length?unused:loc)],issuer=pick(issuers.filter(x=>cards.filter(c=>c.issuer===x).length<2));
 let title=pick(v[7].split('|').filter(x=>!cards.some(c=>c.title===x)));
 let urgent=!free&&g>=3&&h<75&&k>=6&&id!==13&&id!==9&&rand(5)===0;
-let bonus=l>cap&&k===cap,low=k<l-3,cut=low&&!bonus?50:100;
-let gold=Math.round((40+25*k)*v[3]*(rescue?90:urgent?115:100)*(low?60:100)/1e6),xp=Math.round((30+12*k)*v[4]*cut/10000),rep=Math.round((6+2*k)*v[5]*(bonus?125:100)*cut/1e6);
+let low=k<l-3,cut=low?50:100;
+let gold=Math.round((40+25*k)*v[3]*(rescue?90:urgent?115:100)*(low?60:100)/1e6),xp=Math.round((30+12*k)*v[4]*cut/10000),rep=Math.round((6+2*k)*v[5]*cut/10000);
 let extra=pick([1,8,9,12].includes(id)?['Zdobądź dodatkowe potwierdzenie','Zakończ bez przysługi NPC']:['Bez eliksirów','Bez alarmu','Bez dodatkowych wydatków']);
-cards.push({id,k,t,free,rescue,urgent,place,title,issuer,goal:v[6].replace('#',50*k).replace('@',[2,3,5,7,10][t]),extra,gold,xp,rep,days:id===13?5:urgent?2:free?4:3+rand(3),visits:id===13?2:1,bonus})
+cards.push({id,k,t,free,rescue,urgent,place,title,issuer,goal:v[6].replace('#',50*k).replace('@',[2,3,5,7,10][t]),extra,gold,xp,rep,days:id===13?5:urgent?2:free?4:3+rand(3),visits:id===13?2:1})
 }return cards}
 const form=document.querySelector('form'),fields=form.elements;
 ranks.forEach((v,i)=>fields.g.add(new Option(v,i)));
@@ -51,7 +51,7 @@ if(!form.checkValidity()){document.querySelector('#offers').innerHTML='';documen
 let p=Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,+v]));p.office=fields.office.checked;
 let a=board(p);
 document.querySelector('#status').textContent='Oferty: '+a.length+'　·　Limit rangi: '+caps[p.g]+'　·　Odświeżenie w grze: '+20*p.l+' złota'+(p.h>=75?'　·　List gończy, brak pilnych ofert':'')+(p.f>=4?'　·　Zestaw szkoleniowy do Burzowej nocy':'')+(p.f>=5?'　·　Wskazówka Borysa':'');
-document.querySelector('#offers').innerHTML=a.map(c=>`<article class="${c.free?'help':''}"><small>K${c.k}　·　RYZYKO ${c.t+1}/5</small><h2>${c.title}</h2><p><b>${families[c.id][0]} · ${c.place}</b><br>${c.issuer} · ${c.days} dni · Wizyty: ${c.visits}</p><p>${c.goal}</p><p><em>Dodatkowo · ${c.extra}</em></p><p>${[c.rescue?'Burzowa noc · bez kary za porzucenie':'',c.free?'Bez zakupów':'',c.urgent?'Pilne +15% złota':'',c.bonus?'Nadrabianie rangi +25% R':''].filter(Boolean).join(' · ')}</p><div><b>${c.gold} złota　 ${c.xp} XP　 +${c.rep} R</b></div></article>`).join('')
+document.querySelector('#offers').innerHTML=a.map(c=>`<article class="${c.free?'help':''}"><small>K${c.k}　·　RYZYKO ${c.t+1}/5</small><h2>${c.title}</h2><p><b>${families[c.id][0]} · ${c.place}</b><br>${c.issuer} · ${c.days} dni · Wizyty: ${c.visits}</p><p>${c.goal}</p><p><em>Dodatkowo · ${c.extra}</em></p><p>${[c.rescue?'Burzowa noc · bez kary za porzucenie':'',c.free?'Bez zakupów':'',c.urgent?'Pilne +15% złota':''].filter(Boolean).join(' · ')}</p><div><b>${c.gold} złota　 ${c.xp} XP　 +${c.rep} R</b></div></article>`).join('')
 }
 form.oninput=show;form.onreset=()=>setTimeout(show,0);form.onsubmit=e=>{e.preventDefault();fields.gen.value=(+fields.gen.value+1)%1000000;show()};show()
 </script></html>

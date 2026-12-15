@@ -17,7 +17,7 @@ Sprawdź liczbę i unikalność kluczy, nazwy PL i obecność EN, parametry, kom
 | Nie | co 5 | 11 | 37 | 63 | 93 | 124 | 156 | 54 450 |
 | Nie | co 3 | 13 | 46 | 79 | 124 | 170 | 244 | 55 011 |
 
-Kolumny poziomów oznaczają liczbę zamkniętych kontraktów od L2. Większa kwota brutto przy wolniejszym dojściu nie dowodzi lepszego zarobku na dzień. Liczby końcowe są punktem porównania dla pełnego modelu z kosztami.
+W 1.0 obowiązują wiersze „Nie”. Wiersze „Tak” zachowują dawną premię za niską rangę dla porównania. Kolumny poziomów oznaczają liczbę zamkniętych kontraktów od L2. Większa kwota brutto przy wolniejszym dojściu nie dowodzi lepszego zarobku na dzień. Liczby końcowe są punktem porównania dla pełnego modelu z kosztami.
 
 ## Macierz regresji do wdrożenia
 
