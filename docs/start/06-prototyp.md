@@ -83,6 +83,14 @@ Po poprawnym imporcie wywołaj `importer.knowledge_view(poziom_czytelni)`. Pełn
 
 ## Pięć poleceń LL-011
 
+Na ekranie startowym wybierz „Zaplanuj skok”. [Planer](../../game/ui/plan/planner.gd) korzysta z publicznego widoku wiedzy. Przyciski wejścia i godziny przełączają zachód/południe oraz 21.00/21.01. „Auto-trasa” układa przejście przez stół i księgę do bramy. Początkowa trasa trwa 90 s.
+
+- Dotknij punktu mapy, następnie karty „Idź”. Inne karty dodają czynność bez zmiany miejsca. Dla czekania wybierz 1–179 s przyciskami ±1 i ±10.
+- Wybierz na osi krok, po którym chcesz wstawić kartę, albo „Początek”. Strzałki przewijają strony po sześć kroków. Wybrany krok możesz przesunąć lub usunąć. „Cofnij” przywraca do 64 ostatnich zmian.
+- Po błędzie mapa i oś pokazują prawidłowy fragment planu. Dotknij komunikatu z numerem kroku, aby go wybrać. Brak pieczęci daje ostrzeżenie. Czas 21.01 pokazuje spóźnienie o minutę.
+- „Wróć” zachowuje szkic w pamięci do końca sesji. Ten ekran nie uruchamia wizyty. [Testy edytora](../../game/tests/gut/test_plan_editor.gd) i [testy dotyku](../../game/tests/gut/test_planner_touch.gd) działają bez telefonu.
+
+
 | Polecenie | Parametr i czas | Walidacja i prezentacja |
 |---|---|---|
 | move | ID punktu, 10 s za krawędź | Narysuj trasę i czas, pokaż pierwszy błędny odcinek. |

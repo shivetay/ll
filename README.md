@@ -1,6 +1,6 @@
 # Lockpick Lords
 
-Gra 2D o planowaniu średniowiecznych skoków, przeznaczona wyłącznie na [Androida](docs/adr/0003-android.md). Boot inicjalizuje lokalny profil i wyświetla stan w PL lub EN. Kolejne kroki opisuje [backlog GitHub](BACKLOG.md).
+Gra 2D o planowaniu średniowiecznych skoków, przeznaczona wyłącznie na [Androida](docs/adr/0003-android.md). Boot inicjalizuje lokalny profil. Przycisk „Zaplanuj skok” otwiera [planer M0.1](docs/start/06-prototyp.md) w PL lub EN. Kolejne kroki opisuje [backlog GitHub](BACKLOG.md).
 
 [Projekt solo 3.0 • zakres, architektura, dane, zapis, nawigacja i prototyp](docs/start/01-gdd.md)
 
