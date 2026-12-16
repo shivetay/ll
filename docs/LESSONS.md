@@ -67,6 +67,8 @@ Zapisuj tylko potwierdzone zdarzenia z powtarzalną kontrolą. Nie wklejaj rozm�
 - **Kontrola** — w [GUT](../game/tests/gut/) uruchom testy domen StringName, skrótów pośrednich, Dnia Założyciela i czasu po karze. Porównaj końcowy SHA-256 z niezmienionym wzorcem LL-007.
 - **Stan** — aktywna. Wszystkie cztery regresje odtworzono przed poprawką. Po niej przeszły 34 testy.
 
+Uzupełnienie LL-009. Dodanie nowego pola słownika przez zapis kropkowy utworzyło klucz StringName. Dla nowego pola śladu stosuj `record["key"]` i sprawdzaj wynik zapisu każdej fazy. [Test wizyty](../game/tests/gut/test_guard_visit.gd) wykrył błąd w fazie 3 tiku 0.
+
 ## L-009 · mapa · Blokady i wiedza gracza
 
 - **Źródło** — 2026-12-16, review LL-008 / PR #101.
@@ -74,6 +76,14 @@ Zapisuj tylko potwierdzone zdarzenia z powtarzalną kontrolą. Nie wklejaj rozm�
 - **Reguła** — podawaj grafowi dane w formacie scenariusza. Oddziel widoczność pola od wiedzy o obiekcie. Dla konfliktu przeszkód ustal priorytet i sprawdź odwróconą kolejność wejścia.
 - **Kontrola** — [testy zamku](../game/tests/gut/test_castle.gd) i [warianty LL-030](../game/tests/gut/test_castle_variants.gd) sprawdzają zamknięcie w obu kierunkach, tajny punkt na jawnej podłodze i zgodność diagnoz po permutacji.
 - **Stan** — aktywna. Trzy problemy odtworzono przed poprawką. Po niej przeszło 47 testów.
+
+## L-010 · AI · Siła sygnału i aktualność obserwacji
+
+- **Źródło** — 2026-12-16, LL-009, test pamięci.
+- **Błąd i przyczyna** — wybór najsilniejszego bodźca zastępował również najnowszą obserwację starszą relacją.
+- **Reguła** — wybieraj siłę sygnału według klasy, a ostatni fakt według czasu obserwacji u źródła.
+- **Kontrola** — [test pamięci](../game/tests/gut/test_guard_memory.gd) łączy relację z t=0 i własny słaby sygnał w t=1. Oczekuj S=400 oraz własnej obserwacji jako ostatniej.
+- **Stan** — aktywna. Test wykrył starszy wpis przed poprawką i przeszedł po niej.
 
 ## Szablon nowej lekcji
 
