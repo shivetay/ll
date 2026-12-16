@@ -45,3 +45,13 @@ func test_thresholds_strength_and_potion_expiry() -> void:
 	assert_eq(state.physical(40, true), [2, -15, 41])
 	assert_eq(state.physical(40, false, 9, 10), [2, 0, 40])
 	assert_eq(state.physical(40, false, 10, 10), [2, -30, 42])
+
+
+func test_modified_duration_must_fit_int32() -> void:
+	var state := Solo.new(960, 100)
+	assert_eq(state.physical(2147483647), [])
+	assert_eq(state.physical(2147483647, false, 0, 1), [4, 0, 2147483647])
+	@warning_ignore("integer_division")
+	var last := 2147483647 * 1000 / 1150
+	assert_eq(state.physical(last), [4, -100, 2147483647])
+	assert_eq(state.physical(last + 1), [])

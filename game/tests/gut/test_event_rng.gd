@@ -26,3 +26,13 @@ func test_canonical_json() -> void:
 		'{"a":["\\u000a\\u0009","a\\"\\\\",true,null],"ż":1}')
 	assert_eq(Canonical.encode({"x": 0.5}), "")
 	assert_eq(Canonical.encode({1: true}), "")
+
+
+func test_string_name_domain_uses_the_same_canonical_key() -> void:
+	var execution := [1, &"execution", "g1", "notice", 0]
+	var preview := [1, &"preview", "g2", "notice", 1]
+	assert_eq(Streams.stream_id(execution), 3524477809423028294)
+	assert_ne(Streams.stream_id(execution), Streams.stream_id(preview))
+	assert_eq(Streams.stream_id(preview), Streams.stream_id([1, "preview", "g2", "notice", 1]))
+	assert_eq(typeof(execution[1]), TYPE_STRING_NAME)
+	assert_eq(Streams.stream_id([1, &"unknown", "g1", "notice", 0]), -1)

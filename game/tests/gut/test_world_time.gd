@@ -49,3 +49,13 @@ func test_recurring_city_events_and_midnight() -> void:
 	assert_eq(World.city_events(11 * 1440 + 1260), [])
 	assert_eq(World.city_events(29 * 1440 + 720), ["auction", "founder"])
 	assert_eq(World.city_events(30 * 1440), [])
+
+
+func test_founder_day_window_closes_at_the_next_dawn() -> void:
+	var start := 29 * 1440
+	assert_has(World.city_events(start), "founder")
+	assert_true(World.fits_window(start, 86399, 300, 300))
+	assert_false(World.fits_window(start, 86400, 300, 300))
+	assert_true(World.fits_window(start + 1439, 59, 300, 300))
+	assert_false(World.fits_window(start + 1439, 60, 300, 300))
+	assert_false(World.fits_window(start, 1, 1200, 300))

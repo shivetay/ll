@@ -6,6 +6,8 @@ var tick := 0
 var _phase := 1
 var _ended := false
 var _frames := PackedStringArray()
+var _checkpoint := ""
+var _final_digest := ""
 
 
 ## Faza otrzymuje zmiany ze wspólnej migawki jako [priorytet, aktor, numer, dane].
@@ -34,6 +36,8 @@ func record(phase: int, changes: Array, terminal := false) -> bool:
 	if not terminal:
 		_phase = phase % 7 + 1
 		if phase == 7:
+			var frames := _frames.slice(_frames.size() - 7)
+			_checkpoint = (_checkpoint + "[" + ",".join(frames) + "]").sha256_text()
 			tick += 1
 	return true
 
@@ -42,10 +46,13 @@ func trace_json() -> String:
 	return "[" + ",".join(_frames) + "]"
 
 
+## Po pełnym tiku skrót łańcuchowy, po zakończeniu SHA-256 całego JSON.
 func digest() -> String:
-	if _frames.is_empty() or (_phase != 1 and not _ended):
-		return ""
-	return trace_json().sha256_text()
+	if not _ended:
+		return _checkpoint if _phase == 1 else ""
+	if _final_digest.is_empty():
+		_final_digest = trace_json().sha256_text()
+	return _final_digest
 
 
 func first_difference(other: RefCounted) -> Array:

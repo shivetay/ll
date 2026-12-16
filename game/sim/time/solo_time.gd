@@ -114,4 +114,7 @@ func physical(seconds: int, tireless := false, tick := 0, potion_end := 0) -> Ar
 	var chance: int = [0, 0, -15, -30, -50][tier] * factor
 	var rate := SCALE + maxi(0, tier - 1) * 25 * factor
 	@warning_ignore("integer_division")
-	return [tier, chance, (seconds * rate + SCALE - 1) / SCALE]
+	var duration := (seconds * rate + SCALE - 1) / SCALE
+	if duration > 2147483647:
+		return []
+	return [tier, chance, duration]

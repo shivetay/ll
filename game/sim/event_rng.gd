@@ -11,7 +11,11 @@ static func stream_id(key: Array) -> int:
 			or not key[2] is String or key[2].is_empty() or not key[3] is String \
 			or key[3].is_empty() or not key[4] is int or key[4] < 0:
 		return -1
-	var digest := Canonical.encode(key).sha256_buffer()
+	## StringName przechodzi porównanie z domeną String, lecz nie należy do JSON.
+	var encoded := Canonical.encode([key[0], String(key[1]), key[2], key[3], key[4]])
+	if encoded.is_empty():
+		return -1
+	var digest := encoded.sha256_buffer()
 	var id := digest[0] & 127
 	for i in range(1, 8):
 		id = (id << 8) | digest[i]

@@ -48,7 +48,9 @@ static func fits_window(entry: int, seconds: int, start: int, end: int) -> bool:
 	if at(entry).is_empty() or seconds < 0 or mini(start, end) < 0 or maxi(start, end) >= DAY:
 		return false
 	var offset := posmod(int(at(entry).clock) - start, DAY)
-	return seconds < (posmod(end - start, DAY) - offset) * 60
+	## Równe godziny oznaczają zamknięcie o tej samej porze następnego dnia.
+	var duration := DAY if start == end else posmod(end - start, DAY)
+	return seconds < (duration - offset) * 60
 
 
 static func fits_block(block: int, entry: int, seconds: int, deadline: int, scout := false) -> bool:
