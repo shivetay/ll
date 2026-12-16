@@ -1,0 +1,131 @@
+extends RefCounted
+
+const Schedule = preload("guard_schedule.gd")
+const Memory = preload("guard_memory.gd")
+const Senses = preload("guard_senses.gd")
+
+var schedule := Schedule.new()
+var tick := 0
+var positions := {}
+var memory := {}
+var _rows: Array
+var _walking := {}
+var _inbox := {}
+var _finish: int
+
+
+func prepare(data: Dictionary, jitter := false, patrols: Dictionary = {}) -> Error:
+	var result := schedule.prepare(data, jitter, patrols)
+	if result != OK:
+		return result
+	_rows = data.location.grid.duplicate()
+	_finish = data.contract.window_s[1]
+	for id: String in schedule.shifts:
+		positions[id] = schedule.routes[id][0]
+		memory[id] = Memory.new()
+		_walking[id] = 0
+	return OK
+
+
+@warning_ignore("integer_division")
+func _index(id: String) -> int:
+	return _walking[id] / schedule.seconds
+
+
+func _facing(id: String) -> Vector2i:
+	var path: Array = schedule.routes[id]
+	var index := _index(id)
+	if index + 1 < path.size():
+		return path[index + 1] - path[index]
+	if index > 0:
+		return path[index] - path[index - 1]
+	return Vector2i.DOWN
+
+
+## Zatwierdź ruch poprzedniej sekundy przed zmianą warty.
+func _move(id: String, changes: Array) -> void:
+	var path: Array = schedule.routes[id]
+	if memory[id].state != "Routine" or _index(id) + 1 >= path.size():
+		return
+	_walking[id] += 1
+	if _walking[id] % schedule.seconds == 0:
+		var cell: Vector2i = path[_index(id)]
+		positions[id] = cell
+		changes.append([0, id, 0, {"cell": [cell.x, cell.y], "reason": "patrol"}])
+
+
+func _observe(id: String, event: Dictionary, background: int) -> Dictionary:
+	var kind: String = event.kind
+	if kind not in ["noise", "weak", "conflict", "violation"]:
+		return {}
+	var cell: Vector2i = event.cell
+	var sense := "hearing"
+	var person := ""
+	if kind == "noise":
+		if not Senses.hears(_rows, positions[id], cell, event.volume, background):
+			return {}
+	else:
+		sense = Senses.sight(_rows, positions[id], _facing(id), cell)
+		if sense.is_empty():
+			return {}
+		person = event.get("person", "")
+	return {"kind": kind, "cell": [cell.x, cell.y], "source": id, "sense": sense,
+		"person": person, "origin_id": String(event.origin_id), "observed_at": tick,
+		"recipient": String(event.get("recipient", ""))}
+
+
+## Zgłoszenie przekazuje tylko miejsce i pierwotną przyczynę. Nie rozsyłaj kopii dalej.
+func _send(observation: Dictionary) -> void:
+	var recipient: String = observation.get("recipient", "")
+	if recipient == observation.source or not memory.has(recipient):
+		return
+	if not _inbox.has(recipient):
+		_inbox[recipient] = []
+	_inbox[recipient].append({"origin_id": observation.origin_id, "source": observation.source,
+		"kind": "report", "sense": "message", "person": "", "cell": observation.cell.duplicate(),
+		"observed_at": observation.observed_at})
+
+
+## Przy spadku stanu inny, równoczesny bodziec może dotyczyć osobnej sprawy.
+static func _reason(before: String, after: String) -> String:
+	if before == "Alert" and after != "Alert":
+		return "lost_confirmation"
+	if (before == "Investigate" and after == "Suspicious") or (after == "Routine" and before != after):
+		return "decay"
+	return "stimulus"
+
+
+## Zwraca prywatne zmiany do VisitClock.record w fazach 1, 3 i 4.
+func advance(events: Array, background := 0) -> Dictionary:
+	if tick >= _finish:
+		return {}
+	var phases := {1: [], 3: [], 4: []}
+	for id: String in schedule.active(tick - 1):
+		_move(id, phases[1])
+	var active := schedule.active(tick)
+	var pending := _inbox
+	_inbox = {}
+	var world := {"active": active, "time": schedule.local_time(tick)}
+	if tick == 0:
+		world["choice"] = schedule.choice.duplicate(true)
+	phases[3].append([0, "schedule", 0, world])
+	for id: String in active:
+		var received: Array = pending.get(id, [])
+		if not received.is_empty():
+			phases[3].append([1, id, 0, {"received": received.duplicate(true)}])
+		var observed := received.duplicate()
+		for event: Dictionary in events:
+			var fact := _observe(id, event, background)
+			if not fact.is_empty():
+				observed.append(fact)
+		var mind: Memory = memory[id]
+		var before := mind.state
+		var history := mind.apply(tick, observed)
+		for fact: Dictionary in history:
+			_send(fact)
+		if not history.is_empty() or before != mind.state:
+			var change := {"before": before, "state": mind.state, "observations": history,
+				"reason": _reason(before, mind.state)}
+			phases[4].append([0, id, 0, change])
+	tick += 1
+	return phases
