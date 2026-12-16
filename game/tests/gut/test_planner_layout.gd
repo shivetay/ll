@@ -36,3 +36,16 @@ func _check_buttons(screen: Screen, dp_per_unit: float) -> void:
 				assert_false(box.grow(8.0 / dp_per_unit).intersects(other), child.name)
 			seen.append(box)
 	assert_false(seen.is_empty())
+
+
+func test_wide_map_extends_masonry_without_moving_targets() -> void:
+	var importer := Importer.new()
+	assert_eq(importer.import_file("res://data/castles/m0.json"), [])
+	var screen := Screen.new()
+	screen.setup(importer.knowledge_view())
+	add_child_autofree(screen)
+	screen.layout_in(Rect2(0, 0, 1680, 720), 1.0)
+	assert_eq(screen.board.side_width, 200.0)
+	assert_eq(screen.board.position, Vector2(200, 0))
+	screen.layout_in(Rect2(0, 0, 1280, 720), 1.0)
+	assert_eq(screen.board.side_width, 0.0)

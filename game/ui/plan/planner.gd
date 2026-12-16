@@ -76,6 +76,8 @@ func layout_in(area: Rect2, dp_per_unit: float) -> void:
 	var ratio := maxf(fit, 0.5 / dp_per_unit)
 	board.scale = Vector2.ONE * ratio
 	board.position = (area.size - board.size * ratio) / 2
+	board.side_width = ceilf(maxf(0, board.position.x / ratio))
+	board.queue_redraw()
 
 
 func _input(event: InputEvent) -> void:

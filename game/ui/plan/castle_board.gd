@@ -9,6 +9,7 @@ const BODY := preload("res://assets/fonts/body.tres")
 const LIGHT := [Color.WHITE, Color("889ada"), Color("a0d4da")]
 
 var weather := 0
+var side_width := 0.0
 var _tile := _stone_tile()
 var view: View
 var trial: Array
@@ -37,16 +38,18 @@ static func center(cell: Array) -> Vector2:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(0, 0, 1280, 720), INK)
+	var bounds := Rect2(-side_width, 0, 1280 + 2 * side_width, 720)
+	draw_rect(bounds, INK)
+	var extra := ceili(side_width / 64) * 64
 	for y in range(0, 720, 16):
-		for x in range(-32 if y % 32 else 0, 1280, 64):
+		for x in range((-32 if y % 32 else 0) - extra, 1280 + extra, 64):
 			var color := Color("39291f")
-			var brick := Rect2(x, y, 62, 14).intersection(Rect2(0, 0, 1280, 720))
+			var brick := Rect2(x, y, 62, 14).intersection(bounds)
 			if y >= 108 and y < 384:
 				color = [Color("263239"), Color("111d30"), Color("19353a")][weather]
 			draw_rect(brick, color.lightened(posmod(x + y, 5) * 0.009))
 	for y in [106, 382, 606]:
-		draw_rect(Rect2(0, y, 1280, 4), Color("b58042"))
+		draw_rect(Rect2(bounds.position.x, y, bounds.size.x, 4), Color("b58042"))
 	for y in view.rows.size():
 		for x in view.rows[y].length():
 			var p := center([x, y])

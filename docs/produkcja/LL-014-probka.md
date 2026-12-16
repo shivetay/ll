@@ -4,7 +4,7 @@ Decyzją właściciela zaczynamy M1 przy otwartym pilotażu LL-013. Ten etap sł
 
 ## Jak obejrzeć
 
-1. W poziomie porównaj w kryjówce dzień, noc i deszcz. Jaśniejsza tabliczka wskazuje bieżący wariant. Sprawdź sylwetkę na tle drzwi i okna.
+1. W poziomie porównaj w kryjówce dzień, noc i deszcz. Miedziany romb nad tabliczką wskazuje bieżący wariant. Sprawdź sylwetkę na tle drzwi i okna.
 2. W każdym wariancie otwórz „Zaplanuj skok”. Sprawdź kontrast trasy, znaków mgły, tekstu i klepsydry. Wróć do kryjówki, zmień wariant i ponownie otwórz planer. Plan powinien pozostać bez zmian.
 3. Porównaj PL i EN przy 16:9 i 21:9. Oceń na telefonie dotyk, wielkość tekstu, widoczność cyfr i odróżnialność wariantów. Wariant zmienia tylko oświetlenie i wygląd posadzki. Nie zmienia pory skoku ani zapisu.
 
