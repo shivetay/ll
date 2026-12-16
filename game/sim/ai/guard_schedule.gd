@@ -62,7 +62,8 @@ func prepare(data: Dictionary, jitter := false, patrols: Dictionary = {}) -> Err
 				return ERR_CANT_RESOLVE
 			path.append_array(leg.slice(1))
 			var arrival: int = guard.shift[0] + (path.size() - 1) * costs
-			if arrival > guard.shift[1]:
+			## Ruch poprzedza zmianę warty, ale tik zamknięcia wizyty już nie zachodzi.
+			if arrival > guard.shift[1] or arrival >= data.contract.window_s[1]:
 				return ERR_TIMEOUT
 			times[guard.id].append(arrival)
 		paths[guard.id] = path

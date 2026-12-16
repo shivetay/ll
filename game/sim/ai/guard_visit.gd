@@ -70,8 +70,8 @@ func _observe(id: String, event: Dictionary, background: int) -> Dictionary:
 			return {}
 		person = event.get("person", "")
 	return {"kind": kind, "cell": [cell.x, cell.y], "source": id, "sense": sense,
-		"person": person, "origin_id": event.origin_id, "observed_at": tick,
-		"recipient": event.get("recipient", "")}
+		"person": person, "origin_id": String(event.origin_id), "observed_at": tick,
+		"recipient": String(event.get("recipient", ""))}
 
 
 ## Zgłoszenie przekazuje tylko miejsce i pierwotną przyczynę. Nie rozsyłaj kopii dalej.
@@ -82,8 +82,17 @@ func _send(observation: Dictionary) -> void:
 	if not _inbox.has(recipient):
 		_inbox[recipient] = []
 	_inbox[recipient].append({"origin_id": observation.origin_id, "source": observation.source,
-		"kind": "report", "sense": "message", "person": "", "cell": observation.cell,
+		"kind": "report", "sense": "message", "person": "", "cell": observation.cell.duplicate(),
 		"observed_at": observation.observed_at})
+
+
+## Przy spadku stanu inny, równoczesny bodziec może dotyczyć osobnej sprawy.
+static func _reason(before: String, after: String) -> String:
+	if before == "Alert" and after != "Alert":
+		return "lost_confirmation"
+	if (before == "Investigate" and after == "Suspicious") or (after == "Routine" and before != after):
+		return "decay"
+	return "stimulus"
 
 
 ## Zwraca prywatne zmiany do VisitClock.record w fazach 1, 3 i 4.
@@ -116,7 +125,7 @@ func advance(events: Array, background := 0) -> Dictionary:
 			_send(fact)
 		if not history.is_empty() or before != mind.state:
 			var change := {"before": before, "state": mind.state, "observations": history,
-				"reason": "stimulus" if not history.is_empty() else "decay"}
+				"reason": _reason(before, mind.state)}
 			phases[4].append([0, id, 0, change])
 	tick += 1
 	return phases

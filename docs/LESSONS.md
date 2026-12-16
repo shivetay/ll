@@ -69,6 +69,8 @@ Zapisuj tylko potwierdzone zdarzenia z powtarzalną kontrolą. Nie wklejaj rozm�
 
 Uzupełnienie LL-009. Dodanie nowego pola słownika przez zapis kropkowy utworzyło klucz StringName. Dla nowego pola śladu stosuj `record["key"]` i sprawdzaj wynik zapisu każdej fazy. [Test wizyty](../game/tests/gut/test_guard_visit.gd) wykrył błąd w fazie 3 tiku 0.
 
+Review PR #102 ujawniło ten sam problem dla wartości. Przed zapisem zamieniaj także identyfikatory źródła i odbiorcy typu StringName na String. [Test faz](../game/tests/gut/test_guard_boundaries.gd) obejmuje wszystkie identyfikatory jednego zdarzenia.
+
 ## L-009 · mapa · Blokady i wiedza gracza
 
 - **Źródło** — 2026-12-16, review LL-008 / PR #101.
@@ -84,6 +86,14 @@ Uzupełnienie LL-009. Dodanie nowego pola słownika przez zapis kropkowy utworzy
 - **Reguła** — wybieraj siłę sygnału według klasy, a ostatni fakt według czasu obserwacji u źródła.
 - **Kontrola** — [test pamięci](../game/tests/gut/test_guard_memory.gd) łączy relację z t=0 i własny słaby sygnał w t=1. Oczekuj S=400 oraz własnej obserwacji jako ostatniej.
 - **Stan** — aktywna. Test wykrył starszy wpis przed poprawką i przeszedł po niej.
+
+## L-011 · AI · Granice wizyty i izolacja śladu
+
+- **Źródło** — 2026-12-16, review LL-009 / PR #102.
+- **Błąd i przyczyna** — plan patrolu uwzględniał tylko koniec dyżuru. Zwrócony ślad współdzielił tablicę współrzędnych z kolejką wiadomości. Brak bodźca był błędnie utożsamiany z zanikiem podejrzenia.
+- **Reguła** — porównaj planowany czas z ostatnim wykonywanym tikiem. Kopiuj zmienne dane wiadomości. Przyczynę reakcji wyprowadzaj z przejścia stanów.
+- **Kontrola** — [harmonogram](../game/tests/gut/test_guard_schedule.gd) sprawdza dojście podczas zmiany warty i odrzucenie dojścia przy zamknięciu wizyty. [Testy graniczne](../game/tests/gut/test_guard_boundaries.gd) zmieniają ślad przed doręczeniem i odróżniają utratę potwierdzenia od zaniku.
+- **Stan** — aktywna. Testy odtworzyły błędy przed poprawką.
 
 ## Szablon nowej lekcji
 

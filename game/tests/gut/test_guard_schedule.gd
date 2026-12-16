@@ -1,5 +1,6 @@
 extends GutTest
 
+const Visit = preload("res://sim/ai/guard_visit.gd")
 const Schedule = preload("res://sim/ai/guard_schedule.gd")
 const Importer = preload("res://sim/input/scenario_import.gd")
 
@@ -55,3 +56,25 @@ func test_local_time_has_no_extra_visit_charge() -> void:
 	assert_eq(midnight.local_time(60).clock, 0)
 	assert_eq(midnight.local_time(60).day, 1)
 	assert_eq(data.world.minute, 960)
+
+
+func test_patrol_must_finish_before_visit_closes() -> void:
+	var schedule := Schedule.new()
+	assert_eq(Schedule.new().prepare(data, false, {"g2": ["west", "east"]}), ERR_TIMEOUT)
+	data.contract.window_s = [0, 95]
+	assert_eq(schedule.prepare(data, false, {"g2": ["west"]}), ERR_TIMEOUT)
+	data.contract.window_s = [0, 121]
+	assert_eq(schedule.prepare(data, false, {"g2": ["west"]}), OK)
+	assert_eq(schedule.arrivals.g2, [120])
+
+
+func test_shift_handover_still_allows_arrival_in_phase_one() -> void:
+	var visit := Visit.new()
+	assert_eq(visit.prepare(data, false, {"g1": ["east", "book"]}), OK)
+	assert_eq(visit.schedule.arrivals.g1, [50, 60])
+	for tick in 60:
+		visit.advance([])
+	assert_eq(visit.positions.g1, Vector2i(6, 1))
+	var changes := visit.advance([])
+	assert_eq(changes[1][0][3].cell, [5, 1])
+	assert_eq(changes[3][0][3].active, ["g2"])
