@@ -68,6 +68,17 @@ Ruch tylko między bokami. Każda krawędź kosztuje 10 s. A* używa odległośc
 - [Pamięć](../../game/sim/ai/guard_memory.gd) rozdziela miejsce od osoby. W jednym tiku stosuje na podmiot jeden najsilniejszy sygnał, przy remisie najniższe ID. Słaby sygnał dodaje 100, konflikt 250, zgłoszenie daje minimum 400, słyszalny hałas minimum 700, naruszenie 1000. Po 10 pełnych sekundach ciszy S maleje o 10 co sekundę. Progi podejrzenia i sprawdzania wynoszą 400 i 700. Powrót do rutyny następuje poniżej 250. Alert wymaga rozpoznania osoby i naruszenia lub ciągłego konfliktu z S=1000. Sama informacja o miejscu nie identyfikuje gracza.
 - [Test 180 sekund](../../game/tests/gut/test_guard_visit.gd) odwraca kolejność zdarzeń i porównuje SHA-256 pełnego śladu. Pościg, kontakt, alarm całego zamku, generator obsady i prezentacja graczowi pozostają poza tym testem.
 
+## Wiedza gracza LL-010 • logika M0.1
+
+Po poprawnym imporcie wywołaj `importer.knowledge_view(poziom_czytelni)`. Pełna migawka importera pozostaje w wykonaniu. [KnowledgeView](../../game/sim/recon/knowledge_view.gd) przechowuje kopię publicznych danych. Jego `snapshot()` i `resume(saved)` służą do wznowienia w pamięci na podstawie własnej zaufanej migawki.
+
+- Szkic M0.1 ujawnia tylko widoczne punkty z listy publicznej, wejścia west i south, wyjście east, stół i księgę. Znaki zapytania zasłaniają dwa obszary mgły. Odkrycie geometrii przez aktualizację `visible_rows` nie dopisuje osób, obiektów ani sąsiednich sekretów. Widok nie zawiera ziarna, listy blokad, stanu straży ani informacji o liczbie tajnych stref.
+- [Notatnik](../../game/sim/recon/fact_book.gd) rozpoznaje źródła M0.1. Klient potwierdza f1, f2 pozostaje pogłoską niezależnie od współczynnika pewności. Obserwacja pochodzi z minuty 960. Termin jest wyłączny dla początku, a ukończenie dokładnie na granicy jest dozwolone. Wpis historyczny pozostaje czytelny. Czytelnia od poziomu III dodaje raz 1440 minut do naturalnego terminu aktualnego wpisu, do granicy wydarzenia i instancji. W M0.1 koniec instancji wyznacza termin umowy.
+- [PlanPreview](../../game/sim/plan/plan_preview.gd) przyjmuje wyłącznie widok wiedzy. `available(position, taken)` podaje działania dostępne w danym miejscu. `evaluate(entry, start_min, steps)` waliduje szkic, liczy trasę, czasy, powrót i ważność informacji przy użyciu. Próba M0.1 daje oś publicznych kroków i ostrzeżenie o braku pieczęci. Rozstrzygnięcie rzeczywistej wizyty należy do LL-012.
+- Po zmianie wiedzy, czasu lub premii sprawdź `is_current(view)`. Gdy zwraca fałsz, zbuduj nowy podgląd. Zmiana szkicu wymaga ponownego wywołania `evaluate`.
+
+[Test dwóch światów](../../game/tests/gut/test_knowledge_view.gd) porównuje kanoniczny JSON widoku, dostępnych działań, próby i prognozy. W logu GUT wiersz LL010 podaje SHA-256 tego zestawu.
+
 ## Pięć poleceń LL-011
 
 | Polecenie | Parametr i czas | Walidacja i prezentacja |

@@ -1,19 +1,50 @@
 extends RefCounted
 
+const View = preload("res://sim/recon/knowledge_view.gd")
 const Graph = preload("route_graph.gd")
 
 ## Podział mgły autora scenariusza M0.1. Gracz dostaje tylko projekcję.
+const OBSERVED_MIN := 960
 const PUBLIC_POINTS := ["west", "south", "bell", "seal", "book", "east"]
 const FOG_ZONES := [["tower", "loft"], ["plate"]]
 
 
-static func planner(data: Dictionary) -> Graph:
-	## Widoczna podłoga nie odkrywa etykiet ze stref mgły.
-	var known := {}
+## Granica M0.1. Kopiuj tylko wartości z jawnego szkicu, nigdy rekordy świata.
+static func project(data: Dictionary, library_level := 0) -> View:
+	var view := View.new()
+	var loc: Dictionary = data.location
+	view.revision = data.knowledge.rev
+	view.minute = data.world.minute
+	view.deadline = data.contract.deadline_min
+	view.window = data.contract.window_s.duplicate()
+	view.rows = data.knowledge.visible_rows.duplicate()
+	view.rules = {"move": data.rules.move, "use": data.rules.use,
+		"take": data.rules.take, "exit": data.rules.exit}
 	for id: String in PUBLIC_POINTS:
-		if data.location.points.has(id):
-			known[id] = data.location.points[id]
-	return Graph.new(data.knowledge.visible_rows, known, data.rules.move)
+		if not loc.points.has(id):
+			continue
+		var cell: Array = loc.points[id]
+		if view.rows[cell[1]][cell[0]] == ".":
+			view.points[id] = cell.duplicate()
+	for id: String in ["west", "south"]:
+		if id in loc.entries and view.points.has(id):
+			view.entries.append(id)
+	if loc.exit == "east" and view.points.has("east"):
+		view.exit_id = "east"
+	for item: Dictionary in loc.objects:
+		if item.id in ["desk", "ledger"] and view.points.has(item.point):
+			view.objects[item.id] = item.point
+	for fact: Dictionary in data.knowledge.facts:
+		if view.minute >= OBSERVED_MIN and (view.points.has(fact.target) or view.objects.has(fact.target)):
+			view.notes.add(fact.id, fact.target, fact.source, fact.confidence,
+				OBSERVED_MIN, fact.expires_min, view.deadline)
+	if library_level >= 3:
+		view.notes.extend_library(view.minute, view.deadline)
+	return view
+
+
+static func planner(data: Dictionary) -> Graph:
+	return project(data).graph()
 
 
 static func execution(data: Dictionary) -> Graph:

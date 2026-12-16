@@ -2,7 +2,9 @@ extends RefCounted
 
 const Reader = preload("scenario_json.gd")
 const Schema = preload("scenario_schema.gd")
-const Plan = preload("scenario_plan.gd")
+const Preview = preload("res://sim/plan/plan_preview.gd")
+const Castle = preload("res://sim/map/castle.gd")
+const View = preload("res://sim/recon/knowledge_view.gd")
 
 var _current: Dictionary = {}
 var player_error_key := ""
@@ -37,7 +39,10 @@ func import_text(source: String, file: String) -> Array[Dictionary]:
 	if report.errors.is_empty():
 		_links(candidate, report)
 	if report.errors.is_empty():
-		Plan.new().check(candidate, report)
+		var draft: Dictionary = candidate.plan
+		var preview := Preview.new(Castle.project(candidate))
+		var result := preview.evaluate(draft.entry, draft.start_min, draft.steps)
+		report.errors.assign(result.errors)
 	if report.errors.is_empty():
 		_current = candidate
 		player_error_key = ""
@@ -49,6 +54,12 @@ func import_text(source: String, file: String) -> Array[Dictionary]:
 			return a.code < b.code if a.path == b.path else a.path < b.path
 		)
 	return report.errors
+
+
+func knowledge_view(library_level := 0) -> View:
+	if _current.is_empty():
+		return null
+	return Castle.project(_current, library_level)
 
 
 ## Pełna kopia do wykonania. Zawiera także dane ukryte przed graczem.
