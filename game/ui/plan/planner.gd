@@ -10,6 +10,7 @@ const Board = preload("castle_board.gd")
 const Art = preload("card_art.gd")
 const Icons = preload("res://ui/art/icons.gd")
 const Card = preload("res://ui/art/action_card.gd")
+const Route = preload("res://ui/castle/route_preview.gd")
 const PAGE := 6
 const DARK := Color("161e23")
 const GOLD := Color("efbb73")
@@ -33,6 +34,7 @@ var _report := {}
 var _next_operation := 1
 var _copy := {}
 var _first_row := 0
+var _route_open := false
 
 
 func setup(view: View) -> void:
@@ -111,7 +113,10 @@ func _notification(what: int) -> void:
 
 
 func _back() -> void:
-	if not _report.is_empty():
+	if _route_open:
+		_route_open = false
+		_refresh()
+	elif not _report.is_empty():
 		_edit_copy()
 		_refresh()
 	elif waiting:
@@ -190,13 +195,19 @@ func _refresh() -> void:
 	if not is_inside_tree():
 		return
 	for node in board.get_children():
+		if node == board.layers:
+			continue
 		board.remove_child(node)
 		node.queue_free()
 	board.trial = editor.result.trial
-	board.selected = editor.selected
+	board.comparing = _route_open
+	board.selected = -1 if _route_open else editor.selected
 	board.queue_redraw()
 	if not _report.is_empty():
-		_draw_report()
+		if _route_open:
+			_draw_route()
+		else:
+			_draw_report()
 		return
 	_header()
 	_map()
@@ -422,6 +433,8 @@ func _draw_report() -> void:
 	if _report.code == "INVALID":
 		_label(Rect2(70, 260, 1140, 100), _text("INVALID"), 32)
 		return
+	if not _report.get("track", []).is_empty():
+		_button("Route", Rect2(580, 568, 280, 96), _text("ROUTE"), _show_route.bind(true))
 	var title := _text("TRIAL" if _report.dry else "REPORT")
 	_label(Rect2(60, 16, 1160, 50), "%s #%d    /    %s" % [title, _report.attempt, _text("TITLE")], 24, GOLD)
 	var outcome := _text(_report.code) + "   ·   %d s" % _report.tick
@@ -448,3 +461,19 @@ func _draw_report() -> void:
 		_button("ReportPrev", Rect2(100, 568, 220, 96), _text("PREV"), _turn.bind(-PAGE))
 	if _first_row + PAGE < rows.size():
 		_button("ReportNext", Rect2(340, 568, 220, 96), _text("MORE"), _turn.bind(PAGE))
+
+
+func _show_route(enabled: bool) -> void:
+	_route_open = enabled
+
+
+func _draw_route() -> void:
+	var route := Route.new()
+	route.name = "Playback"
+	board.add_child(route)
+	route.setup(_report, board.view.rules.move)
+	_label(Rect2(80, 14, 1120, 80), _text("ROUTE"), 36, GOLD)
+	_label(Rect2(70, 464, 560, 72), _text("DASHED"), 23, GOLD)
+	_label(Rect2(650, 464, 560, 72), _text("DRY_LINE" if _report.dry else "ACTUAL"), 23, Route.LINE)
+	_button("Summary", Rect2(168, 572, 400, 108), _text("REPORT"), _show_route.bind(false))
+	_button("Replay", Rect2(712, 572, 400, 108), _text("RESTART"), _show_route.bind(true), GREEN)

@@ -20,7 +20,7 @@ func test_pages_are_localized_and_clock_is_neutral() -> void:
 	for lang in ["pl", "en"]:
 		TranslationServer.set_locale(lang)
 		await get_tree().process_frame
-		for index in 8:
+		for index in 10:
 			assert_eq(guide.page, index)
 			var labels: Array[String] = []
 			for node in guide._body.get_children():
@@ -41,7 +41,11 @@ func test_pages_are_localized_and_clock_is_neutral() -> void:
 			guide._next.pressed.emit()
 		assert_eq(guide.page, 0)
 		guide._prev.pressed.emit()
-		assert_eq(guide.page, 7)
+		assert_eq(guide.page, 9)
+		guide._prev.pressed.emit()
+		assert_eq(guide.page, 8)
+		assert_eq(guide._actors.size(), 12)
+		guide._next.pressed.emit()
 		guide._next.pressed.emit()
 
 

@@ -413,3 +413,60 @@ msgstr "Previous"
 
 msgid "ART_NEXT"
 msgstr "Next"
+
+msgid "PLAN_ROUTE"
+msgstr "Route preview"
+
+msgid "PLAN_DASHED"
+msgstr "Dashed line · Plan"
+
+msgid "PLAN_ACTUAL"
+msgstr "Solid line · Actual route"
+
+msgid "PLAN_DRY_LINE"
+msgstr "Solid line · Trial"
+
+msgid "PLAN_RESTART"
+msgstr "Play again"
+
+msgid "ART_MOTION"
+msgstr "Thief movements"
+
+msgid "ART_idle"
+msgstr "Idle"
+
+msgid "ART_walk"
+msgstr "Walk"
+
+msgid "ART_sneak"
+msgstr "Sneak"
+
+msgid "ART_reach"
+msgstr "Reach"
+
+msgid "ART_turn"
+msgstr "Turn"
+
+msgid "ART_crouch"
+msgstr "Crouch"
+
+msgid "ART_inspect"
+msgstr "Inspect"
+
+msgid "ART_read"
+msgstr "Read"
+
+msgid "ART_pack"
+msgstr "Pack"
+
+msgid "ART_talk"
+msgstr "Talk"
+
+msgid "ART_exit"
+msgstr "Exit"
+
+msgid "ART_interrupt"
+msgstr "Interrupted"
+
+msgid "ART_CASTLE"
+msgstr "F12 · Castle tiles"
