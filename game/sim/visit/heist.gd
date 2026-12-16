@@ -1,0 +1,148 @@
+extends RefCounted
+
+const Castle = preload("res://sim/map/castle.gd")
+const Graph = preload("res://sim/map/route_graph.gd")
+const Preview = preload("res://sim/plan/plan_preview.gd")
+const View = preload("res://sim/recon/knowledge_view.gd")
+const Clock = preload("res://sim/time/visit_clock.gd")
+const Solo = preload("res://sim/time/solo_time.gd")
+const Guards = preload("res://sim/ai/guard_visit.gd")
+
+var _clock := Clock.new()
+var _guards: Guards
+var _graph: Graph
+var _view: View
+var _position: String
+var _cell: Vector2i
+var _current := {}
+var _timeline := []
+var _stamped := false
+var _taken := false
+var _violation_tick := -1
+
+
+## Próba nie przyjmuje danych wykonania ani stanu straży.
+static func rehearse(view: View, draft: Dictionary) -> Dictionary:
+	var run := new()
+	run._view = view
+	run._graph = view.graph()
+	return run._resolve(draft)
+
+
+## Wejście to kopia zwalidowanego scenariusza z podmienionym szkicem.
+static func execute(data: Dictionary, violation_tick := -1) -> Dictionary:
+	var run := new()
+	run._view = Castle.project(data)
+	run._graph = Castle.execution(data)
+	run._guards = Guards.new()
+	## Jawne zdarzenie wyłącznie w kontrolnym scenariuszu straży.
+	run._violation_tick = violation_tick
+	if run._guards.prepare(data) != OK:
+		return {"code": "INVALID"}
+	var result := run._resolve(data.plan)
+	if result.has("trace"):
+		var solo := Solo.new(data.plan.start_min, data.profile.fatigue, data.profile.gold)
+		if not solo.visit(1, result.tick, 0):
+			return {"code": "INVALID"}
+		result["return_min"] = solo.minute
+		result["fatigue"] = solo.fatigue
+	return result
+
+
+func _begin(step: Array) -> bool:
+	var verb: String = step[0]
+	var cost: int = _view.rules.get(verb, 0)
+	var cells := []
+	if verb == "move":
+		var path := _graph.route(_position, step[1])
+		if path.code != "OK":
+			return false
+		cells = path.cells
+		cost = path.seconds
+	elif verb == "wait":
+		cost = step[1]
+	_current = {"action": verb, "target": step[1], "start_s": _clock.tick,
+		"end_s": _clock.tick + cost, "cells": cells}
+	return true
+
+
+func _move() -> Array:
+	if _current.is_empty() or _current.action != "move":
+		return []
+	var elapsed: int = _clock.tick - _current.start_s
+	if elapsed % _view.rules.move != 0:
+		return []
+	@warning_ignore("integer_division")
+	var point: Array = _current.cells[elapsed / _view.rules.move]
+	_cell = Vector2i(point[0], point[1])
+	return [[0, "player", 0, {"cell": point}]]
+
+
+func _complete() -> String:
+	_timeline.append(_current)
+	match _current.action:
+		"move":
+			_position = _current.target
+		"use":
+			_stamped = true
+		"take":
+			_taken = true
+		"exit":
+			return "SUCCESS" if _taken and _stamped else "MISSING_STAMP"
+	_current = {}
+	return ""
+
+
+func _finish(phase: int, code: String, changes: Array) -> Dictionary:
+	changes.append([10, "player", 0, {"result": code}])
+	if not _clock.record(phase, changes, true):
+		return {"code": "INVALID"}
+	return {"code": code, "tick": _clock.tick, "timeline": _timeline,
+		"trace": _clock.trace_json(), "digest": _clock.digest()}
+
+
+func _resolve(draft: Dictionary) -> Dictionary:
+	var preview := Preview.new(_view)
+	var check := preview.validate_execution(draft.entry, draft.start_min, draft.steps)
+	if not check.errors.is_empty():
+		return {"code": "INVALID"}
+	_position = draft.entry
+	_cell = _graph.points[_position]
+	while _clock.tick < _view.window[1]:
+		var moves := _move()
+		if not _clock.record(1, moves):
+			break
+		var done := []
+		if not _current.is_empty() and _clock.tick == _current.end_s:
+			done.append([0, "player", 0, {"completed": _current.action}])
+			var code := _complete()
+			if not code.is_empty():
+				return _finish(2, code, done)
+		if not _clock.record(2, done):
+			break
+		var events := []
+		if _clock.tick == _violation_tick:
+			events.append({"origin_id": "witnessed_violation", "kind": "violation",
+				"cell": _cell, "person": "player"})
+		var world := {3: [], 4: []} if _guards == null else _guards.advance(events)
+		if not _clock.record(3, world[3]) or not _clock.record(4, world[4]):
+			break
+		for change: Array in world[4]:
+			if change[3].state == "Alert":
+				var cause: Dictionary = change[3].observations[0]
+				var failure := _finish(5, "DETECTED", [[0, "player", 0, cause]])
+				failure["cause"] = cause.duplicate(true)
+				return failure
+		if not _clock.record(5, []):
+			break
+		var starts := []
+		if _current.is_empty() and _clock.tick >= _view.window[0]:
+			if not _begin(draft.steps[_timeline.size()]):
+				return _finish(6, "NO_ROUTE", [])
+			starts.append([0, "player", 0, {"step": _timeline.size() + 1,
+				"action": _current.action, "target": _current.target}])
+		if not _clock.record(6, starts) or not _clock.record(7, []):
+			break
+	if _clock.tick == _view.window[1]:
+		return _finish(1, "WINDOW_CLOSED", [])
+	return {"code": "INVALID"}

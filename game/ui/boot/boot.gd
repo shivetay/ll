@@ -1,8 +1,10 @@
 extends CenterContainer
 
+const Session = preload("res://sim/visit/heist_session.gd")
 const Planner = preload("res://ui/plan/planner.gd")
 
 var screen: Planner
+var _session: Session
 
 
 func _ready() -> void:
@@ -29,7 +31,9 @@ func _open_plan() -> void:
 	if not importer.import_file("res://data/castles/m0.json").is_empty():
 		$Content/Status.text = importer.player_error_key
 		return
+	_session = Session.new(importer.snapshot())
 	screen = Planner.new()
+	screen.visit_requested.connect(_visit)
 	screen.setup(importer.knowledge_view())
 	$Content.hide()
 	get_tree().quit_on_go_back = false
@@ -39,3 +43,8 @@ func _open_plan() -> void:
 		get_tree().quit_on_go_back = true
 		$Content.show()
 	)
+
+
+func _visit(draft: Dictionary, dry: bool) -> void:
+	var report := _session.play(draft, dry)
+	screen.show_report(report, _session.copy_plan())
