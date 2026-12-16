@@ -176,3 +176,15 @@ msgstr "Next"
 
 msgid "PLAN_PREV"
 msgstr "Previous"
+
+msgid "ART_HIDEOUT"
+msgstr "HIDEOUT   /   STYLE PREVIEW"
+
+msgid "ART_DAY"
+msgstr "Day"
+
+msgid "ART_NIGHT"
+msgstr "Night"
+
+msgid "ART_RAIN"
+msgstr "Rain"

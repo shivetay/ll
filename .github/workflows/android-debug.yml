@@ -131,6 +131,10 @@ jobs:
           grep -F "package: name='pl.shivetay.lockpicklords.debug' versionCode='$GITHUB_RUN_NUMBER'" "$RUNNER_TEMP/badging.txt"
           grep -E "^native-code: 'arm64-v8a'[[:space:]]*$" "$RUNNER_TEMP/badging.txt"
           unzip -p "$apk" assets/data/castles/m0.json | cmp - ../game/data/castles/m0.json
+          for family in alegreya firasans; do
+            license="assets/fonts/$family/OFL.txt"
+            unzip -p "$apk" "assets/$license" | cmp - "../game/$license"
+          done
           sha256sum "$apk" | tee "$apk.sha256"
 
       - name: Upload phone test APK

@@ -9,11 +9,11 @@ const View = preload("res://sim/recon/knowledge_view.gd")
 const Board = preload("castle_board.gd")
 const Art = preload("card_art.gd")
 const PAGE := 6
-const DARK := Color("242031")
-const GOLD := Color("efb94d")
-const PAPER := Color("ffe6ac")
-const GREEN := Color("235442")
-const RED := Color("882e31")
+const DARK := Color("161e23")
+const GOLD := Color("efbb73")
+const PAPER := Color("edd7b2")
+const GREEN := Color("294b42")
+const RED := Color("723832")
 
 var icons := {}
 var frame := Control.new()
@@ -34,6 +34,7 @@ var _first_row := 0
 
 
 func setup(view: View) -> void:
+	icons["wait"] = Art.texture("wait")
 	for verb: String in Art.ICONS:
 		icons[verb] = Art.texture(verb)
 	board.view = view
@@ -43,6 +44,9 @@ func setup(view: View) -> void:
 	add_child(frame)
 	frame.clip_contents = true
 	frame.add_child(board)
+	board.theme = Theme.new()
+	board.theme.default_font = Board.BODY
+	board.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
 
 func _ready() -> void:
@@ -148,7 +152,7 @@ func _button(id: String, box: Rect2, caption: String, action: Callable,
 		var style := StyleBoxFlat.new()
 		style.bg_color = fill if state == "normal" else fill.lightened(0.17)
 		style.set_border_width_all(3)
-		style.border_color = GOLD if fill != GOLD else PAPER
+		style.border_color = Color("b07c4a") if fill == DARK else GOLD
 		style.shadow_color = Color("100c19")
 		style.shadow_offset = Vector2(0, 4)
 		style.shadow_size = 1
@@ -324,7 +328,7 @@ func _deck() -> void:
 		var card: Array = cards[i]
 		var name_key: String = card[0]
 		var action := _ask_wait if name_key == "wait" else _add.bind(card)
-		_button(name_key, Rect2(232 + i * 210, 616, 194, 96), _step_name(card), action, PAPER, 18)
+		_button(name_key, Rect2(232 + i * 210, 616, 194, 96), _step_name(card), action, DARK, 18)
 
 
 func _ask_wait() -> void:
