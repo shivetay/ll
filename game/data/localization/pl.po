@@ -176,3 +176,15 @@ msgstr "Dalej"
 
 msgid "PLAN_PREV"
 msgstr "Wstecz"
+
+msgid "ART_HIDEOUT"
+msgstr "K R Y J Ó W K A"
+
+msgid "ART_DAY"
+msgstr "Dzień"
+
+msgid "ART_NIGHT"
+msgstr "Noc"
+
+msgid "ART_RAIN"
+msgstr "Deszcz"

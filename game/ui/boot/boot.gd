@@ -1,4 +1,4 @@
-extends CenterContainer
+extends Control
 
 const Session = preload("res://sim/visit/heist_session.gd")
 const Planner = preload("res://ui/plan/planner.gd")
@@ -15,7 +15,7 @@ func _ready() -> void:
 	elif SaveService.recovered:
 		$Content/Status.text = "BOOT_RECOVERED"
 	else:
-		$Content/Status.text = "BOOT_READY"
+		$Content/Status.text = ""
 	EventBus.boot_finished.emit(result)
 	$Content/Plan.disabled = result != OK
 	$Content/Plan.pressed.connect(_open_plan, CONNECT_DEFERRED)
@@ -25,6 +25,7 @@ func _open_plan() -> void:
 	if screen != null:
 		$Content.hide()
 		get_tree().quit_on_go_back = false
+		screen.board.set_weather($Content.weather)
 		screen.show()
 		return
 	var importer := preload("res://sim/input/scenario_import.gd").new()
@@ -35,6 +36,7 @@ func _open_plan() -> void:
 	screen = Planner.new()
 	screen.visit_requested.connect(_visit)
 	screen.setup(importer.knowledge_view())
+	screen.board.set_weather($Content.weather)
 	$Content.hide()
 	get_tree().quit_on_go_back = false
 	add_child(screen)

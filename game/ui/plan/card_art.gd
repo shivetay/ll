@@ -4,10 +4,6 @@ extends RefCounted
 const COLORS := {"#": Color("231729"), "g": Color("f1ac35"), "w": Color("fff7ca"),
 	"b": Color("5982ad"), "r": Color("a33232"), "s": Color("80503a")}
 const ICONS := {
-	"wait": [
-		".##########.", ".#gggggggg#.", "..#wbbbbw#..", "..#wggggb#..",
-		"...#bggb#...", "....#gg#....", "....#wb#....", "...#wggb#...",
-		"..#wggggb#..", "..#gggggg#..", ".#gggggggg#.", ".##########."],
 	"move": [
 		"....######..", "....#bbbb#..", "....#bwwb#..", "....#bbbb#..",
 		"....#gggg#..", "....#ssgs#..", "...#sssss#..", "..#ssrrss#..",
@@ -28,6 +24,11 @@ const ICONS := {
 
 
 static func texture(verb: String) -> Texture2D:
+	if verb == "wait":
+		var symbol := AtlasTexture.new()
+		symbol.atlas = preload("res://assets/art/sample/symbols.png")
+		symbol.region = Rect2(0, 0, 32, 32)
+		return symbol
 	var image := Image.create(48, 48, false, Image.FORMAT_RGBA8)
 	for y in 12:
 		for x in 12:
