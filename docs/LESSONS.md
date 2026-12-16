@@ -67,6 +67,14 @@ Zapisuj tylko potwierdzone zdarzenia z powtarzalną kontrolą. Nie wklejaj rozm�
 - **Kontrola** — w [GUT](../game/tests/gut/) uruchom testy domen StringName, skrótów pośrednich, Dnia Założyciela i czasu po karze. Porównaj końcowy SHA-256 z niezmienionym wzorcem LL-007.
 - **Stan** — aktywna. Wszystkie cztery regresje odtworzono przed poprawką. Po niej przeszły 34 testy.
 
+## L-009 · mapa · Blokady i wiedza gracza
+
+- **Źródło** — 2026-12-16, review LL-008 / PR #101.
+- **Błąd i przyczyna** — test konwertował końce przejścia przed wywołaniem grafu, więc pomijał błąd obsługi ID. Widoczność podłogi odsłaniała etykiety, a ostatni wpis wygrywał przy kilku blokadach pola.
+- **Reguła** — podawaj grafowi dane w formacie scenariusza. Oddziel widoczność pola od wiedzy o obiekcie. Dla konfliktu przeszkód ustal priorytet i sprawdź odwróconą kolejność wejścia.
+- **Kontrola** — [testy zamku](../game/tests/gut/test_castle.gd) i [warianty LL-030](../game/tests/gut/test_castle_variants.gd) sprawdzają zamknięcie w obu kierunkach, tajny punkt na jawnej podłodze i zgodność diagnoz po permutacji.
+- **Stan** — aktywna. Trzy problemy odtworzono przed poprawką. Po niej przeszło 47 testów.
+
 ## Szablon nowej lekcji
 
 ```md

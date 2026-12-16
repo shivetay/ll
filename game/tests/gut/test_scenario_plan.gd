@@ -1,7 +1,7 @@
 extends GutTest
 
 const Importer = preload("res://sim/input/scenario_import.gd")
-const FILE := "res://tests/gut/m0.json"
+const FILE := "res://data/castles/m0.json"
 
 var importer: Importer
 var data: Dictionary

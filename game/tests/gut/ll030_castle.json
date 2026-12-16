@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "content": "m0.1",
+  "plan": "b",
+  "cases": [
+    {
+      "id": "contact_a14",
+      "event": {"tick": 90, "phase": 1, "actor": "g2", "state": "Chase", "point": "east", "authorized": true},
+      "expected": {"tick": 90, "state": "CAPTURED", "a14_completed": false, "terminal": true}
+    },
+    {
+      "id": "closed_edge",
+      "event": {"tick": 80, "phase": 1, "edge": ["book", "east"]},
+      "expected": {"tick": 80, "point": "book", "state": "NO_ROUTE", "reason": "path_blocked", "a14_completed": false}
+    },
+    {
+      "id": "detour",
+      "open_cells": [[5, 2], [6, 2]],
+      "event": {"tick": 80, "phase": 1, "edge": ["book", "east"]},
+      "expected": {"tick": 80, "point": "book", "state": "OK", "cells": [[5, 1], [5, 2], [6, 2], [6, 1]], "arrival": 110, "exit": 120, "a14_completed": true}
+    }
+  ]
+}

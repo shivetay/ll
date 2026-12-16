@@ -38,7 +38,7 @@ func _run(data: Dictionary) -> Clock:
 
 func test_reference_trace_on_current_cpu() -> void:
 	var importer := Importer.new()
-	assert_eq(importer.import_file("res://tests/gut/m0.json"), [])
+	assert_eq(importer.import_file("res://data/castles/m0.json"), [])
 	var a := _run(importer.snapshot())
 	var b := _run(importer.snapshot())
 	assert_eq_deep(a.first_difference(b), [])

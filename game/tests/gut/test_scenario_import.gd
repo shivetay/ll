@@ -1,7 +1,7 @@
 extends GutTest
 
 const Importer = preload("res://sim/input/scenario_import.gd")
-const FILE := "res://tests/gut/m0.json"
+const FILE := "res://data/castles/m0.json"
 const CASES := [
 	["/contract/goal", "missing", "REF_UNKNOWN"],
 	["/location/points/west", [0, 0], "POINT_ON_WALL"],
