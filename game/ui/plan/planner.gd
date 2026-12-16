@@ -1,7 +1,7 @@
 extends CanvasLayer
 
 signal closed
-signal visit_requested(draft: Dictionary, dry: bool)
+signal visit_requested(draft: Dictionary, dry: bool, operation_id: int)
 
 const World = preload("res://sim/time/world_time.gd")
 const Editor = preload("res://sim/plan/plan_editor.gd")
@@ -28,6 +28,7 @@ var delay := 10
 var pending_delay := 10
 var waiting := false
 var _report := {}
+var _next_operation := 1
 var _copy := {}
 var _first_row := 0
 
@@ -191,8 +192,8 @@ func _refresh() -> void:
 func _header() -> void:
 	_button("Back", Rect2(12, 6, 112, 96), _text("BACK"), _back)
 	if editor.result.errors.is_empty():
-		_button("Trial", Rect2(140, 6, 104, 96), _text("TRIAL"), _request.bind(true), DARK, 19)
-		_button("Execute", Rect2(260, 6, 110, 96), _text("RUN"), _request.bind(false), GREEN, 19)
+		_button("Trial", Rect2(140, 6, 104, 96), _text("TRIAL"), _request.bind(true, _next_operation), DARK, 19)
+		_button("Execute", Rect2(260, 6, 110, 96), _text("RUN"), _request.bind(false, _next_operation), GREEN, 19)
 	else:
 		_label(Rect2(130, 6, 250, 96), _text("TITLE"), 24)
 	var alt := "south" if editor.entry == "west" else "west"
@@ -364,9 +365,13 @@ func _wait_dialog() -> void:
 	_button("Add", Rect2(648, 394, 388, 96), _text("ADD"), _confirm_wait, GREEN)
 
 
-func _request(dry: bool) -> void:
+func _request(dry: bool, operation_id: int) -> void:
+	## Oba przyciski tego samego szkicu mają wspólny numer przed odroczeniem.
+	if operation_id != _next_operation or not _report.is_empty():
+		return
+	_next_operation += 1
 	visit_requested.emit({"entry": editor.entry, "start_min": editor.start,
-		"steps": editor.steps.duplicate(true)}, dry)
+		"steps": editor.steps.duplicate(true)}, dry, operation_id)
 
 
 func show_report(report: Dictionary, plan: Dictionary) -> void:

@@ -71,6 +71,8 @@ Uzupełnienie LL-009. Dodanie nowego pola słownika przez zapis kropkowy utworzy
 
 Review PR #102 ujawniło ten sam problem dla wartości. Przed zapisem zamieniaj także identyfikatory źródła i odbiorcy typu StringName na String. [Test faz](../game/tests/gut/test_guard_boundaries.gd) obejmuje wszystkie identyfikatory jednego zdarzenia.
 
+Uzupełnienie po review PR #105. Dla dróg zbiegających się na drugim polu porównaj [pierwszą ramkę oraz skróty](../game/tests/gut/test_heist_boundaries.gd). Identyczna trasa po pierwszej krawędzi nie może zatrzeć miejsca wejścia. Zegar straży działa przed otwarciem okna, a obserwacja postaci jest możliwa od chwili wejścia.
+
 ## L-009 · mapa · Blokady i wiedza gracza
 
 - **Źródło** — 2026-12-16, review LL-008 / PR #101.
@@ -78,6 +80,8 @@ Review PR #102 ujawniło ten sam problem dla wartości. Przed zapisem zamieniaj 
 - **Reguła** — podawaj grafowi dane w formacie scenariusza. Oddziel widoczność pola od wiedzy o obiekcie. Dla konfliktu przeszkód ustal priorytet i sprawdź odwróconą kolejność wejścia.
 - **Kontrola** — [testy zamku](../game/tests/gut/test_castle.gd) i [warianty LL-030](../game/tests/gut/test_castle_variants.gd) sprawdzają zamknięcie w obu kierunkach, tajny punkt na jawnej podłodze i zgodność diagnoz po permutacji.
 - **Stan** — aktywna. Trzy problemy odtworzono przed poprawką. Po niej przeszło 47 testów.
+
+Uzupełnienie po review PR #105. Sprawdź [obejście przeszkody](../game/tests/gut/test_heist_boundaries.gd) w dwóch stanach wiedzy. Przy zakrytym przejściu oczekuj NO_ROUTE, po ujawnieniu tych samych pól oczekuj przejścia w 110 s.
 
 ## L-010 · AI · Siła sygnału i aktualność obserwacji
 
@@ -123,6 +127,10 @@ Review PR #102 ujawniło ten sam problem dla wartości. Przed zapisem zamieniaj 
 
 - Porównaj [rozmiary kontrolek i odstępy w dp](../game/tests/gut/test_planner_layout.gd) z progami 48 i 8. Sprawdź też przesuwanie bez przypadkowego kliknięcia na małym ekranie.
 - Sprawdź przywrócenie kroku po zmianie liczby stron, błąd kroku przy przekroczonym terminie, odrzucenie roboczej wartości przez obie drogi anulowania i czytelność okna. Pierwszy przebieg wykazał pięć nieudanych testów. Po poprawkach przeszły także próby przeciągania.
+
+### Uzupełnienie L-014 po review PR #105
+
+[Dwa dotknięcia w jednej klatce](../game/tests/gut/test_planner_touch.gd) uruchamiały dwie wizyty. Powiąż przyciski z numerem operacji przed odroczeniem. [Test sesji](../game/tests/gut/test_heist_session.gd) sprawdza ponowienie ostatniego żądania, konflikt danych i odrzucenie starszej operacji. Po świadomej edycji kopii wolno rozpocząć kolejną wizytę.
 
 ## Szablon nowej lekcji
 

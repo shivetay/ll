@@ -33,7 +33,9 @@ static func rehearse(view: View, draft: Dictionary) -> Dictionary:
 static func execute(data: Dictionary, violation_tick := -1) -> Dictionary:
 	var run := new()
 	run._view = Castle.project(data)
-	run._graph = Castle.execution(data)
+	## Bohater wybiera tylko znane pola. Świat może je dodatkowo zablokować.
+	run._graph = run._view.graph()
+	run._graph.blocked = Castle.execution(data).blocked
 	run._guards = Guards.new()
 	## Jawne zdarzenie wyłącznie w kontrolnym scenariuszu straży.
 	run._violation_tick = violation_tick
@@ -106,10 +108,16 @@ func _resolve(draft: Dictionary) -> Dictionary:
 	var check := preview.validate_execution(draft.entry, draft.start_min, draft.steps)
 	if not check.errors.is_empty():
 		return {"code": "INVALID"}
-	_position = draft.entry
-	_cell = _graph.points[_position]
+	var opening: int = _view.window[0]
 	while _clock.tick < _view.window[1]:
-		var moves := _move()
+		var moves := []
+		if _clock.tick == opening:
+			_position = draft.entry
+			_cell = _graph.points[_position]
+			moves.append([0, "player", 0, {"entry": _position, "cell": [_cell.x, _cell.y],
+				"start_min": draft.start_min}])
+		elif _clock.tick > opening:
+			moves = _move()
 		if not _clock.record(1, moves):
 			break
 		var done := []
@@ -121,7 +129,7 @@ func _resolve(draft: Dictionary) -> Dictionary:
 		if not _clock.record(2, done):
 			break
 		var events := []
-		if _clock.tick == _violation_tick:
+		if _clock.tick >= opening and _clock.tick == _violation_tick:
 			events.append({"origin_id": "witnessed_violation", "kind": "violation",
 				"cell": _cell, "person": "player"})
 		var world := {3: [], 4: []} if _guards == null else _guards.advance(events)
@@ -136,7 +144,7 @@ func _resolve(draft: Dictionary) -> Dictionary:
 		if not _clock.record(5, []):
 			break
 		var starts := []
-		if _current.is_empty() and _clock.tick >= _view.window[0]:
+		if _current.is_empty() and _clock.tick >= opening:
 			if not _begin(draft.steps[_timeline.size()]):
 				return _finish(6, "NO_ROUTE", [])
 			starts.append([0, "player", 0, {"step": _timeline.size() + 1,

@@ -184,8 +184,8 @@ func test_trial_report_and_edit_copy_by_touch() -> void:
 	assert_true(screen.board.has_node("Trial"))
 	if not screen.board.has_node("Trial"):
 		return
-	screen.visit_requested.connect(func(draft: Dictionary, dry: bool) -> void:
-		screen.show_report(session.play(draft, dry), session.copy_plan()))
+	screen.visit_requested.connect(func(draft: Dictionary, dry: bool, operation_id: int) -> void:
+		screen.show_report(session.play(draft, dry, operation_id), session.copy_plan()))
 	await _tap("Step1")
 	await _tap("Delete")
 	await _tap("Trial")
@@ -210,3 +210,26 @@ func test_trial_report_and_edit_copy_by_touch() -> void:
 	await _tap("Clear")
 	assert_eq(session.copy_plan().steps.size(), 7)
 	assert_false(screen.board.has_node("Execute"))
+
+
+func test_double_tap_starts_one_visit_then_edit_allows_another() -> void:
+	var importer := Importer.new()
+	assert_eq(importer.import_file("res://data/castles/m0.json"), [])
+	var session := preload("res://sim/visit/heist_session.gd").new(importer.snapshot())
+	screen.visit_requested.connect(func(draft: Dictionary, dry: bool, operation_id: int) -> void:
+		screen.show_report(session.play(draft, dry, operation_id), session.copy_plan()))
+	await get_tree().process_frame
+	var button := screen.board.get_node("Execute") as Button
+	var transform := get_viewport().get_final_transform() * button.get_global_transform_with_canvas()
+	for down in [true, false, true, false]:
+		var event := InputEventScreenTouch.new()
+		event.window_id = get_window().get_window_id()
+		event.position = transform * (button.size / 2)
+		event.pressed = down
+		Input.parse_input_event(event)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_eq(session.replay().attempt, 1)
+	await _tap("EditCopy")
+	await _tap("Execute")
+	assert_eq(session.replay().attempt, 2)

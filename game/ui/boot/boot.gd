@@ -45,6 +45,6 @@ func _open_plan() -> void:
 	)
 
 
-func _visit(draft: Dictionary, dry: bool) -> void:
-	var report := _session.play(draft, dry)
+func _visit(draft: Dictionary, dry: bool, operation_id: int) -> void:
+	var report := _session.play(draft, dry, operation_id)
 	screen.show_report(report, _session.copy_plan())

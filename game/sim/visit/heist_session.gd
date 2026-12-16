@@ -8,6 +8,7 @@ var _baseline: Dictionary
 var _last := {}
 var _plan := {}
 var _attempt := 0
+var _last_operation := 0
 var _control_tick: int
 
 
@@ -18,9 +19,16 @@ func _init(data: Dictionary, control_tick := -1) -> void:
 
 
 ## M0 resetuje próbkę do jednej migawki. Numer podejścia jest poza skrótem.
-func play(draft: Dictionary, dry: bool) -> Dictionary:
+func play(draft: Dictionary, dry: bool, operation_id: int) -> Dictionary:
 	if not draft.get("entry") is String or not draft.get("start_min") is int or not draft.get("steps") is Array:
 		return {}
+	if operation_id <= 0 or operation_id < _last_operation:
+		return {}
+	if operation_id == _last_operation:
+		if dry != (not _last.has("fatigue")) or draft.entry != _plan.entry \
+				or draft.start_min != _plan.start_min or draft.steps != _plan.steps:
+			return {}
+		return replay()
 	var view := Castle.project(_baseline)
 	var check := Preview.new(view).evaluate(draft.entry, draft.start_min, draft.steps)
 	if not check.errors.is_empty():
@@ -38,6 +46,7 @@ func play(draft: Dictionary, dry: bool) -> Dictionary:
 		return {}
 	_last = result
 	_plan = plan
+	_last_operation = operation_id
 	_attempt += 1
 	return replay()
 
