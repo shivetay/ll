@@ -470,3 +470,36 @@ msgstr "Interrupted"
 
 msgid "ART_CASTLE"
 msgstr "F12 · Castle tiles"
+
+msgid "BOOT_NEWER"
+msgstr "This save needs a newer game version"
+
+msgid "SAVE_TITLE"
+msgstr "Local save"
+
+msgid "SAVE_RESTORE"
+msgstr "The current save is damaged. Restore the earlier backup? Recent changes may be lost."
+
+msgid "SAVE_CONFIRM"
+msgstr "Restore"
+
+msgid "SAVE_CANCEL"
+msgstr "Cancel"
+
+msgid "SAVE_UNKNOWN"
+msgstr "Restart the game to check the save."
+
+msgid "SAVE_FAILED"
+msgstr "Could not save. Check free space and try again."
+
+msgid "SAVE_STAGE"
+msgstr "Backup revision %d · %s"
+
+msgid "SAVE_DRAFT"
+msgstr "Draft"
+
+msgid "SAVE_INTENT"
+msgstr "Visit in progress"
+
+msgid "SAVE_REVEALED"
+msgstr "Report"

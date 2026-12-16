@@ -46,8 +46,13 @@ func run() -> void:
 	check(services.auth.sign_in() == ERR_UNAVAILABLE, "offline auth")
 	check(services.billing.purchase("test") == ERR_UNAVAILABLE, "offline purchase")
 	check(services.backend.request(&"test", {}) == ERR_UNAVAILABLE, "offline backend")
-	check(profiles.is_ready and saves.read_slot().level == 1, "first boot")
+	check(profiles.is_ready and profiles.snapshot().level == 1, "first boot")
 	var state: Dictionary = profiles.snapshot()
+	check(FileAccess.file_exists(folder.path_join("v2/index.json")), "published v2")
+	## Sprawdź również czytnik starych zapisów, osobno od aktywnej generacji.
+	saves.directory = folder.path_join("legacy")
+	folder = saves.directory
+	check(saves.write_slot(state) == OK, "seed v1")
 	state.gold = 12
 	check(profiles.snapshot().gold == 0, "snapshot isolation")
 	check(saves.write_slot(state) == OK and saves.read_slot().gold == 12, "round trip")

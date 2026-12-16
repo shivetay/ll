@@ -15,10 +15,17 @@ func _read(path: String) -> Dictionary:
 	if file == null:
 		last_error = FileAccess.get_open_error()
 		return {}
-	var document: Variant = JSON.parse_string(file.get_as_text())
+	if file.get_length() > 256 * 1024:
+		last_error = ERR_FILE_CORRUPT
+		return {}
+	var json := JSON.new()
+	var parsed := json.parse(file.get_as_text())
 	file.close()
 	last_error = ERR_FILE_CORRUPT
-	if not document is Dictionary:
+	if parsed != OK or not json.data is Dictionary:
+		return {}
+	var document: Dictionary = json.data
+	if document.is_empty():
 		return {}
 	var version: Variant = document.get("schema")
 	if not (version is int or version is float):

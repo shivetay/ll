@@ -155,6 +155,14 @@ Uzupełnienie po review PR #105. Sprawdź [obejście przeszkody](../game/tests/g
 - **Kontrola** — [plan](../game/tests/gut/test_castle_track.gd) po dwóch dotknięciach w jednej klatce, [warstwy](../game/tests/gut/test_castle_layers.gd) 6 × 3 i 8 × 4 oraz [reakcja](../game/tests/gut/test_castle_interrupt.gd) przed wykryciem, w jego chwili i po nim.
 - **Stan** — aktywna. Cztery testy wykryły błędy na wersji sprzed poprawki i przeszły po zmianie.
 
+## L-016 · Zapis · Granice rewizji i generacji
+
+- **Źródło** — LL-015, testy przerwań zapisu v2.
+- **Błąd i przyczyna** — porównanie przetworzonego JSON pomijało zmiany bajtów. Po usunięciu profilu otwarta sesja nadal widziała stary manifest. Odtworzenie samych danych scenariusza pomijało przyznaną premię Czytelni.
+- **Reguła** — sprawdzaj rozmiar i skrót surowej części, potwierdzaj aktywną generację w indeksie przed zapisem i waliduj przyznane terminy względem źródła wiedzy.
+- **Kontrola** — [zmieniony plik](../game/tests/gut/test_offline_commit.gd), [przerwanie usuwania](../game/tests/gut/test_offline_migration.gd) i [premia po restarcie](../game/tests/gut/test_offline_visit.gd).
+- **Stan** — aktywna. Testy obejmują zmianę pojedynczego bajtu, zapis przez nieaktualną sesję i ponowne użycie Czytelni.
+
 ## Szablon nowej lekcji
 
 ```md

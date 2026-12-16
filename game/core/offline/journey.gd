@@ -1,0 +1,134 @@
+extends RefCounted
+
+const Store = preload("store.gd")
+const Importer = preload("res://sim/input/scenario_import.gd")
+const Schema = preload("res://sim/input/scenario_schema.gd")
+const View = preload("res://sim/recon/knowledge_view.gd")
+const Preview = preload("res://sim/plan/plan_preview.gd")
+const Session = preload("res://sim/visit/heist_session.gd")
+var store: Store
+var scenario := {}
+var view: View
+
+
+func _init(active: Store) -> void:
+	store = active
+
+
+func load_scenario() -> Error:
+	var importer := Importer.new()
+	var state: Dictionary = store.data.state
+	if state.has("scenario"):
+		if not importer.import_text(JSON.stringify(state.scenario), "save").is_empty():
+			return ERR_FILE_CORRUPT
+	elif not importer.import_file("res://data/castles/m0.json").is_empty():
+		return ERR_INVALID_DATA
+	scenario = importer.snapshot()
+	view = importer.knowledge_view()
+	if not state.knowledge.is_empty():
+		## Weryfikuj każdą obserwację z jej pierwotnym terminem lub premią Czytelni.
+		var expected := view.snapshot()
+		var extended := importer.knowledge_view(3).notes.snapshot()
+		if not state.knowledge.get("facts") is Dictionary:
+			return ERR_FILE_CORRUPT
+		for id: String in expected.facts:
+			if state.knowledge.facts.get(id) == extended[id]:
+				expected.facts[id] = extended[id]
+		if expected != state.knowledge:
+			return ERR_FILE_CORRUPT
+		view.resume(expected)
+	if not state.draft.is_empty() and not _valid_draft(state.draft):
+		return ERR_FILE_CORRUPT
+	return OK
+
+
+func _valid_draft(draft: Dictionary) -> bool:
+	if draft.get("entry") not in view.entries or not draft.get("steps") is Array \
+			or not draft.get("start_min") is int or not draft.get("selected") is int \
+			or draft.selected < -1 or draft.selected >= draft.steps.size() \
+			or not draft.get("page", 0) is int or not draft.get("delay", 10) is int \
+			or not draft.get("target", "") is String:
+		return false
+	var schema := Schema.new()
+	schema.check_draft(draft.entry, draft.start_min, draft.steps)
+	return schema.errors.is_empty()
+
+
+func _freeze(draft: Dictionary) -> Dictionary:
+	var next := store.snapshot()
+	next.state.draft = draft.duplicate(true)
+	next.state.scenario = scenario.duplicate(true)
+	next.state.knowledge = view.snapshot()
+	return next
+
+
+func save_draft(draft: Dictionary) -> Error:
+	if store.data.visits.phase == "intent":
+		return ERR_BUSY
+	if not _valid_draft(draft):
+		return ERR_INVALID_DATA
+	if store.data.visits.phase == "draft" and store.data.state.draft == draft \
+			and store.data.state.knowledge == view.snapshot():
+		return OK
+	var next := _freeze(draft)
+	if next.visits.phase == "revealed":
+		next.visits.history.back().read = true
+	next.visits.phase = "draft"
+	return store.commit(next.ledger.seq + 1, {"draft": draft}, next, {})
+
+
+func prepare(draft: Dictionary, dry: bool) -> Error:
+	if store.data.visits.phase != "draft":
+		return ERR_BUSY
+	if not _valid_draft(draft):
+		return ERR_INVALID_DATA
+	var check := Preview.new(view).evaluate(draft.entry, draft.start_min, draft.steps)
+	if not check.errors.is_empty():
+		return ERR_INVALID_DATA
+	var next := _freeze(draft)
+	var seq: int = next.ledger.seq + 1
+	var id := "%s-%d-%d" % [store.id, store.generation, seq]
+	next.visits.merge({"phase": "intent", "id": id, "dry": dry, "op_id": seq,
+		"seed": scenario.seed, "reserved": [], "versions": Store.VERSION}, true)
+	return store.commit(seq, {"start": id, "dry": dry, "draft": draft}, next, {"visit": id})
+
+
+## M0 rozgrywa niezależne próby zamku. Tylko intent może uruchomić symulację.
+func resume() -> Error:
+	var next := store.snapshot()
+	var visit: Dictionary = next.visits
+	if visit.phase != "intent":
+		return OK
+	if visit.get("versions") != Store.VERSION or visit.get("seed") != scenario.seed:
+		return ERR_UNAVAILABLE
+	if visit.get("op_id") != next.ledger.seq or not visit.get("dry") is bool \
+			or not visit.get("id") is String or next.state.draft.is_empty():
+		return ERR_FILE_CORRUPT
+	var session := Session.new(scenario)
+	var result := session.play(next.state.draft, visit.dry, visit.op_id)
+	if result.is_empty():
+		return ERR_INVALID_DATA
+	visit.attempt += 1
+	result.attempt = visit.attempt
+	visit.phase = "revealed"
+	var trace := session.archive_trace()
+	visit.history.append({"id": visit.id, "report": result, "trace": trace.sha256_text(),
+		"read": false, "remaining_s": 0})
+	if not visit.dry:
+		next.state.minute = result.return_min
+		next.state.fatigue = result.fatigue
+	return store.commit(next.ledger.seq + 1, {"resolve": visit.id}, next,
+		{"visit": visit.id, "attempt": visit.attempt}, trace)
+
+
+func report() -> Dictionary:
+	var visit: Dictionary = store.data.visits
+	if visit.phase != "revealed" or visit.history.is_empty():
+		return {}
+	var last: Dictionary = visit.history.back()
+	var result: Dictionary = last.report.duplicate(true)
+	var file: String = store.path + "/traces/" + last.trace + ".json"
+	var trace := store.disk.text(file)
+	if trace.is_empty() or trace.sha256_text() != last.trace:
+		result.erase("track")
+	return result

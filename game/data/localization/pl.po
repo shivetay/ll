@@ -470,3 +470,36 @@ msgstr "Przerwanie"
 
 msgid "ART_CASTLE"
 msgstr "F12 · Kafle zamku"
+
+msgid "BOOT_NEWER"
+msgstr "Ten zapis wymaga nowszej wersji gry"
+
+msgid "SAVE_TITLE"
+msgstr "Zapis lokalny"
+
+msgid "SAVE_RESTORE"
+msgstr "Bieżący zapis jest uszkodzony. Przywrócić starszą kopię? Ostatnie zmiany mogą zniknąć."
+
+msgid "SAVE_CONFIRM"
+msgstr "Przywróć"
+
+msgid "SAVE_CANCEL"
+msgstr "Anuluj"
+
+msgid "SAVE_UNKNOWN"
+msgstr "Sprawdź zapis po ponownym uruchomieniu gry."
+
+msgid "SAVE_FAILED"
+msgstr "Nie udało się zapisać. Sprawdź wolne miejsce i spróbuj ponownie."
+
+msgid "SAVE_STAGE"
+msgstr "Kopia z rewizji %d · %s"
+
+msgid "SAVE_DRAFT"
+msgstr "Szkic"
+
+msgid "SAVE_INTENT"
+msgstr "Skok w toku"
+
+msgid "SAVE_REVEALED"
+msgstr "Raport"
