@@ -22,3 +22,8 @@ func test_no_diagonals_unknown_cells_or_closed_edges() -> void:
 	assert_eq(Grid.find([".."], a, b, 10, {}, [b, a]), [])
 	assert_eq(Grid.find([".."], b, a, 10, {}, [b, a]), [])
 	assert_eq(Grid.find([".."], a, Vector2i.LEFT, 10), [])
+
+
+func test_json_coordinates_close_an_edge_even_on_a_grid_with_a_detour() -> void:
+	var path := Grid.find(["..", ".."], Vector2i.ZERO, Vector2i.RIGHT, 10, {}, [[0, 0], [1, 0]])
+	assert_eq_deep(path, [Vector2i.ZERO, Vector2i.DOWN, Vector2i.ONE, Vector2i.RIGHT])

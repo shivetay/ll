@@ -73,3 +73,44 @@ func test_importer_accepts_both_starts_until_the_last_second() -> void:
 		assert_eq(importer.import_text(JSON.stringify(copy), entry), [])
 		copy.plan.steps[0][1] = 90
 		assert_eq(importer.import_text(JSON.stringify(copy), entry)[0].code, "WINDOW_CLOSED")
+
+
+func test_closed_edge_encodings_and_invalid_input() -> void:
+	var graph := Castle.execution(data)
+	for edge in [["book", "east"], [[5, 1], [6, 1]], [Vector2i(5, 1), Vector2i(6, 1)]]:
+		assert_eq(graph.route("book", "east", edge).code, "NO_ROUTE")
+		assert_eq(graph.route("east", "book", edge).code, "NO_ROUTE")
+		assert_eq(graph.route("book", "east").seconds, 10)
+	for bad in [["book"], ["book", "unknown"], ["book", "seal"], [[5, 1], [7, 1]],
+			[[5, 1], [6, 0]], [[5, 1], [6, 1, 0]], ["book", "book"]]:
+		assert_eq(graph.route("book", "east", bad).code, "INVALID_EDGE")
+
+
+func test_visible_floor_does_not_disclose_a_hidden_point() -> void:
+	var original := Castle.planner(data)
+	data.location.points["hidden_alias"] = [4, 1]
+	data.location.points.plate = [4, 1]
+	var importer := Importer.new()
+	assert_eq(importer.import_text(JSON.stringify(data), "hidden.json"), [])
+	var planner := Castle.planner(importer.snapshot())
+	assert_eq_deep(planner.points, original.points)
+	assert_eq_deep(planner.route("west", "plate"), planner.route("west", "missing"))
+	assert_eq_deep(planner.route("seal", "book"), original.route("seal", "book"))
+	var full := Castle.execution(importer.snapshot())
+	assert_eq_deep(full.route("west", "plate"), {"code": "BLOCKED", "id": "tile"})
+	assert_eq(full.route("seal", "book").code, "NO_ROUTE")
+
+
+func test_shared_blocked_cell_has_stable_diagnostics() -> void:
+	data.location.points.tower = [5, 0]
+	for iteration in 2:
+		var graph := Castle.execution(data)
+		assert_eq_deep(graph.route("west", "tower"), {"code": "BLOCKED", "id": "loft"})
+		data.location.blocked.reverse()
+	data.location.points.plate = [5, 0]
+	data.location.objects.append({"id": "wire", "kind": "trap", "point": "loft"})
+	for iteration in 2:
+		var graph := Castle.execution(data)
+		assert_eq_deep(graph.route("west", "loft"), {"code": "BLOCKED", "id": "tile"})
+		data.location.blocked.reverse()
+		data.location.objects.reverse()

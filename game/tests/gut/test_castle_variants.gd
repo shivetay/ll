@@ -73,7 +73,7 @@ func test_closed_edge_with_and_without_detour() -> void:
 		assert_eq(expected.point, event.edge[0])
 		assert_eq(event.edge[1], data.location.exit)
 		var graph := Castle.execution(copy)
-		var edge := [graph.points[event.edge[0]], graph.points[event.edge[1]]]
+		var edge: Array = event.edge
 		var direct := graph.route(expected.point, data.location.exit)
 		assert_eq(direct.seconds, data.rules.move)
 		var route := graph.route(expected.point, data.location.exit, edge)

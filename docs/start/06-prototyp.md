@@ -35,6 +35,10 @@ Ruch tylko między bokami. Każda krawędź kosztuje 10 s. A* używa odległośc
 
 [Adapter zamku](../../game/sim/map/castle.gd) buduje dwa osobne grafy ze zwalidowanej paczki. Planer otrzymuje tylko wynik `Castle.planner(data)`. Diagnostyka wykonania korzysta z `Castle.execution(data)`. Metoda `route` zwraca kod, a przy sukcesie także komórki z oboma końcami i czas w sekundach. [A*](../../game/sim/map/grid_path.gd) porządkuje kolejkę po sumie kosztu i oszacowania, następnie po oszacowaniu i ID pola (wiersz, kolumna). Blokada jednej krawędzi działa w obu kierunkach tylko w danym zapytaniu.
 
+- W M0.1 planer zna nazwy west, south, bell, seal, book i east wyłącznie na widocznej podłodze. Sama widoczność pola nie odkrywa dodatkowych etykiet. Pełny graf zachowuje wszystkie punkty.
+- Trzeci argument `route` przyjmuje parę ID jak w LL-030, parę współrzędnych całkowitych `[[x,y],[x,y]]` albo dwa `Vector2i`. Pusta tablica oznacza brak blokady. Nieznane końce, ściana, niewłaściwy format lub brak wspólnego boku zwracają `INVALID_EDGE`.
+- Na wspólnym polu pełny graf zgłasza najpierw ID pułapki, a przy braku pułapki ID blokującego punktu. W obrębie kategorii wygrywa pierwsze ID w porządku leksykograficznym.
+
 [Wektory LL-030](../../game/tests/gut/ll030_castle.json) startują z planu B na osobnych kopiach. Wszystkie trzy zdarzenia wchodzą w fazie 1. W dwóch ostatnich wariantach próba przejścia K → E zajęła już 10 s. Przy zamknięciu dokładnie na granicy nie zaliczamy wejścia na E. Postać pozostaje na K.
 
 | Wariant | Wejście | Oczekiwany stan |

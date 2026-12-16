@@ -26,9 +26,48 @@ static func _open(rows: Array, cell: Vector2i, blocked: Dictionary) -> bool:
 		and not blocked.has(cell)
 
 
+## ID są rozwiązywane wyłącznie w obrębie przekazanego grafu.
+## Niepoprawna para zwraca pustą tablicę. Brak blokady obsługuje wywołujący.
+static func resolve_edge(rows: Array, edge: Array, points: Dictionary = {}) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	if edge.size() != 2:
+		return []
+	for endpoint in edge:
+		var cell: Vector2i
+		if endpoint is String and points.has(endpoint):
+			cell = points[endpoint]
+		elif endpoint is Vector2i:
+			cell = endpoint
+		elif endpoint is Array and endpoint.size() == 2 and endpoint[0] is int and endpoint[1] is int:
+			if endpoint[0] < 0 or endpoint[1] < 0 or endpoint[1] >= rows.size() \
+					or endpoint[0] >= rows[endpoint[1]].length():
+				return []
+			cell = Vector2i(endpoint[0], endpoint[1])
+		else:
+			return []
+		if not _open(rows, cell, {}):
+			return []
+		cells.append(cell)
+	var delta := (cells[0] - cells[1]).abs()
+	if delta.x + delta.y != 1:
+		return []
+	return cells
+
+
 ## Zwraca oba końce trasy. Zamknięcie dotyczy jednej krawędzi w obu kierunkach.
 static func find(rows: Array, start: Vector2i, goal: Vector2i, seconds: int,
 		blocked: Dictionary = {}, closed: Array = []) -> Array[Vector2i]:
+	var edge: Array[Vector2i] = []
+	if not closed.is_empty():
+		edge = resolve_edge(rows, closed)
+		if edge.is_empty():
+			return []
+	return find_cells(rows, start, goal, seconds, blocked, edge)
+
+
+## Wspólne wyszukiwanie po sprawdzeniu końców krawędzi przez resolve_edge.
+static func find_cells(rows: Array, start: Vector2i, goal: Vector2i, seconds: int,
+		blocked: Dictionary, closed: Array[Vector2i]) -> Array[Vector2i]:
 	if seconds <= 0 or not _open(rows, start, blocked) or not _open(rows, goal, blocked):
 		return []
 	var queue: Array[NodeCost] = [NodeCost.new(start, 0, goal, seconds)]
