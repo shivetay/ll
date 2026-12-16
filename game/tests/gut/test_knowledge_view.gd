@@ -98,3 +98,34 @@ func test_not_yet_observed_facts_are_not_serialized() -> void:
 	data.world.minute = 959
 	assert_eq(importer.import_text(JSON.stringify(data), "earlier.json"), [])
 	assert_eq(importer.knowledge_view().snapshot().facts, {})
+
+
+func test_library_grant_survives_reimport_only_for_the_same_observation() -> void:
+	data.contract.deadline_min = 3000
+	assert_eq(importer.import_text(JSON.stringify(data), "first.json"), [])
+	var granted := importer.knowledge_view(3)
+	assert_eq(granted.notes.status("f2", 1200), "rumour")
+	granted.notes.resume({})
+	data.world.minute = 1200
+	data.plan.start_min = 1200
+	data.knowledge.rev += 1
+	assert_eq(importer.import_text(JSON.stringify(data), "later.json"), [])
+	var later := importer.knowledge_view(3)
+	assert_eq(later.notes.status("f2", 2639), "rumour")
+	assert_eq(later.notes.status("f2", 2640), "expired")
+	data.knowledge.facts[1].target = "seal"
+	assert_eq(importer.import_text(JSON.stringify(data), "replacement.json"), [])
+	assert_eq(importer.knowledge_view(3).notes.status("f2", 1200), "expired")
+
+
+func test_failed_import_preserves_grant_and_new_contract_starts_clean() -> void:
+	var saved := importer.knowledge_view(3).snapshot()
+	data.world.minute = 1200
+	data.plan.start_min = 1200
+	data.contract.id = "c2"
+	data.contract.deadline_min = 3000
+	assert_false(importer.import_text(JSON.stringify(data), "invalid.json").is_empty())
+	assert_eq_deep(importer.knowledge_view().snapshot(), saved)
+	data.plan.contract = "c2"
+	assert_eq(importer.import_text(JSON.stringify(data), "other.json"), [])
+	assert_eq(importer.knowledge_view(3).notes.status("f2", 1200), "expired")

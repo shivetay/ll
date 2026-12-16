@@ -103,6 +103,14 @@ Review PR #102 ujawniło ten sam problem dla wartości. Przed zapisem zamieniaj 
 - **Kontrola** — [test podglądu](../game/tests/gut/test_plan_preview.gd) wstawia wait na 20 i 21 s. Ukończenie na granicy zachowuje ważność, sekunda później fakt jest nieaktualny.
 - **Stan** — aktywna. Testy z oczekiwaniem ujawniły błąd przed poprawką.
 
+## L-013 · planer · Równoważne trasy i ponowny import
+
+- **Źródło** — review PR #103, LL-010.
+- **Błąd i przyczyna** — planer sprawdzał tylko cel ruchu, porównywał nazwy zamiast pól i odtwarzał premię Czytelni z bieżącej minuty.
+- **Reguła** — porównuj trasę bezpośrednią i podzieloną w punkcie pośrednim. Odrzuć ruch bez zmiany pola. Przenoś przyznaną premię tylko dla tej samej obserwacji w tej samej sesji.
+- **Kontrola** — [test planera](../game/tests/gut/test_plan_preview.gd) sprawdza dojście w 60. i 61. sekundzie oraz dwie nazwy jednego pola. [Test widoku](../game/tests/gut/test_knowledge_view.gd) sprawdza import po naturalnym terminie, zmianę celu, błędny import i nową umowę.
+- **Stan** — aktywna. Trzy testy odtworzyły błędy przed poprawką.
+
 ## Szablon nowej lekcji
 
 ```md

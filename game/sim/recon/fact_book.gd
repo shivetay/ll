@@ -58,6 +58,20 @@ func extend_library(minute: int, deadline: int) -> void:
 		fact.library_bonus_applied = true
 
 
+## Przenoś wyłącznie już przyznaną premię tej samej obserwacji.
+func inherit_grants(previous: Dictionary) -> void:
+	for id: String in _facts:
+		if not previous.has(id) or not previous[id].library_bonus_applied:
+			continue
+		var old: Dictionary = previous[id]
+		var fact: Dictionary = _facts[id]
+		if fact.target != old.target or fact.source != old.source or fact.confidence != old.confidence \
+				or fact.observed_min != old.observed_min or fact.natural_until != old.natural_until:
+			continue
+		fact.expires_min = mini(old.expires_min, fact.hard_until)
+		fact.library_bonus_applied = true
+
+
 func snapshot() -> Dictionary:
 	return _facts.duplicate(true)
 

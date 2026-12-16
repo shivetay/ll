@@ -26,7 +26,7 @@ func available(position: String, taken := false) -> Array:
 	var ids := _graph.points.keys()
 	ids.sort()
 	for id: String in ids:
-		if id != position and _graph.route(position, id).code == "OK":
+		if not _at(position, id) and _graph.route(position, id).code == "OK":
 			actions.append(["move", id])
 	if _at(position, _view.objects.get("desk", "")):
 		actions.append(["use", "desk"])
@@ -69,6 +69,9 @@ func evaluate(entry: String, start_min: int, steps: Array) -> Dictionary:
 			"wait":
 				cost = target
 			"move":
+				if _at(position, target):
+					report.fail(path + "/1", "ALREADY_AT_TARGET", "different cell")
+					return {"errors": report.errors}
 				var route := _graph.route(position, target)
 				if route.code != "OK":
 					var expected := "reachable Point" if route.code == "NO_ROUTE" else "Point"
@@ -124,10 +127,20 @@ func _forecast_facts(start_min: int, trial: Array) -> Array:
 		fact["uses"] = []
 		for i in trial.size():
 			var step: Dictionary = trial[i]
-			if step.action == "wait" or step.target != fact.target:
+			var begin: int = step.start_s
+			var end: int = step.end_s
+			if step.action == "move":
+				if not _view.points.has(fact.target):
+					continue
+				# Pole początkowe należy do poprzedniego odcinka.
+				var edge: int = step.cells.find(_view.points[fact.target], 1)
+				if edge < 1:
+					continue
+				end = begin + edge * _view.rules.move
+				begin = end - _view.rules.move
+			elif step.action == "wait" or step.target != fact.target:
 				continue
-			var valid := _view.notes.covers(fact.id, start_min * 60 + step.start_s,
-				start_min * 60 + step.end_s)
+			var valid := _view.notes.covers(fact.id, start_min * 60 + begin, start_min * 60 + end)
 			fact.uses.append({"step": i + 1, "current": valid,
 				"confirmed": valid and fact.status == "confirmed"})
 	return entries

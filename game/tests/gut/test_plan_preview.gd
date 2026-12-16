@@ -70,3 +70,32 @@ func test_available_actions_and_errors_hide_unknown_targets() -> void:
 	for id in ["plate", "tower", "loft", "g2"]:
 		assert_eq_deep(preview.evaluate("west", 960, [["move", id]]), unknown)
 	assert_eq(preview.evaluate("west", 960, [["wait", 0]]).errors[0].code, "RANGE_SECONDS")
+
+
+func test_bell_on_route_uses_arrival_time_even_without_explicit_stop() -> void:
+	data.knowledge.facts[1].expires_min = 961
+	assert_eq(importer.import_text(JSON.stringify(data), "bell.json"), [])
+	var preview := Preview.new(importer.knowledge_view())
+	for delay in [40, 41]:
+		var steps: Array = data.plan.steps.duplicate(true)
+		steps.push_front(["wait", delay])
+		var direct := preview.evaluate("west", 960, steps)
+		steps.insert(1, ["move", "bell"])
+		var split := preview.evaluate("west", 960, steps)
+		assert_eq(direct.forecast.end_s, split.forecast.end_s)
+		var uses: Array = direct.forecast.facts[1].uses
+		assert_eq_deep(uses, [{"step": 2, "current": delay == 40, "confirmed": false}])
+		assert_eq_deep(uses, split.forecast.facts[1].uses)
+
+
+func test_move_to_current_cell_is_unavailable_even_under_another_name() -> void:
+	var view := importer.knowledge_view()
+	view.points.bell = view.points.west.duplicate()
+	var preview := Preview.new(view)
+	for id in ["west", "bell"]:
+		assert_does_not_have(preview.available("west"), ["move", id])
+		var steps: Array = data.plan.steps.duplicate(true)
+		steps.push_front(["move", id])
+		var result := preview.evaluate("west", 960, steps)
+		assert_eq_deep(result.errors, [{"path": "/plan/steps/0/1",
+			"code": "ALREADY_AT_TARGET", "expected": "different cell"}])

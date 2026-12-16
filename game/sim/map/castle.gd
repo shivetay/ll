@@ -10,7 +10,7 @@ const FOG_ZONES := [["tower", "loft"], ["plate"]]
 
 
 ## Granica M0.1. Kopiuj tylko wartości z jawnego szkicu, nigdy rekordy świata.
-static func project(data: Dictionary, library_level := 0) -> View:
+static func project(data: Dictionary) -> View:
 	var view := View.new()
 	var loc: Dictionary = data.location
 	view.revision = data.knowledge.rev
@@ -38,8 +38,6 @@ static func project(data: Dictionary, library_level := 0) -> View:
 		if view.minute >= OBSERVED_MIN and (view.points.has(fact.target) or view.objects.has(fact.target)):
 			view.notes.add(fact.id, fact.target, fact.source, fact.confidence,
 				OBSERVED_MIN, fact.expires_min, view.deadline)
-	if library_level >= 3:
-		view.notes.extend_library(view.minute, view.deadline)
 	return view
 
 
