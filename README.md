@@ -1,6 +1,6 @@
 # Lockpick Lords
 
-Mobilna gra 2D o planowaniu średniowiecznych skoków. Boot inicjalizuje lokalny profil i wyświetla stan w PL lub EN. Kolejne kroki opisuje [backlog GitHub](BACKLOG.md).
+Gra 2D o planowaniu średniowiecznych skoków, przeznaczona wyłącznie na [Androida](docs/adr/0003-android.md). Boot inicjalizuje lokalny profil i wyświetla stan w PL lub EN. Kolejne kroki opisuje [backlog GitHub](BACKLOG.md).
 
 [Projekt solo 3.0 • zakres, architektura, dane, zapis, nawigacja i prototyp](docs/start/01-gdd.md)
 
@@ -36,6 +36,8 @@ Ostatnie polecenie uruchamia samodzielny test bez dodatkowego frameworka. Oczeku
 ## Kontrola PR
 
 [Pull request tests](.github/workflows/pr-tests.yml) sprawdza wynik połączenia z `main` na czystym runnerze. Kontrola `pr-tests` działa bez sekretów wydania. Dla gałęzi w tym repozytorium push uruchamia też wymagany `apk`. Obecna konfiguracja nie uruchamia `apk` dla pushów do forków.
+
+Testy Godota działają równolegle na ARM64 i x86_64. Każdy proces sprawdza własną architekturę i porównuje dwa ślady z tym samym [wzorcem SHA-256](game/tests/gut/test_determinism.gd). W logu wyszukaj `LL007`. Kontrola `pr-tests` wymaga sukcesu obu zadań. Eksport pozostaje jeden, Android ARM64.
 
 Uruchom z katalogu repozytorium po pobraniu LFS. Potrzebne są Bash, Python 3, Godot 4.6-stable, curl, unzip, rsync i shasum.
 

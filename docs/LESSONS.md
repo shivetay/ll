@@ -59,6 +59,14 @@ Zapisuj tylko potwierdzone zdarzenia z powtarzalną kontrolą. Nie wklejaj rozm�
 - **Kontrola** — w [teście planu](../game/tests/gut/test_scenario_plan.gd) zmień typ stołu na trap przy zachowanym ID i pozycji. Oczekuj błędu w `/location/objects/0/kind`.
 - **Stan** — aktywna. Test wykrył przyjęcie niezgodnego typu przed poprawką.
 
+## L-008 · sim · Typy kluczy, granice czasu i koszt śladu
+
+- **Źródło** — 2026-12-16, review LL-007 / PR #100.
+- **Błąd i przyczyna** — domena StringName przechodziła porównanie z tekstem, po czym kodowanie zwracało pusty tekst wspólny dla różnych strumieni. Zegar przy każdym odczycie skrótu przetwarzał wszystkie poprzednie fazy. Modulo usuwało pełną dobę z okna lokalnego. Kontrola zakresu czasu poprzedzała dodanie kary.
+- **Reguła** — ujednolicaj typy przed kodowaniem, odrzucaj pusty wynik, sprawdzaj zakres także po modyfikatorach. Dla przedziałów cyklicznych określ znaczenie równych godzin. W teście kosztu skrótu licz pełne serializacje.
+- **Kontrola** — w [GUT](../game/tests/gut/) uruchom testy domen StringName, skrótów pośrednich, Dnia Założyciela i czasu po karze. Porównaj końcowy SHA-256 z niezmienionym wzorcem LL-007.
+- **Stan** — aktywna. Wszystkie cztery regresje odtworzono przed poprawką. Po niej przeszły 34 testy.
+
 ## Szablon nowej lekcji
 
 ```md
