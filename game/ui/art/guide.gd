@@ -3,17 +3,21 @@ extends Control
 ## Tylko wzornik. Nie odczytuje ani nie zmienia sesji gracza.
 signal closed
 
+const Actor = preload("res://ui/castle/actor.gd")
+const Motion = preload("res://ui/castle/motion.gd")
 const Icons = preload("icons.gd")
 const Card = preload("action_card.gd")
 const Plaque = preload("res://ui/plaque.gd")
 const TITLE := preload("res://assets/fonts/alegreya/Alegreya.ttf")
-const PAGES := ["BAG", "CHECK", "RUN", "LOSS", "STATES", "ACTIONS", "TOOLS", "SIGNS"]
+const PAGES := ["BAG", "CHECK", "RUN", "LOSS", "STATES", "ACTIONS", "TOOLS", "SIGNS", "MOTION", "CASTLE"]
 const COPPER := Color("efbb73")
 const PAPER := Color("edd7b2")
 const MUTED := Color("a6c2b9")
 const ALERT := Color("ffa18a")
 
 var page := 0
+var _actors: Array[Actor] = []
+var _elapsed := 0.0
 var icons := Icons.new(true)
 var sheet := Control.new()
 var _body := Control.new()
@@ -103,6 +107,9 @@ func _turn(direction: int) -> void:
 
 
 func _show_page() -> void:
+	_actors.clear()
+	_elapsed = 0.0
+	set_process(PAGES[page] == "MOTION")
 	for child in _body.get_children():
 		_body.remove_child(child)
 		child.queue_free()
@@ -119,6 +126,8 @@ func _show_page() -> void:
 		"ACTIONS": _catalog("A", 1, 14)
 		"TOOLS": _catalog("U", 1, 12)
 		"SIGNS": _catalog("U", 13, 12)
+		"MOTION": _motion()
+		"CASTLE": _castle()
 
 
 func _panel(box: Rect2, fill: Color, rim := Color("92643d")) -> void:
@@ -220,3 +229,35 @@ func _catalog(prefix: String, first: int, count: int) -> void:
 		_image(Rect2(x + 10, y + (height - 72) / 2, 64, 64), icons.get_icon(id))
 		_label(Rect2(x + 80, y + height / 2 - 38, 190, 26), id, 18, COPPER)
 		_label(Rect2(x + 74, y + height / 2 - 12, 202, 44), tr("ART_" + id), 16)
+
+
+func _motion() -> void:
+	for i in Motion.CLIPS.size():
+		var origin := Vector2(70 + i % 4 * 286, 130 + i / 4 * 138)
+		_panel(Rect2(origin, Vector2(280, 130)), Color("222c30"), Color("405056"))
+		var actor := Actor.new()
+		actor.position = origin + Vector2(56, 114)
+		actor.scale = Vector2.ONE
+		_body.add_child(actor)
+		_actors.append(actor)
+		_label(Rect2(origin + Vector2(94, 24), Vector2(176, 82)), tr("ART_" + Motion.CLIPS[i]), 21)
+
+
+func _process(delta: float) -> void:
+	_elapsed = fmod(_elapsed + delta, 8.0)
+	for i in _actors.size():
+		var actor: Actor = _actors[i]
+		var count: int = Motion.COUNT[i]
+		var phase := floori(_elapsed * Motion.FPS[i]) % count
+		actor.frame = Motion.frame(i, floori(_elapsed / 2), phase)
+
+
+func _castle() -> void:
+	for i in 32:
+		var origin := Vector2(80 + i % 8 * 141, 130 + i / 8 * 106)
+		var tile := AtlasTexture.new()
+		tile.atlas = preload("res://assets/art/m1/f12.png")
+		tile.region = Rect2(i % 8 * 16, i / 8 * 16, 16, 16)
+		_panel(Rect2(origin, Vector2(132, 98)), Color("222c30"), Color("405056"))
+		_image(Rect2(origin + Vector2(34, 4), Vector2(64, 64)), tile)
+		_label(Rect2(origin + Vector2(0, 70), Vector2(132, 24)), "%02d" % i, 16, COPPER)

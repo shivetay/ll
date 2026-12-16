@@ -413,3 +413,60 @@ msgstr "Poprzednia"
 
 msgid "ART_NEXT"
 msgstr "Następna"
+
+msgid "PLAN_ROUTE"
+msgstr "Przebieg trasy"
+
+msgid "PLAN_DASHED"
+msgstr "Linia przerywana · Plan"
+
+msgid "PLAN_ACTUAL"
+msgstr "Linia ciągła · Wykonanie"
+
+msgid "PLAN_DRY_LINE"
+msgstr "Linia ciągła · Próba"
+
+msgid "PLAN_RESTART"
+msgstr "Odtwórz ponownie"
+
+msgid "ART_MOTION"
+msgstr "Ruch złodzieja"
+
+msgid "ART_idle"
+msgstr "Spoczynek"
+
+msgid "ART_walk"
+msgstr "Chód"
+
+msgid "ART_sneak"
+msgstr "Skradanie"
+
+msgid "ART_reach"
+msgstr "Sięganie"
+
+msgid "ART_turn"
+msgstr "Obrót"
+
+msgid "ART_crouch"
+msgstr "Przysiad"
+
+msgid "ART_inspect"
+msgstr "Oglądanie"
+
+msgid "ART_read"
+msgstr "Czytanie"
+
+msgid "ART_pack"
+msgstr "Pakowanie"
+
+msgid "ART_talk"
+msgstr "Rozmowa"
+
+msgid "ART_exit"
+msgstr "Wyjście"
+
+msgid "ART_interrupt"
+msgstr "Przerwanie"
+
+msgid "ART_CASTLE"
+msgstr "F12 · Kafle zamku"

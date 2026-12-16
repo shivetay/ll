@@ -44,6 +44,8 @@ func play(draft: Dictionary, dry: bool, operation_id: int) -> Dictionary:
 		result = Heist.execute(data, _control_tick)
 	if not result.has("trace"):
 		return {}
+	result["planned"] = check.trial
+	result["track"] = _player_track(result.trace, view.rows)
 	_last = result
 	_plan = plan
 	_last_operation = operation_id
@@ -56,7 +58,10 @@ func replay() -> Dictionary:
 	if _last.is_empty():
 		return {}
 	var report := {"attempt": _attempt, "tick": _last.tick, "code": _last.code,
-		"dry": not _last.has("fatigue"), "timeline": []}
+		"dry": not _last.has("fatigue"), "timeline": [], "track": _last.track.duplicate(true)}
+	report["planned"] = _last.planned.duplicate(true)
+	if _last.has("unfinished"):
+		report["unfinished"] = _last.unfinished.duplicate(true)
 	for row: Dictionary in _last.timeline:
 		report.timeline.append({"action": row.action, "target": row.target,
 			"start_s": row.start_s, "end_s": row.end_s})
@@ -71,3 +76,22 @@ func replay() -> Dictionary:
 
 func copy_plan() -> Dictionary:
 	return _plan.duplicate(true)
+
+
+## Faza 1 zawiera pozycję wejściową i zakończone odcinki, także w przerwanym kroku.
+## Przerwij na pierwszej nieznanej pozycji, żeby nie połączyć linii przez mgłę.
+static func _player_track(trace: String, rows: Array) -> Array:
+	var track := []
+	var frames: Array = JSON.parse_string(trace)
+	for frame: Array in frames:
+		if frame[1] != 1:
+			continue
+		for change: Array in frame[2]:
+			if change[1] != "player" or not change[3].has("cell"):
+				continue
+			var x := int(change[3].cell[0])
+			var y := int(change[3].cell[1])
+			if y < 0 or y >= rows.size() or x < 0 or x >= rows[y].length() or rows[y][x] != ".":
+				return track
+			track.append([int(frame[0]), x, y])
+	return track
