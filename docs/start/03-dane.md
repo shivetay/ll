@@ -70,3 +70,22 @@ Najpierw ogranicz rozmiar i głębokość przed odczytem (propozycja dla M0 256 
 | /schema na 99 | UNSUPPORTED_SCHEMA, bez częściowego importu |
 
 W CI przejść od poprawnej paczki przez każdą izolowaną mutację do ponownego importu oryginału. Błędna paczka nie zastępuje poprzedniej. Nowy katalog migruje referencje według jawnej tabeli ID. Nie dobierać zamienników po podobnej nazwie.
+
+### Uruchomienie M0.1
+
+Z katalogu repozytorium uruchom `scripts/ci/test-godot.sh`. Skrypt kopiuje
+[m0.json](m0.json) do tymczasowego projektu GUT. Zestawy `test_scenario_*.gd`
+sprawdzają składnię, import i wykonalność planu na widocznej mapie.
+
+[Importer](../../game/sim/input/scenario_import.gd) przyjmuje ścieżkę przez
+`import_file(path)` lub tekst przez `import_text(source, file)`. Pusta lista
+oznacza sukces. Import zatrzymuje się po pierwszym niepoprawnym etapie.
+Diagnozy autora zawierają `file`, `path`, `code` i `expected`. Interfejs
+korzysta tylko z `player_error_key` (`SCENARIO_INVALID` albo pusty tekst).
+`snapshot()` zwraca niezależną kopię ostatniej poprawnej paczki do wykonania.
+Przed pierwszym udanym importem zwraca pusty słownik.
+
+Adapter przyjmuje wersje schema 1, content m0.1 i sim 1. Obowiązuje limit
+256 KiB i 16 zagnieżdżonych kontenerów. Liczby zapisuj jako całkowite bez
+wykładnika. Nowe wersje wymagają jawnej obsługi. Import działa w pamięci
+i pozostawia zapis gracza bez zmian.
