@@ -51,6 +51,14 @@ Zapisuj tylko potwierdzone zdarzenia z powtarzalną kontrolą. Nie wklejaj rozm�
 - **Kontrola** — po zmianie progów porównaj oba kalkulatory z tabelą. Uruchom [ekonomię w trybie kontroli](solo/Lockpick-Lords-ekonomia-solo.html?qa) w przeglądarce. Oczekuj `data-result="OK"`. Przy zerowej skuteczności po szkoleniu ma pozostać L2. Przy pełnej skuteczności i dwóch sakiewkach bez limitów rangi L3 wymaga trzech umów, a L30 łącznie 122. Model z ograniczeniami rangi mierzy osobny scenariusz.
 - **Stan** — aktywna. Przed poprawką test wykrył rozbieżności progów, szkolenia, liczby umów i grzywny.
 
+## L-007 · sim · Typ obiektu w planie M0
+
+- **Źródło** — 2026-12-16, LL-006, review importu.
+- **Błąd i przyczyna** — plan pozwalał użyć pułapki jako pieczęci, bo sprawdzał ID i położenie stołu, a typ tylko względem listy dozwolonych wartości.
+- **Reguła** — przy walidacji roli obiektu sprawdź też zgodność jego typu z rolą.
+- **Kontrola** — w [teście planu](../game/tests/gut/test_scenario_plan.gd) zmień typ stołu na trap przy zachowanym ID i pozycji. Oczekuj błędu w `/location/objects/0/kind`.
+- **Stan** — aktywna. Test wykrył przyjęcie niezgodnego typu przed poprawką.
+
 ## Szablon nowej lekcji
 
 ```md

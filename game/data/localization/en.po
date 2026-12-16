@@ -11,3 +11,6 @@ msgstr "Backup loaded"
 
 msgid "BOOT_ERROR"
 msgstr "Could not load profile"
+
+msgid "SCENARIO_INVALID"
+msgstr "Could not load the scenario."

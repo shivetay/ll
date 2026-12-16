@@ -11,3 +11,6 @@ msgstr "Wczytano kopię zapasową"
 
 msgid "BOOT_ERROR"
 msgstr "Nie udało się wczytać profilu"
+
+msgid "SCENARIO_INVALID"
+msgstr "Nie udało się wczytać scenariusza."
