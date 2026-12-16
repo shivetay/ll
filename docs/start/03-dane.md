@@ -1,6 +1,6 @@
 # 03. Słownik danych • LL-006, 007, 010, 015, 033, 035, 038, 055
 
-[Wejście wzorcowe M0](m0.json) · [Oczekiwane wyniki](06-prototyp.md) · [Format zapisu](04-zapis.md)
+[Wejście wzorcowe M0](../../game/data/castles/m0.json) · [Oczekiwane wyniki](06-prototyp.md) · [Format zapisu](04-zapis.md)
 
 Projekt kontraktów danych. Plik M0 to jawny przykład dla autora testu. Nigdy nie przekazywać go w całości planerowi. Nie jest zapisem obecnej wersji gry. Katalogi [kart](../solo/Lockpick-Lords-karty-akcji.json), [obiektów](../solo/Lockpick-Lords-obiekty.json) i [prefabów](../solo/Lockpick-Lords-prefaby.json) są źródłami autorskimi. Import mapuje opis na reguły. Tekstu „do zdarzenia” nie interpretować jako liczby sekund.
 
@@ -73,8 +73,8 @@ W CI przejść od poprawnej paczki przez każdą izolowaną mutację do ponowneg
 
 ### Uruchomienie M0.1
 
-Z katalogu repozytorium uruchom `scripts/ci/test-godot.sh`. Skrypt kopiuje
-[m0.json](m0.json) do tymczasowego projektu GUT. Zestawy `test_scenario_*.gd`
+Z katalogu repozytorium uruchom `scripts/ci/test-godot.sh`. Gra i testy korzystają z jednego
+[pliku m0.json](../../game/data/castles/m0.json). Zestawy `test_scenario_*.gd`
 sprawdzają składnię, import i wykonalność planu na widocznej mapie.
 
 [Importer](../../game/sim/input/scenario_import.gd) przyjmuje ścieżkę przez

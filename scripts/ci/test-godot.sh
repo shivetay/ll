@@ -15,7 +15,6 @@ unzip -q "$archive" "Gut-$revision/addons/gut/*" -d "$work"
 project="$work/Gut-$revision"
 rsync -a --exclude='/.godot/' --exclude='/addons/gut/' --exclude='/tests/gut/.gdignore' \
   --exclude='/export_credentials.cfg' --exclude='/android/build/' game/ "$project/"
-cp docs/start/m0.json "$project/tests/gut/m0.json"
 
 # Boot nie może zmienić lokalnego profilu gracza.
 export HOME="$work/home"

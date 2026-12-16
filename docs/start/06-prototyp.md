@@ -1,6 +1,6 @@
 # 06. Grywalny prototyp M0 • pierwszy skok
 
-[Wejście JSON](m0.json) · [Dane](03-dane.md) · [Nawigacja](05-nawigacja.md) · [Backlog](../../BACKLOG.md)
+[Wejście JSON](../../game/data/castles/m0.json) · [Dane](03-dane.md) · [Nawigacja](05-nawigacja.md) · [Backlog](../../BACKLOG.md)
 
 ## Hipoteza i granice
 
@@ -30,6 +30,20 @@ Jedna kondygnacja. Siatka 7 × 3, północ na górze. Współrzędne od zera. Li
 | P | plate | Druga strefa niewiedzy, boczna wnęka z prostą przeszkodą tile. |
 
 Ruch tylko między bokami. Każda krawędź kosztuje 10 s. A* używa odległości Manhattan ×10. Nie ścinaj rogów. Test z zamianą [4,1] na ścianę w obu siatkach zwraca NO_ROUTE. W teście pełnego grafu próba wejścia na P kończy się BLOCKED z ID tile dla diagnostyki. W planerze punkt jest nieznany i niedostępny, bez podawania rodzaju przeszkody. T i L należą do jednej logicznej strefy mgły, P do drugiej.
+
+### Nawigacja i warianty LL-030
+
+[Adapter zamku](../../game/sim/map/castle.gd) buduje dwa osobne grafy ze zwalidowanej paczki. Planer otrzymuje tylko wynik `Castle.planner(data)`. Diagnostyka wykonania korzysta z `Castle.execution(data)`. Metoda `route` zwraca kod, a przy sukcesie także komórki z oboma końcami i czas w sekundach. [A*](../../game/sim/map/grid_path.gd) porządkuje kolejkę po sumie kosztu i oszacowania, następnie po oszacowaniu i ID pola (wiersz, kolumna). Blokada jednej krawędzi działa w obu kierunkach tylko w danym zapytaniu.
+
+[Wektory LL-030](../../game/tests/gut/ll030_castle.json) startują z planu B na osobnych kopiach. Wszystkie trzy zdarzenia wchodzą w fazie 1. W dwóch ostatnich wariantach próba przejścia K → E zajęła już 10 s. Przy zamknięciu dokładnie na granicy nie zaliczamy wejścia na E. Postać pozostaje na K.
+
+| Wariant | Wejście | Oczekiwany stan |
+|---|---|---|
+| contact_a14 | t=90, uprawniony g2 w stanie Chase osiąga E równocześnie z końcem A14 | CAPTURED w t=90. Faza 2 nie kończy A14. |
+| closed_edge | t=80, zamknięcie K → E | K, NO_ROUTE, przyczyna path_blocked. A14 nieukończone. |
+| detour | Ta sama blokada, dodatkowe pola [5,2] i [6,2] otwarte w obu siatkach | K → [5,2] → [6,2] → E. Dojście w t=110, wyjście w t=120. |
+
+[Test wariantów](../../game/tests/gut/test_castle_variants.gd) sprawdza geometrię, czasy i warunki zdarzeń. Kontakt jest wstrzykniętym zdarzeniem testowym. Wykonanie pościgu, rozstrzygnięcie schwytania i zakończenie karty należą do kolejnych etapów symulacji.
 
 ## Reguły scenariusza
 

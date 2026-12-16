@@ -19,7 +19,7 @@ LL-005, 007, 010, 012, 022, 025, 030, 066, 067. Projekt lokalnego narzędzia dla
 
 ## Procedura odtworzenia
 
-1. Wybierz [m0.json](../start/m0.json), zaznacz B, przypnij wersje i uruchom dwukrotnie. Panel porównuje skrót danych wejściowych i śladu. Różne wejścia oznacz jako nieporównywalne.
+1. Wybierz [m0.json](../../game/data/castles/m0.json), zaznacz B, przypnij wersje i uruchom dwukrotnie. Panel porównuje skrót danych wejściowych i śladu. Różne wejścia oznacz jako nieporównywalne.
 2. Przy różnicy porównaj kolejno katalog, wygenerowaną geometrię, harmonogram, wiedzę, działania i wypłatę. Znajdź pierwszą różnicę w kolejności przebiegu, także przy brakującym końcu. Nie zakładaj, że późniejsze stany nigdy się nie zrównają.
 3. Zamroź pozycję i odtwórz poprzedni punkt kontrolny. Przewijanie wykonuje odczyt. Ręczna zmiana wartości wymaga nowej kopii oznaczonej „zmodyfikowane”. Wyniki takiej kopii nie zastępują danych wzorcowych CI.
 4. Przy wolnej prognozie wykonaj dwie edycje i przełącz bohatera. Zapisz czas anulowania oraz liczbę odrzuconych odpowiedzi. Wynik obcej sesji nie może zmienić fokusu ani kosztu.
