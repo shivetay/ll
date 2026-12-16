@@ -147,6 +147,14 @@ Uzupełnienie po review PR #105. Sprawdź [obejście przeszkody](../game/tests/g
 
 [Dwa dotknięcia w jednej klatce](../game/tests/gut/test_planner_touch.gd) uruchamiały dwie wizyty. Powiąż przyciski z numerem operacji przed odroczeniem. [Test sesji](../game/tests/gut/test_heist_session.gd) sprawdza ponowienie ostatniego żądania, konflikt danych i odrzucenie starszej operacji. Po świadomej edycji kopii wolno rozpocząć kolejną wizytę.
 
+## L-015 · Raport · Migawka i moment przerwania
+
+- **Źródło** — LL-014, review PR #108.
+- **Błąd i przyczyna** — plan pochodził z edytora zmienianego po skoku, a lista ukończeń pomijała trwający gest. Animacja reakcji zaczynała się przed wykryciem.
+- **Reguła** — zachowaj plan próby i przedział niedokończonego gestu oddzielnie od ukończeń. Po zdarzeniu zatrzymaj zegar i pozycję. Sprawdź również rozmiary siatki inne niż domyślne.
+- **Kontrola** — [plan](../game/tests/gut/test_castle_track.gd) po dwóch dotknięciach w jednej klatce, [warstwy](../game/tests/gut/test_castle_layers.gd) 6 × 3 i 8 × 4 oraz [reakcja](../game/tests/gut/test_castle_interrupt.gd) przed wykryciem, w jego chwili i po nim.
+- **Stan** — aktywna. Cztery testy wykryły błędy na wersji sprzed poprawki i przeszły po zmianie.
+
 ## Szablon nowej lekcji
 
 ```md

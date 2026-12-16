@@ -44,6 +44,7 @@ func play(draft: Dictionary, dry: bool, operation_id: int) -> Dictionary:
 		result = Heist.execute(data, _control_tick)
 	if not result.has("trace"):
 		return {}
+	result["planned"] = check.trial
 	result["track"] = _player_track(result.trace, view.rows)
 	_last = result
 	_plan = plan
@@ -58,6 +59,9 @@ func replay() -> Dictionary:
 		return {}
 	var report := {"attempt": _attempt, "tick": _last.tick, "code": _last.code,
 		"dry": not _last.has("fatigue"), "timeline": [], "track": _last.track.duplicate(true)}
+	report["planned"] = _last.planned.duplicate(true)
+	if _last.has("unfinished"):
+		report["unfinished"] = _last.unfinished.duplicate(true)
 	for row: Dictionary in _last.timeline:
 		report.timeline.append({"action": row.action, "target": row.target,
 			"start_s": row.start_s, "end_s": row.end_s})

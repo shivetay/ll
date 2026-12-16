@@ -73,3 +73,24 @@ func test_route_uses_board_coordinates_and_replay_does_not_charge() -> void:
 	screen._back()
 	assert_true(screen.board.has_node("EditCopy"))
 	assert_eq_deep(session.replay(), report)
+
+
+func test_execute_and_clear_in_same_frame_preserve_report_plan() -> void:
+	var session := Session.new(data)
+	var screen := preload("res://ui/plan/planner.gd").new()
+	var importer := Importer.new()
+	assert_eq(importer.import_file("res://data/castles/m0.json"), [])
+	screen.setup(importer.knowledge_view())
+	add_child_autofree(screen)
+	screen.visit_requested.connect(func(draft: Dictionary, dry: bool, id: int) -> void:
+		screen.show_report(session.play(draft, dry, id), session.copy_plan()))
+	var expected := screen.board.trial.duplicate(true)
+	screen.board.get_node("Execute").pressed.emit()
+	screen.board.get_node("Clear").pressed.emit()
+	await get_tree().process_frame
+	assert_eq_deep(screen.editor.result.trial, expected)
+	screen.editor.clear_steps()
+	screen.board.get_node("Route").pressed.emit()
+	await get_tree().process_frame
+	assert_eq_deep(screen.board.trial, expected)
+	assert_eq(session.replay().attempt, 1)

@@ -38,8 +38,8 @@ func setup(view: View) -> void:
 		layer.tile_set = tiles
 		add_child(layer)
 	var masonry := {}
-	for y in range(4, 21):
-		for x in 70:
+	for y in range(4, view.rows.size() * 7):
+		for x in range(view.rows[y / 7].length() * 10):
 			var p := Vector2i(x, y)
 			var cell := Vector2i(x / 10, y / 7)
 			var value: String = view.rows[cell.y][cell.x]

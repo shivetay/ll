@@ -99,8 +99,14 @@ func _finish(phase: int, code: String, changes: Array) -> Dictionary:
 	changes.append([10, "player", 0, {"result": code}])
 	if not _clock.record(phase, changes, true):
 		return {"code": "INVALID"}
-	return {"code": code, "tick": _clock.tick, "timeline": _timeline,
+	var result := {"code": code, "tick": _clock.tick, "timeline": _timeline,
 		"trace": _clock.trace_json(), "digest": _clock.digest()}
+	## Zachowaj czas gestu bez dopisywania ukończenia ani ujawniania celu.
+	if code in ["DETECTED", "WINDOW_CLOSED"] and not _current.is_empty() \
+			and _current.action in ["use", "take", "exit"]:
+		result["unfinished"] = {"action": _current.action, "start_s": _current.start_s,
+			"end_s": _current.end_s}
+	return result
 
 
 func _resolve(draft: Dictionary) -> Dictionary:

@@ -35,6 +35,7 @@ var _next_operation := 1
 var _copy := {}
 var _first_row := 0
 var _route_open := false
+var _generation := 0
 
 
 func setup(view: View) -> void:
@@ -182,10 +183,13 @@ func _button(id: String, box: Rect2, caption: String, action: Callable,
 
 func _queue_action(action: Callable) -> void:
 	if not _dragging:
-		_activate.call_deferred(action)
+		_activate.call_deferred(action, _generation)
 
 
-func _activate(action: Callable) -> void:
+func _activate(action: Callable, generation: int) -> void:
+	## Po przebudowie odrzuć oczekujące dotknięcia poprzednich kontrolek.
+	if generation != _generation or not visible:
+		return
 	action.call()
 	if visible:
 		_refresh()
@@ -194,12 +198,13 @@ func _activate(action: Callable) -> void:
 func _refresh() -> void:
 	if not is_inside_tree():
 		return
+	_generation += 1
 	for node in board.get_children():
 		if node == board.layers:
 			continue
 		board.remove_child(node)
 		node.queue_free()
-	board.trial = editor.result.trial
+	board.trial = _report.planned if _route_open else editor.result.trial
 	board.comparing = _route_open
 	board.selected = -1 if _route_open else editor.selected
 	board.queue_redraw()

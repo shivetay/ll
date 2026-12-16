@@ -1,6 +1,7 @@
 extends Node2D
 
 const Actor = preload("actor.gd")
+const Motion = preload("motion.gd")
 const Layers = preload("stone_layers.gd")
 const SPEED := 6.0
 const CLIPS := {"use": 3, "take": 8, "exit": 10, "wait": 0}
@@ -14,12 +15,15 @@ var _move: int
 var _time := 0.0
 var _interrupted := false
 var _direction := 3
+var _playhead := 0.0
 
 
 func setup(report: Dictionary, move_seconds: int) -> void:
 	_move = move_seconds
 	_track = report.track
-	_steps = report.timeline
+	_steps = report.timeline.duplicate()
+	if report.has("unfinished"):
+		_steps.append(report.unfinished)
 	_tick = report.tick
 	_interrupted = report.code in ["NO_ROUTE", "DETECTED", "WINDOW_CLOSED"]
 	clock.position = Vector2(500, 399)
@@ -32,12 +36,16 @@ func setup(report: Dictionary, move_seconds: int) -> void:
 
 
 func _process(delta: float) -> void:
-	if _time < _tick:
-		seek(_time + delta * SPEED)
+	seek(_playhead + delta * SPEED)
 
 
 func seek(seconds: float) -> void:
-	_time = clampf(seconds, 0, _tick)
+	## Po ostatnim tiku biegnie tylko animacja reakcji, bez zmiany zegara i pozycji.
+	_playhead = maxf(0, seconds)
+	_time = minf(_playhead, _tick)
+	var reaction := (_playhead - _time) / SPEED
+	var reacting := _interrupted and reaction * Motion.FPS[11] < Motion.COUNT[11] - 1
+	set_process(_time < _tick or reacting)
 	clock.text = "%d / %d s" % [floori(_time), _tick]
 	var index := 0
 	_direction = 3
@@ -62,8 +70,8 @@ func seek(seconds: float) -> void:
 		if _time >= step.start_s and (_time < step.end_s or _time == step.end_s and step.action == "exit") and CLIPS.has(step.action):
 			actor.pose(CLIPS[step.action], _direction, (_time - step.start_s) / SPEED,
 				(step.end_s - step.start_s) / SPEED)
-	if _interrupted and _time >= _tick - 2:
-		actor.pose(11, _direction, (_time - _tick + 2) / 6.0)
+	if _interrupted and _time == _tick:
+		actor.pose(11, _direction, reaction)
 	queue_redraw()
 
 

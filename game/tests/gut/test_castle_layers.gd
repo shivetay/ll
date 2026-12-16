@@ -29,3 +29,27 @@ func test_fog_excludes_floor_wall_and_props() -> void:
 	for p in layers.fog.get_used_cells():
 		for other: TileMapLayer in [layers.floor_layer, layers.details, layers.walls]:
 			assert_eq(other.get_cell_source_id(p), -1)
+
+
+func test_valid_narrow_and_wide_maps_use_their_own_bounds() -> void:
+	var importer := Importer.new()
+	assert_eq(importer.import_file("res://data/castles/m0.json"), [])
+	var data := importer.snapshot()
+	data.location.grid = ["##.##.", "......", "#.##.#"]
+	data.knowledge.visible_rows = ["##?##?", "......", "#.##?#"]
+	data.location.points.east = [5, 1]
+	data.plan.steps.remove_at(4)
+	assert_eq(importer.import_text(JSON.stringify(data), "6x3"), [])
+	var narrow := Layers.new()
+	add_child_autofree(narrow)
+	narrow.setup(importer.knowledge_view())
+	assert_eq(narrow.floor_layer.get_cell_source_id(Vector2i(59, 10)), 0)
+	assert_eq(narrow.walls.get_cell_source_id(Vector2i(59, 20)), 0)
+	data.location.grid = ["##.##.##", "........", "#.##.###", "########"]
+	data.knowledge.visible_rows = ["##?##?##", "........", "#.##?###", "########"]
+	assert_eq(importer.import_text(JSON.stringify(data), "8x4"), [])
+	var wide := Layers.new()
+	add_child_autofree(wide)
+	wide.setup(importer.knowledge_view())
+	assert_eq(wide.floor_layer.get_cell_source_id(Vector2i(79, 10)), 0)
+	assert_eq(wide.walls.get_cell_source_id(Vector2i(79, 27)), 0)
