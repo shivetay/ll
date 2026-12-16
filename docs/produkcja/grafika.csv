@@ -1,18 +1,18 @@
 id,group,label_pl,variants,unit,stage,source_id,status
-A01,icon,Poczekaj na zmianę warty,1,32x32,M1,A01,planned
-A02,icon,Przeczekaj w ukryciu,1,32x32,M1,A02,planned
-A03,icon,Przemknij się,1,32x32,M1,A03,planned
-A04,icon,Odwróć uwagę,1,32x32,M1,A04,planned
-A05,icon,Uśpij strażnika,1,32x32,M1,A05,planned
-A06,icon,Przekup,1,32x32,M1,A06,planned
-A07,icon,Ogłusz,1,32x32,M1,A07,planned
-A08,icon,Otwórz drzwi,1,32x32,M1,A08,planned
-A09,icon,Wespnij się,1,32x32,M1,A09,planned
-A10,icon,Zgaś pochodnię,1,32x32,M1,A10,planned
-A11,icon,Rozbrój pułapkę,1,32x32,M1,A11,planned
-A12,icon,Obejdź,1,32x32,M1,A12,planned
-A13,icon,Zabierz łup,1,32x32,M1,A13,planned
-A14,icon,Wyjdź,1,32x32,M1,A14,planned
+A01,icon,Poczekaj na zmianę warty,1,32x32,M1,A01,preview
+A02,icon,Przeczekaj w ukryciu,1,32x32,M1,A02,preview
+A03,icon,Przemknij się,1,32x32,M1,A03,preview
+A04,icon,Odwróć uwagę,1,32x32,M1,A04,preview
+A05,icon,Uśpij strażnika,1,32x32,M1,A05,preview
+A06,icon,Przekup,1,32x32,M1,A06,preview
+A07,icon,Ogłusz,1,32x32,M1,A07,preview
+A08,icon,Otwórz drzwi,1,32x32,M1,A08,preview
+A09,icon,Wespnij się,1,32x32,M1,A09,preview
+A10,icon,Zgaś pochodnię,1,32x32,M1,A10,preview
+A11,icon,Rozbrój pułapkę,1,32x32,M1,A11,preview
+A12,icon,Obejdź,1,32x32,M1,A12,preview
+A13,icon,Zabierz łup,1,32x32,M1,A13,preview
+A14,icon,Wyjdź,1,32x32,M1,A14,preview
 A15,icon,Kradzież kieszonkowa,1,32x32,M2,A15,planned
 A16,icon,Zabierz klucz z haczyka,1,32x32,M2,A16,planned
 A17,icon,Odcisk w wosku,1,32x32,M2,A17,planned
@@ -39,39 +39,39 @@ A37,icon,Zbierz podpis,1,32x32,M2,A37,planned
 A38,icon,Odbierz pakunek,1,32x32,M2,A38,planned
 A39,icon,Dostarcz przesyłkę,1,32x32,M2,A39,planned
 A40,icon,Potwierdź wycenę,1,32x32,M2,A40,planned
-U01,icon,Dom,1,32x32,M1,U01,planned
-U02,icon,Mapa,1,32x32,M1,U02,planned
-U03,icon,Zegar,1,32x32,M1,U03,planned
-U04,icon,Złoto,1,32x32,M1,U04,planned
-U05,icon,Reputacja,1,32x32,M1,U05,planned
-U06,icon,Rozgłos,1,32x32,M1,U06,planned
-U07,icon,Zmęczenie,1,32x32,M1,U07,planned
-U08,icon,Wiedza,1,32x32,M1,U08,planned
-U09,icon,Relacja,1,32x32,M1,U09,planned
-U10,icon,Pogoda,1,32x32,M1,U10,planned
-U11,icon,Profil,1,32x32,M1,U11,planned
-U12,icon,Ustawienia,1,32x32,M1,U12,planned
-U13,icon,Nowe,1,32x32,M1,U13,planned
-U14,icon,Wybór,1,32x32,M1,U14,planned
-U15,icon,Konflikt,1,32x32,M1,U15,planned
-U16,icon,Blokada,1,32x32,M1,U16,planned
-U17,icon,Nieznane,1,32x32,M1,U17,planned
-U18,icon,Gotowe,1,32x32,M1,U18,planned
-U19,icon,Plan B,1,32x32,M1,U19,planned
-U20,icon,Próba,1,32x32,M1,U20,planned
-U21,icon,Pauza,1,32x32,M1,U21,planned
-U22,icon,Odtwórz,1,32x32,M1,U22,planned
-U23,icon,Wycisz,1,32x32,M1,U23,planned
-U24,icon,Napisy,1,32x32,M1,U24,planned
+U01,icon,Dom,1,32x32,M1,U01,preview
+U02,icon,Mapa,1,32x32,M1,U02,preview
+U03,icon,Zegar,1,32x32,M1,U03,preview
+U04,icon,Złoto,1,32x32,M1,U04,preview
+U05,icon,Reputacja,1,32x32,M1,U05,preview
+U06,icon,Rozgłos,1,32x32,M1,U06,preview
+U07,icon,Zmęczenie,1,32x32,M1,U07,preview
+U08,icon,Wiedza,1,32x32,M1,U08,preview
+U09,icon,Relacja,1,32x32,M1,U09,preview
+U10,icon,Pogoda,1,32x32,M1,U10,preview
+U11,icon,Profil,1,32x32,M1,U11,preview
+U12,icon,Ustawienia,1,32x32,M1,U12,preview
+U13,icon,Nowe,1,32x32,M1,U13,preview
+U14,icon,Wybór,1,32x32,M1,U14,preview
+U15,icon,Konflikt,1,32x32,M1,U15,preview
+U16,icon,Blokada,1,32x32,M1,U16,preview
+U17,icon,Nieznane,1,32x32,M1,U17,preview
+U18,icon,Gotowe,1,32x32,M1,U18,preview
+U19,icon,Plan B,1,32x32,M1,U19,preview
+U20,icon,Próba,1,32x32,M1,U20,preview
+U21,icon,Pauza,1,32x32,M1,U21,preview
+U22,icon,Odtwórz,1,32x32,M1,U22,preview
+U23,icon,Wycisz,1,32x32,M1,U23,preview
+U24,icon,Napisy,1,32x32,M1,U24,preview
 V01,view,Karta aktywnego zlecenia,1,layout,M2,01,planned
 V02,view,Tablica dostępnych zleceń,1,layout,M2,02,planned
 V03,view,Szczegóły oferty,1,layout,M2,03,planned
 V04,view,Kalendarz i zegar świata,1,layout,M2,04,planned
-V05,view,Torba i sakiewka,1,layout,M1,05,planned
-V06,view,Weryfikacja planu,1,layout,M1,06,planned
-V07,view,Skok w toku,1,layout,M1,07,planned
+V05,view,Torba i sakiewka,1,layout,M1,05,preview
+V06,view,Weryfikacja planu,1,layout,M1,06,preview
+V07,view,Skok w toku,1,layout,M1,07,preview
 V08,view,Etapy zlecenia,1,layout,M2,08,planned
-V09,view,Nieudany skok,1,layout,M1,09,planned
+V09,view,Nieudany skok,1,layout,M1,09,preview
 V10,view,Odbiór nagrody,1,layout,M2,10,planned
 V11,view,Karta postaci,1,layout,M2,11,planned
 V12,view,Drzewko umiejętności,1,layout,M2,12,planned

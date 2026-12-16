@@ -188,3 +188,228 @@ msgstr "Night"
 
 msgid "ART_RAIN"
 msgstr "Rain"
+
+msgid "ART_A01"
+msgstr "Wait for a guard change"
+
+msgid "ART_A02"
+msgstr "Wait in hiding"
+
+msgid "ART_A03"
+msgstr "Sneak"
+
+msgid "ART_A04"
+msgstr "Distract"
+
+msgid "ART_A05"
+msgstr "Put guard to sleep"
+
+msgid "ART_A06"
+msgstr "Bribe"
+
+msgid "ART_A07"
+msgstr "Stun"
+
+msgid "ART_A08"
+msgstr "Open door"
+
+msgid "ART_A09"
+msgstr "Climb"
+
+msgid "ART_A10"
+msgstr "Extinguish torch"
+
+msgid "ART_A11"
+msgstr "Disarm trap"
+
+msgid "ART_A12"
+msgstr "Go around"
+
+msgid "ART_A13"
+msgstr "Take loot"
+
+msgid "ART_A14"
+msgstr "Leave"
+
+msgid "ART_U01"
+msgstr "Home"
+
+msgid "ART_U02"
+msgstr "Map"
+
+msgid "ART_U03"
+msgstr "Clock"
+
+msgid "ART_U04"
+msgstr "Gold"
+
+msgid "ART_U05"
+msgstr "Reputation"
+
+msgid "ART_U06"
+msgstr "Notoriety"
+
+msgid "ART_U07"
+msgstr "Fatigue"
+
+msgid "ART_U08"
+msgstr "Knowledge"
+
+msgid "ART_U09"
+msgstr "Relationship"
+
+msgid "ART_U10"
+msgstr "Weather"
+
+msgid "ART_U11"
+msgstr "Profile"
+
+msgid "ART_U12"
+msgstr "Settings"
+
+msgid "ART_U13"
+msgstr "New"
+
+msgid "ART_U14"
+msgstr "Selection"
+
+msgid "ART_U15"
+msgstr "Conflict"
+
+msgid "ART_U16"
+msgstr "Locked"
+
+msgid "ART_U17"
+msgstr "Unknown"
+
+msgid "ART_U18"
+msgstr "Ready"
+
+msgid "ART_U19"
+msgstr "Plan B"
+
+msgid "ART_U20"
+msgstr "Trial"
+
+msgid "ART_U21"
+msgstr "Pause"
+
+msgid "ART_U22"
+msgstr "Play"
+
+msgid "ART_U23"
+msgstr "Mute"
+
+msgid "ART_U24"
+msgstr "Subtitles"
+
+msgid "ART_KIT"
+msgstr "Style guide"
+
+msgid "ART_PREVIEW"
+msgstr "PREVIEW  /  SAMPLE DATA"
+
+msgid "ART_NORMAL"
+msgstr "Default"
+
+msgid "ART_FOCUS"
+msgstr "Focus"
+
+msgid "ART_SELECTED"
+msgstr "Selected"
+
+msgid "ART_USED"
+msgstr "In use"
+
+msgid "ART_BLOCKED"
+msgstr "Unavailable"
+
+msgid "ART_CONFLICT"
+msgstr "Conflict"
+
+msgid "ART_READY"
+msgstr "Ready"
+
+msgid "ART_UNKNOWN"
+msgstr "Unknown"
+
+msgid "ART_FULL"
+msgstr "Bag is full"
+
+msgid "ART_STATES"
+msgstr "Card states"
+
+msgid "ART_ACTIONS"
+msgstr "Action cards"
+
+msgid "ART_TOOLS"
+msgstr "Navigation and stats"
+
+msgid "ART_SIGNS"
+msgstr "Status and controls"
+
+msgid "ART_BAG"
+msgstr "Bag and purse"
+
+msgid "ART_CHECK"
+msgstr "Plan review"
+
+msgid "ART_RUN"
+msgstr "Heist in progress"
+
+msgid "ART_LOSS"
+msgstr "Failed heist"
+
+msgid "ART_BAG_INFO"
+msgstr "Gear weight"
+
+msgid "ART_COINS"
+msgstr "120 gold"
+
+msgid "ART_ROPE"
+msgstr "Rope"
+
+msgid "ART_LOCK"
+msgstr "Lockpicks"
+
+msgid "ART_KIT_RESERVED"
+msgstr "Reserved for the heist"
+
+msgid "ART_AVAILABLE"
+msgstr "In the bag"
+
+msgid "ART_CHECK_INFO"
+msgstr "Step 3 needs attention"
+
+msgid "ART_MISSING"
+msgstr "Missing seal"
+
+msgid "ART_ENTRY"
+msgstr "West entrance"
+
+msgid "ART_RETURN"
+msgstr "Return route"
+
+msgid "ART_LEFT"
+msgstr "Time remaining"
+
+msgid "ART_LOSS_INFO"
+msgstr "A guard saw movement near the desk."
+
+msgid "ART_CAUSE"
+msgstr "Cause of detection"
+
+msgid "ART_REVIEW"
+msgstr "Review the route by the desk and revise the plan."
+
+msgid "ART_STEP"
+msgstr "Step %d"
+
+msgid "ART_CLOSE"
+msgstr "Close"
+
+msgid "ART_PREV"
+msgstr "Previous"
+
+msgid "ART_NEXT"
+msgstr "Next"

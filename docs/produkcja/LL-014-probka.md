@@ -12,7 +12,7 @@ Decyzją właściciela zaczynamy M1 przy otwartym pilotażu LL-013. Ten etap sł
 
 - Tło kryjówki 1672 × 941 powstało w ImageGen na potrzeby tej próbki. Shader próbkuje je na siatce 640 × 360. Deszcz jest ograniczony do szyb. Tło jest pojedynczą ilustracją.
 - Złodziej to osobna, statyczna ilustracja z ImageGen. Stoi z podniesioną głową, w łatanym, brudnym ubraniu. Ma wysokość 350 jednostek na ekranie bazowym. To próbka wyglądu w kryjówce. Atlas ruchu do mapy pozostaje do przygotowania.
-- Obramowania i cztery znaki na przyciskach kryjówki powstają w kodzie gry. [Atlas ikon](../solo/Lockpick-Lords-atlas-ikony.png) dostarcza pierwszą komórkę 32 × 32 dla karty oczekiwania. Kopia PNG w grze jest tymczasowa. Import bezstratny, nearest, bez mipmap.
+- Obramowania i cztery znaki na przyciskach kryjówki powstają w kodzie gry. [Atlas ikon](../solo/Lockpick-Lords-atlas-ikony.png) dostarczał w T1 pierwszą komórkę 32 × 32 dla karty oczekiwania. W T2–3 zastąpił go [atlas M1](LL-014-wzornik.md). Import bezstratny, nearest, bez mipmap.
 - Kafel kamienia 16 × 16 powstaje w castle_board.gd. Paleta łączy łupek, dąb, miedź i pergamin. Po akceptacji kierunku pozostają pełne warstwy TileMapLayer, zestawy animacji, stany kart, atlas produkcyjny i kontrola z powtórką.
 
 ## Fonty

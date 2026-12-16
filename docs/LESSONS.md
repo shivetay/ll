@@ -30,6 +30,11 @@ Zapisuj tylko potwierdzone zdarzenia z powtarzalną kontrolą. Nie wklejaj rozm�
 - **Przyczyna** — w kryjówce sprawdzano rozmiary w jednostkach projektu. Na ekranie 568 × 320 wysokość przycisku spadała do 42,6 dp, a odstęp do 7,1 dp. Centrowanie tła 16:9 zostawiało puste pasy na 21:9.
 - **Kontrola** — test_hideout_layout.gd przelicza dotyk i odstępy po skalowaniu, sprawdza rozszerzenie tła, znacznik wyboru i współdzielenie ramek. Test planera kontroluje szerokość muru po zmianie proporcji. Na zrzucie 21:9 sprawdź oba brzegi i położenie postaci względem okna.
 
+### Uzupełnienie L-002 po korekcie ikon LL-014
+
+- **Przyczyna** — proste znaki 12 × 12 we wzorniku miały inną szczegółowość niż postać i kryjówka.
+- **Kontrola** — porównaj światło, fakturę i sylwetki na zrzutach z gry, również w talii przy docelowym rozmiarze. Sprawdź marginesy, przezroczystość i rozróżnialność atlasów przez test_m1_icons.gd.
+
 ## L-003 · QA · Dowód wykonania
 
 - **Źródło** — 2026-12-13, próba podglądu prototypu.

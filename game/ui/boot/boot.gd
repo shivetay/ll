@@ -19,9 +19,12 @@ func _ready() -> void:
 	EventBus.boot_finished.emit(result)
 	$Content/Plan.disabled = result != OK
 	$Content/Plan.pressed.connect(_open_plan, CONNECT_DEFERRED)
+	$Content/Guide.pressed.connect(_open_guide, CONNECT_DEFERRED)
 
 
 func _open_plan() -> void:
+	if not $Content.visible:
+		return
 	if screen != null:
 		$Content.hide()
 		get_tree().quit_on_go_back = false
@@ -50,3 +53,18 @@ func _open_plan() -> void:
 func _visit(draft: Dictionary, dry: bool, operation_id: int) -> void:
 	var report := _session.play(draft, dry, operation_id)
 	screen.show_report(report, _session.copy_plan())
+
+
+func _open_guide() -> void:
+	if not $Content.visible:
+		return
+	var guide := preload("res://ui/art/guide.gd").new()
+	$Content.hide()
+	get_tree().quit_on_go_back = false
+	add_child(guide)
+	guide.closed.connect(func() -> void:
+		guide.queue_free()
+		get_tree().quit_on_go_back = true
+		$Content.show()
+		$Content/Guide.grab_focus()
+	, CONNECT_ONE_SHOT)
