@@ -137,3 +137,42 @@ msgstr "Return"
 
 msgid "PLAN_HINT"
 msgstr "Choose a map point or a timeline step"
+
+msgid "PLAN_TRIAL"
+msgstr "Trial"
+
+msgid "PLAN_RUN"
+msgstr "Heist"
+
+msgid "PLAN_REPORT"
+msgstr "Heist report"
+
+msgid "PLAN_SUCCESS"
+msgstr "Sealed ledger delivered"
+
+msgid "PLAN_FIX"
+msgstr "Edit a copy"
+
+msgid "PLAN_TIP"
+msgstr "The ledger was not stamped. Visit the desk before taking it."
+
+msgid "PLAN_FREE"
+msgstr "Trial based on player knowledge • no cost"
+
+msgid "PLAN_COST"
+msgstr "Return D%d %02d:%02d   •   Fatigue %d/100   •   Profile unchanged"
+
+msgid "PLAN_DETECTED"
+msgstr "Detected"
+
+msgid "PLAN_CAUSE"
+msgstr "Guard %s saw a violation at %d s."
+
+msgid "PLAN_INVALID"
+msgstr "Could not resolve the visit"
+
+msgid "PLAN_MORE"
+msgstr "Next"
+
+msgid "PLAN_PREV"
+msgstr "Previous"

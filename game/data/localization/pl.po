@@ -137,3 +137,42 @@ msgstr "Powrót"
 
 msgid "PLAN_HINT"
 msgstr "Wybierz punkt na mapie lub krok na osi czasu"
+
+msgid "PLAN_TRIAL"
+msgstr "Próba"
+
+msgid "PLAN_RUN"
+msgstr "Skok"
+
+msgid "PLAN_REPORT"
+msgstr "Raport ze skoku"
+
+msgid "PLAN_SUCCESS"
+msgstr "Księga z pieczęcią dostarczona"
+
+msgid "PLAN_FIX"
+msgstr "Popraw kopię"
+
+msgid "PLAN_TIP"
+msgstr "Księga nie miała pieczęci. Sprawdź stół przed odbiorem."
+
+msgid "PLAN_FREE"
+msgstr "Próba na podstawie wiedzy gracza • bez kosztów"
+
+msgid "PLAN_COST"
+msgstr "Powrót D%d %02d:%02d   •   Zmęczenie %d/100   •   Profil bez zmian"
+
+msgid "PLAN_DETECTED"
+msgstr "Wykrycie"
+
+msgid "PLAN_CAUSE"
+msgstr "Strażnik %s zauważył naruszenie w %d s."
+
+msgid "PLAN_INVALID"
+msgstr "Nie udało się rozliczyć wizyty"
+
+msgid "PLAN_MORE"
+msgstr "Dalej"
+
+msgid "PLAN_PREV"
+msgstr "Wstecz"

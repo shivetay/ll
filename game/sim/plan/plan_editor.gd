@@ -103,3 +103,13 @@ func clear_steps() -> void:
 	steps = []
 	selected = -1
 	_refresh()
+
+
+## Nowy szkic nie dzieli kroków ani historii z zakończoną wizytą.
+func edit_copy(plan: Dictionary) -> void:
+	entry = plan.entry
+	start = plan.start_min
+	steps = plan.steps.duplicate(true)
+	selected = -1
+	_history.clear()
+	_refresh()

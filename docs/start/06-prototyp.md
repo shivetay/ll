@@ -102,6 +102,15 @@ Na ekranie startowym wybierz „Zaplanuj skok”. [Planer](../../game/ui/plan/pl
 
 Wejście i czas są parametrami. Tryb minimalny nie utożsamia dowolnego czekania z kartą A01. Parametr rules w JSON podaje cztery stałe czasy, wait czyta długość z kroku. Po edycji przelicz od pierwszej zmiany i unieważnij prognozę. Daj równoważne przyciski góra/dół, usuń i cofnij. Błąd pokazuje numer i prowadzi do miejsca poprawy.
 
+## Pierwszy skok LL-012
+
+Wybierz „Zaplanuj skok”. W poprawnym szkicu pojawiają się „Próba” i „Skok”. Aby sprawdzić porażkę, dotknij drugiego kroku „Opieczętuj” i wybierz „Usuń”, a potem „Skok”. W raporcie wybierz „Popraw kopię”, pierwszy krok ruchu do stołu, kartę „Opieczętuj” i ponownie „Skok”. Strzałki osi i strony raportu służą wyłącznie do nawigacji.
+
+- [Silnik](../../game/sim/visit/heist.gd) korzysta ze wspólnej kolejności faz dla obu trybów. Próba dostaje jedynie widok wiedzy i szkic. Wykonanie uwzględnia rzeczywiste blokady i stałe warty M0.1. Bohater szuka obejścia wyłącznie na odkrytych polach. W chwili otwarcia okna faza 1 zapisuje wejście, pole i minutę startu. Wcześniej straż zmienia warty, ale nie może zaobserwować bohatera. Na jawnej trasie A/B nie ma losowych testów. W teście kontrolnym podaj moment naruszenia, a straż sprawdzi faktyczną widoczność postaci. Zakończenie w fazie 5 pozostawia w śladzie przyczynę wykrycia.
+- [Sesja](../../game/sim/visit/heist_session.gd) waliduje szkic przed startem i zachowuje ostatni wynik przed prezentacją. Każde podejście startuje z tej samej migawki M0. Numer podejścia i rosnący identyfikator operacji są poza skrótem. Ponowienie ostatniej operacji z tym samym szkicem i trybem zwraca zapisany raport. Starsze numery oraz zmiana szkicu lub trybu pod tym samym numerem są odrzucane. Próba nie kosztuje czasu ani zmęczenia. Wykonanie na kopii przyjmuje poziom trudności 1 i brak obciążenia, rozlicza dobę i 16 zmęczenia. Profil użytkownika pozostaje bez zmian.
+- Raport PL/EN czyta ukończone kroki i jawne przyczyny z pamięci. Pełny ślad nie trafia do interfejsu. Zamknięcie raportu otwiera niezależną kopię szkicu bez historii wcześniejszych edycji. Długi licznik, animowana powtórka i trwały zapis pozostają poza M0.
+- [Testy wykonania](../../game/tests/gut/test_heist.gd) sprawdzają granice, powtarzalność i ukrytą blokadę. [Testy sesji](../../game/tests/gut/test_heist_session.gd) sprawdzają oddzielenie wyników i odczyt raportu. [Test dotyku](../../game/tests/gut/test_planner_touch.gd) przechodzi od próby do poprawienia kopii i wykonania.
+
 ## Oczekiwane ślady LL-012
 
 Plan B w tej tabeli oznacza drugi wariant testowy. Automatyczny plan awaryjny wchodzi później.

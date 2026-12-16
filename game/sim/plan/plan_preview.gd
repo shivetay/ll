@@ -44,6 +44,15 @@ func _at(position: String, target: String) -> bool:
 
 ## Jedna walidacja dla importera i próby. Nie zwracaj treści odrzuconego kroku.
 func evaluate(entry: String, start_min: int, steps: Array) -> Dictionary:
+	return _check(entry, start_min, steps, true)
+
+
+## Sam wykonawca rozstrzyga ścisłą granicę czasu w fazie 1.
+func validate_execution(entry: String, start_min: int, steps: Array) -> Dictionary:
+	return _check(entry, start_min, steps, false)
+
+
+func _check(entry: String, start_min: int, steps: Array, enforce_window: bool) -> Dictionary:
 	var report := Schema.new()
 	var trial := []
 	report.check_draft(entry, start_min, steps)
@@ -102,7 +111,7 @@ func evaluate(entry: String, start_min: int, steps: Array) -> Dictionary:
 		trial.append({"action": verb, "target": target, "start_s": elapsed,
 			"end_s": elapsed + cost, "cells": cells})
 		elapsed += cost
-		if elapsed >= _view.window[1]:
+		if enforce_window and elapsed >= _view.window[1]:
 			trial.pop_back()
 			report.fail(path, "WINDOW_CLOSED", "end < window end")
 			return {"errors": report.errors, "trial": trial}

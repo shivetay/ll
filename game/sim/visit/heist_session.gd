@@ -1,0 +1,73 @@
+extends RefCounted
+
+const Heist = preload("heist.gd")
+const Castle = preload("res://sim/map/castle.gd")
+const Preview = preload("res://sim/plan/plan_preview.gd")
+
+var _baseline: Dictionary
+var _last := {}
+var _plan := {}
+var _attempt := 0
+var _last_operation := 0
+var _control_tick: int
+
+
+## Tylko scenariusz kontrolny ustawia moment jawnego naruszenia.
+func _init(data: Dictionary, control_tick := -1) -> void:
+	_control_tick = control_tick
+	_baseline = data.duplicate(true)
+
+
+## M0 resetuje próbkę do jednej migawki. Numer podejścia jest poza skrótem.
+func play(draft: Dictionary, dry: bool, operation_id: int) -> Dictionary:
+	if not draft.get("entry") is String or not draft.get("start_min") is int or not draft.get("steps") is Array:
+		return {}
+	if operation_id <= 0 or operation_id < _last_operation:
+		return {}
+	if operation_id == _last_operation:
+		if dry != (not _last.has("fatigue")) or draft.entry != _plan.entry \
+				or draft.start_min != _plan.start_min or draft.steps != _plan.steps:
+			return {}
+		return replay()
+	var view := Castle.project(_baseline)
+	var check := Preview.new(view).evaluate(draft.entry, draft.start_min, draft.steps)
+	if not check.errors.is_empty():
+		return {}
+	var plan := {"entry": draft.entry, "start_min": draft.start_min,
+		"steps": draft.steps.duplicate(true)}
+	var result: Dictionary
+	if dry:
+		result = Heist.rehearse(view, plan)
+	else:
+		var data := _baseline.duplicate(true)
+		data.plan.merge(plan, true)
+		result = Heist.execute(data, _control_tick)
+	if not result.has("trace"):
+		return {}
+	_last = result
+	_plan = plan
+	_last_operation = operation_id
+	_attempt += 1
+	return replay()
+
+
+## Lista ukończeń z wyniku. Nie przekazuj grafu, surowych ramek ani seeda.
+func replay() -> Dictionary:
+	if _last.is_empty():
+		return {}
+	var report := {"attempt": _attempt, "tick": _last.tick, "code": _last.code,
+		"dry": not _last.has("fatigue"), "timeline": []}
+	for row: Dictionary in _last.timeline:
+		report.timeline.append({"action": row.action, "target": row.target,
+			"start_s": row.start_s, "end_s": row.end_s})
+	if not report.dry:
+		report["fatigue"] = _last.fatigue
+		report["return_min"] = _last.return_min
+	if _last.has("cause"):
+		report["cause"] = {"kind": _last.cause.kind, "source": _last.cause.source,
+			"observed_at": _last.cause.observed_at}
+	return report
+
+
+func copy_plan() -> Dictionary:
+	return _plan.duplicate(true)

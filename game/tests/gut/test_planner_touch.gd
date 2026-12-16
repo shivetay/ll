@@ -174,3 +174,62 @@ func test_small_safe_area_can_pan_from_button_without_adding_step() -> void:
 	assert_eq(screen.editor.steps.size(), 6)
 	await _tap("take")
 	assert_eq(screen.editor.steps.size(), 7)
+
+
+func test_trial_report_and_edit_copy_by_touch() -> void:
+	var importer := Importer.new()
+	assert_eq(importer.import_file("res://data/castles/m0.json"), [])
+	var session := preload("res://sim/visit/heist_session.gd").new(importer.snapshot())
+	await get_tree().process_frame
+	assert_true(screen.board.has_node("Trial"))
+	if not screen.board.has_node("Trial"):
+		return
+	screen.visit_requested.connect(func(draft: Dictionary, dry: bool, operation_id: int) -> void:
+		screen.show_report(session.play(draft, dry, operation_id), session.copy_plan()))
+	await _tap("Step1")
+	await _tap("Delete")
+	await _tap("Trial")
+	assert_eq(session.replay().code, "MISSING_STAMP")
+	assert_true(session.replay().dry)
+	await _tap("EditCopy")
+	await _tap("Step0")
+	await _tap("use")
+	await _tap("Execute")
+	assert_eq(session.replay().code, "SUCCESS")
+	assert_eq(session.replay().tick, 90)
+	assert_false(session.replay().dry)
+	await _tap("EditCopy")
+	await _tap("wait")
+	await _tap("Add")
+	await _tap("Trial")
+	await _tap("ReportNext")
+	assert_true(screen.board.has_node("ReportPrev"))
+	await _tap("ReportPrev")
+	assert_eq(session.replay().attempt, 3)
+	await _tap("EditCopy")
+	await _tap("Clear")
+	assert_eq(session.copy_plan().steps.size(), 7)
+	assert_false(screen.board.has_node("Execute"))
+
+
+func test_double_tap_starts_one_visit_then_edit_allows_another() -> void:
+	var importer := Importer.new()
+	assert_eq(importer.import_file("res://data/castles/m0.json"), [])
+	var session := preload("res://sim/visit/heist_session.gd").new(importer.snapshot())
+	screen.visit_requested.connect(func(draft: Dictionary, dry: bool, operation_id: int) -> void:
+		screen.show_report(session.play(draft, dry, operation_id), session.copy_plan()))
+	await get_tree().process_frame
+	var button := screen.board.get_node("Execute") as Button
+	var transform := get_viewport().get_final_transform() * button.get_global_transform_with_canvas()
+	for down in [true, false, true, false]:
+		var event := InputEventScreenTouch.new()
+		event.window_id = get_window().get_window_id()
+		event.position = transform * (button.size / 2)
+		event.pressed = down
+		Input.parse_input_event(event)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_eq(session.replay().attempt, 1)
+	await _tap("EditCopy")
+	await _tap("Execute")
+	assert_eq(session.replay().attempt, 2)

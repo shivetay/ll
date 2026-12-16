@@ -1,7 +1,9 @@
 extends CanvasLayer
 
 signal closed
+signal visit_requested(draft: Dictionary, dry: bool, operation_id: int)
 
+const World = preload("res://sim/time/world_time.gd")
 const Editor = preload("res://sim/plan/plan_editor.gd")
 const View = preload("res://sim/recon/knowledge_view.gd")
 const Board = preload("castle_board.gd")
@@ -25,6 +27,10 @@ var page := 0
 var delay := 10
 var pending_delay := 10
 var waiting := false
+var _report := {}
+var _next_operation := 1
+var _copy := {}
+var _first_row := 0
 
 
 func setup(view: View) -> void:
@@ -96,7 +102,10 @@ func _notification(what: int) -> void:
 
 
 func _back() -> void:
-	if waiting:
+	if not _report.is_empty():
+		_edit_copy()
+		_refresh()
+	elif waiting:
 		waiting = false
 		_refresh()
 	else:
@@ -169,6 +178,9 @@ func _refresh() -> void:
 	board.trial = editor.result.trial
 	board.selected = editor.selected
 	board.queue_redraw()
+	if not _report.is_empty():
+		_draw_report()
+		return
 	_header()
 	_map()
 	_timeline()
@@ -179,7 +191,11 @@ func _refresh() -> void:
 
 func _header() -> void:
 	_button("Back", Rect2(12, 6, 112, 96), _text("BACK"), _back)
-	_label(Rect2(130, 6, 250, 96), _text("TITLE"), 24)
+	if editor.result.errors.is_empty():
+		_button("Trial", Rect2(140, 6, 104, 96), _text("TRIAL"), _request.bind(true, _next_operation), DARK, 19)
+		_button("Execute", Rect2(260, 6, 110, 96), _text("RUN"), _request.bind(false, _next_operation), GREEN, 19)
+	else:
+		_label(Rect2(130, 6, 250, 96), _text("TITLE"), 24)
 	var alt := "south" if editor.entry == "west" else "west"
 	_button("Entry", Rect2(386, 6, 210, 96), _text("ENTRY") + " · " + _text(editor.entry),
 		editor.choose.bind(alt, editor.start), GREEN, 19)
@@ -347,3 +363,67 @@ func _wait_dialog() -> void:
 		_button("Adjust%d" % i, Rect2(244 + i * 202, 260, 186, 98), "%+d" % delta, _adjust.bind(delta), PAPER, 30)
 	_button("Cancel", Rect2(244, 394, 388, 96), _text("CANCEL"), _cancel_wait)
 	_button("Add", Rect2(648, 394, 388, 96), _text("ADD"), _confirm_wait, GREEN)
+
+
+func _request(dry: bool, operation_id: int) -> void:
+	## Oba przyciski tego samego szkicu mają wspólny numer przed odroczeniem.
+	if operation_id != _next_operation or not _report.is_empty():
+		return
+	_next_operation += 1
+	visit_requested.emit({"entry": editor.entry, "start_min": editor.start,
+		"steps": editor.steps.duplicate(true)}, dry, operation_id)
+
+
+func show_report(report: Dictionary, plan: Dictionary) -> void:
+	_report = report if not report.is_empty() else {"code": "INVALID"}
+	_copy = plan if not report.is_empty() else {}
+	_first_row = 0
+
+
+func _edit_copy() -> void:
+	if not _copy.is_empty():
+		editor.edit_copy(_copy)
+		_select(-1)
+	_copy = {}
+	_report = {}
+
+
+func _turn(offset: int) -> void:
+	_first_row += offset
+
+
+func _draw_report() -> void:
+	var paper := ColorRect.new()
+	paper.size = board.size
+	paper.color = Board.INK
+	board.add_child(paper)
+	_button("EditCopy", Rect2(880, 568, 300, 96), _text("FIX"), _edit_copy, GREEN, 26)
+	if _report.code == "INVALID":
+		_label(Rect2(70, 260, 1140, 100), _text("INVALID"), 32)
+		return
+	var title := _text("TRIAL" if _report.dry else "REPORT")
+	_label(Rect2(60, 16, 1160, 50), "%s #%d    /    %s" % [title, _report.attempt, _text("TITLE")], 24, GOLD)
+	var outcome := _text(_report.code) + "   ·   %d s" % _report.tick
+	var color := Color("8bddad") if _report.code == "SUCCESS" else Color("ffa18a")
+	_label(Rect2(60, 68, 1160, 64), outcome, 36, color)
+	var info := _text("FREE")
+	if not _report.dry:
+		var date := World.at(_report.return_min)
+		info = _text("COST") % [date.day, int(date.clock / 60), date.clock % 60, _report.fatigue]
+	_label(Rect2(60, 134, 1160, 40), info, 21)
+	if _report.code == "MISSING_STAMP":
+		_label(Rect2(60, 177, 1160, 44), _text("TIP"), 24, GOLD)
+	elif _report.has("cause"):
+		var cause: Dictionary = _report.cause
+		_label(Rect2(60, 177, 1160, 44), _text("CAUSE") % [cause.source, cause.observed_at], 24, GOLD)
+	var rows: Array = _report.timeline
+	for i in range(_first_row, mini(rows.size(), _first_row + PAGE)):
+		var row: Dictionary = rows[i]
+		var y := 234 + (i - _first_row) * 51
+		_label(Rect2(90, y, 128, 48), "%02d" % (i + 1), 22, GOLD)
+		_label(Rect2(230, y, 540, 48), _step_name([row.action, row.target]), 24)
+		_label(Rect2(780, y, 410, 48), "%d–%d s" % [row.start_s, row.end_s], 24)
+	if _first_row > 0:
+		_button("ReportPrev", Rect2(100, 568, 220, 96), _text("PREV"), _turn.bind(-PAGE))
+	if _first_row + PAGE < rows.size():
+		_button("ReportNext", Rect2(340, 568, 220, 96), _text("MORE"), _turn.bind(PAGE))
