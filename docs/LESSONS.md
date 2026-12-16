@@ -111,6 +111,19 @@ Review PR #102 ujawniło ten sam problem dla wartości. Przed zapisem zamieniaj 
 - **Kontrola** — [test planera](../game/tests/gut/test_plan_preview.gd) sprawdza dojście w 60. i 61. sekundzie oraz dwie nazwy jednego pola. [Test widoku](../game/tests/gut/test_knowledge_view.gd) sprawdza import po naturalnym terminie, zmianę celu, błędny import i nową umowę.
 - **Stan** — aktywna. Trzy testy odtworzyły błędy przed poprawką.
 
+## L-014 · UI · Dotyk podczas przebudowy planera
+
+- **Źródło** — LL-011, test dotykowy w Godocie 4.6.
+- **Błąd i przyczyna** — usuwanie przycisku w trakcie obsługi dotyku powodowało błąd `!is_inside_tree()`. Panel GUT dodatkowo zasłaniał część przycisków w teście.
+- **Reguła** — przebuduj widok po zakończeniu obsługi wejścia. W teście umieść ekran nad panelem GUT i przelicz środek przycisku na współrzędne okna.
+- **Kontrola** — [test dotyku](../game/tests/gut/test_planner_touch.gd) wysyła naciśnięcie i zwolnienie, sprawdza skutki kolejnych zmian i blokadę tła w oknie czekania.
+- **Stan** — aktywna. Test przechodzi w trybie headless. Ergonomia wymaga sprawdzenia na urządzeniu.
+
+### Uzupełnienie L-014 po review PR #104
+
+- Porównaj [rozmiary kontrolek i odstępy w dp](../game/tests/gut/test_planner_layout.gd) z progami 48 i 8. Sprawdź też przesuwanie bez przypadkowego kliknięcia na małym ekranie.
+- Sprawdź przywrócenie kroku po zmianie liczby stron, błąd kroku przy przekroczonym terminie, odrzucenie roboczej wartości przez obie drogi anulowania i czytelność okna. Pierwszy przebieg wykazał pięć nieudanych testów. Po poprawkach przeszły także próby przeciągania.
+
 ## Szablon nowej lekcji
 
 ```md

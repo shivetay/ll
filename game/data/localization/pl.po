@@ -14,3 +14,126 @@ msgstr "Nie udało się wczytać profilu"
 
 msgid "SCENARIO_INVALID"
 msgstr "Nie udało się wczytać scenariusza."
+
+msgid "PLAN_OPEN"
+msgstr "Zaplanuj skok"
+
+msgid "PLAN_TITLE"
+msgstr "Księga z pieczęcią"
+
+msgid "PLAN_BACK"
+msgstr "Wróć"
+
+msgid "PLAN_ENTRY"
+msgstr "Wejście"
+
+msgid "PLAN_west"
+msgstr "Zachód"
+
+msgid "PLAN_south"
+msgstr "Południe"
+
+msgid "PLAN_bell"
+msgstr "Dzwon"
+
+msgid "PLAN_seal"
+msgstr "Stół"
+
+msgid "PLAN_book"
+msgstr "Księga"
+
+msgid "PLAN_east"
+msgstr "Brama"
+
+msgid "PLAN_move"
+msgstr "Idź"
+
+msgid "PLAN_wait"
+msgstr "Czekaj"
+
+msgid "PLAN_use"
+msgstr "Opieczętuj"
+
+msgid "PLAN_take"
+msgstr "Zabierz"
+
+msgid "PLAN_exit"
+msgstr "Wyjdź"
+
+msgid "PLAN_AUTO"
+msgstr "Auto-trasa"
+
+msgid "PLAN_CLEAR"
+msgstr "Wyczyść"
+
+msgid "PLAN_UNDO"
+msgstr "Cofnij"
+
+msgid "PLAN_DELETE"
+msgstr "Usuń"
+
+msgid "PLAN_EARLIER"
+msgstr "Wcześniej"
+
+msgid "PLAN_LATER"
+msgstr "Później"
+
+msgid "PLAN_FIRST"
+msgstr "Początek"
+
+msgid "PLAN_ADD"
+msgstr "Dodaj"
+
+msgid "PLAN_CANCEL"
+msgstr "Anuluj"
+
+msgid "PLAN_OK"
+msgstr "Plan gotowy"
+
+msgid "PLAN_AFTER"
+msgstr "Dodaj po kroku %d"
+
+msgid "PLAN_BEFORE"
+msgstr "Dodaj na początku"
+
+msgid "PLAN_MISSING_EXIT"
+msgstr "Dodaj wyjście"
+
+msgid "PLAN_DEADLINE"
+msgstr "Powrót o minutę za późno"
+
+msgid "PLAN_ALREADY_AT_TARGET"
+msgstr "Już tu jesteś"
+
+msgid "PLAN_TARGET_UNAVAILABLE"
+msgstr "Sprawdź położenie celu"
+
+msgid "PLAN_INVALID_EXIT"
+msgstr "Wyjdź z księgą na końcu"
+
+msgid "PLAN_NO_ROUTE"
+msgstr "Brak przejścia"
+
+msgid "PLAN_ALREADY_TAKEN"
+msgstr "Księga już zabrana"
+
+msgid "PLAN_WINDOW_CLOSED"
+msgstr "Koniec okna wizyty"
+
+msgid "PLAN_MISSING_STAMP"
+msgstr "Brak pieczęci"
+
+msgid "PLAN_STEP"
+msgstr "Krok %d"
+
+msgid "PLAN_RUMOUR"
+msgstr "Pogłoska"
+
+msgid "PLAN_CONFIRMED"
+msgstr "Potwierdzone"
+
+msgid "PLAN_RETURN"
+msgstr "Powrót"
+
+msgid "PLAN_HINT"
+msgstr "Wybierz punkt na mapie lub krok na osi czasu"

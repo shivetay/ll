@@ -45,19 +45,19 @@ func _at(position: String, target: String) -> bool:
 ## Jedna walidacja dla importera i próby. Nie zwracaj treści odrzuconego kroku.
 func evaluate(entry: String, start_min: int, steps: Array) -> Dictionary:
 	var report := Schema.new()
+	var trial := []
 	report.check_draft(entry, start_min, steps)
 	if not report.errors.is_empty():
-		return {"errors": report.errors}
+		return {"errors": report.errors, "trial": trial}
 	if entry not in _view.entries:
 		report.fail("/plan/entry", "TARGET_UNAVAILABLE", "Entry")
-		return {"errors": report.errors}
+		return {"errors": report.errors, "trial": trial}
 	if start_min < _view.minute or start_min + 1440 > _view.deadline:
 		report.fail("/plan/start_min", "DEADLINE", "start + 1440 <= deadline")
 	var position := entry
 	var elapsed: int = _view.window[0]
 	var taken := false
 	var stamped := false
-	var trial := []
 	for i in steps.size():
 		var step: Array = steps[i]
 		var verb: String = step[0]
@@ -71,12 +71,12 @@ func evaluate(entry: String, start_min: int, steps: Array) -> Dictionary:
 			"move":
 				if _at(position, target):
 					report.fail(path + "/1", "ALREADY_AT_TARGET", "different cell")
-					return {"errors": report.errors}
+					return {"errors": report.errors, "trial": trial}
 				var route := _graph.route(position, target)
 				if route.code != "OK":
 					var expected := "reachable Point" if route.code == "NO_ROUTE" else "Point"
 					report.fail(path + "/1", route.code, expected)
-					return {"errors": report.errors}
+					return {"errors": report.errors, "trial": trial}
 				cost = route.seconds
 				cells = route.cells
 				position = target
@@ -84,31 +84,32 @@ func evaluate(entry: String, start_min: int, steps: Array) -> Dictionary:
 				var required := "desk" if verb == "use" else "ledger"
 				if target != required or not _at(position, _view.objects.get(required, "")):
 					report.fail(path + "/1", "TARGET_UNAVAILABLE", "WorldObject")
-					return {"errors": report.errors}
+					return {"errors": report.errors, "trial": trial}
 				if verb == "use":
 					stamped = true
 				elif taken:
 					report.fail(path, "ALREADY_TAKEN", "single take")
-					return {"errors": report.errors}
+					return {"errors": report.errors, "trial": trial}
 				else:
 					taken = true
 			"exit":
 				if target != _view.exit_id or not _at(position, _view.exit_id):
 					report.fail(path + "/1", "TARGET_UNAVAILABLE", "Exit")
-					return {"errors": report.errors}
+					return {"errors": report.errors, "trial": trial}
 				if not taken or i != steps.size() - 1:
 					report.fail(path, "INVALID_EXIT", "take then final exit")
-					return {"errors": report.errors}
+					return {"errors": report.errors, "trial": trial}
 		trial.append({"action": verb, "target": target, "start_s": elapsed,
 			"end_s": elapsed + cost, "cells": cells})
 		elapsed += cost
 		if elapsed >= _view.window[1]:
+			trial.pop_back()
 			report.fail(path, "WINDOW_CLOSED", "end < window end")
-			return {"errors": report.errors}
+			return {"errors": report.errors, "trial": trial}
 	if steps.is_empty() or steps[-1][0] != "exit":
 		report.fail("/plan/steps", "MISSING_EXIT", "exit")
 	if not report.errors.is_empty():
-		return {"errors": report.errors}
+		return {"errors": report.errors, "trial": trial}
 	var uncertain := false
 	for row: String in _view.rows:
 		if "?" in row:

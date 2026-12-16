@@ -14,3 +14,126 @@ msgstr "Could not load profile"
 
 msgid "SCENARIO_INVALID"
 msgstr "Could not load the scenario."
+
+msgid "PLAN_OPEN"
+msgstr "Plan a heist"
+
+msgid "PLAN_TITLE"
+msgstr "Sealed ledger"
+
+msgid "PLAN_BACK"
+msgstr "Back"
+
+msgid "PLAN_ENTRY"
+msgstr "Entry"
+
+msgid "PLAN_west"
+msgstr "West"
+
+msgid "PLAN_south"
+msgstr "South"
+
+msgid "PLAN_bell"
+msgstr "Bell"
+
+msgid "PLAN_seal"
+msgstr "Desk"
+
+msgid "PLAN_book"
+msgstr "Ledger"
+
+msgid "PLAN_east"
+msgstr "Gate"
+
+msgid "PLAN_move"
+msgstr "Move"
+
+msgid "PLAN_wait"
+msgstr "Wait"
+
+msgid "PLAN_use"
+msgstr "Stamp"
+
+msgid "PLAN_take"
+msgstr "Take"
+
+msgid "PLAN_exit"
+msgstr "Exit"
+
+msgid "PLAN_AUTO"
+msgstr "Auto route"
+
+msgid "PLAN_CLEAR"
+msgstr "Clear"
+
+msgid "PLAN_UNDO"
+msgstr "Undo"
+
+msgid "PLAN_DELETE"
+msgstr "Delete"
+
+msgid "PLAN_EARLIER"
+msgstr "Earlier"
+
+msgid "PLAN_LATER"
+msgstr "Later"
+
+msgid "PLAN_FIRST"
+msgstr "Start"
+
+msgid "PLAN_ADD"
+msgstr "Add"
+
+msgid "PLAN_CANCEL"
+msgstr "Cancel"
+
+msgid "PLAN_OK"
+msgstr "Plan ready"
+
+msgid "PLAN_AFTER"
+msgstr "Insert after step %d"
+
+msgid "PLAN_BEFORE"
+msgstr "Insert at start"
+
+msgid "PLAN_MISSING_EXIT"
+msgstr "Add an exit"
+
+msgid "PLAN_DEADLINE"
+msgstr "Return one minute late"
+
+msgid "PLAN_ALREADY_AT_TARGET"
+msgstr "Already here"
+
+msgid "PLAN_TARGET_UNAVAILABLE"
+msgstr "Check target position"
+
+msgid "PLAN_INVALID_EXIT"
+msgstr "Exit last with ledger"
+
+msgid "PLAN_NO_ROUTE"
+msgstr "No route"
+
+msgid "PLAN_ALREADY_TAKEN"
+msgstr "Ledger already taken"
+
+msgid "PLAN_WINDOW_CLOSED"
+msgstr "Visit window closed"
+
+msgid "PLAN_MISSING_STAMP"
+msgstr "Missing stamp"
+
+msgid "PLAN_STEP"
+msgstr "Step %d"
+
+msgid "PLAN_RUMOUR"
+msgstr "Rumour"
+
+msgid "PLAN_CONFIRMED"
+msgstr "Confirmed"
+
+msgid "PLAN_RETURN"
+msgstr "Return"
+
+msgid "PLAN_HINT"
+msgstr "Choose a map point or a timeline step"
