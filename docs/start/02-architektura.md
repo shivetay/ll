@@ -72,3 +72,11 @@ Projekt LL-007 wykorzystuje istniejący PCG32. Klucz strumienia to wersja, domen
 - LL-007 wymaga tych samych danych, wersji i skrótów na x86_64 oraz ARM64. LL-010 wymaga identycznego podglądu po zmianie wyłącznie tajnych danych. LL-012 uruchamia rdzeń bez UI. LL-015 przerywa zapis według macierzy 04.
 - Cele LL-067 na słabym urządzeniu obejmują 30 FPS, próbę do 0,3 s, ocenę do 2,5 s i generację p95 do 1,5 s. Zmierzyć osobno import, obliczenia i rysowanie. Raportować model, wersję, liczbę próbek i zimny start. Najpierw redukować dekoracje. Nie zmieniać reguł symulacji w zależności od sprzętu.
 - Diagnostyka lokalna zawiera kod, wersję i etap. Bez nazw graczy, całych zapisów i ukrytych danych w interfejsie. Wersja testowa może porównać syntetyczne ślady offline.
+
+## LL-007 • użycie zegarów i śladu
+
+- [WorldTime](../../game/sim/time/world_time.gd) przelicza minuty od 05.00 na datę, fazy miasta i światła. `timeline` porządkuje rozliczenia i świty. `city_events` zwraca wydarzenia aktywne w podanej minucie.
+- [SoloTime](../../game/sim/time/solo_time.gd) liczy koszty na instancji w pamięci. `visit` rozlicza jedną rzeczywistą wizytę, także nieudaną. Obciążenie i redukcje są w tysięcznych. `physical` liczy karę na początku akcji. Próbę wykonuj na kopii. Szczegóły zawierają [reguły czasu solo](../solo/Lockpick-Lords-czas-solo.md).
+- [VisitClock](../../game/sim/time/visit_clock.gd) zaczyna od tiku 0 i fazy 1. Każde `record` przyjmuje zmiany jednej fazy. Klucz porządkujący składa się z priorytetu, ID aktora i numeru. Powtórzenie klucza odrzuca fazę. Po fazie 7 albo wyjściu terminalnym `digest` zwraca SHA-256 pełnego `trace_json()`. Dane zdarzeń muszą pochodzić z symulacji. `first_difference` wskazuje pierwszy różny tik i fazę. Nie używaj współdzielonego GameClock do niezależnych prób.
+- [EventRng](../../game/sim/event_rng.gd) przyjmuje seed hex16 i tablicę klucza. Zachowaj instancję PCG32 w obrębie zdarzenia. Ponowne otwarcie tego samego klucza zaczyna od pierwszej próbki.
+- [Test wzorcowy](../../game/tests/gut/test_determinism.gd) wiąże skrót wejścia M0.1 z 90 sekundami zegara, próbkami PCG32 i oddzielnym przykładem rozliczenia solo na granicy tygodnia. To kontrola rdzenia przed implementacją wykonania kart. Zmiana wzorca wymaga wyjaśnienia różnicy i niezależnego przeliczenia.
