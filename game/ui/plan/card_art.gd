@@ -11,24 +11,11 @@ const ICONS := {
 	"use": [
 		"....####....", "...#rwwr#...", "...#rrrr#...", "....#rr#....",
 		"....#ss#....", "...#ssss#...", "..########..", ".#ggwwgggg#.",
-		".##########.", "............", "..#rrrrrr#..", ".##########."],
-	"take": [
-		"...########.", "..#wwwwwww#.", ".##########.", ".#s#rrrrrr#.",
-		".#g#rrggrr#.", ".#s#rgwwgr#.", ".#s#rrggrr#.", ".#g#rrrrrr#.",
-		".#s########.", ".##wwwwwww#.", ".##########.", ".......rr..."],
-	"exit": [
-		"...######...", "..#bwwwwb#..", ".#bw####wb#.", ".#b#ssss#b#.",
-		".#b#ssss#b#.", ".#b#sssg#b#.", ".#b#ssggggg#", ".#b#sssg#b#.",
-		".#b#ssss#b#.", ".#b#ssss#b#.", ".#b#ssss#b#.", "############"]
+		".##########.", "............", "..#rrrrrr#..", ".##########."]
 }
 
 
 static func texture(verb: String) -> Texture2D:
-	if verb == "wait":
-		var symbol := AtlasTexture.new()
-		symbol.atlas = preload("res://assets/art/sample/symbols.png")
-		symbol.region = Rect2(0, 0, 32, 32)
-		return symbol
 	var image := Image.create(48, 48, false, Image.FORMAT_RGBA8)
 	for y in 12:
 		for x in 12:

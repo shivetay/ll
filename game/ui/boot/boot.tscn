@@ -21,3 +21,7 @@ layout_mode = 0
 [node name="Plan" type="Button" parent="Content"]
 layout_mode = 0
 text = "PLAN_OPEN"
+
+[node name="Guide" type="Button" parent="Content"]
+layout_mode = 0
+text = "ART_KIT"

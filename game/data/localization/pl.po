@@ -188,3 +188,228 @@ msgstr "Noc"
 
 msgid "ART_RAIN"
 msgstr "Deszcz"
+
+msgid "ART_A01"
+msgstr "Poczekaj na zmianę warty"
+
+msgid "ART_A02"
+msgstr "Przeczekaj w ukryciu"
+
+msgid "ART_A03"
+msgstr "Przemknij się"
+
+msgid "ART_A04"
+msgstr "Odwróć uwagę"
+
+msgid "ART_A05"
+msgstr "Uśpij strażnika"
+
+msgid "ART_A06"
+msgstr "Przekup"
+
+msgid "ART_A07"
+msgstr "Ogłusz"
+
+msgid "ART_A08"
+msgstr "Otwórz drzwi"
+
+msgid "ART_A09"
+msgstr "Wespnij się"
+
+msgid "ART_A10"
+msgstr "Zgaś pochodnię"
+
+msgid "ART_A11"
+msgstr "Rozbrój pułapkę"
+
+msgid "ART_A12"
+msgstr "Obejdź"
+
+msgid "ART_A13"
+msgstr "Zabierz łup"
+
+msgid "ART_A14"
+msgstr "Wyjdź"
+
+msgid "ART_U01"
+msgstr "Dom"
+
+msgid "ART_U02"
+msgstr "Mapa"
+
+msgid "ART_U03"
+msgstr "Zegar"
+
+msgid "ART_U04"
+msgstr "Złoto"
+
+msgid "ART_U05"
+msgstr "Reputacja"
+
+msgid "ART_U06"
+msgstr "Rozgłos"
+
+msgid "ART_U07"
+msgstr "Zmęczenie"
+
+msgid "ART_U08"
+msgstr "Wiedza"
+
+msgid "ART_U09"
+msgstr "Relacja"
+
+msgid "ART_U10"
+msgstr "Pogoda"
+
+msgid "ART_U11"
+msgstr "Profil"
+
+msgid "ART_U12"
+msgstr "Ustawienia"
+
+msgid "ART_U13"
+msgstr "Nowe"
+
+msgid "ART_U14"
+msgstr "Wybór"
+
+msgid "ART_U15"
+msgstr "Konflikt"
+
+msgid "ART_U16"
+msgstr "Blokada"
+
+msgid "ART_U17"
+msgstr "Nieznane"
+
+msgid "ART_U18"
+msgstr "Gotowe"
+
+msgid "ART_U19"
+msgstr "Plan B"
+
+msgid "ART_U20"
+msgstr "Próba"
+
+msgid "ART_U21"
+msgstr "Pauza"
+
+msgid "ART_U22"
+msgstr "Odtwórz"
+
+msgid "ART_U23"
+msgstr "Wycisz"
+
+msgid "ART_U24"
+msgstr "Napisy"
+
+msgid "ART_KIT"
+msgstr "Wzornik"
+
+msgid "ART_PREVIEW"
+msgstr "PODGLĄD  /  DANE PRZYKŁADOWE"
+
+msgid "ART_NORMAL"
+msgstr "Podstawowy"
+
+msgid "ART_FOCUS"
+msgstr "Fokus"
+
+msgid "ART_SELECTED"
+msgstr "Wybrano"
+
+msgid "ART_USED"
+msgstr "W użyciu"
+
+msgid "ART_BLOCKED"
+msgstr "Niedostępne"
+
+msgid "ART_CONFLICT"
+msgstr "Konflikt"
+
+msgid "ART_READY"
+msgstr "Gotowe"
+
+msgid "ART_UNKNOWN"
+msgstr "Nieznane"
+
+msgid "ART_FULL"
+msgstr "Brak miejsca w torbie"
+
+msgid "ART_STATES"
+msgstr "Stany kart"
+
+msgid "ART_ACTIONS"
+msgstr "Karty akcji"
+
+msgid "ART_TOOLS"
+msgstr "Nawigacja i wartości"
+
+msgid "ART_SIGNS"
+msgstr "Oznaczenia i sterowanie"
+
+msgid "ART_BAG"
+msgstr "Torba i sakiewka"
+
+msgid "ART_CHECK"
+msgstr "Weryfikacja planu"
+
+msgid "ART_RUN"
+msgstr "Skok w toku"
+
+msgid "ART_LOSS"
+msgstr "Nieudany skok"
+
+msgid "ART_BAG_INFO"
+msgstr "Masa sprzętu"
+
+msgid "ART_COINS"
+msgstr "120 szt. złota"
+
+msgid "ART_ROPE"
+msgstr "Lina"
+
+msgid "ART_LOCK"
+msgstr "Wytrychy"
+
+msgid "ART_KIT_RESERVED"
+msgstr "Zarezerwowano do skoku"
+
+msgid "ART_AVAILABLE"
+msgstr "W torbie"
+
+msgid "ART_CHECK_INFO"
+msgstr "Krok 3 wymaga poprawy"
+
+msgid "ART_MISSING"
+msgstr "Brakuje pieczęci"
+
+msgid "ART_ENTRY"
+msgstr "Wejście zachodnie"
+
+msgid "ART_RETURN"
+msgstr "Droga powrotna"
+
+msgid "ART_LEFT"
+msgstr "Pozostały czas"
+
+msgid "ART_LOSS_INFO"
+msgstr "Strażnik zauważył ruch przy stole."
+
+msgid "ART_CAUSE"
+msgstr "Przyczyna wykrycia"
+
+msgid "ART_REVIEW"
+msgstr "Sprawdź trasę przy stole i popraw plan."
+
+msgid "ART_STEP"
+msgstr "Krok %d"
+
+msgid "ART_CLOSE"
+msgstr "Zamknij"
+
+msgid "ART_PREV"
+msgstr "Poprzednia"
+
+msgid "ART_NEXT"
+msgstr "Następna"

@@ -54,6 +54,7 @@ func _ready() -> void:
 		choices.append(choice)
 	$Plan.icon = Emblems.icon(3, 3)
 	_style($Plan, true, 34)
+	_style($Guide, false, 26)
 	select(0)
 	resized.connect(_layout)
 	_layout()
@@ -145,6 +146,8 @@ func layout_in(area: Rect2, dp_per_unit: float) -> void:
 		choices[i].get_node("Marker").position = Vector2(90, 12)
 	$Plan.position = Vector2(area.end.x - 404, bottom)
 	$Plan.size = Vector2(356, height)
+	$Guide.size = Vector2(196, height)
+	$Guide.position = Vector2(area.end.x - 244, area.position.y + 24)
 	hero.scale = Vector2.ONE * (350.0 / hero.texture.get_height()) * ratio
 	hero.position = offset + Vector2(412, 573) * ratio
 	shadow.position = hero.position - Vector2(6, 6) * ratio

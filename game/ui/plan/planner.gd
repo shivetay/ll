@@ -8,6 +8,8 @@ const Editor = preload("res://sim/plan/plan_editor.gd")
 const View = preload("res://sim/recon/knowledge_view.gd")
 const Board = preload("castle_board.gd")
 const Art = preload("card_art.gd")
+const Icons = preload("res://ui/art/icons.gd")
+const Card = preload("res://ui/art/action_card.gd")
 const PAGE := 6
 const DARK := Color("161e23")
 const GOLD := Color("efbb73")
@@ -34,7 +36,8 @@ var _first_row := 0
 
 
 func setup(view: View) -> void:
-	icons["wait"] = Art.texture("wait")
+	var atlas := Icons.new()
+	icons = {"wait": atlas.get_icon("A01"), "take": atlas.get_icon("A13"), "exit": atlas.get_icon("A14")}
 	for verb: String in Art.ICONS:
 		icons[verb] = Art.texture(verb)
 	board.view = view
@@ -136,15 +139,23 @@ func _label(box: Rect2, caption: String, font_size := 21, ink := PAPER) -> Label
 	return label
 
 
+func _card(id: String, box: Rect2, caption: String, action: Callable,
+		state: int, font_size: int, selected := false) -> void:
+	var card := Card.new()
+	card.name = id
+	card.position = box.position
+	card.size = box.size
+	card.add_theme_font_size_override("font_size", font_size)
+	card.present(caption, icons.get(id), state, "", selected)
+	card.pressed.connect(_queue_action.bind(action))
+	board.add_child(card)
+
+
 func _button(id: String, box: Rect2, caption: String, action: Callable,
 		fill := DARK, font_size := 21) -> void:
 	var button := Button.new()
 	button.name = id
 	button.text = caption
-	if icons.has(id):
-		button.icon = icons[id]
-		button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
-		button.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	button.position = box.position
 	button.size = box.size
 	button.focus_mode = Control.FOCUS_NONE
@@ -291,9 +302,13 @@ func _timeline() -> void:
 		var timing := "—"
 		if i < board.trial.size():
 			timing = "%d–%d s" % [board.trial[i].start_s, board.trial[i].end_s]
-		var color := GOLD if i == editor.selected else (RED if i == error else DARK)
-		_button("Step%d" % i, Rect2(120 + (i % PAGE) * 176, 504, 160, 96),
-			"%d. %s\n%s" % [i + 1, _step_name(editor.steps[i]), timing], _select.bind(i), color, 16)
+		var state := Card.READY if editor.result.errors.is_empty() else Card.NORMAL
+		if i == editor.selected:
+			state = Card.SELECTED
+		if i == error:
+			state = Card.CONFLICT
+		_card("Step%d" % i, Rect2(120 + (i % PAGE) * 176, 504, 160, 96),
+			"%d. %s\n%s" % [i + 1, _step_name(editor.steps[i]), timing], _select.bind(i), state, 16, i == editor.selected)
 
 
 func _undo() -> void:
@@ -330,7 +345,7 @@ func _deck() -> void:
 		var card: Array = cards[i]
 		var name_key: String = card[0]
 		var action := _ask_wait if name_key == "wait" else _add.bind(card)
-		_button(name_key, Rect2(232 + i * 210, 616, 194, 96), _step_name(card), action, DARK, 18)
+		_card(name_key, Rect2(232 + i * 210, 616, 194, 96), _step_name(card), action, Card.NORMAL, 18)
 
 
 func _ask_wait() -> void:
