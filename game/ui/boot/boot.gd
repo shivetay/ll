@@ -15,7 +15,7 @@ func _ready() -> void:
 	elif SaveService.recovered:
 		$Content/Status.text = "BOOT_RECOVERED"
 	else:
-		$Content/Status.text = "BOOT_READY"
+		$Content/Status.text = ""
 	EventBus.boot_finished.emit(result)
 	$Content/Plan.disabled = result != OK
 	$Content/Plan.pressed.connect(_open_plan, CONNECT_DEFERRED)

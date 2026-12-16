@@ -1,5 +1,7 @@
 extends Control
 
+const Plaque = preload("res://ui/plaque.gd")
+const Emblems = preload("emblems.gd")
 const BODY := preload("res://assets/fonts/body.tres")
 const TITLE := preload("res://assets/fonts/alegreya/Alegreya.ttf")
 const MODES := ["ART_DAY", "ART_NIGHT", "ART_RAIN"]
@@ -13,7 +15,7 @@ var shadow := Polygon2D.new()
 var hero := Sprite2D.new()
 var lighting := ShaderMaterial.new()
 var choices: Array[Button] = []
-var _time := 0.0
+
 
 
 func _ready() -> void:
@@ -30,9 +32,7 @@ func _ready() -> void:
 	shadow.color = Color("060709b8")
 	room.add_child(shadow)
 	hero.texture = preload("res://assets/art/sample/hero.png")
-	hero.hframes = 8
-	hero.vframes = 4
-	hero.offset = Vector2(0, -23)
+	hero.offset = Vector2(0, -hero.texture.get_height() * 0.5)
 	room.add_child(hero)
 	_caption("Section", "ART_HIDEOUT", BODY, 18, COPPER)
 	_caption("Title", "Lockpick Lords", TITLE, 54, PAPER)
@@ -41,11 +41,13 @@ func _ready() -> void:
 	$Status.add_theme_font_size_override("font_size", 22)
 	for i in MODES.size():
 		var choice := Button.new()
+		choice.icon = Emblems.icon(i, 2)
 		choice.text = MODES[i]
 		choice.pressed.connect(select.bind(i))
 		add_child(choice)
 		choices.append(choice)
-	_style($Plan, true, 32)
+	$Plan.icon = Emblems.icon(3, 3)
+	_style($Plan, true, 34)
 	select(0)
 	resized.connect(_layout)
 	_layout()
@@ -64,20 +66,25 @@ func _caption(id: String, key: String, font: Font, height: int, color: Color) ->
 
 
 func _style(button: Button, active: bool, height: int) -> void:
-	button.add_theme_font_override("font", BODY)
+	button.add_theme_font_override("font", TITLE)
 	button.add_theme_font_size_override("font_size", height)
+	button.add_theme_constant_override("h_separation", 13)
+	button.add_theme_constant_override("outline_size", 4)
+	button.add_theme_color_override("font_outline_color", Color("100c0a"))
+	var primary := button == $Plan
+	var fill := Color("69281f") if primary else Color("15191c")
+	if active and not primary:
+		fill = Color("59402a")
 	for state: String in ["normal", "hover", "pressed"]:
-		var panel := StyleBoxFlat.new()
-		panel.bg_color = COPPER if active else Color("161e23")
-		if state != "normal":
-			panel.bg_color = panel.bg_color.lightened(0.15)
-		panel.set_border_width_all(2)
-		panel.border_color = PAPER if active else Color("b07c4a")
-		panel.border_width_bottom = 6
-		panel.set_corner_radius_all(4)
+		var color := fill
+		if state == "hover":
+			color = fill.lightened(0.08)
+		elif state == "pressed":
+			color = fill.darkened(0.3)
+		var panel := Plaque.frame(color, active, 4 if primary else 10)
 		button.add_theme_stylebox_override(state, panel)
 		var prefix := "" if state == "normal" else state + "_"
-		button.add_theme_color_override("font_" + prefix + "color", INK if active else PAPER)
+		button.add_theme_color_override("font_" + prefix + "color", Color("ffebbf") if active else PAPER)
 
 
 func select(mode: int) -> void:
@@ -85,8 +92,8 @@ func select(mode: int) -> void:
 	weather = mode
 	lighting.set_shader_parameter("weather", mode)
 	for i in choices.size():
-		_style(choices[i], i == mode, 25)
-		choices[i].text = ("◆  " if i == mode else "") + tr(MODES[i])
+		_style(choices[i], i == mode, 28)
+		choices[i].add_theme_color_override("icon_normal_color", Color.WHITE if i == mode else Color("aca398"))
 
 
 func _layout() -> void:
@@ -99,25 +106,17 @@ func _layout() -> void:
 		if clipped.has_area():
 			area = clipped
 	var origin := area.position + Vector2(48, 30)
-	$Section.position = origin
-	$Title.position = origin + Vector2(0, 19)
+	$Section.position = origin + Vector2(3, 77)
+	$Title.position = origin
 	$Status.position = origin + Vector2(0, 111)
 	var bottom := area.end.y - 132
 	for i in choices.size():
-		choices[i].position = Vector2(origin.x + i * 178, bottom)
-		choices[i].size = Vector2(162, 96)
+		choices[i].position = Vector2(origin.x + i * 196, bottom)
+		choices[i].size = Vector2(180, 96)
 	$Plan.position = Vector2(area.end.x - 404, bottom)
 	$Plan.size = Vector2(356, 96)
-
-
-func _process(delta: float) -> void:
-	if not is_visible_in_tree():
-		return
-	_time = fmod(_time + delta, 8.0)
 	var ratio := room.size.y / 720.0
-	hero.scale = Vector2.ONE * 4 * ratio
-	hero.flip_h = _time >= 4
-	hero.position = Vector2(170 + pingpong(_time, 4) * 70, 574) * ratio
-	shadow.position = hero.position
-	shadow.scale = hero.scale
-	hero.frame = int(_time * 8) % 8
+	hero.scale = Vector2.ONE * (350.0 / hero.texture.get_height()) * ratio
+	hero.position = Vector2(412, 573) * ratio
+	shadow.position = hero.position - Vector2(6, 6) * ratio
+	shadow.scale = Vector2(6, 7) * ratio

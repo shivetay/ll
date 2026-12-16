@@ -178,7 +178,7 @@ msgid "PLAN_PREV"
 msgstr "Previous"
 
 msgid "ART_HIDEOUT"
-msgstr "HIDEOUT   /   STYLE PREVIEW"
+msgstr "H I D E O U T"
 
 msgid "ART_DAY"
 msgstr "Day"

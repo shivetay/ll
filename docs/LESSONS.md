@@ -20,6 +20,11 @@ Zapisuj tylko potwierdzone zdarzenia z powtarzalną kontrolą. Nie wklejaj rozm�
 - **Kontrola ręczna** — obejrzyj każdy wynik, porównaj z żądanym wariantem i policz ekrany oddzielnie od plików. Przy zadaniu wyłącznie graficznym sprawdź, że kod pozostał bez zmian i grafiki można otworzyć.
 - **Stan** — aktywna. Właściciel wybrał planer w wariancie 4 jako wzorzec dla pozostałych makiet.
 
+### Uzupełnienie L-002 po próbce LL-014
+
+- **Przyczyna** — próbny atlas powiększony do skali kryjówki tracił szczegóły w zestawieniu z tłem. Zmęczenie postaci odczytano zbyt dosłownie jako opuszczenie głowy.
+- **Kontrola** — na zrzucie z gry sprawdź uniesioną głowę, zmęczoną twarz, zabrudzenia i czytelność sylwetki w dzień i noc. Sprawdź też odstęp ikon od ramek przycisków w PL i EN.
+
 ## L-003 · QA · Dowód wykonania
 
 - **Źródło** — 2026-12-13, próba podglądu prototypu.

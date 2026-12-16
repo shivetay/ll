@@ -20,5 +20,9 @@ func test_preview_changes_light_without_starting_a_visit() -> void:
 	for mode in 3:
 		room.choices[mode].pressed.emit()
 		assert_eq(room.lighting.get_shader_parameter("weather"), mode)
-		assert_eq(room.hero.texture.get_size() / Vector2(8, 4), Vector2(32, 48))
+		assert_not_null(room.choices[mode].icon)
+		var panel := room.choices[mode].get_theme_stylebox("normal")
+		assert_gte(panel.get_margin(SIDE_LEFT), 20.0)
+		assert_gte(room.choices[mode].size.y, 96.0)
+		assert_lt(room.hero.position.y, room.choices[mode].position.y)
 		assert_false(room.choices[mode].get_rect().intersects(room.get_node("Plan").get_rect()))
