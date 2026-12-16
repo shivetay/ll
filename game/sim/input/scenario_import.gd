@@ -2,9 +2,12 @@ extends RefCounted
 
 const Reader = preload("scenario_json.gd")
 const Schema = preload("scenario_schema.gd")
-const Plan = preload("scenario_plan.gd")
+const Preview = preload("res://sim/plan/plan_preview.gd")
+const Castle = preload("res://sim/map/castle.gd")
+const View = preload("res://sim/recon/knowledge_view.gd")
 
 var _current: Dictionary = {}
+var _knowledge: View
 var player_error_key := ""
 
 
@@ -30,6 +33,7 @@ func _reject(file: String, code: String, expected: String) -> Array[Dictionary]:
 func import_text(source: String, file: String) -> Array[Dictionary]:
 	var reader := Reader.new()
 	var candidate: Variant = reader.read(source)
+	var projected: View
 	var report := Schema.new()
 	report.errors = reader.errors
 	if report.errors.is_empty():
@@ -37,9 +41,16 @@ func import_text(source: String, file: String) -> Array[Dictionary]:
 	if report.errors.is_empty():
 		_links(candidate, report)
 	if report.errors.is_empty():
-		Plan.new().check(candidate, report)
+		var draft: Dictionary = candidate.plan
+		projected = Castle.project(candidate)
+		if _continues_session(candidate):
+			projected.notes.inherit_grants(_knowledge.notes.snapshot())
+		var preview := Preview.new(projected)
+		var result := preview.evaluate(draft.entry, draft.start_min, draft.steps)
+		report.errors.assign(result.errors)
 	if report.errors.is_empty():
 		_current = candidate
+		_knowledge = projected
 		player_error_key = ""
 	else:
 		player_error_key = "SCENARIO_INVALID"
@@ -49,6 +60,22 @@ func import_text(source: String, file: String) -> Array[Dictionary]:
 			return a.code < b.code if a.path == b.path else a.path < b.path
 		)
 	return report.errors
+
+
+func _continues_session(data: Dictionary) -> bool:
+	return _knowledge != null and data.world.minute >= _knowledge.minute \
+		and data.profile.id == _current.profile.id and data.contract.id == _current.contract.id \
+		and data.location.id == _current.location.id
+
+
+func knowledge_view(library_level := 0) -> View:
+	if _current.is_empty():
+		return null
+	if library_level >= 3:
+		_knowledge.notes.extend_library(_knowledge.minute, _knowledge.deadline)
+	var view := View.new()
+	view.resume(_knowledge.snapshot())
+	return view
 
 
 ## Pełna kopia do wykonania. Zawiera także dane ukryte przed graczem.

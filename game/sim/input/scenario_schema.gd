@@ -57,6 +57,12 @@ func check(data: Variant) -> void:
 		_check(data, FIELDS, "")
 
 
+func check_draft(entry: String, start_min: int, steps: Array) -> void:
+	_check(entry, "id", "/plan/entry")
+	_check(start_min, "n", "/plan/start_min")
+	_check(steps, ["step"], "/plan/steps")
+
+
 func fail(path: String, code: String, expected: String) -> void:
 	errors.append({"path": path, "code": code, "expected": expected})
 
