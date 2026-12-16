@@ -14,7 +14,7 @@ const MUTED := Color("a6c2b9")
 const ALERT := Color("ffa18a")
 
 var page := 0
-var icons := Icons.new()
+var icons := Icons.new(true)
 var sheet := Control.new()
 var _body := Control.new()
 var _back := Button.new()

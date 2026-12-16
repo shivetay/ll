@@ -36,7 +36,7 @@ var _first_row := 0
 
 
 func setup(view: View) -> void:
-	var atlas := Icons.new()
+	var atlas := Icons.new(true)
 	icons = {"wait": atlas.get_icon("A01"), "take": atlas.get_icon("A13"), "exit": atlas.get_icon("A14")}
 	for verb: String in Art.ICONS:
 		icons[verb] = Art.texture(verb)

@@ -15,8 +15,14 @@ W działającym planerze sprawdź oznaczenia na osi i w talii. Zaznaczenie konfl
 
 ## Metryka
 
-- Atlas A01–A14 i U01–U24, rewizja 1. Autorskie maski pikselowe opracowane w projekcie Lockpick Lords przez Codex, bez zewnętrznych grafik. Zasób własny projektu, bez dodatkowej licencji. [Źródło i generator](../../scripts/art/build_icons.gd), [PNG w grze](../../game/assets/art/m1/icons.png).
-- Układ 256 × 256, komórka 32 × 32, kotwica pośrodku (16, 16). Rysunek 12 × 12 w skali 2, kontur i przezroczysty margines. A15–A40 pozostają puste. U01 zaczyna się w (0, 160). Stan nakłada kontrolka. Import lossless, nearest, bez mipmap.
-- SHA-256 PNG `980e0420d4a730820dbe0ae1312090c1c822b72e30d8f19947a971440fbea34a`. Odtworzenie z katalogu repozytorium poleceniem `godot --headless --path game --script "$PWD/scripts/art/build_icons.gd"`.
+- Rewizja 2 obejmuje 38 malowanych ikon A01–A14 i U01–U24 oraz but i pieczęć M0. [Arkusze źródłowe](../../game/assets/art/sources/) powstały w ImageGen dla Lockpick Lords. Bez dodatkowych materiałów zewnętrznych. Pliki źródłowe są w LFS, katalog ma znacznik .gdignore.
+- [Pakowanie atlasów](../../scripts/art/build_icons.gd) z katalogu repozytorium poleceniem `godot --headless --path game --script "$PWD/scripts/art/build_icons.gd"`. Obie wersje mają 8 × 8 komórek, środkową kotwicę i przezroczysty margines. A15–A40 pozostają puste. U01 zaczyna szósty rząd. Kontrolka nakłada stan i ogranicza ikonę karty do 48 px. Import lossless, nearest, bez mipmap.
+
+| Plik | Komórka | SHA-256 |
+|---|---|---|
+| icons.png | 32 × 32 | `028e3c59363d44366919250a48cd978c4d8ffa451f088151c8fc85b824749626` |
+| icons_large.png | 64 × 64 | `a90a3f6c886dd78f7a3c474efb5e2670addbfd0da8fe56c148d04b15a2a82943` |
+| commands.png | 48 × 48 | `78238f97e26be1ae8ae71021e5d04b4998cd0ebfde66efb71c54a7d126c77b84` |
+
 - Fonty, postać i ilustracja kryjówki pochodzą z [próbki T1](LL-014-probka.md). Kompozycje V05, V06, V07 i V09 powstają w kodzie na obszarze 1280 × 720.
 - Przed odbiorem na Androidzie sprawdź czytelność małych znaków, polskie i angielskie podpisy, kontrast bez koloru oraz dotyk przy wycięciu z obu stron. Ta partia nie kończy LL-014. Do wykonania pozostają m.in. rodzina F12, ruch bohatera i zgodność mapy z powtórką.

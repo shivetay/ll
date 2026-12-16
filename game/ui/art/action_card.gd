@@ -15,6 +15,7 @@ var _selected := false
 func present(caption: String, image: Texture2D, state: int,
 		reason := "", selected := false) -> void:
 	_state = state
+	add_theme_constant_override("icon_max_width", 48)
 	_selected = selected and state == CONFLICT
 	disabled = state == BLOCKED or state == UNKNOWN
 	text = tr("ART_UNKNOWN") if state == UNKNOWN else caption
