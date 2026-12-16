@@ -119,6 +119,11 @@ Review PR #102 ujawniło ten sam problem dla wartości. Przed zapisem zamieniaj 
 - **Kontrola** — [test dotyku](../game/tests/gut/test_planner_touch.gd) wysyła naciśnięcie i zwolnienie, sprawdza skutki kolejnych zmian i blokadę tła w oknie czekania.
 - **Stan** — aktywna. Test przechodzi w trybie headless. Ergonomia wymaga sprawdzenia na urządzeniu.
 
+### Uzupełnienie L-014 po review PR #104
+
+- Porównaj [rozmiary kontrolek i odstępy w dp](../game/tests/gut/test_planner_layout.gd) z progami 48 i 8. Sprawdź też przesuwanie bez przypadkowego kliknięcia na małym ekranie.
+- Sprawdź przywrócenie kroku po zmianie liczby stron, błąd kroku przy przekroczonym terminie, odrzucenie roboczej wartości przez obie drogi anulowania i czytelność okna. Pierwszy przebieg wykazał pięć nieudanych testów. Po poprawkach przeszły także próby przeciągania.
+
 ## Szablon nowej lekcji
 
 ```md

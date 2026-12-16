@@ -95,3 +95,82 @@ func test_wait_blocks_background_and_page_shows_exit() -> void:
 	await _tap("Delete")
 	assert_eq(screen.editor.result.errors[0].code, "MISSING_EXIT")
 	assert_true(screen.board.has_node("Step5"))
+	await _tap("Undo")
+	assert_eq(screen.editor.selected, 6)
+	assert_true(screen.board.has_node("Step6"))
+	assert_eq(screen.page, 1)
+
+
+func test_deadline_and_step_error_are_independently_visible() -> void:
+	await get_tree().process_frame
+	await _tap("Time")
+	await _tap("use")
+	await _tap("Start")
+	assert_true(screen.board.has_node("Deadline"))
+	assert_true(screen.board.has_node("Error"))
+	if screen.board.has_node("Error"):
+		await _tap("Error")
+		assert_eq(screen.editor.selected, 0)
+		await _tap("Delete")
+		assert_true(screen.board.has_node("Deadline"))
+		assert_false(screen.board.has_node("Error"))
+
+
+func test_wait_cancel_and_android_back_discard_only_pending_value() -> void:
+	await get_tree().process_frame
+	await _tap("wait")
+	await _tap("Adjust3")
+	await _tap("Cancel")
+	assert_eq(screen.delay, 10)
+	await _tap("wait")
+	await _tap("Adjust2")
+	await _tap("Add")
+	assert_eq(screen.delay, 11)
+	await _tap("wait")
+	await _tap("Adjust1")
+	screen.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	assert_false(screen.waiting)
+	assert_eq(screen.delay, 11)
+	assert_eq(screen.editor.steps[0], ["wait", 11])
+
+
+func test_wait_panel_is_opaque_and_shade_dims_background() -> void:
+	await get_tree().process_frame
+	await _tap("wait")
+	var shade := screen.board.get_node_or_null("Shade") as ColorRect
+	var panel := screen.board.get_node_or_null("WaitPanel") as ColorRect
+	assert_not_null(shade)
+	assert_not_null(panel)
+	if shade and panel:
+		assert_gte(shade.color.a, 0.75)
+		assert_eq(panel.color.a, 1.0)
+		for id in ["Adjust0", "Adjust3", "Cancel", "Add"]:
+			assert_true(panel.get_rect().encloses(screen.board.get_node(id).get_rect()))
+
+
+func test_small_safe_area_can_pan_from_button_without_adding_step() -> void:
+	await get_tree().process_frame
+	screen.layout_in(Rect2(0, 0, 1136, 640), 0.5)
+	var transform := get_viewport().get_final_transform()
+	var start := Vector2(840, 580)
+	var touch := InputEventScreenTouch.new()
+	touch.window_id = get_window().get_window_id()
+	touch.position = transform * start
+	touch.pressed = true
+	Input.parse_input_event(touch)
+	await get_tree().process_frame
+	var drag := InputEventScreenDrag.new()
+	drag.window_id = touch.window_id
+	drag.position = transform * (start - Vector2(80, 60))
+	drag.relative = drag.position - touch.position
+	Input.parse_input_event(drag)
+	await get_tree().process_frame
+	touch.position = drag.position
+	touch.pressed = false
+	Input.parse_input_event(touch)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_true(screen.board.position.is_equal_approx(Vector2(-144, -80)))
+	assert_eq(screen.editor.steps.size(), 6)
+	await _tap("take")
+	assert_eq(screen.editor.steps.size(), 7)
