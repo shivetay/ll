@@ -18,6 +18,15 @@ func _init(rows: Array, source: Dictionary, seconds: int) -> void:
 			points[id] = Vector2i(pair[0], pair[1])
 
 
+## Pion M1 stanowi osobne połączenie. Nie wymaga otwartego korytarza.
+func can_climb(from_id: String, to_id: String) -> bool:
+	if from_id != "south" or to_id != "seal" or not points.has(from_id) or not points.has(to_id):
+		return false
+	var start: Vector2i = points[from_id]
+	var goal: Vector2i = points[to_id]
+	return start != goal and not blocked.has(start) and not blocked.has(goal)
+
+
 func route(from_id: String, to_id: String, closed: Array = []) -> Dictionary:
 	if not points.has(from_id) or not points.has(to_id):
 		return {"code": "TARGET_UNAVAILABLE"}

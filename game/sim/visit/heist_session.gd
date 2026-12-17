@@ -43,7 +43,7 @@ func play(draft: Dictionary, dry: bool, operation_id: int) -> Dictionary:
 	else:
 		var data := _baseline.duplicate(true)
 		data.plan.merge(plan, true)
-		result = Heist.execute(data, _control_tick)
+		result = Heist.execute(data, _control_tick, reports)
 	if not result.has("trace"):
 		return {}
 	result["planned"] = check.trial
@@ -67,6 +67,16 @@ func replay() -> Dictionary:
 	for row: Dictionary in _last.timeline:
 		report.timeline.append({"action": row.action, "target": row.target,
 			"start_s": row.start_s, "end_s": row.end_s})
+	if _last.has("kit"):
+		report.kit = _last.kit.duplicate()
+		report.effects = _last.effects.duplicate()
+		report.active = _last.active
+		report.timeline = _last.timeline.duplicate(true)
+		## Identyfikator strażnika jest prywatną częścią symulacji.
+		for step: Dictionary in report.timeline:
+			step.erase("watch")
+		if report.effects.has("offer"):
+			report.effects["offer"] = true
 	if not report.dry:
 		report["fatigue"] = _last.fatigue
 		report["return_min"] = _last.return_min

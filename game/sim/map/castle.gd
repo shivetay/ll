@@ -20,6 +20,8 @@ static func project(data: Dictionary) -> View:
 	view.rows = data.knowledge.visible_rows.duplicate()
 	view.rules = {"move": data.rules.move, "use": data.rules.use,
 		"take": data.rules.take, "exit": data.rules.exit}
+	if data.contract.id == "recon" and view.window == [0, 1800]:
+		view.rules.merge({"cards": 1, "gold": data.profile.gold, "fatigue": data.profile.fatigue})
 	for id: String in PUBLIC_POINTS:
 		if not loc.points.has(id):
 			continue

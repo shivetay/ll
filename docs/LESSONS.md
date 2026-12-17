@@ -122,6 +122,10 @@ Uzupełnienie po review PR #105. Sprawdź [obejście przeszkody](../game/tests/g
 - **Kontrola** — [test podglądu](../game/tests/gut/test_plan_preview.gd) wstawia wait na 20 i 21 s. Ukończenie na granicy zachowuje ważność, sekunda później fakt jest nieaktualny.
 - **Stan** — aktywna. Testy z oczekiwaniem ujawniły błąd przed poprawką.
 
+### Uzupełnienie L-012 po LL-017
+
+- A01 zapisuje termin jako minutę świata. Wykluczenie samego czasownika `wait` ponownie dopuściło porównanie liczby z ID. Sprawdzaj typ argumentu przy dopasowaniu faktów. [Test zegara](../game/tests/gut/test_action_screen.gd) dodaje sześć minut, sprawdza prognozę i anuluje edycję.
+
 ## L-013 · planer · Równoważne trasy i ponowny import
 
 - **Źródło** — review PR #103, LL-010.
@@ -175,6 +179,14 @@ Uzupełnienie po review PR #105. Sprawdź [obejście przeszkody](../game/tests/g
 - **Błąd i przyczyna** — po publikacji zapisu utrata odpowiedzi zostawiała ekran ze starym saldem. Planer odtwarzał sam szkic klienta. Kontrola danych wejściowych pomijała wznowienie i górną granicę czasu przed dodawaniem.
 - **Reguła** — odczytaj dziennik dla tego samego profilu i żądania. Zweryfikuj konfigurację, wpisy i ślad przed użyciem. Prognozę i próbę buduj z tych samych jawnych obserwacji. Rozmiary dotykowe sprawdzaj także poniżej 568 × 320 dp.
 - **Kontrola** — [wznowienie](../game/tests/gut/test_recon_resume.gd), [granice czasu](../game/tests/gut/test_recon_rules.gd) i [saldo oraz przewijanie](../game/tests/gut/test_recon_screen.gd).
+- **Stan** — aktywna.
+
+## L-018 · Karty · Granice kroku i warty
+
+- **Źródło** — review PR #111, LL-017.
+- **Błąd i przyczyna** — prognoza pomijała wynik zakończenia kroku. Stałe punkty zastępowały położenie obiektów, a przekupienie przechodziło na kolejną wartę. Dwa hałasy mogły dostać ten sam identyfikator.
+- **Reguła** — zatrzymaj prognozę na pewnej porażce. Przed pobraniem zasobu sprawdź cel, trasę i czas warty. Przy zakończeniu ponownie sprawdź strażnika. Zachowaj rodzaj ruchu w interfejsie i identyfikuj hałas po kroku i próbie.
+- **Kontrola** — [granice akcji](../game/tests/gut/test_action_boundaries.gd) i [oś czasu, raport i powtórka](../game/tests/gut/test_action_screen.gd).
 - **Stan** — aktywna.
 
 ## Szablon nowej lekcji

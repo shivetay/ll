@@ -698,3 +698,276 @@ msgstr "12 h   ·   Brown — travel    Red — observation"
 
 msgid "REC_MISSED"
 msgstr "Scout could not confirm the tripwire location"
+
+msgid "PLAN_A01"
+msgstr "Watch"
+
+msgid "PLAN_A02"
+msgstr "Hide"
+
+msgid "PLAN_A03"
+msgstr "Sneak"
+
+msgid "PLAN_A04"
+msgstr "Distract"
+
+msgid "PLAN_A05"
+msgstr "Sleep"
+
+msgid "PLAN_A06"
+msgstr "Bribe"
+
+msgid "PLAN_A07"
+msgstr "Stun"
+
+msgid "PLAN_A08"
+msgstr "Door"
+
+msgid "PLAN_A09"
+msgstr "Climb"
+
+msgid "PLAN_A10"
+msgstr "Douse"
+
+msgid "PLAN_A11"
+msgstr "Disarm"
+
+msgid "PLAN_A12"
+msgstr "Bypass"
+
+msgid "PLAN_A13"
+msgstr "Loot"
+
+msgid "PLAN_A14"
+msgstr "Leave"
+
+msgid "PLAN_run"
+msgstr "Run"
+
+msgid "PLAN_shift"
+msgstr "Watch change · 60 s"
+
+msgid "PLAN_limit"
+msgstr "Limit 30 s"
+
+msgid "PLAN_lure"
+msgstr "Lure"
+
+msgid "PLAN_sleep"
+msgstr "Sleep charge"
+
+msgid "PLAN_offer"
+msgstr "Guard’s offer"
+
+msgid "PLAN_stun"
+msgstr "Guard"
+
+msgid "PLAN_key"
+msgstr "Key"
+
+msgid "PLAN_force"
+msgstr "Force"
+
+msgid "PLAN_pick"
+msgstr "Lockpick"
+
+msgid "PLAN_rope"
+msgstr "Rope"
+
+msgid "PLAN_torch"
+msgstr "Torch"
+
+msgid "PLAN_wire"
+msgstr "Tripwire"
+
+msgid "PLAN_bypass"
+msgstr "Corridor"
+
+msgid "PLAN_ledger"
+msgstr "Ledger"
+
+msgid "PLAN_gate"
+msgstr "Main gate"
+
+msgid "PLAN_canal"
+msgstr "Canal"
+
+msgid "PLAN_vertical"
+msgstr "Shaft"
+
+msgid "PLAN_desk"
+msgstr "Desk"
+
+msgid "PLAN_gold"
+msgstr "Gold"
+
+msgid "PLAN_tool"
+msgstr "Tool"
+
+msgid "PLAN_slot"
+msgstr "Slot"
+
+msgid "PLAN_AT_bell"
+msgstr "Go to the bell"
+
+msgid "PLAN_AT_seal"
+msgstr "Go to the desk"
+
+msgid "PLAN_AT_book"
+msgstr "Go to the ledger"
+
+msgid "PLAN_AT_south"
+msgstr "Go south"
+
+msgid "PLAN_AT_east"
+msgstr "Go to the gate"
+
+msgid "PLAN_AT_west"
+msgstr "Go west"
+
+msgid "PLAN_NEED_LOOT"
+msgstr "Take the loot first"
+
+msgid "PLAN_NEED_LURE"
+msgstr "No lure left"
+
+msgid "PLAN_NEED_SLEEP"
+msgstr "No sleep charge"
+
+msgid "PLAN_NEED_GOLD"
+msgstr "Not enough gold"
+
+msgid "PLAN_NEED_TOOL"
+msgstr "Tool worn out"
+
+msgid "PLAN_NEED_ROPE"
+msgstr "Rope worn out"
+
+msgid "PLAN_NEED_SLOT"
+msgstr "Bag full"
+
+msgid "PLAN_HEAVY"
+msgstr "Too heavy"
+
+msgid "PLAN_KEY"
+msgstr "Wrong key"
+
+msgid "PLAN_DOOR_OPEN"
+msgstr "Door already open"
+
+msgid "PLAN_NO_GUARD"
+msgstr "Guard unavailable"
+
+msgid "PLAN_LATE_SLEEP"
+msgstr "Too late for sleep"
+
+msgid "PLAN_CARD_FAILED"
+msgstr "Action failed"
+
+msgid "PLAN_TIMEOUT"
+msgstr "Wait timed out"
+
+msgid "PLAN_CERTAIN"
+msgstr "No roll"
+
+msgid "PLAN_SKIP"
+msgstr "Skip at no cost"
+
+msgid "PLAN_SHEET"
+msgstr "Step %d  ·  %s  ·  from %d s"
+
+msgid "PLAN_DETAIL"
+msgstr "%d s   ·   Noise %d/1000   ·   %s"
+
+msgid "PLAN_PARTS"
+msgstr "Base %s   Profile %s   Gear %s\nSituation %s   Target %s   Fatigue %s"
+
+msgid "PLAN_SPEND"
+msgstr "%s −%d   ·   Remaining %d"
+
+msgid "PLAN_ZERO"
+msgstr "No supplies spent"
+
+msgid "PLAN_SOURCE"
+msgstr "Client sketch"
+
+msgid "PLAN_FAIL"
+msgstr "Failure ends the heist. Spent resources stay spent."
+
+msgid "PLAN_STOP"
+msgstr "Interruption grants no completion effect."
+
+msgid "PLAN_FIX_FIRST"
+msgstr "Fix the earlier step"
+
+msgid "PLAN_E_move"
+msgstr "Walk to the selected point."
+
+msgid "PLAN_E_run"
+msgstr "Move faster with more noise."
+
+msgid "PLAN_E_wait"
+msgstr "Stay in place for the selected time."
+
+msgid "PLAN_E_use"
+msgstr "Stamp the document for a successful heist."
+
+msgid "PLAN_E_A01"
+msgstr "Wait for the change at 60 s. A timeout ends the heist."
+
+msgid "PLAN_E_A02"
+msgstr "Hide in shadow for the duration."
+
+msgid "PLAN_E_A03"
+msgstr "Move quietly. A miss at the bell causes a conflict."
+
+msgid "PLAN_E_A04"
+msgstr "Distract for 60 s. Tests gain 5 pp."
+
+msgid "PLAN_E_A05"
+msgstr "Sleep starts at the watch change at 60 s."
+
+msgid "PLAN_E_A06"
+msgstr "Gain passage until the guard’s shift ends."
+
+msgid "PLAN_E_A07"
+msgstr "Disable the guard for 120 s."
+
+msgid "PLAN_E_A08"
+msgstr "Open the door. Forcing it leaves a trace."
+
+msgid "PLAN_E_A09"
+msgstr "Climb from the south to the desk."
+
+msgid "PLAN_E_A10"
+msgstr "Douse the torch to sneak without a roll."
+
+msgid "PLAN_E_A11"
+msgstr "Disable the confirmed southern tripwire."
+
+msgid "PLAN_E_A12"
+msgstr "Bypass the shaft via the corridor to the desk."
+
+msgid "PLAN_E_A13"
+msgstr "Put the ledger in the bag. Weight +3."
+
+msgid "PLAN_E_A14"
+msgstr "Leave the castle with the stamped ledger."
+
+msgid "PLAN_BAL"
+msgstr "Gold %d   ·   Activity %d s"
+
+msgid "PLAN_UNTIL_CLOCK"
+msgstr "Wait until the selected time within the heist window."
+
+msgid "PLAN_VISIT"
+msgstr "Return D%d %02d:%02d  ·  Fatigue %d/100"
+
+msgid "PLAN_DECK_HINT"
+msgstr "Choose a card below. Use the arrows to turn pages."
+
+msgid "PLAN_SAVE_CARD"
+msgstr "Save"
+
+msgid "PLAN_SHIFT_END"
+msgstr "Shift ends too soon"

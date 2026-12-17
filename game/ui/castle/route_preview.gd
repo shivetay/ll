@@ -4,7 +4,7 @@ const Actor = preload("actor.gd")
 const Motion = preload("motion.gd")
 const Layers = preload("stone_layers.gd")
 const SPEED := 6.0
-const CLIPS := {"use": 3, "take": 8, "exit": 10, "wait": 0}
+const CLIPS := {"A01": 0, "A02": 0, "A08": 3, "A13": 8, "A14": 10, "use": 3, "take": 8, "exit": 10, "wait": 0}
 const LINE := Color("87d8c6")
 var actor := Actor.new()
 var clock := Label.new()
@@ -25,9 +25,9 @@ func setup(report: Dictionary, move_seconds: int) -> void:
 	if report.has("unfinished"):
 		_steps.append(report.unfinished)
 	_tick = report.tick
-	_interrupted = report.code in ["NO_ROUTE", "DETECTED", "WINDOW_CLOSED"]
-	clock.position = Vector2(500, 399)
-	clock.size = Vector2(280, 64)
+	_interrupted = report.code in ["NO_ROUTE", "DETECTED", "WINDOW_CLOSED", "TIMEOUT", "SHIFT_END", "CARD_FAILED"]
+	clock.position = Vector2(240, 399)
+	clock.size = Vector2(800, 64)
 	clock.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	clock.add_theme_font_size_override("font_size", 32)
 	add_child(clock)
@@ -60,6 +60,10 @@ func seek(seconds: float) -> void:
 	if index + 1 < _track.size():
 		var arrival: int = _track[index + 1][0]
 		var start: int = arrival - _move
+		for row: Dictionary in _steps:
+			if row.has("dest") and row.start_s < arrival and arrival <= row.end_s:
+				start = maxi(row.start_s, _track[index][0])
+				break
 		if _time >= start:
 			var next := _point(index + 1)
 			_direction = _facing(next - actor.position)
@@ -67,6 +71,8 @@ func seek(seconds: float) -> void:
 			actor.position = actor.position.lerp(next, progress)
 			actor.pose(1, _direction, progress * 2)
 	for step: Dictionary in _steps:
+		if step.action in ["move", "run", "A03"] and step.start_s <= _time and _time < step.end_s:
+			clock.text = tr("PLAN_" + step.action) + "  ·  " + clock.text
 		if _time >= step.start_s and (_time < step.end_s or _time == step.end_s and step.action == "exit") and CLIPS.has(step.action):
 			actor.pose(CLIPS[step.action], _direction, (_time - step.start_s) / SPEED,
 				(step.end_s - step.start_s) / SPEED)

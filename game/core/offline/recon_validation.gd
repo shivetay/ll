@@ -22,7 +22,13 @@ static func valid(state: Dictionary, data: Dictionary, visits: Dictionary) -> bo
 	if visits.phase != "revealed" or visits.dry:
 		if state.minute != now or state.fatigue != data.profile.fatigue:
 			return false
-	if state.profile.gold != data.profile.gold or data.profile.fatigue != (now - START) / 720 * 6:
+	var gold: int = data.profile.gold
+	if visits.phase == "revealed" and not visits.dry and data.contract.window_s == [0, 1800]:
+		var receipt: Variant = visits.history.back().report.get("kit")
+		if not receipt is Dictionary or not receipt.get("gold") is int or receipt.gold < 0 or receipt.gold > gold:
+			return false
+		gold = receipt.gold
+	if state.profile.gold != gold or data.profile.fatigue != (now - START) / 720 * 6:
 		return false
 	if book.notes.size() < 2 or book.notes.size() > 7:
 		return false

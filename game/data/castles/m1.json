@@ -87,7 +87,7 @@
         "point": "loft",
         "shift": [
           60,
-          180
+          1800
         ]
       }
     ],
@@ -118,7 +118,7 @@
     "deadline_min": 3840,
     "window_s": [
       0,
-      180
+      1800
     ]
   },
   "knowledge": {
@@ -165,7 +165,7 @@
         "book"
       ],
       [
-        "take",
+        "A13",
         "ledger"
       ],
       [
@@ -173,8 +173,8 @@
         "east"
       ],
       [
-        "exit",
-        "east"
+        "A14",
+        "gate"
       ]
     ]
   }
