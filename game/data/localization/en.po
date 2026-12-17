@@ -503,3 +503,198 @@ msgstr "Visit in progress"
 
 msgid "SAVE_REVEALED"
 msgstr "Report"
+
+msgid "REC_TITLE"
+msgstr "Reconnaissance"
+
+msgid "REC_MAP_TITLE"
+msgstr "Client’s sketch  ·  Castle"
+
+msgid "REC_LEGEND"
+msgstr "A Bell    B Archive    C Gate    ? Fog"
+
+msgid "REC_GOAL"
+msgstr "Target   ·   Ledger in the archive"
+
+msgid "REC_RETURN"
+msgstr "Return %s   ·   Due %s"
+
+msgid "REC_FINISHED"
+msgstr "Heist over. Report saved."
+
+msgid "REC_NOTES"
+msgstr "Notebook"
+
+msgid "REC_SOURCES"
+msgstr "Sources"
+
+msgid "REC_SCOUT"
+msgstr "Scout"
+
+msgid "REC_BACK"
+msgstr "Hideout"
+
+msgid "REC_PLAN"
+msgstr "Plan heist"
+
+msgid "REC_REPORT"
+msgstr "Open report"
+
+msgid "REC_WIRE"
+msgstr "Alarm wire"
+
+msgid "REC_RUMOUR"
+msgstr "Rumour"
+
+msgid "REC_AGREE"
+msgstr "Matching accounts"
+
+msgid "REC_DISPUTE"
+msgstr "Disputed"
+
+msgid "REC_PROOF"
+msgstr "Confirmed"
+
+msgid "REC_EXPIRED"
+msgstr "Expired"
+
+msgid "REC_UNKNOWN"
+msgstr "Unknown"
+
+msgid "REC_CHALLENGED"
+msgstr "Challenged"
+
+msgid "REC_LEDGER"
+msgstr "Ledger in archive"
+
+msgid "REC_NORTH"
+msgstr "North wire"
+
+msgid "REC_SOUTH"
+msgstr "South wire"
+
+msgid "REC_TOWER"
+msgstr "Bell chamber"
+
+msgid "REC_LOFT"
+msgstr "Loft"
+
+msgid "REC_PASSAGE"
+msgstr "South alcove"
+
+msgid "REC_WALL"
+msgstr "Wall"
+
+msgid "REC_CLIENT"
+msgstr "Client"
+
+msgid "REC_ARCHIVE"
+msgstr "Archive"
+
+msgid "REC_INFORMANT"
+msgstr "Informant"
+
+msgid "REC_FENCE"
+msgstr "Fence"
+
+msgid "REC_UNTIL"
+msgstr "until %s"
+
+msgid "REC_RESET"
+msgstr "New M1 run"
+
+msgid "REC_RESET_DETAIL"
+msgstr "Start from the client’s sketch with 120 gold and 48 h. This replaces your M1 notebook and draft. M0 stays unchanged."
+
+msgid "REC_REPLAY"
+msgstr "Scout log"
+
+msgid "REC_OWNED"
+msgstr "No new information"
+
+msgid "REC_PRICE"
+msgstr "%d gold  ·  0 min"
+
+msgid "REC_RUMOUR_OFFER"
+msgstr "Fence  ·  Wire rumour"
+
+msgid "REC_FILE_OFFER"
+msgstr "Informant  ·  Security register"
+
+msgid "REC_MAP_OFFER"
+msgstr "Archive  ·  Castle plan"
+
+msgid "REC_RUMOUR_DETAIL"
+msgstr "One unverified account of the wire’s location, valid for 12 h. This is not proof."
+
+msgid "REC_FILE_DETAIL"
+msgstr "One document confirming the wire’s location until the deadline. No rooms revealed."
+
+msgid "REC_MAP_DETAIL"
+msgstr "Confirmed layout of three sectors until the deadline. Pay only for missing entries. Guards and traps are excluded."
+
+msgid "REC_BALANCE"
+msgstr "Cost %d gold · 0 min · 0 F. Remaining gold %d."
+
+msgid "REC_bell"
+msgstr "Bell"
+
+msgid "REC_book"
+msgstr "Archive"
+
+msgid "REC_south"
+msgstr "Gate"
+
+msgid "REC_WAIT"
+msgstr "Wait %d min"
+
+msgid "REC_LENGTH"
+msgstr "Watch %d min"
+
+msgid "REC_BLOCK"
+msgstr "12 h  ·  +6 F  ·  Free"
+
+msgid "REC_LATE"
+msgstr "Scouting would leave less than a day for the heist."
+
+msgid "REC_INVALID"
+msgstr "Pick observation points and fit the route into 12 h."
+
+msgid "REC_REVIEW"
+msgstr "Review trip"
+
+msgid "REC_TRAVEL"
+msgstr "Each approach and the return take 30 min each."
+
+msgid "REC_AFTER"
+msgstr "Scout ends %s · Fatigue %d F. Heist return %s. Cost 0 gold."
+
+msgid "REC_EXPIRES"
+msgstr "The rumour will expire before the heist."
+
+msgid "REC_CANCEL"
+msgstr "Cancel"
+
+msgid "REC_CONFIRM"
+msgstr "Confirm"
+
+msgid "REC_ERROR"
+msgstr "Save failed. Check the offer and save."
+
+msgid "REC_VERIFY"
+msgstr "Check register"
+
+msgid "REC_FOUND"
+msgstr "New entries · %d"
+
+msgid "REC_PLAY"
+msgstr "Resume"
+
+msgid "REC_PAUSE"
+msgstr "Pause"
+
+msgid "REC_AXIS"
+msgstr "12 h   ·   Brown — travel    Red — observation"
+
+msgid "REC_MISSED"
+msgstr "Scout could not confirm the tripwire location"

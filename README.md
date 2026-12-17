@@ -1,6 +1,6 @@
 # Lockpick Lords
 
-Gra 2D o planowaniu średniowiecznych skoków, przeznaczona wyłącznie na [Androida](docs/adr/0003-android.md). Boot inicjalizuje lokalny profil. Przycisk „Zaplanuj skok” otwiera [planer M0.1](docs/start/06-prototyp.md) w PL lub EN. „Próba” sprawdza szkic na podstawie wiedzy gracza. „Skok” wykonuje wizytę testową i wyświetla raport z opcją poprawienia kopii. Kolejne kroki opisuje [backlog GitHub](BACKLOG.md).
+Gra 2D o planowaniu średniowiecznych skoków, przeznaczona wyłącznie na [Androida](docs/adr/0003-android.md). Boot inicjalizuje lokalny profil. „Rozpoznanie” otwiera [osobny scenariusz M1](docs/produkcja/LL-016-rozpoznanie.md) ze 120 sztukami złota i terminem 48 h. Przycisk „Zaplanuj skok” otwiera [planer M0.1](docs/start/06-prototyp.md) w PL lub EN. „Próba” sprawdza szkic na podstawie wiedzy gracza. „Skok” wykonuje wizytę testową i wyświetla raport z opcją poprawienia kopii. Kolejne kroki opisuje [backlog GitHub](BACKLOG.md).
 
 [Projekt solo 3.0 • zakres, architektura, dane, zapis, nawigacja i prototyp](docs/start/01-gdd.md)
 
@@ -20,7 +20,7 @@ git lfs pull
 git lfs pointer --file=.github/lfs-probe.txt | diff -u <(git show HEAD:.github/lfs-probe.txt) -
 ```
 
-3. Zaimportuj [game/project.godot](game/project.godot) w Godot i uruchom projekt (F5). Oczekiwany widok to złoty napis „Lockpick Lords” na granatowym tle.
+3. Zaimportuj [game/project.godot](game/project.godot) w Godot i uruchom projekt (F5). Po uruchomieniu zobaczysz kryjówkę z przyciskami „Rozpoznanie” i „Zaplanuj skok”.
 4. Z katalogu repozytorium sprawdź start bez okna.
 
 ```sh

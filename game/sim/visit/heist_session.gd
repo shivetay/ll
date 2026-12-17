@@ -4,6 +4,7 @@ const Heist = preload("heist.gd")
 const Castle = preload("res://sim/map/castle.gd")
 const Preview = preload("res://sim/plan/plan_preview.gd")
 
+var reports: Array = []
 var _baseline: Dictionary
 var _last := {}
 var _plan := {}
@@ -30,6 +31,7 @@ func play(draft: Dictionary, dry: bool, operation_id: int) -> Dictionary:
 			return {}
 		return replay()
 	var view := Castle.project(_baseline)
+	view.notes.add_reports(reports)
 	var check := Preview.new(view).evaluate(draft.entry, draft.start_min, draft.steps)
 	if not check.errors.is_empty():
 		return {}

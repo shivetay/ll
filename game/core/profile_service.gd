@@ -1,7 +1,9 @@
 extends Node
 
+const Run = preload("offline/recon_run.gd")
 const Slots = preload("offline/slots.gd")
 const Journey = preload("offline/journey.gd")
+var recon: Run
 var slots: Slots
 var journey: Journey
 var is_ready: bool:
@@ -34,10 +36,20 @@ func draft() -> Dictionary:
 	return slots.store.data.state.draft.duplicate(true) if is_ready else {}
 
 
-func visit(plan: Dictionary, dry: bool) -> Error:
-	if not is_ready:
+func open_recon(confirm := false) -> Error:
+	recon = Run.new()
+	return recon.open(SaveService, confirm)
+
+
+func active(practice: bool) -> Journey:
+	return recon.journey if practice else journey
+
+
+func visit(plan: Dictionary, dry: bool, practice := false) -> Error:
+	if not practice and not is_ready:
 		return ERR_UNCONFIGURED
-	var result := journey.prepare(plan, dry)
+	var current := active(practice)
+	var result := current.prepare(plan, dry)
 	if result != OK:
 		return result
-	return journey.resume()
+	return current.resume()

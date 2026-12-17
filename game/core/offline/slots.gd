@@ -16,9 +16,10 @@ var disk := Disk.new()
 var cut := ""
 
 
-func _init(source: Save) -> void:
-	legacy = source
-	root = source.directory.path_join("v2")
+func _init(source: Save, practice := false) -> void:
+	## Próbka M1 nie może odziedziczyć ani usunąć profilu v1.
+	legacy = null if practice else source
+	root = source.directory.path_join("recon/v2" if practice else "v2")
 
 
 func _index() -> Error:
@@ -128,7 +129,7 @@ func open(slot: int, confirm := false) -> Error:
 func _create(entry: Dictionary, confirm: bool) -> Error:
 	var profile := Profile.initial()
 	var imported: String = index.imported
-	if entry.slot == 0 and index.imported == "" and entry.status == "empty":
+	if legacy != null and entry.slot == 0 and index.imported == "" and entry.status == "empty":
 		var old := legacy.read_slot()
 		if legacy.last_error == OK:
 			if legacy.recovered and not confirm:
@@ -186,7 +187,7 @@ func erase(slot: int, expected_id: String) -> Error:
 
 
 func _clean(entry: Dictionary) -> Error:
-	if entry.slot == 0 and index.imported != "":
+	if legacy != null and entry.slot == 0 and index.imported != "":
 		for suffix in ["json", "bak", "tmp"]:
 			var file := legacy.directory.path_join("slot_0." + suffix)
 			if FileAccess.file_exists(file) and DirAccess.remove_absolute(file) != OK:

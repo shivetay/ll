@@ -1,5 +1,6 @@
 extends RefCounted
 
+const ReconSave = preload("recon_validation.gd")
 const Store = preload("store.gd")
 const Importer = preload("res://sim/input/scenario_import.gd")
 const Schema = preload("res://sim/input/scenario_schema.gd")
@@ -37,6 +38,10 @@ func load_scenario() -> Error:
 		if expected != state.knowledge:
 			return ERR_FILE_CORRUPT
 		view.resume(expected)
+	if state.has("recon"):
+		if not ReconSave.valid(state, scenario, store.data.visits):
+			return ERR_FILE_CORRUPT
+		view.notes.add_reports(state.recon.notes)
 	if not state.draft.is_empty() and not _valid_draft(state.draft):
 		return ERR_FILE_CORRUPT
 	return OK
@@ -58,7 +63,9 @@ func _freeze(draft: Dictionary) -> Dictionary:
 	var next := store.snapshot()
 	next.state.draft = draft.duplicate(true)
 	next.state.scenario = scenario.duplicate(true)
-	next.state.knowledge = view.snapshot()
+	## W M1 źródłem dodatkowych faktów jest notatnik. Odtwarzaj je raz po walidacji.
+	if not next.state.has("recon"):
+		next.state.knowledge = view.snapshot()
 	return next
 
 
@@ -112,6 +119,10 @@ func resume() -> Error:
 			or not visit.get("id") is String or next.state.draft.is_empty():
 		return ERR_FILE_CORRUPT
 	var session := Session.new(frozen)
+	if next.state.has("recon"):
+		if not ReconSave.valid(next.state, frozen, visit):
+			return ERR_FILE_CORRUPT
+		session.reports = next.state.recon.notes.duplicate(true)
 	var result := session.play(next.state.draft, visit.dry, visit.op_id)
 	if result.is_empty():
 		return ERR_INVALID_DATA

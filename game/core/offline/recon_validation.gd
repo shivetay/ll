@@ -1,0 +1,117 @@
+extends RefCounted
+
+const Rules = preload("res://sim/recon/recon.gd")
+const START := 960
+
+
+## Czas scenariusza oznacza stan przed skokiem, także po powrocie z wykonania.
+static func valid(state: Dictionary, data: Dictionary, visits: Dictionary) -> bool:
+	if state.knowledge.is_empty() or data.contract.id != "recon":
+		return false
+	if not Rules.valid_config(state.get("config"), data) or not state.get("recon") is Dictionary:
+		return false
+	var book: Dictionary = state.recon
+	if not book.get("notes") is Array or not book.get("owned") is Array or not book.get("trace") is Array:
+		return false
+	var now: int = data.world.minute
+	var end: int = data.contract.deadline_min
+	if now not in [START, START + 720, START + 1440] or end != START + 2880:
+		return false
+	if visits.phase == "revealed" and not visits.get("dry") is bool:
+		return false
+	if visits.phase != "revealed" or visits.dry:
+		if state.minute != now or state.fatigue != data.profile.fatigue:
+			return false
+	if state.profile.gold != data.profile.gold or data.profile.fatigue != (now - START) / 720 * 6:
+		return false
+	if book.notes.size() < 2 or book.notes.size() > 7:
+		return false
+	var expected := Rules.initial(START, end)
+	if book.notes.slice(0, 2) != expected.notes:
+		return false
+	var owned := []
+	var seen := {}
+	var last := START
+	for i in range(2, book.notes.size()):
+		var item: Variant = book.notes[i]
+		if not item is Dictionary or not item.get("source") is String:
+			return false
+		if item.get("id") != i + 1 or not item.get("at") is int:
+			return false
+		if item.at < last or item.at > now or not item.get("topic") is String:
+			return false
+		last = item.at
+		var source: Variant = item.get("source")
+		if source == "SCOUT":
+			var offset: int = (last - START) % 720
+			if offset < 60 or offset > 690 or offset % 15 != 0:
+				return false
+		elif (last - START) % 720 != 0:
+			return false
+		if item.topic == "wire":
+			if seen.has("wire"):
+				return false
+			var value: String = state.config.event.value
+			match source:
+				"FENCE":
+					if "RUMOUR" in owned or item.get("value") not in ["NORTH", "SOUTH"]:
+						return false
+					owned.append("RUMOUR")
+					Rules.record(expected, Rules.note("wire", item.value, source, "dealer", false, last, last + 720))
+				"INFORMANT", "SCOUT":
+					seen.wire = true
+					var origin := "watch_%d" % last
+					if source == "INFORMANT":
+						origin = "register"
+						owned.append("FILE")
+					elif not seen.has(state.config.event.site):
+						return false
+					Rules.record(expected, Rules.note("wire", value, source, origin, true, last, end))
+				_:
+					return false
+		else:
+			if item.topic not in Rules.SITES or seen.has(item.topic) or source not in ["ARCHIVE", "SCOUT"]:
+				return false
+			var site: Dictionary = state.config.sites[item.topic]
+			var cell: Array = site.cell
+			var tile: String = data.location.grid[cell[1]][cell[0]]
+			if data.knowledge.visible_rows[cell[1]][cell[0]] != tile:
+				return false
+			if source == "ARCHIVE" and "MAP" not in owned:
+				owned.append("MAP")
+			seen[item.topic] = true
+			Rules.record(expected, Rules.note(item.topic, site.label if tile == "." else "WALL",
+				source, "survey_" + item.topic, true, last, end))
+	if expected.notes != book.notes or book.owned != owned:
+		return false
+	for id: String in Rules.SITES:
+		var cell: Array = state.config.sites[id].cell
+		if not seen.has(id) and ("MAP" in owned or data.knowledge.visible_rows[cell[1]][cell[0]] != "?"):
+			return false
+	return _valid_trace(book, now, state.config.event.site)
+
+
+static func _valid_trace(book: Dictionary, now: int, wire_site: String) -> bool:
+	if now == START:
+		return book.trace.is_empty()
+	if book.trace.is_empty() or book.trace.size() > Rules.SITES.size():
+		return false
+	var last := now - 720
+	var visited := []
+	var total := 0
+	for step: Variant in book.trace:
+		if not step is Dictionary or step.get("site") not in Rules.SITES or step.site in visited:
+			return false
+		if not step.get("at") is int or step.at < last + 60 or step.at > now - 30 or step.at % 15 != 0:
+			return false
+		var found := 0
+		for note: Dictionary in book.notes:
+			if note.source == "SCOUT" and note.at == step.at and (wire_site if note.topic == "wire" else note.topic) == step.site:
+				found += 1
+		if not step.get("found") is int or step.found != found:
+			return false
+		total += found
+		visited.append(step.site)
+		last = step.at
+	return total == book.notes.filter(func(n: Dictionary) -> bool:
+		return n.source == "SCOUT" and n.at > now - 720).size()

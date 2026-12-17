@@ -1,0 +1,10 @@
+{
+  "contract": "recon",
+  "level": 1,
+  "sites": {
+    "bell": {"cell": [2, 0], "label": "TOWER"},
+    "book": {"cell": [5, 0], "label": "LOFT"},
+    "south": {"cell": [4, 2], "label": "PASSAGE"}
+  },
+  "event": {"site": "south", "start": 990, "end": 1260, "period": 720, "value": "SOUTH"}
+}
