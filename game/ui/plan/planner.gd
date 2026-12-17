@@ -19,6 +19,8 @@ const PAPER := Color("edd7b2")
 const GREEN := Color("294b42")
 const RED := Color("723832")
 
+const Bag = preload("res://sim/plan/loadout.gd")
+var packing := preload("loadout_panel.gd").new()
 var tools := preload("planner_tools.gd").new()
 const Forecast = preload("res://sim/plan/forecast.gd")
 const ForecastPanel = preload("forecast_panel.gd")
@@ -75,12 +77,17 @@ func draft() -> Dictionary:
 	if board.view.rules.has("cards"):
 		value.merge({"deck_open": tools.deck_open, "deck_page": deck.page, "large": tools.large})
 		value["backup"] = editor.backup.duplicate(true)
+	if board.view.rules.has("patrol"):
+		value["bag"] = Bag.suggest(value, board.view.rules.gold, board.view) if packing.choice.is_empty() else packing.choice.duplicate()
+		value["auto_pack"] = packing.choice.is_empty()
 	return value
 
 
 func restore(saved: Dictionary, report: Dictionary) -> void:
 	if saved.is_empty():
 		return
+	if saved.has("bag") and not saved.get("auto_pack", false):
+		packing.choice = saved.bag.duplicate()
 	editor.edit_copy(saved)
 	_select(saved.selected)
 	target = saved.get("target", target)
@@ -314,6 +321,9 @@ func _refresh() -> void:
 			continue
 		board.remove_child(node)
 		node.queue_free()
+	var current := draft()
+	if board.view.rules.has("patrol") and _report.is_empty():
+		editor.preview_bag(current)
 	board.trial = _report.planned if _route_open else editor.result.trial
 	board.comparing = _route_open
 	board.selected = -1 if _route_open else editor.selected
@@ -324,9 +334,9 @@ func _refresh() -> void:
 		else:
 			_draw_report()
 		return
-	var current := draft()
 	if board.view.rules.has("patrol"):
-		forecast.update(board.view, current, editor.result.errors.is_empty(), Time.get_ticks_msec())
+		var valid: bool = editor.result.errors.is_empty() and editor.bag_valid
+		forecast.update(board.view, current, valid, Time.get_ticks_msec())
 	if current != _last_draft:
 		_last_draft = current
 		draft_changed.emit(current)
@@ -350,9 +360,12 @@ func _refresh() -> void:
 func _header() -> void:
 	_button("Back", Rect2(12, 6, 112, 96), _text("BACK"), _back)
 	if editor.result.errors.is_empty():
-		_button("Trial", Rect2(140, 6, 104, 96), _text("TRIAL"), _request.bind(true, _next_operation), DARK, 19)
+		var prepare := board.view.rules.has("patrol")
+		if not prepare or editor.bag_valid:
+			_button("Trial", Rect2(140, 6, 104, 96), _text("TRIAL"), _request.bind(true, _next_operation), DARK, 19)
 		if not editor.result.forecast.get("failure_step", 0):
-			_button("Execute", Rect2(260, 6, 110, 96), _text("RUN"), _request.bind(false, _next_operation), GREEN, 19)
+			var action := tools.open_bag if prepare else _request.bind(false, _next_operation)
+			_button("Execute", Rect2(260, 6, 110, 96), _text("BAG_NEXT" if prepare else "RUN"), action, GREEN, 19)
 	else:
 		_label(Rect2(130, 6, 250, 96), _text("TITLE"), 24)
 	var alt := "south" if editor.entry == "west" else "west"
@@ -635,6 +648,7 @@ func _request(dry: bool, operation_id: int) -> void:
 			_report = {"code": "INVALID"}
 		_first_row = 0
 		return
+	tools.close()
 	visit_requested.emit(draft(), dry, operation_id)
 
 
@@ -727,6 +741,8 @@ func _draw_report() -> void:
 		for id: String in _report.discoveries:
 			summary += "   ·   " + _text(id.to_upper())
 		_label(Rect2(60, 177, 1160, 44), summary, 23, GOLD)
+	if _report.get("kit", {}).has("refund"):
+		_label(Rect2(48, 212, 1184, 26), _text("BAG_RECEIPT") % [_report.kit.spent, _report.kit.refund], 18, GOLD)
 	var rows := report_rows(_report)
 	for i in range(_first_row, mini(rows.size(), _first_row + PAGE)):
 		var row: Dictionary = rows[i]

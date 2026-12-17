@@ -35,7 +35,7 @@ func _load(p: CanvasLayer, index: int) -> void:
 	if rule.is_empty() and step[0] in ["move", "run", "A12"]:
 		_trigger = "NO_ROUTE"
 	_actions = [Backup.EXIT]
-	var state: Actions = p.editor.context(_step).state
+	var state: Actions = p.editor.options(_step, p.packing.choice.is_empty()).state
 	for id: String in Actions.Catalog.ROWS.keys() + ["move", "run", "use", "wait"]:
 		if not state.visible(id):
 			continue

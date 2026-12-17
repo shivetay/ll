@@ -249,3 +249,19 @@ Podczas testu dotyku publikacja wyniku prognozy usuwała przycisk między naciś
 - **Reguła** — porównaj rzuty po użyciu tej samej akcji na innym celu. Oddziel przyczyny porażek od aktywacji planu B i zagrożeń. Sprawdź czas dojścia do wyjścia po błędzie.
 - **Kontrola** — [cztery regresje prognozy](../game/tests/gut/test_forecast_regressions.gd). Wszystkie cztery zawiodły przed poprawką i przeszły po niej.
 - **Stan** — aktywna.
+
+## L-024 · Torba · Przerwanie podnoszenia łupu
+
+- **Źródło** — test obu wariantów LL-023.
+- **Błąd i przyczyna** — A13 zajmowała miejsce na początku karty. Wykrycie na dziedzińcu przerwało akcję, więc masa nie wzrosła, ale torbie brakowało miejsca.
+- **Reguła** — przy starcie sprawdź miejsce. Zajęcie miejsca, zwiększenie masy i przekazanie celu wykonaj razem przy ukończeniu. Koszty materiałów pozostają przy rozpoczęciu.
+- **Kontrola** — [test obu wariantów](../game/tests/gut/test_loadout.gd) sprawdza przerwanie A13 z masą 5 i dwoma wolnymi miejscami oraz odbiór z masą 8 i jednym wolnym miejscem.
+- **Stan** — aktywna.
+
+## L-025 · Torba · Osiągalność kosztów i masa w podglądzie
+
+- **Źródło** — review PR #118, LL-023.
+- **Błąd i przyczyna** — planer wyceniał karty z magazynem, a rezerwacja sumowała także koszty po odwrocie, za zbyt krótką wartę i za reakcje na nieistniejące rzuty.
+- **Reguła** — wyceniaj kroki na jawnej migawce z czasem, efektami i masą danej drogi. Oddziel rzeczy dostępne przy dodawaniu karty od rzeczy zabranych na skok. Zakończenie drogi odcina dalsze koszty. Sprawdź moment pobrania opłaty względem blokady.
+- **Kontrola** — [regresje torby](../game/tests/gut/test_loadout_regressions.gd). Cztery przypadki z review zawiodły na poprzedniej wersji. Zestaw sprawdza również krótki i pełny czas warty, oba obciążenia, przeciążenie przy A13, pusty stos oraz odwrót po limicie czekania.
+- **Stan** — aktywna.

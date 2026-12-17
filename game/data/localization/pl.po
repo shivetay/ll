@@ -1289,3 +1289,66 @@ msgstr "Wróć do planu"
 
 msgid "PLAN_F_OK"
 msgstr "Brak problemów w próbkach"
+
+msgid "PLAN_BAG_NEXT"
+msgstr "Dalej"
+
+msgid "PLAN_BAG_TITLE"
+msgstr "Torba i sakiewka"
+
+msgid "PLAN_BAG_LOAD"
+msgstr "Miejsca %d/4   ·   Masa %d/10   ·   Szczyt %d/10   ·   F +%d"
+
+msgid "PLAN_BAG_HELP"
+msgstr "Dotknij, by zmienić liczbę sztuk. Narzędzie pokazuje trwałość. Każdy stos zajmuje jedno miejsce."
+
+msgid "PLAN_BAG_ITEM"
+msgstr "Masa szt. %d   ·   Wymagane %d"
+
+msgid "PLAN_BAG_BOOK"
+msgstr "Księga   ·   A13   ·   Masa 3\nMaks. zajęte miejsca %d/4"
+
+msgid "PLAN_BAG_CASH"
+msgstr "Sakiewka %d/%d   ·   Łapówki %d   ·   Z zapasem %d   ·   Wolne złoto %d"
+
+msgid "PLAN_BAG_MIN"
+msgstr "Minimum · %d"
+
+msgid "PLAN_BAG_RESERVE"
+msgstr "Zapas +20%% · %d"
+
+msgid "PLAN_BAG_READY"
+msgstr "Ruszamy zamrozi plan i zestaw. Niewydane złoto wróci do portfela."
+
+msgid "PLAN_BAG_PACK"
+msgstr "Spakuj wymagane"
+
+msgid "PLAN_BAG_GO"
+msgstr "Ruszamy"
+
+msgid "PLAN_BAG_BLOCK"
+msgstr "Start zablokowany"
+
+msgid "PLAN_BAG_RECEIPT"
+msgstr "Sakiewka  ·  Wydano %d  ·  Zwrot %d"
+
+msgid "PLAN_BAG_NEED_TOOL"
+msgstr "Za mało trwałości narzędzia"
+
+msgid "PLAN_BAG_NEED_ROPE"
+msgstr "Brakuje liny"
+
+msgid "PLAN_BAG_NEED_KEY"
+msgstr "Brakuje klucza"
+
+msgid "PLAN_BAG_NEED_LURE"
+msgstr "Brakuje wabika"
+
+msgid "PLAN_BAG_NEED_SLEEP"
+msgstr "Brakuje ładunku snu"
+
+msgid "PLAN_BAG_SLOTS"
+msgstr "Zostaw miejsce na księgę lub zmniejsz liczbę stosów."
+
+msgid "PLAN_BAG_GOLD"
+msgstr "Sprawdź minimum na łapówki i dostępne złoto."

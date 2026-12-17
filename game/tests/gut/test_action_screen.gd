@@ -80,11 +80,13 @@ func test_variant_undo_and_context_hidden_until_proof() -> void:
 	await _tap("AddCard")
 	assert_eq(boot.screen.editor.steps[1], ["A08", "key"])
 	assert_eq(boot.screen.editor.steps.size(), 7)
-	assert_eq(boot.screen.editor.result.forecast.remaining.tool, 2)
+	assert_eq(boot.screen.editor.result.forecast.remaining.tool, 0)
+	assert_eq(boot.screen.editor.options(1, true).state.kit.tool, 2)
 	await _tap("Undo")
 	assert_eq(boot.screen.editor.steps[1], ["A08", "pick"])
 	await _tap("Undo")
-	assert_eq(boot.screen.editor.result.forecast.remaining.tool, 2)
+	assert_eq(boot.screen.editor.result.forecast.remaining.tool, 0)
+	assert_eq(boot.screen.editor.options(1, true).state.kit.tool, 2)
 	assert_eq(boot.screen.editor.result.forecast.end_s, 76)
 
 

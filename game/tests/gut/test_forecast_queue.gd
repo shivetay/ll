@@ -58,3 +58,17 @@ func test_version_includes_knowledge_time_load_fatigue_heat_and_backup() -> void
 	view.revision += 1
 	queue.update(view, plan, true, 40)
 	assert_eq(queue.version, 9)
+
+
+func test_pinned_loadout_stays_independent_of_current_purse_and_items() -> void:
+	plan.bag = preload("res://sim/plan/loadout.gd").EMPTY.duplicate()
+	queue.update(view, plan, true, 0)
+	queue.pin(1)
+	var pinned := queue.version
+	plan.bag.gold = 20
+	queue.update(view, plan, true, 2)
+	plan.bag.lure = 1
+	queue.update(view, plan, true, 3)
+	assert_eq(queue.version, pinned + 2)
+	assert_eq(queue.pinned.bag.gold, 0)
+	assert_eq(queue.pinned.bag.lure, 0)

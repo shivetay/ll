@@ -4,6 +4,7 @@ const View = preload("res://sim/recon/knowledge_view.gd")
 const Backup = preload("backup.gd")
 var backup := Backup.DEFAULT.duplicate(true)
 const Patrol = preload("res://data/patrol_clock.gd")
+const Bag = preload("loadout.gd")
 const Actions = preload("actions.gd")
 const Preview = preload("plan_preview.gd")
 
@@ -17,6 +18,8 @@ var _future: Array[Dictionary] = []
 var _history: Array[Dictionary] = []
 var _preview: Preview
 var _view: View
+var _packed: View
+var bag_valid := false
 
 
 func _init(view: View) -> void:
@@ -64,8 +67,24 @@ func _snapshot() -> Dictionary:
 		"selected": selected, "backup": backup.duplicate(true)}
 
 
-func _refresh() -> void:
-	result = _preview.evaluate(entry, start, steps, backup)
+## Zestaw jest lokalny dla szkicu. Nie zmieniaj migawki wiedzy ani przypiętego A.
+func preview_bag(plan: Dictionary) -> void:
+	var local := View.new()
+	local.resume(_view.snapshot())
+	bag_valid = Bag.equip(local, plan)
+	if not bag_valid:
+		if _packed != null:
+			_refresh()
+		return
+	if _packed != null and _packed.rules == local.rules:
+		return
+	_refresh(local)
+
+
+func _refresh(packed: View = null) -> void:
+	_packed = packed
+	var preview := Preview.new(packed) if packed != null else _preview
+	result = preview.evaluate(entry, start, steps, backup)
 	conflicts.clear()
 	if _view.rules.has("observed"):
 		var cell: Array = _view.points[entry]
@@ -109,7 +128,7 @@ func patrol_at(tick: int) -> String:
 
 ## Stan dla obu talii po uwzględnieniu przewidywalnych odnóg planu B.
 func context(count: int) -> Dictionary:
-	var state := Actions.new(_view, entry, start)
+	var state := Actions.new(_packed if _packed != null else _view, entry, start)
 	var control := Backup.new()
 	for i in count:
 		var q := state.quote(steps[i])
@@ -129,6 +148,19 @@ func context(count: int) -> Dictionary:
 		if _preview.advance_card(state, q) != "":
 			return {"state": state, "blocked": true}
 	return {"state": state, "blocked": false}
+
+
+## Tylko przy dodawaniu kart w trybie automatycznym można dobrać rzeczy
+## z magazynu. Dotychczasowe kroki rozliczaj z rzeczywistej torby.
+func options(count: int, auto_pack: bool) -> Dictionary:
+	var result_at_step := context(count)
+	if auto_pack and _packed != null and not result_at_step.blocked:
+		var kit: Dictionary = result_at_step.state.kit
+		var initial: Dictionary = _packed.rules.packed
+		for id: String in Bag.Items.STOCK:
+			kit[id] += Bag.Items.STOCK[id] - initial[id]
+		kit.gold += _packed.rules.gold - initial.gold
+	return result_at_step
 
 
 func choose(new_entry: String, time: int) -> void:

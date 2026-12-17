@@ -33,6 +33,8 @@ func test_recon_and_original_planner_use_separate_profiles() -> void:
 	assert_eq(boot.notebook.run.panel().gold, 120)
 	boot.screen.board.get_node("Execute").pressed.emit()
 	await get_tree().process_frame
+	boot.screen.board.get_node("Launch").pressed.emit()
+	await get_tree().process_frame
 	assert_true(boot.screen.board.has_node("Notebook"))
 	boot.screen._back()
 	assert_true(boot.notebook.run.complete())

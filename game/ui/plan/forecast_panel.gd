@@ -4,7 +4,7 @@ extends RefCounted
 static func caption(p: CanvasLayer) -> String:
 	var s: Dictionary = p.forecast.summary
 	var title: String = p._text("FORECAST")
-	if not p.editor.result.errors.is_empty():
+	if not p.forecast.can_evaluate():
 		return title + "\n" + p._text("F_FIX")
 	if s.is_empty():
 		return title + "\n" + p._text("F_NONE" if p.forecast.failed else "F_WORK")
@@ -58,7 +58,7 @@ static func draw(p: CanvasLayer, results_only := false) -> void:
 	if not task.summary.is_empty():
 		title += "   ·   %s  %d/16" % [p._text("F_PRELIM" if task.summary.count < 16 else "F_SAMPLES"), task.summary.count]
 	p._label(Rect2(24, 6, 1232, 70), title, 32, p.GOLD)
-	var invalid: bool = task.failed or not p.editor.result.errors.is_empty()
+	var invalid: bool = task.failed or not task.can_evaluate()
 	if comparing:
 		_column(p, 32, "A  ·  %s  ·  %s" % [p._text("F_STORED"), p._clock(task.pinned.start_min)], task.baseline, invalid or task.invalid_baseline)
 		_column(p, 652, "B  ·  %s  ·  %s" % [p._text("F_NOW"), p._clock(p.editor.start)], task.summary, invalid)
