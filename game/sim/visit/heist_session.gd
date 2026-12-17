@@ -73,9 +73,15 @@ func replay() -> Dictionary:
 	for row: Dictionary in _last.timeline:
 		report.timeline.append({"action": row.action, "target": row.target,
 			"start_s": row.start_s, "end_s": row.end_s})
+	if _last.has("security"):
+		report.security = _last.security.duplicate(true)
+		report.discoveries = _last.discoveries.duplicate()
+		report.alarm = _last.alarm
 	if _last.has("kit"):
 		report.decisions = _last.decisions.duplicate(true)
 		report.kit = _last.kit.duplicate()
+		if _last.has("security"):
+			report.kit.erase("lock")
 		report.effects = _last.effects.duplicate()
 		report.active = _last.active
 		report.timeline = _last.timeline.duplicate(true)

@@ -150,10 +150,16 @@ func resume() -> Error:
 	if not visit.dry:
 		if result.has("kit"):
 			next.state.profile.gold = result.kit.gold
+		if next.state.has("recon") and result.has("discoveries"):
+			var notes: Array = next.state.recon.notes
+			notes.append_array(ReconSave.discoveries(result, notes.size()))
 		next.state.minute = result.return_min
 		next.state.fatigue = result.fatigue
-	return store.commit(next.ledger.seq + 1, {"resolve": visit.id}, next,
+	var saved := store.commit(next.ledger.seq + 1, {"resolve": visit.id}, next,
 		{"visit": visit.id, "attempt": visit.attempt}, trace)
+	if saved == OK and next.state.has("recon") and not visit.dry and view != null:
+		view.notes.add_reports(next.state.recon.notes)
+	return saved
 
 
 func report() -> Dictionary:

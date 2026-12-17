@@ -4,13 +4,27 @@ const Rules = preload("res://sim/recon/recon.gd")
 const START := 960
 
 
+## Odkrycia są częścią tego samego zatwierdzenia co wynik wizyty.
+static func discoveries(report: Dictionary, offset: int) -> Array:
+	var result := []
+	for id: Variant in report.get("discoveries", []):
+		if id not in ["wire", "tile"]:
+			continue
+		var at: int = report.return_min
+		var note := Rules.note(id, "SOUTH" if id == "wire" else "PLATE", "VISIT",
+			"trap_" + id, true, at, at + 1440)
+		note.id = offset + result.size() + 1
+		result.append(note)
+	return result
+
+
 ## Czas scenariusza oznacza stan przed skokiem, także po powrocie z wykonania.
 static func valid(state: Dictionary, data: Dictionary, visits: Dictionary) -> bool:
 	if state.knowledge.is_empty() or data.contract.id != "recon":
 		return false
 	if not Rules.valid_config(state.get("config"), data) or not state.get("recon") is Dictionary:
 		return false
-	var book: Dictionary = state.recon
+	var book: Dictionary = state.recon.duplicate(true)
 	if not book.get("notes") is Array or not book.get("owned") is Array or not book.get("trace") is Array:
 		return false
 	var now: int = data.world.minute
@@ -28,6 +42,17 @@ static func valid(state: Dictionary, data: Dictionary, visits: Dictionary) -> bo
 		if not receipt is Dictionary or not receipt.get("gold") is int or receipt.gold < 0 or receipt.gold > gold:
 			return false
 		gold = receipt.gold
+		var report: Dictionary = visits.history.back().report
+		var found: Variant = report.get("discoveries", [])
+		if not found is Array or found.size() > 2 or not report.get("return_min") is int:
+			return false
+		if not found.is_empty():
+			var offset: int = book.notes.size() - found.size()
+			if offset < 2 or found.count("tile") > 1 or found.count("wire") > 1:
+				return false
+			if book.notes.slice(offset) != discoveries(report, offset):
+				return false
+			book.notes.resize(offset)
 	if state.profile.gold != gold or data.profile.fatigue != (now - START) / 720 * 6:
 		return false
 	if book.notes.size() < 2 or book.notes.size() > 7:

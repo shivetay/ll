@@ -54,6 +54,13 @@ func _block(id: String, option: Variant, point: String) -> String:
 		point = objects.get(option, "")
 		if not graph.points.has(point):
 			return "TARGET_UNAVAILABLE"
+	if id in ["A02", "A08", "A10"]:
+		var kind: String = {"A02": "cover", "A08": "lock", "A10": "light"}[id]
+		if not objects.has(kind):
+			return "TARGET_UNAVAILABLE"
+		point = objects[kind]
+	if id in ["move", "run", "A03"] and option == "passage" and not effects.has("door"):
+		return "LOCKED"
 	if point != "" and position != point:
 		return "AT_" + point
 	if id in ["A06", "A07"] and neutralized(tick):
@@ -151,7 +158,8 @@ func quote(step: Array) -> Dictionary:
 					seconds = (distance + 2) / 3
 				elif id == "A03":
 					seconds = (distance * 5 + 2) / 3
-					if [2, 1] not in cells or effects.has("dark") or neutralized(tick):
+					var light: Vector2i = graph.points.get(objects.get("light", ""), Vector2i(-1, -1))
+					if [light.x, light.y] not in cells or effects.has("dark") or neutralized(tick):
 						base = 0
 				else:
 					noise = 100

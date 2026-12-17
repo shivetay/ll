@@ -110,7 +110,8 @@ func _links(data: Dictionary, report: Schema) -> void:
 		report.fail("/contract/goal", "REF_UNKNOWN", "WorldObject")
 	elif data.contract.goal != "ledger":
 		report.fail("/contract/goal", "INVALID_GOAL", "ledger")
-	var kinds := {"desk": "stamp", "ledger": "goal", "tile": "trap"}
+	var kinds := {"desk": "stamp", "ledger": "goal", "tile": "trap", "wire": "trap",
+		"torch": "light", "hide": "cover", "lock_1": "lock"}
 	for i in loc.objects.size():
 		var item: Dictionary = loc.objects[i]
 		if kinds.has(item.id) and item.kind != kinds[item.id]:

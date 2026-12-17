@@ -59,6 +59,8 @@ func test_bribe_cannot_transfer_to_a_different_watch() -> void:
 
 
 func test_run_and_lure_have_independent_signals() -> void:
+	## Śmiała postawa kontynuuje drugi krok po wykryciu biegu w świetle.
+	data.plan.backup = {"stance": "bold", "rules": []}
 	data.plan.steps = [["run", "bell"], ["A04", "lure"]] + data.plan.steps
 	var r := Heist.execute(data)
 	var ids := []

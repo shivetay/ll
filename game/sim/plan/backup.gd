@@ -1,7 +1,7 @@
 extends RefCounted
 
 const Schema = preload("res://sim/input/scenario_schema.gd")
-const TRIGGERS := ["CARD_FAILED", "TIMEOUT", "NO_ROUTE", "RESOURCE", "SHIFT_END", "SUSPICION", "DETECTED"]
+const TRIGGERS := ["CARD_FAILED", "TIMEOUT", "NO_ROUTE", "RESOURCE", "SHIFT_END", "ALARM", "KEY", "GATE_CLOSED", "SUSPICION", "DETECTED"]
 const RETURN_MARGIN := 1200
 const EXIT := ["return", "east"]
 const DEFAULT := {"stance": "cautious", "rules": []}
@@ -39,7 +39,7 @@ static func valid(config: Variant, steps: Array) -> bool:
 		else:
 			if action == steps[item.step]:
 				return false
-			if action[0] in ["move", "run", "A03"] and action[1] not in ["west", "south", "bell", "seal", "book", "east"]:
+			if action[0] in ["move", "run", "A03"] and action[1] not in ["west", "south", "bell", "seal", "book", "east", "passage"]:
 				return false
 			if action[0] == "use" and (not action[1] is String or action[1] != "desk"):
 				return false
