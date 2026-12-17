@@ -934,7 +934,7 @@ msgid "PLAN_E_A07"
 msgstr "Disable the guard for 120 s."
 
 msgid "PLAN_E_A08"
-msgstr "Open the door. Forcing it leaves a trace."
+msgstr "Open the side passage. Forcing it leaves a trace."
 
 msgid "PLAN_E_A09"
 msgstr "Climb from the south to the desk."
@@ -1031,3 +1031,72 @@ msgstr "Wait for the next shift"
 
 msgid "PLAN_B_FORCED"
 msgstr "Retreat after 600 s"
+
+msgid "PLAN_passage"
+msgstr "Passage"
+
+msgid "PLAN_AT_passage"
+msgstr "Go to the passage"
+
+msgid "PLAN_ALARM"
+msgstr "Alarm"
+
+msgid "PLAN_LOCKED"
+msgstr "Unlock the door at the desk"
+
+msgid "PLAN_GATE_CLOSED"
+msgstr "Gate and canal sealed"
+
+msgid "PLAN_CAUGHT"
+msgstr "Captured"
+
+msgid "PLAN_LATE_ESCAPE"
+msgstr "Late escape"
+
+msgid "PLAN_SEEN"
+msgstr "Spotted by a guard"
+
+msgid "PLAN_CHASE"
+msgstr "Pursuit"
+
+msgid "PLAN_CONTACT"
+msgstr "Guard contact"
+
+msgid "PLAN_OVERTIME"
+msgstr "Heist window ended"
+
+msgid "PLAN_REPORTED"
+msgstr "Alarm reported"
+
+msgid "PLAN_WIRE"
+msgstr "South tripwire"
+
+msgid "PLAN_TILE"
+msgstr "Pressure plate in passage"
+
+msgid "PLAN_DARK"
+msgstr "Torch out"
+
+msgid "PLAN_DOOR"
+msgstr "Door open"
+
+msgid "PLAN_PICK_FAIL"
+msgstr "Lock attempt failed"
+
+msgid "PLAN_BROKEN"
+msgstr "Pick broken"
+
+msgid "PLAN_COVER"
+msgstr "Left cover"
+
+msgid "PLAN_DISARMED"
+msgstr "Wire disarmed"
+
+msgid "PLAN_DISCOVERED"
+msgstr "Discovered"
+
+msgid "REC_PLATE"
+msgstr "Plate in passage"
+
+msgid "REC_VISIT"
+msgstr "Heist"

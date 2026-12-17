@@ -8,6 +8,8 @@ const CLIPS := {"A01": 0, "A02": 0, "A08": 3, "A13": 8, "A14": 10, "use": 3, "ta
 const LINE := Color("87d8c6")
 var actor := Actor.new()
 var clock := Label.new()
+var security: Label
+var _events := []
 var _track: Array
 var _steps: Array
 var _tick: int
@@ -21,11 +23,22 @@ var _playhead := 0.0
 func setup(report: Dictionary, move_seconds: int) -> void:
 	_move = move_seconds
 	_track = report.track
+	_events = report.get("security", [])
+	if report.has("alarm"):
+		security = Label.new()
+		security.position = Vector2(70, 105)
+		security.size = Vector2(1140, 62)
+		security.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		security.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		security.add_theme_font_size_override("font_size", 22)
+		security.add_theme_color_override("font_color", Color("ffdb91"))
+		security.add_theme_constant_override("outline_size", 6)
+		add_child(security)
 	_steps = report.timeline.duplicate()
 	if report.has("unfinished"):
 		_steps.append(report.unfinished)
 	_tick = report.tick
-	_interrupted = report.code in ["NO_ROUTE", "DETECTED", "WINDOW_CLOSED", "TIMEOUT", "SHIFT_END", "CARD_FAILED"]
+	_interrupted = report.code in ["CAUGHT", "NO_ROUTE", "DETECTED", "WINDOW_CLOSED", "TIMEOUT", "SHIFT_END", "CARD_FAILED"]
 	clock.position = Vector2(240, 399)
 	clock.size = Vector2(800, 64)
 	clock.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -47,6 +60,8 @@ func seek(seconds: float) -> void:
 	var reacting := _interrupted and reaction * Motion.FPS[11] < Motion.COUNT[11] - 1
 	set_process(_time < _tick or reacting)
 	clock.text = "%d / %d s" % [floori(_time), _tick]
+	if security != null:
+		_security_at(floori(_time))
 	var index := 0
 	_direction = 3
 	for i in range(1, _track.size()):
@@ -79,6 +94,28 @@ func seek(seconds: float) -> void:
 	if _interrupted and _time == _tick:
 		actor.pose(11, _direction, reaction)
 	queue_redraw()
+
+
+## Przy przewinięciu wstecz odtwórz tylko stan jawny w wybranej sekundzie.
+func _security_at(tick: int) -> void:
+	var level := 0
+	var states := []
+	var latest := -1
+	var signals := []
+	for e: Dictionary in _events:
+		if e.tick > tick:
+			break
+		level = e.level
+		if e.kind in ["DARK", "DOOR", "DISARMED", "GATE_CLOSED"]:
+			states.append(tr("PLAN_" + e.kind))
+		elif e.kind != "ALARM":
+			if latest != e.tick:
+				latest = e.tick
+				signals.clear()
+			signals.append(tr("PLAN_" + e.kind))
+	states.push_front(tr("PLAN_ALARM") + " %d" % level)
+	states.append_array(signals)
+	security.text = "   ·   ".join(states)
 
 
 func _point(i: int) -> Vector2:

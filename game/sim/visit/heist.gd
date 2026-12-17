@@ -10,6 +10,10 @@ const Guards = preload("res://sim/ai/guard_visit.gd")
 
 const Actions = preload("res://sim/plan/actions.gd")
 const Backup = preload("res://sim/plan/backup.gd")
+const Security = preload("res://sim/ai/visit_security.gd")
+var _security: Security
+var _logged := 0
+var _waiting_exit := false
 var _config: Dictionary
 var _control := Backup.new()
 var _index := 0
@@ -61,6 +65,9 @@ static func execute(data: Dictionary, violation_tick := -1, reports: Array = [],
 	run._violation_tick = violation_tick
 	if run._guards.prepare(data) != OK:
 		return {"code": "INVALID"}
+	if run._view.rules.has("security"):
+		run._security = Security.new()
+		run._security.setup(data.location)
 	var result := run._resolve(data.plan)
 	if result.has("trace"):
 		var solo := Solo.new(data.plan.start_min, data.profile.fatigue, data.profile.gold)
@@ -74,6 +81,9 @@ static func execute(data: Dictionary, violation_tick := -1, reports: Array = [],
 
 func _begin(step: Array) -> bool:
 	if _cards != null:
+		if _security != null and step[0] == "A14" and _security.closed(step[1]):
+			_blocked = "GATE_CLOSED"
+			return false
 		_current = _cards.quote(step)
 		if _current.error != "":
 			_blocked = "RESOURCE" if _current.error.begins_with("NEED_") else _current.error
@@ -126,6 +136,13 @@ func _complete() -> String:
 	_timeline.append(_current)
 	if _cards != null:
 		var result := _cards.finish(_current)
+		if _security != null and not _current.skip:
+			if _current.action == "A08":
+				_security.log_event(_clock.tick, "DOOR" if result == "" else ("BROKEN" if _cards.kit.tool == 0 else "PICK_FAIL"), _current.noise)
+				if result != "":
+					_noise = _current.noise
+			elif result == "" and _current.action in ["A10", "A11", "A02"]:
+				_security.log_event(_clock.tick, {"A10": "DARK", "A11": "DISARMED", "A02": "COVER"}[_current.action])
 		_position = _cards.position
 		_current["outcome"] = result
 		_current = {}
@@ -144,11 +161,16 @@ func _complete() -> String:
 
 
 func _finish(phase: int, code: String, changes: Array) -> Dictionary:
+	_record_security(changes)
 	changes.append([10, "player", 0, {"result": code}])
 	if not _clock.record(phase, changes, true):
 		return {"code": "INVALID"}
 	var result := {"code": code, "tick": _clock.tick, "timeline": _timeline,
 		"trace": _clock.trace_json(), "digest": _clock.digest()}
+	if _security != null:
+		result["security"] = _security.events
+		result["discoveries"] = _security.discoveries
+		result["alarm"] = _security.level
 	if _cards != null:
 		result["decisions"] = _control.decisions
 		if not _interrupted.is_empty():
@@ -159,7 +181,7 @@ func _finish(phase: int, code: String, changes: Array) -> Dictionary:
 		if not _current.is_empty() and _current.physical:
 			result.active += _clock.tick - _current.start_s
 	## Zachowaj czas gestu bez dopisywania ukończenia ani ujawniania celu.
-	if code in ["DETECTED", "WINDOW_CLOSED"] and not _current.is_empty() \
+	if code in ["DETECTED", "WINDOW_CLOSED", "CAUGHT"] and not _current.is_empty() \
 			and (_cards != null or _current.action in ["use", "take", "exit"]):
 		result["unfinished"] = {"action": _current.action, "start_s": _current.start_s,
 			"end_s": _current.end_s}
@@ -186,6 +208,9 @@ func _retreat(reason: String, kind := "RETREAT") -> String:
 	_control.returning = true
 	_control.record(_clock.tick, _index, kind, reason)
 	_pending.clear()
+	if _security != null and _security.gates:
+		_waiting_exit = true
+		return ""
 	if _cards.position == _view.exit_id:
 		return "RETREAT"
 	_pending.append(["move", _view.exit_id])
@@ -220,6 +245,8 @@ func _react(reasons: Array, steps: Array, sneak_failed := false) -> String:
 	if reasons.is_empty():
 		return ""
 	var reason: String = reasons[0]
+	if reason == "ALARM":
+		return ""
 	if _branch and reason == "CARD_FAILED" and not _pending.is_empty():
 		return ""
 	if reason == "DETECTED" and _config.stance == "bold" and not _cards.effects.has("ledger"):
@@ -282,6 +309,59 @@ func _card_done() -> void:
 		_pending.clear()
 
 
+## Ruch, kontakt i zamknięcie wyjścia poprzedzają skutek kończonej karty.
+func _security_tick(previous: Vector2i, moves: Array, signals: Array) -> String:
+	var tick := _clock.tick
+	var end: int = _view.window[1]
+	var disabled := _cards.neutralized(tick)
+	_security.advance(tick, end, _guards, disabled)
+	var path := [previous]
+	for move: Array in moves:
+		var pair: Array = move[3].cell
+		path.append(Vector2i(pair[0], pair[1]))
+	var hidden := _cards.effects.has("hidden")
+	var caught := _security.pursue(tick, _guards, path, hidden, _cards.neutralized(tick - 1), moves)
+	var method := ""
+	if not _current.is_empty():
+		if _current.action == "A14":
+			method = _current.target
+		elif _current.dest == _view.exit_id and not _current.cells.is_empty() and _control.returning:
+			method = "gate"
+	var boundary := _security.boundary(tick, end, caught, method)
+	if boundary != "":
+		return boundary
+	if _current.is_empty() or path.size() < 2 or tick == 0:
+		return ""
+	for i in range(1, path.size()):
+		var cell: Vector2i = path[i]
+		var prior: Vector2i = path[i - 1]
+		if _current.action == "run" and _security.lit(cell, _cards.effects.has("dark")):
+			signals.append({"origin_id": "run_%d_%d" % [tick, i], "kind": "violation",
+				"cell": cell, "person": "player"})
+		## A09 korzysta z pionu. A12 omija pion zwykłym korytarzem.
+		if _current.action == "A09":
+			continue
+		if prior == _security.traps.get("wire", Vector2i(-1, -1)) and not _cards.effects.has("safe"):
+			_trap("wire", prior, _cards.wire, signals)
+		if cell == _security.traps.get("tile", Vector2i(-1, -1)):
+			_trap("tile", cell, false, signals)
+	return ""
+
+
+func _trap(id: String, cell: Vector2i, known: bool, signals: Array) -> void:
+	var volume := _security.trigger(_clock.tick, id, known)
+	if volume:
+		signals.append({"origin_id": "trap_" + id, "kind": "noise", "cell": cell, "volume": volume})
+
+
+func _record_security(changes: Array) -> void:
+	if _security == null:
+		return
+	while _logged < _security.events.size():
+		changes.append([5, "alarm", _logged, _security.events[_logged]])
+		_logged += 1
+
+
 func _resolve(draft: Dictionary) -> Dictionary:
 	var preview := Preview.new(_view)
 	var check := preview.validate_execution(draft.entry, draft.start_min, draft.steps, draft.get("backup", Backup.DEFAULT))
@@ -293,9 +373,17 @@ func _resolve(draft: Dictionary) -> Dictionary:
 		_cards.graph = _graph
 		if _guards != null:
 			_cards.shifts = _guards.schedule.shifts
+		if _security != null:
+			_cards.kit.lock = _security.lock_version
 	var opening: int = _view.window[0]
-	while _clock.tick < _view.window[1]:
+	var end: int = _view.window[1]
+	var limit: int = end if _security == null else end + Security.Rules.GRACE + 1
+	while _clock.tick < limit:
 		var moves := []
+		var events := []
+		var previous := _cell
+		var reasons := []
+		var old_level := _security.level if _security != null else 0
 		if _clock.tick == opening:
 			_position = draft.entry
 			_cell = _graph.points[_position]
@@ -303,12 +391,22 @@ func _resolve(draft: Dictionary) -> Dictionary:
 				"start_min": draft.start_min}])
 		elif _clock.tick > opening:
 			moves = _move()
+		if _security != null:
+			var boundary := _security_tick(previous if _clock.tick > opening else _cell, moves, events)
+			if boundary == "CAUGHT":
+				return _finish(1, boundary, moves)
+			if boundary == "GATE_CLOSED":
+				_interrupt()
+				if _control.returning:
+					_waiting_exit = true
+				else:
+					reasons.append(boundary)
+			_record_security(moves)
 		if not _clock.record(1, moves):
 			break
 		if _resting and _calm >= 3 and _current.action in ["wait", "A02"]:
 			_current.end_s = _clock.tick
 		var done := []
-		var reasons := []
 		var completed := false
 		var before := _control.decisions.size()
 		if not _current.is_empty() and _clock.tick == _current.end_s:
@@ -318,16 +416,17 @@ func _resolve(draft: Dictionary) -> Dictionary:
 				done.append([1, "player", 0, {"effects": _cards.effects.duplicate(), "outcome": code,
 					"noise": _timeline.back().noise}])
 				if _control.returning:
-					code = "RETREAT"
+					code = "LATE_ESCAPE" if _clock.tick >= end else "RETREAT"
 				completed = code == ""
 				if code in ["CARD_FAILED", "TIMEOUT", "SHIFT_END"]:
 					reasons.append(code)
 					code = ""
 			if not code.is_empty():
+				if _security != null and _clock.tick >= end and code in ["SUCCESS", "MISSING_STAMP"]:
+					code = "LATE_ESCAPE"
 				return _finish(2, code, done)
 		if not _clock.record(2, done):
 			break
-		var events := []
 		if _clock.tick >= opening and _clock.tick == _violation_tick:
 			events.append({"origin_id": "witnessed_violation", "kind": "violation",
 				"cell": _cell, "person": "player"})
@@ -342,13 +441,21 @@ func _resolve(draft: Dictionary) -> Dictionary:
 			_cards.effects.erase("conflict")
 		if _cards != null and (_cards.neutralized(_clock.tick) or _cards.effects.has("hidden")):
 			events.clear()
-		var world := {3: [], 4: []} if _guards == null else _guards.advance(events)
+		if _security != null and _noise_origin != "" and events.any(func(e): return e.kind == "noise" and e.volume >= 700):
+			_security.raise_to(_clock.tick, 1)
+		var world := {3: [], 4: []} if _guards == null or _clock.tick >= end else _guards.advance(events)
 		if not _clock.record(3, world[3]) or not _clock.record(4, world[4]):
 			break
 		var score := 0
 		for change: Array in world[4]:
 			if change[3].state == "Alert":
 				if _cards != null:
+					if _security != null:
+						for observation: Dictionary in change[3].observations:
+							if observation.applied and observation.person == "player":
+								var seen: Array = observation.cell
+								_security.detect(_clock.tick, change[1], Vector2i(seen[0], seen[1]))
+								break
 					reasons.append("DETECTED")
 					continue
 				var cause: Dictionary = change[3].observations[0]
@@ -361,7 +468,11 @@ func _resolve(draft: Dictionary) -> Dictionary:
 			_calm = _calm + 1 if score < 250 else 0
 			if _control.episode(score) and "DETECTED" not in reasons:
 				reasons.append("SUSPICION")
-		if not _clock.record(5, []):
+		var alarms := []
+		if _security != null and old_level < 2 and _security.level >= 2:
+			reasons.append("ALARM")
+		_record_security(alarms)
+		if not _clock.record(5, alarms):
 			break
 		var starts := []
 		if _cards != null:
@@ -373,7 +484,7 @@ func _resolve(draft: Dictionary) -> Dictionary:
 			if terminal != "":
 				_log_decisions(starts, before)
 				return _finish(6, terminal, starts)
-		while _current.is_empty() and _clock.tick >= opening:
+		while not _waiting_exit and _current.is_empty() and _clock.tick >= opening:
 			if _cards != null:
 				var stop := _next_card(draft.steps)
 				if stop != "":

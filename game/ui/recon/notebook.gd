@@ -257,6 +257,8 @@ func _notes() -> void:
 	for i in mini(3, notes.size() - _page * 3):
 		var note: Dictionary = notes[_page * 3 + i]
 		var site: String = "book" if note.topic == "goal" else note.topic
+		if note.topic == "tile":
+			site = "south"
 		if note.topic == "wire":
 			site = "south" if note.value == "SOUTH" else "bell"
 		var kind := "PROOF" if note.proof else "RUMOUR"

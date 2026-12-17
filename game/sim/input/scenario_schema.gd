@@ -36,7 +36,7 @@ const RANGES := {
 	"percent": [0, 100], "level": [1, 30], "q": [0, 1000], "seconds": [1, 179],
 }
 const VALUES := {
-	"kind": ["stamp", "goal", "trap"], "source": ["client", "rumour"],
+	"kind": ["stamp", "goal", "trap", "light", "cover", "lock"], "source": ["client", "rumour"],
 	"state": ["active"], "verb": ["move", "wait", "use", "take", "exit"],
 }
 
@@ -59,7 +59,12 @@ func check(data: Variant) -> void:
 		if data.get("contract") is Dictionary:
 			cards = data.contract.get("id") is String and data.contract.id == "recon" \
 				and data.contract.get("window_s") is Array and data.contract.window_s == [0, 1800]
-		_check(data, FIELDS, "")
+		var fields := FIELDS.duplicate(true)
+		if data.get("location") is Dictionary and data.location.has("security_version"):
+			fields.location["security_version"] = "positive"
+			if data.location.security_version != 1:
+				fail("/location/security_version", "UNSUPPORTED_SECURITY", "1")
+		_check(data, fields, "")
 
 
 func check_draft(entry: String, start_min: int, steps: Array) -> void:

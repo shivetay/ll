@@ -66,6 +66,10 @@ func test_failed_pick_uses_force_once_or_retreats() -> void:
 
 
 func test_bold_finishes_goal_before_retreat_and_player_overrides_it() -> void:
+	## Pierwotny zapis LL-018 bez pościgu. Kontakt w nowym M1 sprawdza test_alarm_visit.
+	data.location.erase("security_version")
+	data.location.objects.resize(3)
+	data.location.blocked.append("plate")
 	data.plan.backup = {"stance": "bold", "rules": []}
 	var result := Heist.execute(data, 4)
 	assert_eq(result.code, "RETREAT")

@@ -934,7 +934,7 @@ msgid "PLAN_E_A07"
 msgstr "Wyłącz strażnika na 120 s."
 
 msgid "PLAN_E_A08"
-msgstr "Otwórz drzwi. Siła zostawia ślad."
+msgstr "Otwórz boczne przejście. Siła zostawia ślad."
 
 msgid "PLAN_E_A09"
 msgstr "Wejdź po linie z południa do stołu."
@@ -1031,3 +1031,72 @@ msgstr "Czekaj do zmiany warty"
 
 msgid "PLAN_B_FORCED"
 msgstr "Odwrót po 600 s"
+
+msgid "PLAN_passage"
+msgstr "Przejście"
+
+msgid "PLAN_AT_passage"
+msgstr "Podejdź do przejścia"
+
+msgid "PLAN_ALARM"
+msgstr "Alarm"
+
+msgid "PLAN_LOCKED"
+msgstr "Otwórz drzwi przy stole"
+
+msgid "PLAN_GATE_CLOSED"
+msgstr "Brama i kanał zamknięte"
+
+msgid "PLAN_CAUGHT"
+msgstr "Schwytanie"
+
+msgid "PLAN_LATE_ESCAPE"
+msgstr "Ucieczka po czasie"
+
+msgid "PLAN_SEEN"
+msgstr "Rozpoznanie przez straż"
+
+msgid "PLAN_CHASE"
+msgstr "Pościg"
+
+msgid "PLAN_CONTACT"
+msgstr "Kontakt ze strażą"
+
+msgid "PLAN_OVERTIME"
+msgstr "Koniec okna skoku"
+
+msgid "PLAN_REPORTED"
+msgstr "Zgłoszenie alarmu"
+
+msgid "PLAN_WIRE"
+msgstr "Linka na południu"
+
+msgid "PLAN_TILE"
+msgstr "Płyta w przejściu"
+
+msgid "PLAN_DARK"
+msgstr "Pochodnia zgaszona"
+
+msgid "PLAN_DOOR"
+msgstr "Otwarte drzwi"
+
+msgid "PLAN_PICK_FAIL"
+msgstr "Nieudane otwarcie"
+
+msgid "PLAN_BROKEN"
+msgstr "Wytrych zniszczony"
+
+msgid "PLAN_COVER"
+msgstr "Ukrycie zakończone"
+
+msgid "PLAN_DISARMED"
+msgstr "Linka rozbrojona"
+
+msgid "PLAN_DISCOVERED"
+msgstr "Nowe odkrycie"
+
+msgid "REC_PLATE"
+msgstr "Płyta w przejściu"
+
+msgid "REC_VISIT"
+msgstr "Skok"

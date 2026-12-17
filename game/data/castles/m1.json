@@ -19,6 +19,7 @@
     "minute": 960
   },
   "location": {
+    "security_version": 1,
     "id": "castle",
     "grid": [
       "##.##.#",
@@ -70,8 +71,7 @@
     "exit": "east",
     "blocked": [
       "tower",
-      "loft",
-      "plate"
+      "loft"
     ],
     "guards": [
       {
@@ -106,6 +106,26 @@
         "id": "tile",
         "point": "plate",
         "kind": "trap"
+      },
+      {
+        "id": "wire",
+        "point": "south",
+        "kind": "trap"
+      },
+      {
+        "id": "torch",
+        "point": "bell",
+        "kind": "light"
+      },
+      {
+        "id": "hide",
+        "point": "west",
+        "kind": "cover"
+      },
+      {
+        "id": "lock_1",
+        "point": "seal",
+        "kind": "lock"
       }
     ]
   },

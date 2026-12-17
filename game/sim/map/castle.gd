@@ -33,7 +33,17 @@ static func project(data: Dictionary) -> View:
 			view.entries.append(id)
 	if loc.exit == "east" and view.points.has("east"):
 		view.exit_id = "east"
+	if view.rules.has("cards") and not loc.has("security_version"):
+		## Zapis M1 sprzed LL-019 miał stałe punkty interakcji.
+		view.objects.merge({"light": "bell", "cover": "west", "lock": "seal"})
+	elif view.rules.has("cards") and loc.points.has("plate"):
+		view.rules["security"] = 1
+		var cell: Array = loc.points.plate
+		if view.rows[cell[1]][cell[0]] == ".":
+			view.points["passage"] = cell.duplicate()
 	for item: Dictionary in loc.objects:
+		if view.rules.has("cards") and item.kind in ["light", "cover", "lock"] and view.points.has(item.point):
+			view.objects[item.kind] = item.point
 		if item.id in ["desk", "ledger"] and view.points.has(item.point):
 			view.objects[item.id] = item.point
 	for fact: Dictionary in data.knowledge.facts:

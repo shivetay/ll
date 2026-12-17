@@ -530,18 +530,26 @@ func _finished() -> bool:
 
 
 ## Zachowaj kolejność decyzji i kart o tym samym czasie rozpoczęcia.
-func _report_rows() -> Array:
+static func report_rows(report: Dictionary) -> Array:
 	var rows := []
-	var decisions: Array = _report.get("decisions", [])
+	var decisions: Array = report.get("decisions", [])
+	var security: Array = report.get("security", [])
 	var i := 0
-	for step: Dictionary in _report.timeline:
-		while i < decisions.size() and decisions[i].tick <= step.start_s:
+	var j := 0
+	var k := 0
+	while i < decisions.size() or j < security.size() or k < report.timeline.size():
+		var incident: int = security[j].tick if j < security.size() else 2147483647
+		var decision: int = decisions[i].tick if i < decisions.size() else 2147483647
+		var start: int = report.timeline[k].start_s if k < report.timeline.size() else 2147483647
+		if incident <= mini(decision, start):
+			rows.append({"incident": security[j]})
+			j += 1
+		elif decision <= start:
 			rows.append({"decision": decisions[i]})
 			i += 1
-		rows.append(step)
-	while i < decisions.size():
-		rows.append({"decision": decisions[i]})
-		i += 1
+		else:
+			rows.append(report.timeline[k])
+			k += 1
 	return rows
 
 
@@ -577,11 +585,27 @@ func _draw_report() -> void:
 	elif _report.has("cause"):
 		var cause: Dictionary = _report.cause
 		_label(Rect2(60, 177, 1160, 44), _text("CAUSE") % [cause.source, cause.observed_at], 24, GOLD)
-	var rows := _report_rows()
+	elif _report.has("alarm"):
+		var summary := _text("ALARM") + " %d" % _report.alarm
+		for id: String in _report.discoveries:
+			summary += "   ·   " + _text(id.to_upper())
+		_label(Rect2(60, 177, 1160, 44), summary, 23, GOLD)
+	var rows := report_rows(_report)
 	for i in range(_first_row, mini(rows.size(), _first_row + PAGE)):
 		var row: Dictionary = rows[i]
 		var y := 234 + (i - _first_row) * 51
 		_label(Rect2(90, y, 128, 48), "%02d" % (i + 1), 22, GOLD)
+		if row.has("incident"):
+			var e: Dictionary = row.incident
+			var line := "%d s  ·  %s" % [e.tick, _text(e.kind)]
+			if e.kind == "ALARM":
+				line += " %d" % e.level
+			if e.has("cause"):
+				line += "  ·  " + _text("DISCOVERED")
+			if e.volume > 0:
+				line += "  ·  %d/1000" % e.volume
+			_label(Rect2(210, y, 980, 48), line, 21, GOLD)
+			continue
 		if row.has("decision"):
 			var d: Dictionary = row.decision
 			_label(Rect2(210, y, 980, 48), "%d s  ·  %s  ·  %s  ·  %s" % [d.tick, _text("STEP") % d.step, _text(d.kind), _text(d.reason)], 20, GOLD)
