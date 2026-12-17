@@ -80,16 +80,31 @@ func _time(p: CanvasLayer) -> void:
 		p._button("ApplyTime", Rect2(640, 564, 564, 108), p._text("APPLY"), _apply.bind(p), p.GREEN, 28)
 
 
+## Potwierdzenie musi dotyczyć tego samego celu i obejmować cały okres użycia.
+func _stale(facts: Array, step: int) -> bool:
+	var expired := {}
+	var confirmed := {}
+	for fact: Dictionary in facts:
+		for use: Dictionary in fact.uses:
+			if use.step != step:
+				continue
+			if use.confirmed:
+				confirmed[fact.target] = true
+			elif not use.current:
+				expired[fact.target] = true
+	for target: String in expired:
+		if not confirmed.has(target):
+			return true
+	return false
+
+
 func warning(p: CanvasLayer, i: int) -> String:
 	var messages := PackedStringArray()
 	if p.editor.conflicts.has(i):
 		var hit: Dictionary = p.editor.conflicts[i]
 		messages.append("%s · %s · %d s" % [p._text("MEETING"), p._text(hit.point), hit.tick])
-	for fact: Dictionary in p.editor.result.get("forecast", {}).get("facts", []):
-		for use: Dictionary in fact.uses:
-			if use.step == i + 1 and not use.current:
-				messages.append(p._text("STALE"))
-				return "  /  ".join(messages)
+	if _stale(p.editor.result.get("forecast", {}).get("facts", []), i + 1):
+		messages.append(p._text("STALE"))
 	for issue: Dictionary in p.editor.result.errors:
 		if issue.path == "/plan/steps/%d" % i:
 			messages.append(p._text(issue.code))
@@ -106,7 +121,9 @@ func _list(p: CanvasLayer) -> void:
 		var line := "%d.  %s" % [i + 1, p._step_name(p.editor.steps[i])]
 		if i < p.board.trial.size() and not p.board.trial[i].get("retreat", false):
 			var q: Dictionary = p.board.trial[i]
-			line += "     %d–%d s" % [q.start_s, q.end_s]
+			line += "     %d–%d s" % [q.start_s, q.get("action_start_s", q.end_s)]
+			if q.has("action_start_s"):
+				line += "   →   B · %s  %d–%d s" % [p._step_name([q.action, q.target]), q.action_start_s, q.end_s]
 		var reason := warning(p, i)
 		if reason != "":
 			line += "\n" + reason

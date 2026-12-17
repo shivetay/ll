@@ -94,6 +94,14 @@ func planned_cell(id: String, tick: int) -> Vector2i:
 	return Vector2i(cell[0], cell[1])
 
 
+## Na posterunku strażnik obserwuje korytarz. W marszu patrzy wzdłuż ostatniego odcinka.
+func planned_facing(id: String, tick: int) -> Vector2i:
+	var cell := planned_cell(id, tick)
+	if cell == routes[id][0]:
+		return Vector2i.DOWN
+	return cell - planned_cell(id, tick - seconds)
+
+
 func active(tick: int) -> Array[String]:
 	var ids: Array[String] = []
 	for id: String in shifts:

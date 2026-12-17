@@ -223,7 +223,10 @@ func quote(step: Array) -> Dictionary:
 ## Ostatnie osiągnięte pole w danym tiku, również przy przerwaniu ruchu.
 @warning_ignore("integer_division")
 static func edge_at(q: Dictionary, at: int) -> int:
-	return (at - q.start_s) * (q.cells.size() - 1) / (q.end_s - q.start_s)
+	var begin: int = q.get("action_start_s", q.start_s)
+	if at <= begin:
+		return 0
+	return (at - begin) * (q.cells.size() - 1) / (q.end_s - begin)
 
 
 func locate(cell: Vector2i) -> void:

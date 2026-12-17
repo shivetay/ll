@@ -229,3 +229,11 @@ Uzupełnienie po review PR #105. Sprawdź [obejście przeszkody](../game/tests/g
 - **Kontrola** — ścieżka testu lub kroki ręczne, oczekiwany wynik i wynik próby.
 - **Stan** — do sprawdzenia / aktywna / zastąpiona przez L-xxx.
 ```
+
+## L-022 · Planer · Zgodność obchodu, ruchu i ważności wiedzy
+
+- **Źródło** — review PR #116, LL-021.
+- **Błąd i przyczyna** — po powrocie na posterunek kierunek wzroku zależał od chwili wejścia gracza. Prognoza rozciągała ruch alternatywny na czas oczekiwania, pomijała wymianę pól i ostrzegała o wygasłej pogłosce mimo aktualnego dowodu.
+- **Reguła** — porównaj wzrok przy tej samej godzinie świata po różnych startach. Sprawdzaj odcinki ruchu obu postaci w każdym tiku. W obrębie jednego kroku zachowaj początek alternatywy. Potwierdzenie zastępuje wygasłą informację o tym samym celu tylko wtedy, gdy obejmuje cały okres użycia.
+- **Kontrola** — [cztery regresje planera](../game/tests/gut/test_planner_regressions.gd). Wszystkie cztery testy zawiodły przed poprawką i przeszły po niej.
+- **Stan** — aktywna.

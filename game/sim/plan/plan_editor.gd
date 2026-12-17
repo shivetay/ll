@@ -3,6 +3,7 @@ extends RefCounted
 const View = preload("res://sim/recon/knowledge_view.gd")
 const Backup = preload("backup.gd")
 var backup := Backup.DEFAULT.duplicate(true)
+const Patrol = preload("res://data/patrol_clock.gd")
 const Actions = preload("actions.gd")
 const Preview = preload("plan_preview.gd")
 
@@ -66,6 +67,7 @@ func _refresh() -> void:
 				break
 			for tick in range(q.start_s + 1, q.end_s + 1):
 				var point := patrol_at(tick)
+				var previous := cell
 				var occupied := [cell]
 				if not q.cells.is_empty():
 					var first := Actions.edge_at(q, tick - 1)
@@ -73,14 +75,28 @@ func _refresh() -> void:
 					cell = q.cells[last]
 					## Bieg może przeciąć kilka pól w jednym tiku.
 					occupied = q.cells.slice(mini(first + 1, last), last + 1)
-				if point != "" and _view.points[point] in occupied and not conflicts.has(i):
+				if point == "" or conflicts.has(i):
+					continue
+				if _view.points[point] in occupied or _crossed(tick, previous, occupied, point):
 					conflicts[i] = {"point": point, "tick": tick}
+
+
+## Zmiana warty nie jest przejściem między pozycjami dwóch strażników.
+func _crossed(tick: int, from: Array, path: Array, point: String) -> bool:
+	var before := patrol_at(tick - 1)
+	if before == "" or before == point or tick == Patrol.boundary(start):
+		return false
+	for cell: Array in path:
+		if from == _view.points[point] and cell == _view.points[before]:
+			return true
+		from = cell
+	return false
 
 
 func patrol_at(tick: int) -> String:
 	if not _view.rules.has("observed"):
 		return ""
-	return preload("res://data/patrol_clock.gd").known(_view.points, start, tick)
+	return Patrol.known(_view.points, start, tick)
 
 
 ## Stan dla obu talii po uwzględnieniu przewidywalnych odnóg planu B.
