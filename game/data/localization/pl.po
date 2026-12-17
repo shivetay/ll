@@ -1100,3 +1100,36 @@ msgstr "Płyta w przejściu"
 
 msgid "REC_VISIT"
 msgstr "Skok"
+
+msgid "PLAN_COURTYARD"
+msgstr "Dziedziniec"
+
+msgid "PLAN_SIMPLE"
+msgstr "Prosty zamek"
+
+msgid "PLAN_YARD_INFO"
+msgstr "Włączyć Dziedziniec? Pies tropi po zapachu. Wiatr może zdradzić Twoją obecność. Po zwiadzie sprawdzisz jego kierunek w planerze. Cywile mogą wezwać straż.\n\nZachowasz szkic, złoto i rozpoznanie."
+
+msgid "PLAN_SIMPLE_INFO"
+msgstr "Wrócić do prostego zamku bez psa, wiatru i cywilów? Zachowasz szkic, złoto i rozpoznanie."
+
+msgid "PLAN_WIND_UNKNOWN"
+msgstr "Wiatr nieznany · Zrób zwiad"
+
+msgid "PLAN_WIND_EAST"
+msgstr "Wiatr na wschód"
+
+msgid "PLAN_WIND_WEST"
+msgstr "Wiatr na zachód"
+
+msgid "PLAN_BARK"
+msgstr "Szczekanie psa"
+
+msgid "PLAN_WITNESS"
+msgstr "Wołanie świadka"
+
+msgid "PLAN_COURTYARD_OFF"
+msgstr "Wybierz dziedziniec"
+
+msgid "PLAN_COURTYARD_ON"
+msgstr "Dziedziniec\nZmień wariant"

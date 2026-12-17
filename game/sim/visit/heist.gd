@@ -11,6 +11,8 @@ const Guards = preload("res://sim/ai/guard_visit.gd")
 const Actions = preload("res://sim/plan/actions.gd")
 const Backup = preload("res://sim/plan/backup.gd")
 const Security = preload("res://sim/ai/visit_security.gd")
+const Courtyard = preload("res://sim/ai/courtyard.gd")
+var _yard: Courtyard
 var _security: Security
 var _logged := 0
 var _waiting_exit := false
@@ -68,6 +70,8 @@ static func execute(data: Dictionary, violation_tick := -1, reports: Array = [],
 	if run._view.rules.has("security"):
 		run._security = Security.new()
 		run._security.setup(data.location)
+		if data.location.get("courtyard") == 1:
+			run._yard = Courtyard.new(data.location, data.plan.start_min)
 	var result := run._resolve(data.plan)
 	if result.has("trace"):
 		var solo := Solo.new(data.plan.start_min, data.profile.fatigue, data.profile.gold)
@@ -320,7 +324,11 @@ func _security_tick(previous: Vector2i, moves: Array, signals: Array) -> String:
 		var pair: Array = move[3].cell
 		path.append(Vector2i(pair[0], pair[1]))
 	var hidden := _cards.effects.has("hidden")
-	var caught := _security.pursue(tick, _guards, path, hidden, _cards.neutralized(tick - 1), moves)
+	var was_disabled := _cards.neutralized(tick - 1)
+	if _yard != null:
+		for id: String in _guards.positions:
+			_guards.inspect_place(id, was_disabled or _security.occupied(id), moves)
+	var caught := _security.pursue(tick, _guards, path, hidden, was_disabled, moves)
 	var method := ""
 	if not _current.is_empty():
 		if _current.action == "A14":
@@ -406,6 +414,11 @@ func _resolve(draft: Dictionary) -> Dictionary:
 			break
 		if _resting and _calm >= 3 and _current.action in ["wait", "A02"]:
 			_current.end_s = _clock.tick
+		## A13 jest widoczna w każdym zajętym przedziale, także w ostatnim.
+		## Wspólny identyfikator pozwala każdemu świadkowi rozpoznać ją raz.
+		if _yard != null and not _current.is_empty() and _current.action == "A13":
+			events.append({"origin_id": "ledger_%d" % _current.attempt, "kind": "violation",
+				"cell": _cell, "person": "player"})
 		var done := []
 		var completed := false
 		var before := _control.decisions.size()
@@ -439,12 +452,24 @@ func _resolve(draft: Dictionary) -> Dictionary:
 			events.append({"origin_id": "sneak_%d" % _timeline.size(), "kind": "conflict",
 				"cell": _cell, "person": "player"})
 			_cards.effects.erase("conflict")
+		var actors := []
+		if _yard != null and _clock.tick < end:
+			var trail := []
+			for change: Array in moves:
+				if change[1] == "player" and change[3].has("cell"):
+					var pair: Array = change[3].cell
+					trail.append(Vector2i(pair[0], pair[1]))
+			if trail.is_empty():
+				trail.append(_cell)
+			actors = _yard.advance(_clock.tick, trail, events, _guards, _security, not _cards.neutralized(_clock.tick))
 		if _cards != null and (_cards.neutralized(_clock.tick) or _cards.effects.has("hidden")):
 			events.clear()
 		if _security != null and _noise_origin != "" and events.any(func(e): return e.kind == "noise" and e.volume >= 700):
 			_security.raise_to(_clock.tick, 1)
 		var world := {3: [], 4: []} if _guards == null or _clock.tick >= end else _guards.advance(events)
-		if not _clock.record(3, world[3]) or not _clock.record(4, world[4]):
+		if _yard != null:
+			_guards.assign_inspections(world[4])
+		if not _clock.record(3, world[3] + actors) or not _clock.record(4, world[4]):
 			break
 		var score := 0
 		for change: Array in world[4]:

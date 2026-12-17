@@ -1100,3 +1100,36 @@ msgstr "Plate in passage"
 
 msgid "REC_VISIT"
 msgstr "Heist"
+
+msgid "PLAN_COURTYARD"
+msgstr "Courtyard"
+
+msgid "PLAN_SIMPLE"
+msgstr "Simple castle"
+
+msgid "PLAN_YARD_INFO"
+msgstr "Enable the courtyard? A dog can pick up your scent on the wind. Scout to see the wind direction in the planner. Civilians can call the guard.\n\nYour draft, gold and notes carry over."
+
+msgid "PLAN_SIMPLE_INFO"
+msgstr "Return to the simple castle without the dog, wind or civilians? Your draft, gold and notes carry over."
+
+msgid "PLAN_WIND_UNKNOWN"
+msgstr "Wind unknown · Scout first"
+
+msgid "PLAN_WIND_EAST"
+msgstr "Wind blowing east"
+
+msgid "PLAN_WIND_WEST"
+msgstr "Wind blowing west"
+
+msgid "PLAN_BARK"
+msgstr "Dog barking"
+
+msgid "PLAN_WITNESS"
+msgstr "Witness calling out"
+
+msgid "PLAN_COURTYARD_OFF"
+msgstr "Choose courtyard"
+
+msgid "PLAN_COURTYARD_ON"
+msgstr "Courtyard\nChange variant"

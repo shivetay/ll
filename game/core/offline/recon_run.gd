@@ -67,6 +67,7 @@ func panel() -> Dictionary:
 		"gold": state.profile.gold, "now": state.minute, "fatigue": state.fatigue,
 		"deadline": state.scenario.contract.deadline_min, "rows": state.knowledge.rows.duplicate(),
 		"notes": book.notes.duplicate(true), "trace": book.trace.duplicate(true),
+		"courtyard": state.scenario.location.has("courtyard"),
 		"wire": Recon.status(book, "wire", state.minute), "complete": complete(),
 		"report": slots.store.data.visits.phase == "revealed"}
 
@@ -74,6 +75,14 @@ func panel() -> Dictionary:
 func _request(kind: String) -> Dictionary:
 	return {"kind": kind, "profile": slots.store.id, "seq": slots.store.data.ledger.seq + 1,
 		"allowed": slots.store.data.visits.phase == "draft"}
+
+
+func variant() -> Dictionary:
+	var request := _request("variant")
+	var data: Dictionary = slots.store.data.state.scenario
+	request.enable = not data.location.has("courtyard")
+	request.allowed = request.allowed and data.location.has("security_version") and data.contract.window_s == [0, 1800]
+	return request
 
 
 func offer(product: String) -> Dictionary:
@@ -127,6 +136,8 @@ func apply(request: Dictionary) -> Error:
 		return store.commit(request.seq, request, {}, {})
 	var check: Dictionary
 	match request.get("kind"):
+		"variant":
+			check = variant()
 		"buy":
 			if not request.get("product") is String:
 				return ERR_INVALID_PARAMETER
@@ -143,7 +154,12 @@ func apply(request: Dictionary) -> Error:
 	var state: Dictionary = next.state
 	var data: Dictionary = state.scenario
 	var book: Dictionary = state.recon
-	if request.kind == "buy":
+	if request.kind == "variant":
+		if request.enable:
+			data.location.courtyard = 1
+		else:
+			data.location.erase("courtyard")
+	elif request.kind == "buy":
 		data.profile.heat = state.profile.heat
 		data.profile.gold = state.profile.gold
 		Recon.purchase(data, book, state.config, request.product, state.ranks[0])

@@ -95,6 +95,10 @@ func _index(records: Array, path: String, report: Schema) -> Dictionary:
 
 func _links(data: Dictionary, report: Schema) -> void:
 	var loc: Dictionary = data.location
+	if loc.has("courtyard"):
+		for point: String in ["east", "west", "seal", "south", "bell"]:
+			if not loc.points.has(point):
+				report.fail("/location/points", "REF_UNKNOWN", point)
 	var objects := _index(loc.objects, "/location/objects", report)
 	_index(loc.guards, "/location/guards", report)
 	_index(data.knowledge.facts, "/knowledge/facts", report)

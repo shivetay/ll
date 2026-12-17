@@ -43,9 +43,11 @@ func apply(tick: int, observations: Array) -> Array:
 	var selected := {}
 	var recognized := false
 	for event: Dictionary in ordered:
+		## Relacja opisuje miejsce. Późniejsze własne rozpoznanie dotyczy osoby.
 		if _seen.has(event.origin_id):
-			continue
-		_seen[event.origin_id] = true
+			if _seen[event.origin_id] != "report" or event.kind != "violation" or event.person.is_empty():
+				continue
+		_seen[event.origin_id] = event.kind
 		var subject := _subject(event)
 		event["tick"] = tick
 		event["applied"] = not selected.has(subject)

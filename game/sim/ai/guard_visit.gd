@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Grid = preload("res://sim/map/grid_path.gd")
 const Schedule = preload("guard_schedule.gd")
 const Memory = preload("guard_memory.gd")
 const Senses = preload("guard_senses.gd")
@@ -12,6 +13,8 @@ var _rows: Array
 var _walking := {}
 var _inbox := {}
 var _finish: int
+var _inspection := {}
+var _direction := {}
 
 
 func prepare(data: Dictionary, jitter := false, patrols: Dictionary = {}) -> Error:
@@ -33,6 +36,8 @@ func _index(id: String) -> int:
 
 
 func _facing(id: String) -> Vector2i:
+	if _direction.has(id):
+		return _direction[id]
 	var path: Array = schedule.routes[id]
 	var index := _index(id)
 	if index + 1 < path.size():
@@ -84,6 +89,54 @@ func _send(observation: Dictionary) -> void:
 	_inbox[recipient].append({"origin_id": observation.origin_id, "source": observation.source,
 		"kind": "report", "sense": "message", "person": "", "cell": observation.cell.duplicate(),
 		"observed_at": observation.observed_at})
+
+
+## N22 otrzymuje wyłącznie miejsce i czas wcześniejszej obserwacji.
+func receive(fact: Dictionary) -> bool:
+	if fact.observed_at >= tick:
+		return false
+	var active := schedule.active(tick)
+	if active.is_empty():
+		return false
+	var message := fact.duplicate(true)
+	message.recipient = active[0]
+	_send(message)
+	return true
+
+
+## Zadanie N22 ma cel stały. Relacja nie aktualizuje pozycji złodzieja.
+func assign_inspections(changes: Array) -> void:
+	for change: Array in changes:
+		var id: String = change[1]
+		for fact: Dictionary in change[3].observations:
+			## Priorytet bodźca ogranicza wynik S, nie przydział sprawdzenia miejsca.
+			if fact.kind != "report" and not fact.origin_id.begins_with("dog_"):
+				continue
+			if fact.kind != "report" and _inspection.has(id):
+				continue
+			var goal := Vector2i(fact.cell[0], fact.cell[1])
+			if _inspection.has(id) and _inspection[id].goal == goal:
+				continue
+			_inspection[id] = {"goal": goal, "next": fact.tick + schedule.seconds}
+
+
+func inspect_place(id: String, busy: bool, changes: Array) -> void:
+	if not _inspection.has(id):
+		return
+	if busy or id not in schedule.active(tick - 1):
+		_inspection.erase(id)
+		return
+	var task: Dictionary = _inspection[id]
+	if tick < task.next:
+		return
+	var path := Grid.find(_rows, positions[id], task.goal, schedule.seconds)
+	if path.size() > 1:
+		_direction[id] = path[1] - positions[id]
+		positions[id] = path[1]
+		changes.append([2, id, 0, {"cell": [path[1].x, path[1].y], "reason": "investigate_place"}])
+		task.next = tick + schedule.seconds
+	if path.size() <= 2:
+		_inspection.erase(id)
 
 
 ## Przy spadku stanu inny, równoczesny bodziec może dotyczyć osobnej sprawy.

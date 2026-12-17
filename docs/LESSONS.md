@@ -205,6 +205,14 @@ Uzupełnienie po review PR #105. Sprawdź [obejście przeszkody](../game/tests/g
 - **Kontrola** — [trasy](../game/tests/gut/test_alarm_visit.gd), [pościg](../game/tests/gut/test_alarm_pursuit.gd) i [powtórka](../game/tests/gut/test_alarm_replay.gd). Pięć nowych testów wykryło problemy przed poprawką. Sprawdź kontakt w sekundzie 59, 60 i po zmianie oraz przewijanie przed zgłoszenie.
 - **Stan** — aktywna.
 
+## L-021 · Dziedziniec · Obserwacja trwającej akcji
+
+- **Źródło** — review PR #115, LL-020.
+- **Błąd i przyczyna** — jednorazowy sygnał A13 docierał tylko do cywilów. Pamięć straży pomijała własną obserwację po zgłoszeniu z tym samym identyfikatorem. Priorytet hałasu wykluczał sprawdzenie miejsca. Aktywacja Dziedzińca zależała od opcjonalnej płyty.
+- **Reguła** — sprawdzaj widoczność przez cały czas czynności przy stałym identyfikatorze próby. Rozróżniaj zgłoszenie i własne rozpoznanie. Przydzielaj sprawdzenie niezależnie od punktacji podejrzeń. Sprawdzaj profil również po usunięciu opcjonalnego obiektu.
+- **Kontrola** — [regresje Dziedzińca](../game/tests/gut/test_courtyard_regressions.gd). Pięć testów wykryło błędy przed poprawką. Wszystkie sześć przeszło po zmianie, w tym porównanie świadka przy ostatniej sekundzie A13 i sekundę po zakończeniu.
+- **Stan** — aktywna.
+
 ## Szablon nowej lekcji
 
 ```md
