@@ -151,6 +151,10 @@ Uzupełnienie po review PR #105. Sprawdź [obejście przeszkody](../game/tests/g
 
 [Dwa dotknięcia w jednej klatce](../game/tests/gut/test_planner_touch.gd) uruchamiały dwie wizyty. Powiąż przyciski z numerem operacji przed odroczeniem. [Test sesji](../game/tests/gut/test_heist_session.gd) sprawdza ponowienie ostatniego żądania, konflikt danych i odrzucenie starszej operacji. Po świadomej edycji kopii wolno rozpocząć kolejną wizytę.
 
+### Uzupełnienie L-014 po LL-022
+
+Podczas testu dotyku publikacja wyniku prognozy usuwała przycisk między naciśnięciem i zwolnieniem. Odświeżaj tylko treść panelu. [Test ekranu prognozy](../game/tests/gut/test_forecast_screen.gd) sprawdza tożsamość przycisku „Wróć” po ukończeniu obliczeń oraz zachowanie kroku po próbie.
+
 ## L-015 · Raport · Migawka i moment przerwania
 
 - **Źródło** — LL-014, review PR #108.

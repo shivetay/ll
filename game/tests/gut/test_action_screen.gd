@@ -130,6 +130,6 @@ func test_timeout_points_to_step_and_keeps_dry_trial() -> void:
 	assert_true(board.get_node("Error").text.contains(tr("PLAN_TIMEOUT")))
 	assert_eq(boot.notebook.run.journey.prepare(boot.screen.draft(), false), ERR_INVALID_DATA)
 	await _tap("Trial")
-	assert_eq(boot.notebook.run.journey.report().code, "TIMEOUT")
-	assert_eq(boot.notebook.run.journey.report().tick, 30)
+	assert_eq(boot.screen._report.code, "TIMEOUT")
+	assert_eq(boot.screen._report.tick, 30)
 	assert_eq(boot.notebook.run.panel().now, 960)

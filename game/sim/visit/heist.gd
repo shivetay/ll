@@ -27,6 +27,8 @@ var _resting := false
 var _reflex := []
 var _calm := 0
 var _cards: Actions
+var _model := false
+var _track := []
 var _seed := "0000000000000000"
 var _noise := 0
 var _noise_origin := ""
@@ -49,6 +51,30 @@ static func rehearse(view: View, draft: Dictionary) -> Dictionary:
 	var run := new()
 	run._view = view
 	run._graph = view.graph()
+	return run._resolve(draft)
+
+
+## Ocena M1 korzysta tylko z projekcji. Nawet przy pełnym zwiadzie nie zna seeda wizyty.
+static func model(view: View, draft: Dictionary, sample_seed: String) -> Dictionary:
+	var run := new()
+	run._model = true
+	run._clock.capture = false
+	run._view = view
+	run._seed = sample_seed
+	run._graph = view.graph()
+	run._guards = Guards.new()
+	run._guards.prepare_model(view, draft.start_min)
+	var location := {"grid": view.rows, "points": view.points, "objects": []}
+	if view.objects.has("light"):
+		location.objects.append({"kind": "light", "point": view.objects.light})
+	for fact: Dictionary in view.notes.entries(draft.start_min):
+		if fact.status == "confirmed" and fact.get("topic") == "wire" and fact.value == "SOUTH":
+			location.objects.append({"kind": "trap", "id": "wire", "point": "south"})
+			break
+	run._security = Security.new()
+	run._security.setup(location)
+	if view.rules.has("courtyard") and view.rules.has("wind_known"):
+		run._yard = Courtyard.new(location, draft.start_min)
 	return run._resolve(draft)
 
 
@@ -93,7 +119,7 @@ func _begin(step: Array) -> bool:
 			_blocked = "RESOURCE" if _current.error.begins_with("NEED_") else _current.error
 			_current = {}
 			return false
-		_cards.begin(_current, _seed, "preview" if _guards == null else "execution")
+		_cards.begin(_current, _seed, "preview" if _model or _guards == null else "execution")
 		_noise = _current.noise
 		_noise_origin = "card_%d_%d" % [_timeline.size() + 1, _current.attempt]
 		return true
@@ -171,6 +197,9 @@ func _finish(phase: int, code: String, changes: Array) -> Dictionary:
 		return {"code": "INVALID"}
 	var result := {"code": code, "tick": _clock.tick, "timeline": _timeline,
 		"trace": _clock.trace_json(), "digest": _clock.digest()}
+	if _model:
+		result["track"] = _track
+		result["step"] = _index + 1
 	if _security != null:
 		result["security"] = _security.events
 		result["discoveries"] = _security.discoveries
@@ -265,7 +294,7 @@ func _react(reasons: Array, steps: Array, sneak_failed := false) -> String:
 			_pause = true
 		return ""
 	## Próba bez przypisanej reguły zachowuje diagnostykę A01 z LL-017.
-	if reason == "TIMEOUT" and _guards == null and not _branch:
+	if reason == "TIMEOUT" and (_guards == null or _model) and not _branch:
 		return reason
 	return _retreat(reason, _config.stance if reason == "DETECTED" else "RETREAT")
 
@@ -381,7 +410,7 @@ func _resolve(draft: Dictionary) -> Dictionary:
 		_config = draft.get("backup", Backup.DEFAULT)
 		_cards = Actions.new(_view, draft.entry, draft.start_min)
 		_cards.graph = _graph
-		if _guards != null:
+		if _guards != null and not _guards.schedule.shifts.is_empty():
 			_cards.shifts = _guards.schedule.shifts
 		if _security != null:
 			_cards.kit.lock = _security.lock_version
@@ -401,6 +430,10 @@ func _resolve(draft: Dictionary) -> Dictionary:
 				"start_min": draft.start_min}])
 		elif _clock.tick > opening:
 			moves = _move()
+		if _model:
+			for change: Array in moves:
+				var pos: Array = change[3].cell
+				_track.append([_clock.tick, pos[0], pos[1]])
 		if _security != null:
 			var boundary := _security_tick(previous if _clock.tick > opening else _cell, moves, events)
 			if boundary == "CAUGHT":

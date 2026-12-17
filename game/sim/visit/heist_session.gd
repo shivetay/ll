@@ -61,6 +61,15 @@ func play(draft: Dictionary, dry: bool, operation_id: int) -> Dictionary:
 	return replay()
 
 
+## Raport w pamięci. Ten przebieg nie trafia do historii ani do numeracji wizyt.
+static func model_report(result: Dictionary, planned: Array) -> Dictionary:
+	var session := new({})
+	session._last = result
+	session._last["planned"] = planned
+	session._attempt = 1
+	return session.replay()
+
+
 ## Lista ukończeń z wyniku. Nie przekazuj grafu, surowych ramek ani seeda.
 func replay() -> Dictionary:
 	if _last.is_empty():

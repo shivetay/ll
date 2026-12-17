@@ -10,6 +10,8 @@ W **Rozpoznanie → Wybierz dziedziniec** włączysz psa, wiatr i cywilów. Po z
 
 W nowym M1 dotknij punktu mapy, aby otworzyć talię. Po zwiadzie zmień godzinę skoku i sprawdź możliwe spotkania na liście kroków. [Harmonogram i test na telefonie LL-021](docs/adr/0008-planer-dotykowy.md).
 
+W nowym M1 otwórz **Ocena planu**, zapamiętaj wariant A i zmień plan. Przycisk **Próba** odtwarza jedną stałą próbkę bez zapisywania wizyty. [Zasady i kroki testu LL-022](docs/adr/0009-ocena-planu.md).
+
 ## Praca z agentem
 
 Zacznij od [instrukcji agenta](AGENTS.md) i [rejestru lekcji](docs/LESSONS.md).

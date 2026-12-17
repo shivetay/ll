@@ -59,7 +59,7 @@ func test_rule_undo_stance_and_dry_report() -> void:
 	await _tap("BNext")
 	await _tap("BSave")
 	await _tap("Trial")
-	assert_eq(boot.notebook.run.journey.report().code, "SUCCESS")
+	assert_eq(boot.screen._report.code, "SUCCESS")
 	assert_true(board.get_children().any(func(n): return n is Label and n.text.contains(tr("PLAN_TIMEOUT"))))
 	await _tap("EditCopy")
 	assert_false(boot.screen.editor.context(1).blocked)

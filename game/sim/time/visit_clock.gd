@@ -3,6 +3,7 @@ extends RefCounted
 const Canonical = preload("res://sim/canonical.gd")
 
 var tick := 0
+var capture := true
 var _phase := 1
 var _ended := false
 var _frames := PackedStringArray()
@@ -15,6 +16,14 @@ var _final_digest := ""
 func record(phase: int, changes: Array, terminal := false) -> bool:
 	if _ended or phase != _phase:
 		return false
+	## Próbki nie zapisują ramek. Przejścia faz i końce tików pozostają te same.
+	if not capture:
+		_ended = terminal
+		if not terminal:
+			_phase = phase % 7 + 1
+			if phase == 7:
+				tick += 1
+		return true
 	var ordered := changes.duplicate()
 	for event in ordered:
 		if not event is Array or event.size() != 4 or not event[0] is int \

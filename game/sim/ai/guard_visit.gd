@@ -5,6 +5,7 @@ const Schedule = preload("guard_schedule.gd")
 const Memory = preload("guard_memory.gd")
 const Senses = preload("guard_senses.gd")
 
+const OFF_MAP := Vector2i(-1, -1)
 var schedule := Schedule.new()
 var tick := 0
 var positions := {}
@@ -16,6 +17,28 @@ var _finish: int
 var _inspection := {}
 var _direction := {}
 var busy := {}
+
+
+## Poza poznanym odcinkiem model nie ma pozycji, wzroku ani słuchu warty.
+func prepare_model(view: RefCounted, start: int) -> void:
+	_rows = view.rows.duplicate()
+	_finish = view.window[1]
+	schedule.start_min = start
+	schedule.seconds = view.rules.move
+	if not view.rules.has("observed"):
+		return
+	var change := Schedule.Patrol.boundary(start)
+	var first := Schedule.Patrol.watch_index(start, 0)
+	schedule.shifts = {"first": [0, change], "second": [change, _finish]}
+	schedule.watches = {"first": first, "second": 1 - first}
+	schedule.points = view.points.duplicate(true)
+	for id: String in schedule.shifts:
+		schedule.routes[id] = [OFF_MAP]
+		var at: int = schedule.shifts[id][0]
+		positions[id] = schedule.planned_cell(id, at)
+		_direction[id] = schedule.planned_facing(id, at)
+		memory[id] = Memory.new()
+		_walking[id] = 0
 
 
 func prepare(data: Dictionary, jitter := false, patrols: Dictionary = {}) -> Error:
@@ -58,6 +81,10 @@ func _move(id: String, changes: Array) -> void:
 		if tick % schedule.seconds != 0 or busy.get(id, false) or _inspection.has(id) or memory[id].state != "Routine":
 			return
 		var goal := schedule.planned_cell(id, tick)
+		if positions[id] == OFF_MAP or goal == OFF_MAP:
+			positions[id] = goal
+			_direction[id] = schedule.planned_facing(id, tick)
+			return
 		if positions[id] == goal:
 			_direction[id] = schedule.planned_facing(id, tick)
 			return
@@ -79,6 +106,8 @@ func _move(id: String, changes: Array) -> void:
 
 
 func _observe(id: String, event: Dictionary, background: int) -> Dictionary:
+	if positions[id] == OFF_MAP:
+		return {}
 	var kind: String = event.kind
 	if kind not in ["noise", "weak", "conflict", "violation"]:
 		return {}
@@ -115,7 +144,7 @@ func receive(fact: Dictionary) -> bool:
 	if fact.observed_at >= tick:
 		return false
 	var active := schedule.active(tick)
-	if active.is_empty():
+	if active.is_empty() or positions[active[0]] == OFF_MAP:
 		return false
 	var message := fact.duplicate(true)
 	message.recipient = active[0]

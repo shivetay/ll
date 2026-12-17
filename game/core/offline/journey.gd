@@ -45,6 +45,8 @@ func load_scenario() -> Error:
 		view.notes.add_reports(state.recon.notes)
 		if view.rules.has("cards"):
 			view.rules.merge(_limits())
+			if view.rules.has("patrol"):
+				view.rules["heat_band"] = int(state.profile.heat / 25)
 	if not state.draft.is_empty() and not _valid_draft(state.draft):
 		return ERR_FILE_CORRUPT
 	return OK

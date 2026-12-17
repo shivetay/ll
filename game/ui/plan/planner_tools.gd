@@ -10,6 +10,10 @@ var large := false
 var deck_open := false
 
 
+func open_forecast() -> void:
+	panel = "forecast"
+
+
 func open_time(start: int) -> void:
 	panel = "time"
 	minute = start
@@ -56,7 +60,10 @@ func draw(p: CanvasLayer) -> void:
 	shade.size = p.board.size
 	shade.color = p.Board.INK
 	p.board.add_child(shade)
-	if panel == "time":
+	if panel == "forecast":
+		shade.name = "ForecastShade"
+		p.ForecastPanel.draw(p)
+	elif panel == "time":
 		_time(p)
 	else:
 		_list(p)
@@ -143,7 +150,12 @@ func footer(p: CanvasLayer) -> void:
 	var forecast: Dictionary = p.editor.result.get("forecast", {})
 	if forecast.has("active") and solo.visit(1, forecast.active, 0):
 		info += "    ·    F %d → %d" % [view.rules.fatigue, solo.fatigue]
-	p._label(Rect2(10, 620, 724, 94), info, 24 if large else 21, p.GOLD)
+	if view.rules.has("patrol"):
+		info = info.replace("    ·    F", "\nF")
+		p._label(Rect2(10, 616, 476, 96), info, 22 if large else 19, p.GOLD)
+		p._button("Forecast", Rect2(502, 616, 232, 96), p.ForecastPanel.caption(p), open_forecast, p.GREEN, 21)
+	else:
+		p._label(Rect2(10, 620, 724, 94), info, 24 if large else 21, p.GOLD)
 	p._button("List", Rect2(750, 616, 236, 96), p._text("LIST"), open_list.bind(p.editor.selected), p.DARK, 24)
 	p._button("OpenDeck", Rect2(1002, 616, 266, 96), p._text("DECK"), p._point.bind(p.target), p.GREEN, 24)
 

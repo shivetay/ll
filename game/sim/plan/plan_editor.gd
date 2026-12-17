@@ -28,6 +28,14 @@ func _init(view: View) -> void:
 	_refresh()
 
 
+func sync_knowledge() -> bool:
+	if _preview.is_current(_view):
+		return false
+	_preview = Preview.new(_view)
+	_refresh()
+	return true
+
+
 func _auto() -> void:
 	backup.rules.clear()
 	steps = []
