@@ -19,6 +19,7 @@ const PAPER := Color("edd7b2")
 const GREEN := Color("294b42")
 const RED := Color("723832")
 
+var tools := preload("planner_tools.gd").new()
 var practice := false
 var backup_panel := preload("backup_panel.gd").new()
 var deck := preload("deck.gd").new()
@@ -68,6 +69,7 @@ func draft() -> Dictionary:
 	var value := {"entry": editor.entry, "start_min": editor.start, "steps": editor.steps.duplicate(true),
 		"selected": editor.selected, "target": target, "page": page, "delay": delay}
 	if board.view.rules.has("cards"):
+		value.merge({"deck_open": tools.deck_open, "deck_page": deck.page, "large": tools.large})
 		value["backup"] = editor.backup.duplicate(true)
 	return value
 
@@ -80,6 +82,9 @@ func restore(saved: Dictionary, report: Dictionary) -> void:
 	target = saved.get("target", target)
 	page = saved.get("page", page)
 	delay = saved.get("delay", delay)
+	tools.deck_open = saved.get("deck_open", false)
+	tools.large = saved.get("large", false)
+	deck.page = clampi(saved.get("deck_page", 0), 0, 5)
 	_last_draft = draft()
 	if not report.is_empty():
 		show_report(report, saved)
@@ -112,7 +117,10 @@ func layout_in(area: Rect2, dp_per_unit: float) -> void:
 	var ratio := maxf(fit, 0.5 / dp_per_unit)
 	board.scale = Vector2.ONE * ratio
 	board.position = (area.size - board.size * ratio) / 2
+	var wide := board.side_width >= 180
 	board.side_width = ceilf(maxf(0, board.position.x / ratio))
+	if wide != (board.side_width >= 180) and is_node_ready():
+		_refresh.call_deferred()
 	board.queue_redraw()
 
 
@@ -123,6 +131,10 @@ func _input(event: InputEvent) -> void:
 		_origin = event.position
 		_offset = board.position
 		_dragging = false
+	elif event is InputEventScreenTouch and event.index == 0 and not event.pressed:
+		if _dragging:
+			_swipe(event.position)
+			set_deferred("_dragging", false)
 	elif event is InputEventScreenDrag and event.index == 0:
 		var delta: Vector2 = event.position - _origin
 		var margin := frame.size - board.size * board.scale
@@ -131,9 +143,31 @@ func _input(event: InputEvent) -> void:
 			next.x = margin.x / 2
 		if margin.y >= 0:
 			next.y = margin.y / 2
-		if _dragging or next.distance_to(_offset) > 12 * board.scale.x:
+		if _dragging or delta.length() > 12 * board.scale.x:
 			_dragging = true
 			board.position = next
+
+
+func _swipe(end: Vector2) -> void:
+	var delta := (end - _origin) / board.scale
+	if frame.size.x < board.size.x * board.scale.x or absf(delta.x) < maxf(64, absf(delta.y)):
+		return
+	var y := (_origin.y - frame.position.y - _offset.y) / board.scale.y
+	var key := "Next" if delta.x < 0 else "Prev"
+	if tools.panel == "list":
+		key = "List" + key
+	elif y >= 616:
+		key = "Deck" + key
+	elif y < 504 or y > 600:
+		return
+	if board.has_node(key):
+		_swipe_button.call_deferred(key, _generation)
+
+
+func _swipe_button(key: String, generation: int) -> void:
+	if generation == _generation and board.has_node(key):
+		_dragging = false
+		board.get_node(key).pressed.emit()
 
 
 func _notification(what: int) -> void:
@@ -144,7 +178,10 @@ func _notification(what: int) -> void:
 
 
 func _back() -> void:
-	if backup_panel.opened:
+	if tools.panel != "":
+		tools.close()
+		_refresh()
+	elif backup_panel.opened:
 		backup_panel.opened = false
 		_refresh()
 	elif deck.selected != "":
@@ -187,6 +224,7 @@ func _card(id: String, box: Rect2, caption: String, action: Callable,
 		state: int, font_size: int, selected := false) -> void:
 	var card := Card.new()
 	card.name = id
+	card.accessibility_name = caption + (" · " + tr("ART_CONFLICT") if state == Card.CONFLICT else "")
 	card.position = box.position
 	card.size = box.size
 	card.add_theme_font_size_override("font_size", font_size)
@@ -202,7 +240,14 @@ func _button(id: String, box: Rect2, caption: String, action: Callable,
 	button.text = caption
 	button.position = box.position
 	button.size = box.size
-	button.focus_mode = Control.FOCUS_NONE
+	button.focus_mode = Control.FOCUS_ALL
+	button.accessibility_name = caption
+	match id:
+		"DeckPrev": button.accessibility_name = _text("PREV_DECK")
+		"DeckNext": button.accessibility_name = _text("NEXT_DECK")
+		"Prev": button.accessibility_name = _text("PREV")
+		"Next": button.accessibility_name = _text("MORE")
+		"Time": button.accessibility_name = _text("DATE") + " " + caption
 	button.add_theme_font_size_override("font_size", font_size)
 	var ink := Board.INK if fill == PAPER or fill == GOLD else PAPER
 	for state in ["normal", "hover", "pressed"]:
@@ -256,6 +301,9 @@ func _refresh() -> void:
 	if current != _last_draft:
 		_last_draft = current
 		draft_changed.emit(current)
+	if tools.panel != "":
+		tools.draw(self)
+		return
 	if backup_panel.opened:
 		backup_panel.draw(self)
 		return
@@ -281,6 +329,13 @@ func _header() -> void:
 	var alt := "south" if editor.entry == "west" else "west"
 	_button("Entry", Rect2(386, 6, 210, 96), _text("ENTRY") + " · " + _text(editor.entry),
 		editor.choose.bind(alt, editor.start), GREEN, 19)
+	if board.view.rules.has("cards"):
+		_button("Time", Rect2(612, 6, 118, 96), _clock(editor.start), tools.open_time.bind(editor.start), DARK, 24)
+		_button("Auto", Rect2(746, 6, 132, 96), _text("AUTO"), editor.auto_route, GREEN, 19)
+		_button("Clear", Rect2(894, 6, 118, 96), _text("CLEAR"), editor.clear_steps, DARK, 19)
+		_button("Undo", Rect2(1028, 6, 112, 96), _text("UNDO"), _undo, DARK, 19)
+		_button("Redo", Rect2(1156, 6, 112, 96), _text("REDO"), _redo, DARK, 19)
+		return
 	var late := editor.start != board.view.minute
 	_button("Time", Rect2(612, 6, 118, 96), _clock(editor.start),
 		editor.choose.bind(editor.entry, board.view.minute + (0 if late else 1)), RED if editor.start + 1440 > board.view.deadline else DARK, 24)
@@ -294,7 +349,30 @@ static func _clock(minute: int) -> String:
 	return "%02d:%02d" % [time / 60, time % 60]
 
 
+func _point(id: String) -> void:
+	target = id
+	deck.page = 0
+	tools.deck_open = board.view.rules.has("cards")
+
+
+func _collapse() -> void:
+	tools.deck_open = false
+
+
 func _map() -> void:
+	var tick := 0
+	if editor.selected >= 0 and editor.selected < board.trial.size():
+		tick = board.trial[editor.selected].end_s
+	if editor.conflicts.has(editor.selected):
+		tick = editor.conflicts[editor.selected].tick
+	if board.side_width >= 180 and board.view.rules.has("observed"):
+		tools.side_panel(self, tick)
+	var patrol := editor.patrol_at(tick)
+	if board.view.rules.has("patrol"):
+		var message := _text("NO_PATROL" if board.view.rules.has("observed") else "UNKNOWN_ROUTE")
+		if patrol != "":
+			message = _text("PATROL") + " · " + _text(patrol)
+		_label(Rect2(380, 284, 350, 78), "%d s · %s" % [tick, message], 19, GOLD).name = "Patrol"
 	for id: String in board.view.points:
 		var p := Board.center(board.view.points[id])
 		var color := GOLD if id == target else (GREEN if id == editor.entry else DARK)
@@ -306,7 +384,7 @@ func _map() -> void:
 				caption = "%d · %s" % [i + 1, caption]
 				break
 		_button(id, Rect2(p - Vector2(66, 48), Vector2(132, 96)), caption,
-			func() -> void: target = id, color, 19)
+			_point.bind(id), RED if patrol == id else color, 19)
 	if practice:
 		_wire_summary()
 		if board.view.rules.has("courtyard"):
@@ -392,6 +470,10 @@ func _timeline() -> void:
 		fill = RED
 	else:
 		status = _text("OK") + "   %d / %d s" % [editor.result.forecast.end_s, board.view.window[1]]
+	if fill == GREEN and not editor.conflicts.is_empty():
+		error = editor.conflicts.keys()[0]
+		status = _text("STEP") % (error + 1) + " · " + _text("MEETING")
+		fill = RED
 	if error >= 0:
 		_button("Error", Rect2(12, 392, 406, 96), status, _select.bind(error), fill, 19)
 	else:
@@ -420,10 +502,15 @@ func _timeline() -> void:
 		var state := Card.READY if editor.result.errors.is_empty() else Card.NORMAL
 		if i == editor.selected:
 			state = Card.SELECTED
-		if i == error:
+		if i == error or tools.warning(self, i) != "":
 			state = Card.CONFLICT
 		_card("Step%d" % i, Rect2(120 + (i % PAGE) * 176, 504, 160, 96),
 			"%d. %s\n%s" % [i + 1, _step_name(editor.steps[i]), timing], _pick.bind(i), state, 16, i == editor.selected)
+
+
+func _redo() -> void:
+	editor.redo()
+	_select(editor.selected)
 
 
 func _undo() -> void:
@@ -454,7 +541,10 @@ func _add(step: Array) -> void:
 
 func _deck() -> void:
 	if board.view.rules.has("cards"):
-		deck.draw(self)
+		if tools.deck_open:
+			deck.draw(self)
+		else:
+			tools.footer(self)
 		return
 	var where := _text("BEFORE") if editor.selected < 0 else _text("AFTER") % (editor.selected + 1)
 	_label(Rect2(4, 616, 220, 96), where, 19, GOLD)

@@ -30,13 +30,14 @@ func _start() -> Error:
 	if not importer.import_file("res://data/castles/m1.json").is_empty():
 		return ERR_INVALID_DATA
 	var data := importer.snapshot()
+	data.location.patrol_version = 1
 	var config: Variant = Reader.new().read(FileAccess.get_file_as_string("res://data/castles/observations.json"))
 	if not Recon.valid_config(config, data):
 		return ERR_INVALID_DATA
 	var next := slots.store.snapshot()
 	var state: Dictionary = next.state
 	state.scenario = data
-	state.knowledge = importer.knowledge_view().snapshot()
+	state.knowledge = Castle.project(data).snapshot()
 	state.profile.gold = data.profile.gold
 	state.minute = data.world.minute
 	state.fatigue = data.profile.fatigue

@@ -292,5 +292,5 @@ func _cards(report: Schema, entry: String, start: int, steps: Array, enforce: bo
 			"fog": _view.rows.any(func(row: String) -> bool: return "?" in row),
 			"warning": terminal if terminal != "" else ("" if state.effects.has("stamp") else "MISSING_STAMP"),
 			"failure_step": failed_step,
-			"facts": _forecast_facts(start, trial), "remaining": state.kit}
+			"active": state.active, "facts": _forecast_facts(start, trial), "remaining": state.kit}
 	return result

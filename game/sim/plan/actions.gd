@@ -17,11 +17,15 @@ var attempts := {}
 var start_min: int
 var objects: Dictionary
 ## Planer zna publiczną zmianę warty, wykonawca podmienia ją na rzeczywisty harmonogram.
+var handover := 60
 var shifts := {"first": [0, 60], "second": [60, 1800]}
 
 
 func _init(view: View, entry: String, start: int) -> void:
 	start_min = start
+	if view.rules.has("patrol"):
+		handover = preload("res://data/patrol_clock.gd").boundary(start)
+		shifts = {"first": [0, handover], "second": [handover, 1800]}
 	position = entry
 	graph = view.graph()
 	objects = view.objects.duplicate()
@@ -67,7 +71,7 @@ func _block(id: String, option: Variant, point: String) -> String:
 		return "NO_GUARD"
 	match id:
 		"A05":
-			if tick + 30 > 60:
+			if tick + 30 > handover:
 				return "LATE_SLEEP"
 		"A08":
 			if effects.has("door"):
@@ -103,7 +107,7 @@ func neutralized(at: int) -> bool:
 
 
 func asleep(at: int) -> bool:
-	return effects.has("sleep") and at >= 60 and at < effects.sleep
+	return effects.has("sleep") and at >= handover and at < effects.sleep
 
 
 ## Wycena jest czysta. Zablokowane kroki nie pobierają zasobów i nie losują.
@@ -141,9 +145,9 @@ func quote(step: Array) -> Dictionary:
 			if option is int:
 				seconds = maxi(0, (option - start_min) * 60 - tick)
 			else:
-				seconds = clampi(60 - tick, 0, 30 if option == "limit" else 60)
+				seconds = clampi(handover - tick, 0, 30 if option == "limit" else handover)
 		"A02":
-			seconds = maxi(0, 60 - tick) if option == "shift" else String(option).to_int()
+			seconds = maxi(0, handover - tick) if option == "shift" else String(option).to_int()
 		"move", "run", "A03", "A12":
 			dest = "seal" if id == "A12" else option
 			var path := graph.route(position, dest)
@@ -267,13 +271,13 @@ func finish(q: Dictionary) -> String:
 	match q.action:
 		"use": effects["stamp"] = true
 		"A01":
-			if tick < 60 and q.target == "limit":
+			if tick < handover and q.target == "limit":
 				return "TIMEOUT"
 		"A02": effects.erase("hidden")
 		"A04": effects["lure"] = tick + 60
 		"A05": effects["sleep"] = 1860
 		"A06": effects["offer"] = q.watch.duplicate()
-		"A07": effects["stun"] = mini(tick + 120, 60) if tick < 60 else tick + 120
+		"A07": effects["stun"] = mini(tick + 120, handover) if tick < handover else tick + 120
 		"A08":
 			effects["door"] = true
 			if q.target == "force":

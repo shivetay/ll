@@ -4,6 +4,9 @@ const Rng = preload("res://sim/event_rng.gd")
 const Grid = preload("res://sim/map/grid_path.gd")
 const World = preload("res://sim/time/world_time.gd")
 
+const Patrol = preload("res://data/patrol_clock.gd")
+var watches := {}
+var points := {}
 var choice: Dictionary = {}
 var shifts: Dictionary = {}
 var routes: Dictionary = {}
@@ -21,6 +24,16 @@ func prepare(data: Dictionary, jitter := false, patrols: Dictionary = {}) -> Err
 	if guards.size() != 2:
 		return ERR_INVALID_DATA
 	guards.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.shift[0] < b.shift[0])
+	if loc.has("patrol_version"):
+		if jitter or not patrols.is_empty():
+			return ERR_INVALID_DATA
+		points = loc.points.duplicate(true)
+		watches = {guards[0].id: 0, guards[1].id: 1}
+		if Patrol.watch_index(data.plan.start_min, 0) == 1:
+			guards.reverse()
+		var change := Patrol.boundary(data.plan.start_min)
+		guards[0].shift = [0, change]
+		guards[1].shift = [change, 1800]
 	var first: Dictionary = guards[0]
 	var second: Dictionary = guards[1]
 	var boundary: int = second.shift[0]
@@ -38,7 +51,7 @@ func prepare(data: Dictionary, jitter := false, patrols: Dictionary = {}) -> Err
 			sample = rng.next_u32()
 		offset = sample % 3 - 1
 	boundary += offset
-	if boundary <= first.shift[0] or boundary >= second.shift[1]:
+	if boundary <= first.shift[0] or boundary > second.shift[1] or (boundary == second.shift[1] and watches.is_empty()):
 		return ERR_INVALID_DATA
 	first.shift[1] = boundary
 	second.shift[0] = boundary
@@ -74,6 +87,11 @@ func prepare(data: Dictionary, jitter := false, patrols: Dictionary = {}) -> Err
 	shifts = {first.id: first.shift, second.id: second.shift}
 	choice = {"key": key, "jitter": jitter, "sample": sample, "offset": offset, "boundary": boundary}
 	return OK
+
+
+func planned_cell(id: String, tick: int) -> Vector2i:
+	var cell: Array = points[Patrol.point(start_min, tick, watches[id])]
+	return Vector2i(cell[0], cell[1])
 
 
 func active(tick: int) -> Array[String]:

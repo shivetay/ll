@@ -64,6 +64,10 @@ func check(data: Variant) -> void:
 			fields.location["security_version"] = "positive"
 			if data.location.security_version != 1:
 				fail("/location/security_version", "UNSUPPORTED_SECURITY", "1")
+		if data.get("location") is Dictionary and data.location.has("patrol_version"):
+			fields.location["patrol_version"] = "positive"
+			if not cards or data.location.get("security_version") != 1 or data.location.patrol_version != 1:
+				fail("/location/patrol_version", "UNSUPPORTED_PATROL", "M1")
 		if data.get("location") is Dictionary and data.location.has("courtyard"):
 			fields.location["courtyard"] = "positive"
 			if not cards or data.location.get("security_version") != 1 or data.location.courtyard != 1:

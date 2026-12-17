@@ -745,7 +745,7 @@ msgid "PLAN_run"
 msgstr "Biegnij"
 
 msgid "PLAN_shift"
-msgstr "Zmiana warty · 60 s"
+msgstr "Zmiana warty · %d s"
 
 msgid "PLAN_limit"
 msgstr "Limit 30 s"
@@ -913,7 +913,7 @@ msgid "PLAN_E_use"
 msgstr "Przybij pieczęć potrzebną do sukcesu."
 
 msgid "PLAN_E_A01"
-msgstr "Czekaj do zmiany w 60 s. Upływ limitu kończy skok."
+msgstr "Czekaj do zmiany w %d s. Upływ limitu kończy skok."
 
 msgid "PLAN_E_A02"
 msgstr "Schowaj się w cieniu na czas oczekiwania."
@@ -925,7 +925,7 @@ msgid "PLAN_E_A04"
 msgstr "Odwróć uwagę na 60 s. Testy +5 pp."
 
 msgid "PLAN_E_A05"
-msgstr "Sen zadziała przy zmianie warty w 60 s."
+msgstr "Sen zadziała przy zmianie warty w %d s."
 
 msgid "PLAN_E_A06"
 msgstr "Uzyskaj zgodę strażnika do końca warty."
@@ -1133,3 +1133,63 @@ msgstr "Wybierz dziedziniec"
 
 msgid "PLAN_COURTYARD_ON"
 msgstr "Dziedziniec\nZmień wariant"
+
+msgid "PLAN_REDO"
+msgstr "Ponów"
+
+msgid "PLAN_LIST"
+msgstr "Lista kroków"
+
+msgid "PLAN_DECK"
+msgstr "Karty akcji"
+
+msgid "PLAN_DATE"
+msgstr "Początek skoku"
+
+msgid "PLAN_DAY"
+msgstr "Dzień"
+
+msgid "PLAN_HOUR"
+msgstr "Godzina"
+
+msgid "PLAN_MINUTE"
+msgstr "Minuta"
+
+msgid "PLAN_APPLY"
+msgstr "Zastosuj"
+
+msgid "PLAN_DUE"
+msgstr "Termin"
+
+msgid "PLAN_PATROL"
+msgstr "Patrol"
+
+msgid "PLAN_MEETING"
+msgstr "Możliwe spotkanie"
+
+msgid "PLAN_STALE"
+msgstr "Wiedza wygaśnie przed użyciem"
+
+msgid "PLAN_SIZE"
+msgstr "Rozmiar tekstu"
+
+msgid "PLAN_COLLAPSE"
+msgstr "Zwiń"
+
+msgid "PLAN_NO_STEPS"
+msgstr "Wybierz punkt na mapie, aby dodać krok"
+
+msgid "PLAN_UNKNOWN_ROUTE"
+msgstr "Trasa patrolu nieznana"
+
+msgid "PLAN_NEXT_DECK"
+msgstr "Następne karty"
+
+msgid "PLAN_PREV_DECK"
+msgstr "Poprzednie karty"
+
+msgid "PLAN_NO_PATROL"
+msgstr "Patrol poza trasą zwiadu"
+
+msgid "PLAN_VISIT_TIME"
+msgstr "Okno skoku"

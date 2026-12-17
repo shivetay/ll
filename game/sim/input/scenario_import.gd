@@ -95,6 +95,13 @@ func _index(records: Array, path: String, report: Schema) -> Dictionary:
 
 func _links(data: Dictionary, report: Schema) -> void:
 	var loc: Dictionary = data.location
+	if loc.has("patrol_version"):
+		if data.rules.move != 10 or loc.guards.size() != 2:
+			report.fail("/location/patrol_version", "INVALID_PATROL", "two guards, 10 s")
+		for route: Array in preload("res://data/patrol_clock.gd").ROUTES:
+			for id: String in route:
+				if not loc.points.has(id):
+					report.fail("/location/points", "REF_UNKNOWN", id)
 	if loc.has("courtyard"):
 		for point: String in ["east", "west", "seal", "south", "bell"]:
 			if not loc.points.has(point):

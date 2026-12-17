@@ -26,6 +26,8 @@ func _tap(id: String) -> void:
 
 
 func _find(id: String) -> bool:
+	if boot.screen.board.has_node("OpenDeck"):
+		await _tap("OpenDeck")
 	for i in 6:
 		if boot.screen.board.has_node(id):
 			return true

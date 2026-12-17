@@ -325,6 +325,8 @@ func _security_tick(previous: Vector2i, moves: Array, signals: Array) -> String:
 		path.append(Vector2i(pair[0], pair[1]))
 	var hidden := _cards.effects.has("hidden")
 	var was_disabled := _cards.neutralized(tick - 1)
+	for id: String in _guards.schedule.watches:
+		_guards.busy[id] = was_disabled or _security.occupied(id)
 	if _yard != null:
 		for id: String in _guards.positions:
 			_guards.inspect_place(id, was_disabled or _security.occupied(id), moves)
@@ -469,6 +471,8 @@ func _resolve(draft: Dictionary) -> Dictionary:
 		var world := {3: [], 4: []} if _guards == null or _clock.tick >= end else _guards.advance(events)
 		if _yard != null:
 			_guards.assign_inspections(world[4])
+		for movement: Array in world.get(1, []):
+			world[3].append([4, movement[1], 0, movement[3]])
 		if not _clock.record(3, world[3] + actors) or not _clock.record(4, world[4]):
 			break
 		var score := 0

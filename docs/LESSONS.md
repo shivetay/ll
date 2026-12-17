@@ -189,6 +189,11 @@ Uzupełnienie po review PR #105. Sprawdź [obejście przeszkody](../game/tests/g
 - **Kontrola** — [granice akcji](../game/tests/gut/test_action_boundaries.gd) i [oś czasu, raport i powtórka](../game/tests/gut/test_action_screen.gd).
 - **Stan** — aktywna.
 
+### Uzupełnienie L-018 po LL-021
+
+- **Reguła** — przy zmianie harmonogramu sprawdzaj też tekst wariantu i efektu karty w obu językach. Prognoza spotkania musi obejmować wszystkie pola przecięte w tiku. Samo pole końcowe pomija strażnika mijanego biegiem.
+- **Kontrola** — [wariant A01 po przesunięciu startu](../game/tests/gut/test_touch_m1.gd) i [bieg przez dzwon w jednej sekundzie](../game/tests/gut/test_patrol_clock.gd).
+
 ## L-019 · Plan B · Reakcja na granicy kroku i koszt odwrotu
 
 - **Źródło** — review PR #113, LL-018.
