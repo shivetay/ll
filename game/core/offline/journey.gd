@@ -63,7 +63,8 @@ func _valid_draft(draft: Dictionary) -> bool:
 			or not draft.get("start_min") is int or not draft.get("selected") is int \
 			or draft.selected < -1 or draft.selected >= draft.steps.size() \
 			or not draft.get("page", 0) is int or not draft.get("delay", 10) is int \
-			or not draft.get("target", "") is String:
+			or not draft.get("deck_page", 0) is int or not draft.get("deck_open", false) is bool \
+			or not draft.get("large", false) is bool or not draft.get("target", "") is String:
 		return false
 	var schema := Schema.new()
 	schema.cards = view.rules.has("cards")

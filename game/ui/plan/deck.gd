@@ -105,8 +105,9 @@ func draw(p: CanvasLayer) -> void:
 	var entries: Array = groups[0] + groups[1]
 	var count := ceili(entries.size() / 3.0)
 	page = mini(page, count - 1)
-	p._button("DeckPrev", Rect2(12, 612, 102, 102), "‹", _turn.bind(-1, count), p.DARK, 38)
-	p._button("DeckNext", Rect2(1166, 612, 102, 102), "›  %d/%d" % [page + 1, count], _turn.bind(1, count), p.DARK, 23)
+	p._button("DeckPrev", Rect2(12, 616, 98, 96), "‹", _turn.bind(-1, count), p.DARK, 38)
+	p._button("DeckNext", Rect2(1044, 616, 108, 96), "›  %d/%d" % [page + 1, count], _turn.bind(1, count), p.DARK, 23)
+	p._button("CloseDeck", Rect2(1168, 616, 100, 96), _t("COLLAPSE"), p._collapse)
 	for i in mini(3, entries.size() - page * 3):
 		var item: Array = entries[page * 3 + i]
 		var id: String = item[0]
@@ -117,7 +118,7 @@ func draw(p: CanvasLayer) -> void:
 			title += " · " + _t(q.target)
 		var text := title + "\n" + ("%d s  ·  %s" % [q.end_s - q.start_s, _chance(q)] if ready else _t(q.error))
 		text += "\n" + _cost(q)
-		p._card(id, Rect2(130 + i * 344, 612, 328, 102), text, _open.bind(id, item[1]),
+		p._card(id, Rect2(126 + i * 306, 616, 290, 96), text, _open.bind(id, item[1]),
 			Card.READY if ready else Card.CONFLICT, 19)
 
 
@@ -145,6 +146,8 @@ func _detail(p: CanvasLayer) -> void:
 	source += "   ·   D%d %02d:%02d" % [stamp.day, stamp.clock / 60, stamp.clock % 60]
 	p._label(Rect2(32, 82, 1216, 48), _t("SHEET") % [p.editor.selected + (1 if _editing else 2), _t(_state.position), q.start_s] + "    ·    " + source, 22)
 	var label: String = "%d s" % option if option is int else _t(option)
+	if option is String and option == "shift":
+		label = label % _state.handover
 	if selected == "A02" and option != "shift":
 		label = option
 	if clock:
@@ -164,7 +167,10 @@ func _detail(p: CanvasLayer) -> void:
 	if q.chance:
 		var parts := _t("PARTS") % q.parts.map(func(n: int) -> String: return "%+.2f" % (n / 100.0))
 		p._label(Rect2(32, 340, 1216, 84), parts, 23)
-	p._label(Rect2(32, 434, 1216, 48), _t("UNTIL_CLOCK" if clock else "E_" + selected), 24)
+	var effect := _t("UNTIL_CLOCK" if clock else "E_" + selected)
+	if not clock and selected in ["A01", "A05"]:
+		effect = effect % _state.handover
+	p._label(Rect2(32, 434, 1216, 48), effect, 24)
 	if selected != "A03":
 		p._label(Rect2(32, 484, 1216, 46), _t("FAIL" if q.chance else "STOP"), 21)
 	if q.error != "":

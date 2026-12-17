@@ -84,7 +84,7 @@ func _name(p: CanvasLayer, action: Array) -> String:
 	if action == ["A01", "shift"]:
 		return p._text("B_SHIFT")
 	if action[0] == "A02":
-		title += " · " + (p._text("shift") if action[1] == "shift" else action[1])
+		title += " · " + (p._text("shift") % p.editor.context(0).state.handover if action[1] == "shift" else action[1])
 	elif action[0] == "A01" and action[1] is String:
 		title += " · " + p._text(action[1])
 	return title

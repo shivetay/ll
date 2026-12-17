@@ -745,7 +745,7 @@ msgid "PLAN_run"
 msgstr "Run"
 
 msgid "PLAN_shift"
-msgstr "Watch change · 60 s"
+msgstr "Watch change · %d s"
 
 msgid "PLAN_limit"
 msgstr "Limit 30 s"
@@ -913,7 +913,7 @@ msgid "PLAN_E_use"
 msgstr "Stamp the document for a successful heist."
 
 msgid "PLAN_E_A01"
-msgstr "Wait for the change at 60 s. A timeout ends the heist."
+msgstr "Wait for the change at %d s. A timeout ends the heist."
 
 msgid "PLAN_E_A02"
 msgstr "Hide in shadow for the duration."
@@ -925,7 +925,7 @@ msgid "PLAN_E_A04"
 msgstr "Distract for 60 s. Tests gain 5 pp."
 
 msgid "PLAN_E_A05"
-msgstr "Sleep starts at the watch change at 60 s."
+msgstr "Sleep starts at the watch change at %d s."
 
 msgid "PLAN_E_A06"
 msgstr "Gain passage until the guard’s shift ends."
@@ -1133,3 +1133,63 @@ msgstr "Choose courtyard"
 
 msgid "PLAN_COURTYARD_ON"
 msgstr "Courtyard\nChange variant"
+
+msgid "PLAN_REDO"
+msgstr "Redo"
+
+msgid "PLAN_LIST"
+msgstr "Step list"
+
+msgid "PLAN_DECK"
+msgstr "Action cards"
+
+msgid "PLAN_DATE"
+msgstr "Heist start"
+
+msgid "PLAN_DAY"
+msgstr "Day"
+
+msgid "PLAN_HOUR"
+msgstr "Hour"
+
+msgid "PLAN_MINUTE"
+msgstr "Minute"
+
+msgid "PLAN_APPLY"
+msgstr "Apply"
+
+msgid "PLAN_DUE"
+msgstr "Deadline"
+
+msgid "PLAN_PATROL"
+msgstr "Patrol"
+
+msgid "PLAN_MEETING"
+msgstr "Possible encounter"
+
+msgid "PLAN_STALE"
+msgstr "Intel expires before use"
+
+msgid "PLAN_SIZE"
+msgstr "Text size"
+
+msgid "PLAN_COLLAPSE"
+msgstr "Close"
+
+msgid "PLAN_NO_STEPS"
+msgstr "Select a map point to add a step"
+
+msgid "PLAN_UNKNOWN_ROUTE"
+msgstr "Patrol route unknown"
+
+msgid "PLAN_NEXT_DECK"
+msgstr "Next cards"
+
+msgid "PLAN_PREV_DECK"
+msgstr "Previous cards"
+
+msgid "PLAN_NO_PATROL"
+msgstr "Patrol outside scouted route"
+
+msgid "PLAN_VISIT_TIME"
+msgstr "Visit window"

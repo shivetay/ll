@@ -105,6 +105,7 @@ func test_zero_duration_steps_and_strict_window() -> void:
 func test_previous_m1_snapshot_keeps_180_seconds_and_old_commands() -> void:
 	var next := run.slots.store.snapshot()
 	var old: Dictionary = next.state.scenario
+	old.location.erase("patrol_version")
 	old.contract.window_s[1] = 180
 	old.location.guards[1].shift[1] = 180
 	old.plan.steps[3] = ["take", "ledger"]

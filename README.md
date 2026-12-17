@@ -8,6 +8,8 @@ Nowa próba M1 otwiera okno skoku na 30 minut i talię A01–A14. Strzałki prze
 
 W **Rozpoznanie → Wybierz dziedziniec** włączysz psa, wiatr i cywilów. Po zwiadzie sprawdź kierunek wiatru w planerze. [Zasady i kroki testu LL-020](docs/adr/0007-dziedziniec.md).
 
+W nowym M1 dotknij punktu mapy, aby otworzyć talię. Po zwiadzie zmień godzinę skoku i sprawdź możliwe spotkania na liście kroków. [Harmonogram i test na telefonie LL-021](docs/adr/0008-planer-dotykowy.md).
+
 ## Praca z agentem
 
 Zacznij od [instrukcji agenta](AGENTS.md) i [rejestru lekcji](docs/LESSONS.md).

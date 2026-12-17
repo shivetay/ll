@@ -38,6 +38,10 @@ static func project(data: Dictionary) -> View:
 		view.objects.merge({"light": "bell", "cover": "west", "lock": "seal"})
 	elif view.rules.has("cards"):
 		view.rules["security"] = 1
+		if loc.has("patrol_version"):
+			view.rules["patrol"] = 1
+			if data.world.minute > OBSERVED_MIN:
+				view.rules["observed"] = 1
 		if loc.has("courtyard"):
 			view.rules["courtyard"] = 1
 			if data.world.minute > OBSERVED_MIN:

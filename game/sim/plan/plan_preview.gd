@@ -156,7 +156,7 @@ func _forecast_facts(start_min: int, trial: Array) -> Array:
 		fact["uses"] = []
 		for i in trial.size():
 			var step: Dictionary = trial[i]
-			var begin: int = step.start_s
+			var begin: int = step.get("action_start_s", step.start_s)
 			var end: int = step.end_s
 			if step.action in ["move", "run", "A03", "A09", "A12"]:
 				if not _view.points.has(fact.target):
@@ -271,6 +271,8 @@ func _cards(report: Schema, entry: String, start: int, steps: Array, enforce: bo
 				if alternative.error == "" and alternative.end_s < _view.window[1]:
 					var result_b := advance_card(state, alternative)
 					if result_b in ["", "B_FORCED"]:
+						## Jeden slot na osi, ale trasa i użycie wiedzy zaczynają się po pierwszej akcji.
+						alternative["action_start_s"] = alternative.start_s
 						alternative.start_s = q.start_s
 						trial[-1] = alternative
 						if result_b == "B_FORCED":
@@ -292,5 +294,5 @@ func _cards(report: Schema, entry: String, start: int, steps: Array, enforce: bo
 			"fog": _view.rows.any(func(row: String) -> bool: return "?" in row),
 			"warning": terminal if terminal != "" else ("" if state.effects.has("stamp") else "MISSING_STAMP"),
 			"failure_step": failed_step,
-			"facts": _forecast_facts(start, trial), "remaining": state.kit}
+			"active": state.active, "facts": _forecast_facts(start, trial), "remaining": state.kit}
 	return result

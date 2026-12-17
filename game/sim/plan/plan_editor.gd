@@ -3,6 +3,8 @@ extends RefCounted
 const View = preload("res://sim/recon/knowledge_view.gd")
 const Backup = preload("backup.gd")
 var backup := Backup.DEFAULT.duplicate(true)
+const Patrol = preload("res://data/patrol_clock.gd")
+const Actions = preload("actions.gd")
 const Preview = preload("plan_preview.gd")
 
 var entry: String
@@ -10,6 +12,8 @@ var start: int
 var steps := []
 var result: Dictionary
 var selected := -1
+var conflicts := {}
+var _future: Array[Dictionary] = []
 var _history: Array[Dictionary] = []
 var _preview: Preview
 var _view: View
@@ -43,17 +47,61 @@ func _auto() -> void:
 func _save() -> void:
 	if _history.size() >= 64:
 		_history.pop_front()
-	_history.append({"entry": entry, "start": start, "steps": steps.duplicate(true),
-		"selected": selected, "backup": backup.duplicate(true)})
+	_future.clear()
+	_history.append(_snapshot())
+
+
+func _snapshot() -> Dictionary:
+	return {"entry": entry, "start": start, "steps": steps.duplicate(true),
+		"selected": selected, "backup": backup.duplicate(true)}
 
 
 func _refresh() -> void:
 	result = _preview.evaluate(entry, start, steps, backup)
+	conflicts.clear()
+	if _view.rules.has("observed"):
+		var cell: Array = _view.points[entry]
+		for i in result.trial.size():
+			var q: Dictionary = result.trial[i]
+			if q.get("retreat", false):
+				break
+			for tick in range(q.start_s + 1, q.end_s + 1):
+				var point := patrol_at(tick)
+				var previous := cell
+				var occupied := [cell]
+				if not q.cells.is_empty():
+					var first := Actions.edge_at(q, tick - 1)
+					var last := Actions.edge_at(q, tick)
+					cell = q.cells[last]
+					## Bieg może przeciąć kilka pól w jednym tiku.
+					occupied = q.cells.slice(mini(first + 1, last), last + 1)
+				if point == "" or conflicts.has(i):
+					continue
+				if _view.points[point] in occupied or _crossed(tick, previous, occupied, point):
+					conflicts[i] = {"point": point, "tick": tick}
+
+
+## Zmiana warty nie jest przejściem między pozycjami dwóch strażników.
+func _crossed(tick: int, from: Array, path: Array, point: String) -> bool:
+	var before := patrol_at(tick - 1)
+	if before == "" or before == point or tick == Patrol.boundary(start):
+		return false
+	for cell: Array in path:
+		if from == _view.points[point] and cell == _view.points[before]:
+			return true
+		from = cell
+	return false
+
+
+func patrol_at(tick: int) -> String:
+	if not _view.rules.has("observed"):
+		return ""
+	return Patrol.known(_view.points, start, tick)
 
 
 ## Stan dla obu talii po uwzględnieniu przewidywalnych odnóg planu B.
 func context(count: int) -> Dictionary:
-	var state := preload("actions.gd").new(_view, entry, start)
+	var state := Actions.new(_view, entry, start)
 	var control := Backup.new()
 	for i in count:
 		var q := state.quote(steps[i])
@@ -87,7 +135,17 @@ func choose(new_entry: String, time: int) -> void:
 func undo() -> void:
 	if _history.is_empty():
 		return
-	var last: Dictionary = _history.pop_back()
+	_future.append(_snapshot())
+	_restore(_history.pop_back())
+
+
+func redo() -> void:
+	if not _future.is_empty():
+		_history.append(_snapshot())
+		_restore(_future.pop_back())
+
+
+func _restore(last: Dictionary) -> void:
 	entry = last.entry
 	start = last.start
 	steps = last.steps
@@ -177,4 +235,5 @@ func edit_copy(plan: Dictionary) -> void:
 	steps = plan.steps.duplicate(true)
 	selected = -1
 	_history.clear()
+	_future.clear()
 	_refresh()

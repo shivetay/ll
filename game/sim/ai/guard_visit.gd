@@ -15,6 +15,7 @@ var _inbox := {}
 var _finish: int
 var _inspection := {}
 var _direction := {}
+var busy := {}
 
 
 func prepare(data: Dictionary, jitter := false, patrols: Dictionary = {}) -> Error:
@@ -25,6 +26,10 @@ func prepare(data: Dictionary, jitter := false, patrols: Dictionary = {}) -> Err
 	_finish = data.contract.window_s[1]
 	for id: String in schedule.shifts:
 		positions[id] = schedule.routes[id][0]
+		if schedule.watches.has(id):
+			var start: int = schedule.shifts[id][0]
+			positions[id] = schedule.planned_cell(id, start)
+			_direction[id] = schedule.planned_facing(id, start)
 		memory[id] = Memory.new()
 		_walking[id] = 0
 	return OK
@@ -49,6 +54,20 @@ func _facing(id: String) -> Vector2i:
 
 ## Zatwierdź ruch poprzedniej sekundy przed zmianą warty.
 func _move(id: String, changes: Array) -> void:
+	if schedule.watches.has(id):
+		if tick % schedule.seconds != 0 or busy.get(id, false) or _inspection.has(id) or memory[id].state != "Routine":
+			return
+		var goal := schedule.planned_cell(id, tick)
+		if positions[id] == goal:
+			_direction[id] = schedule.planned_facing(id, tick)
+			return
+		## Po przerwaniu obchodu strażnik nadrabia drogę po jednym polu.
+		var leg := Grid.find(_rows, positions[id], goal, schedule.seconds)
+		if leg.size() > 1:
+			_direction[id] = schedule.planned_facing(id, tick) if leg[1] == goal else leg[1] - positions[id]
+			positions[id] = leg[1]
+			changes.append([0, id, 0, {"cell": [leg[1].x, leg[1].y], "reason": "patrol"}])
+		return
 	var path: Array = schedule.routes[id]
 	if memory[id].state != "Routine" or _index(id) + 1 >= path.size():
 		return
