@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Backup = preload("backup.gd")
 const Actions = preload("actions.gd")
 const View = preload("res://sim/recon/knowledge_view.gd")
 const Graph = preload("res://sim/map/route_graph.gd")
@@ -55,16 +56,16 @@ func _at(position: String, target: String) -> bool:
 
 
 ## Jedna walidacja dla importera i próby. Nie zwracaj treści odrzuconego kroku.
-func evaluate(entry: String, start_min: int, steps: Array) -> Dictionary:
-	return _check(entry, start_min, steps, true)
+func evaluate(entry: String, start_min: int, steps: Array, backup: Variant = Backup.DEFAULT) -> Dictionary:
+	return _check(entry, start_min, steps, true, backup)
 
 
 ## Sam wykonawca rozstrzyga ścisłą granicę czasu w fazie 1.
-func validate_execution(entry: String, start_min: int, steps: Array) -> Dictionary:
-	return _check(entry, start_min, steps, false)
+func validate_execution(entry: String, start_min: int, steps: Array, backup: Variant = Backup.DEFAULT) -> Dictionary:
+	return _check(entry, start_min, steps, false, backup)
 
 
-func _check(entry: String, start_min: int, steps: Array, enforce_window: bool) -> Dictionary:
+func _check(entry: String, start_min: int, steps: Array, enforce_window: bool, backup: Variant) -> Dictionary:
 	var report := Schema.new()
 	var trial := []
 	report.cards = _view.rules.has("cards")
@@ -77,7 +78,10 @@ func _check(entry: String, start_min: int, steps: Array, enforce_window: bool) -
 	if start_min < _view.minute or start_min + 1440 > _view.deadline:
 		report.fail("/plan/start_min", "DEADLINE", "start + 1440 <= deadline")
 	if report.cards:
-		return _cards(report, entry, start_min, steps, enforce_window)
+		if not Backup.valid(backup, steps) or not Backup.allowed(backup, _view.rules):
+			report.fail("/plan/backup", "B_INVALID", "rules")
+			return {"errors": report.errors, "trial": []}
+		return _cards(report, entry, start_min, steps, enforce_window, backup)
 	var position := entry
 	var elapsed: int = _view.window[0]
 	var taken := false
@@ -175,18 +179,74 @@ func _forecast_facts(start_min: int, trial: Array) -> Array:
 	return entries
 
 
-func _cards(report: Schema, entry: String, start: int, steps: Array, enforce: bool) -> Dictionary:
+## Po rozpoczęciu koszt już poniesiono. Efekt wymaga ukończenia karty.
+func advance_card(state: Actions, q: Dictionary) -> String:
+	var cutoff: int = _view.window[1] - Backup.RETURN_MARGIN
+	state.begin(q)
+	if q.end_s <= cutoff:
+		var outcome := state.finish(q)
+		if q.end_s < cutoff or outcome in ["SUCCESS", "MISSING_STAMP"]:
+			return outcome
+	else:
+		if not q.cells.is_empty():
+			var edge := Actions.edge_at(q, cutoff)
+			q.cells = q.cells.slice(0, edge + 1)
+			state.locate(Vector2i(q.cells.back()[0], q.cells.back()[1]))
+			q.dest = state.position
+		q.end_s = cutoff
+		state.tick = cutoff
+		state.effects.erase("hidden")
+	return "B_FORCED"
+
+
+func _return_to_exit(state: Actions, trial: Array, report: Schema) -> void:
+	if state.position == _view.exit_id:
+		return
+	var route := state.quote(["move", _view.exit_id])
+	if route.error != "":
+		report.fail("/plan/backup", route.error, "exit")
+		return
+	route["retreat"] = true
+	state.begin(route)
+	state.finish(route)
+	trial.append(route)
+
+
+## Limit długości szkicu LL-017 obowiązuje niezależnie od rzeczywistej trasy.
+## Sprawdzaj go osobno, bez dopisywania pominiętych kroków do prognozy.
+func _check_window(report: Schema, entry: String, start: int, steps: Array) -> void:
+	var nominal := Actions.new(_view, entry, start)
+	for i in steps.size():
+		var q := nominal.quote(steps[i])
+		if q.error != "":
+			return
+		if q.end_s >= _view.window[1]:
+			report.fail("/plan/steps/%d" % i, "WINDOW_CLOSED", "end < window end")
+			return
+		nominal.begin(q)
+		nominal.finish(q)
+
+
+func _cards(report: Schema, entry: String, start: int, steps: Array, enforce: bool, backup: Dictionary) -> Dictionary:
 	var state := Actions.new(_view, entry, start)
 	var trial := []
+	var control := Backup.new()
 	var terminal := ""
 	var failed_step := 0
 	for i in steps.size():
 		var q := state.quote(steps[i])
 		var path := "/plan/steps/%d" % i
-		if q.error == "SHIFT_END":
-			terminal = q.error
-			failed_step = i + 1
-			break
+		if q.error == "SHIFT_END" or q.error.begins_with("NEED_"):
+			var rule := control.first(backup, i, ["SHIFT_END" if q.error == "SHIFT_END" else "RESOURCE"])
+			if not rule.is_empty() and rule.action == Backup.EXIT:
+				terminal = "RETREAT"
+				break
+			if not rule.is_empty():
+				q = state.quote(rule.action)
+			elif q.error == "SHIFT_END":
+				terminal = q.error
+				failed_step = i + 1
+				break
 		if q.error != "":
 			report.fail(path, q.error, "card")
 			break
@@ -196,20 +256,41 @@ func _cards(report: Schema, entry: String, start: int, steps: Array, enforce: bo
 		if enforce and q.end_s >= _view.window[1]:
 			report.fail(path, "WINDOW_CLOSED", "end < window end")
 			break
-		state.begin(q)
-		var outcome := state.finish(q)
+		var outcome := advance_card(state, q)
 		trial.append(q)
+		if outcome == "B_FORCED":
+			terminal = outcome
+			break
 		if outcome in ["TIMEOUT", "SHIFT_END"]:
+			var rule := control.first(backup, i, [outcome])
+			if not rule.is_empty() and rule.action == Backup.EXIT:
+				terminal = "RETREAT"
+				break
+			if not rule.is_empty():
+				var alternative := state.quote(rule.action)
+				if alternative.error == "" and alternative.end_s < _view.window[1]:
+					var result_b := advance_card(state, alternative)
+					if result_b in ["", "B_FORCED"]:
+						alternative.start_s = q.start_s
+						trial[-1] = alternative
+						if result_b == "B_FORCED":
+							terminal = result_b
+							break
+						continue
 			terminal = outcome
 			failed_step = i + 1
 			break
+	if terminal == "B_FORCED" and enforce:
+		_check_window(report, entry, start, steps)
+	if terminal in ["B_FORCED", "RETREAT"]:
+		_return_to_exit(state, trial, report)
 	if steps.is_empty() or steps[-1][0] != "A14":
 		report.fail("/plan/steps", "MISSING_EXIT", "A14")
 	var result := {"errors": report.errors, "trial": trial}
 	if report.errors.is_empty():
 		result.forecast = {"end_s": state.tick, "return_min": start + 1440,
 			"fog": _view.rows.any(func(row: String) -> bool: return "?" in row),
-			"warning": terminal if failed_step else ("" if state.effects.has("stamp") else "MISSING_STAMP"),
+			"warning": terminal if terminal != "" else ("" if state.effects.has("stamp") else "MISSING_STAMP"),
 			"failure_step": failed_step,
 			"facts": _forecast_facts(start, trial), "remaining": state.kit}
 	return result

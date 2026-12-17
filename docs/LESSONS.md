@@ -189,6 +189,14 @@ Uzupełnienie po review PR #105. Sprawdź [obejście przeszkody](../game/tests/g
 - **Kontrola** — [granice akcji](../game/tests/gut/test_action_boundaries.gd) i [oś czasu, raport i powtórka](../game/tests/gut/test_action_screen.gd).
 - **Stan** — aktywna.
 
+## L-019 · Plan B · Reakcja na granicy kroku i koszt odwrotu
+
+- **Źródło** — review PR #113, LL-018.
+- **Błąd i przyczyna** — indeks kroku zmieniał się przed reakcją straży. A03 przekazywała konflikt światu, ale pomijała regułę gracza. Prognoza uwzględniała nieosiągalne działania albo pomijała dojście do wyjścia.
+- **Reguła** — rozpatrz sygnały kończącej się karty przed przesunięciem indeksu. Oddziel wynik testu od zakończenia wizyty. Po decyzji o odwrocie licz tylko drogę z osiągniętego pola, zachowując rozpoczęte koszty i ukończone efekty.
+- **Kontrola** — [granice planu B](../game/tests/gut/test_plan_b_boundaries.gd) i [oś czasu](../game/tests/gut/test_plan_b_screen.gd). Sprawdź wykrycie przed dojściem, w jego chwili i po nim, porażkę A03 oraz zgodność czasu i zasobów prognozy z wykonaniem.
+- **Stan** — aktywna.
+
 ## Szablon nowej lekcji
 
 ```md

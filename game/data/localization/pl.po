@@ -971,3 +971,63 @@ msgstr "Zapisz"
 
 msgid "PLAN_SHIFT_END"
 msgstr "Za krótka warta"
+
+msgid "PLAN_B"
+msgstr "Plan B"
+
+msgid "PLAN_B_PICK"
+msgstr "Wybierz krok i ustaw plan B"
+
+msgid "PLAN_B_RULE"
+msgstr "Reguła %d  ›"
+
+msgid "PLAN_B_IF"
+msgstr "Jeśli"
+
+msgid "PLAN_B_THEN"
+msgstr "Wtedy"
+
+msgid "PLAN_B_HINT"
+msgstr "Pierwsza pasująca reguła działa raz. Po akcji przejdź do następnego kroku."
+
+msgid "PLAN_B_INVALID"
+msgstr "Sprawdź limit reguł i prób"
+
+msgid "PLAN_B_RETRY"
+msgstr "Próbuj do %d razy"
+
+msgid "PLAN_cautious"
+msgstr "Ostrożna"
+
+msgid "PLAN_bold"
+msgstr "Śmiała"
+
+msgid "PLAN_B_cautious"
+msgstr "Przy podejrzeniu schowaj się lub zaczekaj. Po wykryciu wracaj."
+
+msgid "PLAN_B_bold"
+msgstr "Przy podejrzeniu idź dalej. Po wykryciu dokończ cel i wracaj."
+
+msgid "PLAN_RETREAT"
+msgstr "Odwrót"
+
+msgid "PLAN_FORCED"
+msgstr "Odwrót obowiązkowy"
+
+msgid "PLAN_RESOURCE"
+msgstr "Brak zasobu"
+
+msgid "PLAN_SUSPICION"
+msgstr "Podejrzenie straży"
+
+msgid "PLAN_B_BLOCKED"
+msgstr "Plan B niedostępny"
+
+msgid "PLAN_B_TIME"
+msgstr "Zostało 20 minut"
+
+msgid "PLAN_B_SHIFT"
+msgstr "Czekaj do zmiany warty"
+
+msgid "PLAN_B_FORCED"
+msgstr "Odwrót po 600 s"

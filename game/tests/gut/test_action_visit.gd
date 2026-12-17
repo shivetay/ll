@@ -52,14 +52,17 @@ func test_trial_intent_resume_and_replay_charge_only_once() -> void:
 func test_interruption_keeps_cost_not_effect_and_no_partial_loot() -> void:
 	data.plan.steps = [["move", "bell"], ["A04", "lure"]] + data.plan.steps
 	var interrupted := Heist.execute(data, 4)
-	assert_eq(interrupted.code, "DETECTED")
+	assert_eq(interrupted.code, "RETREAT")
+	assert_eq(interrupted.decisions[0].reason, "DETECTED")
 	assert_eq(interrupted.kit.lure, 0)
 	assert_false(interrupted.effects.has("lure"))
 	assert_eq(interrupted.unfinished.action, "A04")
-	assert_eq(interrupted.timeline.size(), 1)
+	assert_eq(interrupted.timeline.size(), 2)
+	assert_eq(interrupted.timeline.back().target, "east")
 	data.plan.steps = [["wait", 60]] + data.plan.steps.slice(2)
 	var loot := Heist.execute(data, 80)
-	assert_eq(loot.code, "DETECTED")
+	assert_eq(loot.code, "RETREAT")
+	assert_eq(loot.decisions[0].reason, "DETECTED")
 	assert_eq(loot.unfinished.action, "A13")
 	assert_false(loot.effects.has("ledger"))
 	assert_eq(loot.kit.mass, 0)
@@ -87,7 +90,8 @@ func test_zero_duration_steps_and_strict_window() -> void:
 	for i in 9:
 		editor.insert_step(["wait", 179])
 	editor.insert_step(["wait", 112])
-	assert_eq(editor.result.forecast.end_s, 1799)
+	assert_eq(editor.result.forecast.end_s, 605)
+	assert_eq(editor.result.forecast.warning, "B_FORCED")
 	editor.insert_step(["wait", 1])
 	assert_eq(editor.result.errors[0].code, "WINDOW_CLOSED")
 	data.plan.steps = [["wait", 60], ["A01", "shift"], ["move", "bell"], ["A10", "torch"], ["A10", "torch"]] + data.plan.steps

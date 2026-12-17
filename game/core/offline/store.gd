@@ -68,6 +68,7 @@ func _valid(value: Dictionary) -> bool:
 		and state.get("minute") is int and state.minute >= 0 and state.get("fatigue") is int \
 		and state.get("identity") in ["technical", "incomplete", "confirmed"] \
 		and state.get("ranks") is Array and state.ranks.size() == 9 \
+		and state.ranks.all(func(rank: Variant) -> bool: return rank is int and rank >= 0 and rank <= 6) \
 		and state.get("draft") is Dictionary and state.get("knowledge") is Dictionary \
 		and ledger.get("seq") is int and ledger.seq >= 0 \
 		and ledger.get("ops") is Dictionary and ledger.get("rights") is Dictionary

@@ -208,6 +208,23 @@ func quote(step: Array) -> Dictionary:
 		"parts": parts, "resource": resource, "amount": amount, "skip": skip, "attempt": attempts.get(id, 0) + 1}
 
 
+## Ostatnie osiągnięte pole w danym tiku, również przy przerwaniu ruchu.
+@warning_ignore("integer_division")
+static func edge_at(q: Dictionary, at: int) -> int:
+	return (at - q.start_s) * (q.cells.size() - 1) / (q.end_s - q.start_s)
+
+
+func locate(cell: Vector2i) -> void:
+	if graph.points[position] == cell:
+		return
+	for point: String in graph.points:
+		if graph.points[point] == cell:
+			position = point
+			return
+	position = "here"
+	graph.points[position] = cell
+
+
 func begin(q: Dictionary, seed := "", domain := "preview") -> void:
 	if q.error != "" or q.skip:
 		return

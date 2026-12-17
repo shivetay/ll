@@ -971,3 +971,63 @@ msgstr "Save"
 
 msgid "PLAN_SHIFT_END"
 msgstr "Shift ends too soon"
+
+msgid "PLAN_B"
+msgstr "Plan B"
+
+msgid "PLAN_B_PICK"
+msgstr "Pick a step to set up Plan B"
+
+msgid "PLAN_B_RULE"
+msgstr "Rule %d  ›"
+
+msgid "PLAN_B_IF"
+msgstr "If"
+
+msgid "PLAN_B_THEN"
+msgstr "Then"
+
+msgid "PLAN_B_HINT"
+msgstr "The first matching rule runs once. After the action, continue to the next step."
+
+msgid "PLAN_B_INVALID"
+msgstr "Check rule and attempt limits"
+
+msgid "PLAN_B_RETRY"
+msgstr "Try up to %d times"
+
+msgid "PLAN_cautious"
+msgstr "Cautious"
+
+msgid "PLAN_bold"
+msgstr "Bold"
+
+msgid "PLAN_B_cautious"
+msgstr "Hide or wait on suspicion. Retreat when spotted."
+
+msgid "PLAN_B_bold"
+msgstr "Keep going on suspicion. Finish the objective when spotted, then retreat."
+
+msgid "PLAN_RETREAT"
+msgstr "Retreat"
+
+msgid "PLAN_FORCED"
+msgstr "Mandatory retreat"
+
+msgid "PLAN_RESOURCE"
+msgstr "Missing resource"
+
+msgid "PLAN_SUSPICION"
+msgstr "Guard suspicion"
+
+msgid "PLAN_B_BLOCKED"
+msgstr "Plan B unavailable"
+
+msgid "PLAN_B_TIME"
+msgstr "20 minutes left"
+
+msgid "PLAN_B_SHIFT"
+msgstr "Wait for the next shift"
+
+msgid "PLAN_B_FORCED"
+msgstr "Retreat after 600 s"

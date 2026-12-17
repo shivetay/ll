@@ -5,6 +5,7 @@ const Store = preload("store.gd")
 const Importer = preload("res://sim/input/scenario_import.gd")
 const Schema = preload("res://sim/input/scenario_schema.gd")
 const View = preload("res://sim/recon/knowledge_view.gd")
+const Backup = preload("res://sim/plan/backup.gd")
 const Preview = preload("res://sim/plan/plan_preview.gd")
 const Session = preload("res://sim/visit/heist_session.gd")
 var store: Store
@@ -42,9 +43,19 @@ func load_scenario() -> Error:
 		if not ReconSave.valid(state, scenario, store.data.visits):
 			return ERR_FILE_CORRUPT
 		view.notes.add_reports(state.recon.notes)
+		if view.rules.has("cards"):
+			view.rules.merge(_limits())
 	if not state.draft.is_empty() and not _valid_draft(state.draft):
 		return ERR_FILE_CORRUPT
 	return OK
+
+
+## Kolejność dziewięciu ścieżek z docs/produkcja/13-sciezki.md.
+func _limits() -> Dictionary:
+	const GUILE := 1
+	const INTELLIGENCE := 5
+	var ranks: Array = store.data.state.ranks
+	return Backup.limits(int(ranks[GUILE] >= 3), int(ranks[INTELLIGENCE] >= 3) + int(ranks[INTELLIGENCE] >= 6))
 
 
 func _valid_draft(draft: Dictionary) -> bool:
@@ -57,7 +68,7 @@ func _valid_draft(draft: Dictionary) -> bool:
 	var schema := Schema.new()
 	schema.cards = view.rules.has("cards")
 	schema.check_draft(draft.entry, draft.start_min, draft.steps)
-	return schema.errors.is_empty()
+	return schema.errors.is_empty() and (not draft.has("backup") or (schema.cards and Backup.valid(draft.backup, draft.steps)))
 
 
 func _freeze(draft: Dictionary) -> Dictionary:
@@ -90,7 +101,9 @@ func prepare(draft: Dictionary, dry: bool) -> Error:
 		return ERR_BUSY
 	if not _valid_draft(draft):
 		return ERR_INVALID_DATA
-	var check := Preview.new(view).evaluate(draft.entry, draft.start_min, draft.steps)
+	if view.rules.has("cards"):
+		view.rules.merge(_limits(), true)
+	var check := Preview.new(view).evaluate(draft.entry, draft.start_min, draft.steps, draft.get("backup", Backup.DEFAULT))
 	if not check.errors.is_empty() or (not dry and check.forecast.get("failure_step", 0) > 0):
 		return ERR_INVALID_DATA
 	var next := _freeze(draft)
@@ -124,6 +137,7 @@ func resume() -> Error:
 		if not ReconSave.valid(next.state, frozen, visit):
 			return ERR_FILE_CORRUPT
 		session.reports = next.state.recon.notes.duplicate(true)
+		session.limits = _limits()
 	var result := session.play(next.state.draft, visit.dry, visit.op_id)
 	if result.is_empty():
 		return ERR_INVALID_DATA

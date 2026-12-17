@@ -44,7 +44,8 @@ func test_bribe_cannot_transfer_to_a_different_watch() -> void:
 	data.seed = "0000000000000000"
 	data.plan.steps = [["move", "bell"], ["A06", "offer"]] + data.plan.steps
 	var r := Heist.execute(data, 80)
-	assert_eq(r.code, "SHIFT_END")
+	assert_eq(r.code, "RETREAT")
+	assert_eq(r.decisions[0].reason, "SHIFT_END")
 	assert_eq(r.kit.gold, 120)
 	assert_false(r.get("effects", {}).has("offer"))
 	var view := Castle.project(data)
