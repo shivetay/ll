@@ -25,6 +25,9 @@ func _index() -> Error:
 	var file := root + "/index.json"
 	index = disk.read(file)
 	if disk.error == ERR_FILE_NOT_FOUND and not FileAccess.file_exists(file + ".bak"):
+		## Brak indeksu przy istniejących danych nie oznacza pierwszego startu.
+		if DirAccess.dir_exists_absolute(root + "/profiles"):
+			return ERR_FILE_CORRUPT
 		index = {"schema": 2, "rev": 0, "imported": "", "slots": []}
 		for i in 3:
 			index.slots.append({"slot": i, "generation": 0, "profile_id": "", "status": "empty"})
@@ -46,6 +49,20 @@ func _index() -> Error:
 		if not id is String or id.length() != 32 or not id.is_valid_hex_number() or id in ids:
 			return ERR_FILE_CORRUPT
 		ids.append(id)
+	## Tylko indeks może wskazać katalog niedokończonej operacji tworzenia.
+	if index.has("pending_id"):
+		var pending: Variant = index.pending_id
+		if not pending is String or pending.length() != 32 or not pending.is_valid_hex_number() \
+				or pending in ids:
+			return ERR_FILE_CORRUPT
+		var folder := root.path_join("profiles").path_join(pending)
+		if Disk.purge(folder) != OK:
+			return ERR_FILE_CANT_WRITE
+		index.erase("pending_id")
+		index.rev += 1
+		var cleared := disk.rotate(file, index)
+		if cleared != OK:
+			return cleared
 	for entry: Dictionary in index.slots:
 		if entry.status == "deleted":
 			var result := _clean(entry)
@@ -110,6 +127,7 @@ func open(slot: int, confirm := false) -> Error:
 
 func _create(entry: Dictionary, confirm: bool) -> Error:
 	var profile := Profile.initial()
+	var imported: String = index.imported
 	if entry.slot == 0 and index.imported == "" and entry.status == "empty":
 		var old := legacy.read_slot()
 		if legacy.last_error == OK:
@@ -119,16 +137,26 @@ func _create(entry: Dictionary, confirm: bool) -> Error:
 			if old.level > 30 or old.skill_points > 40:
 				return ERR_INVALID_DATA
 			profile = old
-			index.imported = Disk.hash_of(old)
+			imported = Disk.hash_of(old)
 		elif legacy.last_error != ERR_FILE_NOT_FOUND:
 			return legacy.last_error
+	var id := Crypto.new().generate_random_bytes(16).hex_encode()
+	if id.length() != 32 or DirAccess.dir_exists_absolute(root.path_join("profiles").path_join(id)):
+		return ERR_CANT_CREATE
+	index.pending_id = id
+	index.rev += 1
+	var reserved := disk.rotate(root + "/index.json", index)
+	if reserved != OK:
+		return reserved
 	entry.generation += 1
-	entry.profile_id = Crypto.new().generate_random_bytes(16).hex_encode()
+	entry.profile_id = id
 	entry.status = "live"
 	var active := Store.new(root, entry)
 	var result := active.create(profile)
 	if result != OK or cut == "create":
 		return ERR_FILE_CANT_WRITE
+	index.erase("pending_id")
+	index.imported = imported
 	index.rev += 1
 	result = disk.rotate(root + "/index.json", index)
 	if result == OK:

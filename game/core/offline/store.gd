@@ -30,7 +30,20 @@ func _init(root: String, entry: Dictionary) -> void:
 
 
 func snapshot() -> Dictionary:
-	return data.duplicate(true)
+	var copy := data.duplicate(true)
+	copy.base = {"profile_id": id, "generation": generation, "rev": rev, "manifest": Disk.hash_of(_current)}
+	return copy
+
+
+## Przed wykonaniem zamiaru odśwież także dziennik, z którego korzysta commit.
+func reload_current() -> Error:
+	if _blocked or not _live() or disk.read(path + "/current.json") != _current:
+		return ERR_BUSY
+	var published := _load(_current)
+	if published.is_empty():
+		return ERR_FILE_CORRUPT
+	data = published
+	return OK
 
 
 func create(profile: Dictionary) -> Error:
@@ -157,6 +170,11 @@ func commit(seq: int, request: Dictionary, value: Dictionary, result: Dictionary
 	receipt = {}
 	if _blocked or rev == 0 or not _live():
 		return ERR_BUSY
+	## Ponowienie może przyjść ze starszej rewizji, ale tylko z tego samego profilu.
+	var base: Variant = value.get("base", {})
+	if not value.is_empty() and (not base is Dictionary or base.get("profile_id") != id \
+			or base.get("generation") != generation):
+		return ERR_INVALID_DATA
 	var key := str(seq)
 	var digest := Disk.hash_of(request)
 	if data.ledger.ops.has(key):
@@ -165,7 +183,10 @@ func commit(seq: int, request: Dictionary, value: Dictionary, result: Dictionary
 			return ERR_ALREADY_EXISTS
 		receipt = prior.result.duplicate(true)
 		return OK
+	if base.get("rev") != rev or base.get("manifest") != Disk.hash_of(_current):
+		return ERR_INVALID_DATA
 	var next := value.duplicate(true)
+	next.erase("base")
 	if not trace.is_empty():
 		if not next.get("visits") is Dictionary or not next.visits.get("traces") is Array:
 			return ERR_INVALID_DATA

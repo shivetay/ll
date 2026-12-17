@@ -128,3 +128,19 @@ func test_restart_keeps_library_bonus_without_extending_twice() -> void:
 	assert_eq(journey.view.snapshot(), knowledge)
 	journey.view.notes.extend_library(960, journey.view.deadline)
 	assert_eq(journey.view.snapshot(), knowledge)
+
+
+func test_pending_visit_uses_only_committed_rules_before_and_after_restart() -> void:
+	assert_eq(journey.prepare(draft, false), OK)
+	var store := slots.store
+	journey.scenario.rules.move = 11
+	store.data.state.scenario.rules.move = 12
+	store.cut = "ledger"
+	assert_eq(journey.resume(), ERR_FILE_CANT_WRITE)
+	var staged := store.disk.read(store.path + "/3/visits.json", false)
+	assert_eq(staged.visits.history.back().report.tick, 90)
+	assert_eq(slots.open(0), OK)
+	var fresh := Journey.new(slots.store)
+	assert_eq(fresh.load_scenario(), OK)
+	assert_eq(fresh.resume(), OK)
+	assert_eq_deep(slots.store.data.visits, staged.visits)

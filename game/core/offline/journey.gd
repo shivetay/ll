@@ -95,16 +95,23 @@ func prepare(draft: Dictionary, dry: bool) -> Error:
 
 ## M0 rozgrywa niezależne próby zamku. Tylko intent może uruchomić symulację.
 func resume() -> Error:
+	var status := store.reload_current()
+	if status != OK:
+		return status
 	var next := store.snapshot()
 	var visit: Dictionary = next.visits
 	if visit.phase != "intent":
 		return OK
-	if visit.get("versions") != Store.VERSION or visit.get("seed") != scenario.seed:
+	## Również bez restartu wykonuj wyłącznie migawkę opublikowaną z zamiarem.
+	var frozen: Variant = next.state.get("scenario")
+	if not frozen is Dictionary or not frozen.has("seed"):
+		return ERR_FILE_CORRUPT
+	if visit.get("versions") != Store.VERSION or visit.get("seed") != frozen.seed:
 		return ERR_UNAVAILABLE
 	if visit.get("op_id") != next.ledger.seq or not visit.get("dry") is bool \
 			or not visit.get("id") is String or next.state.draft.is_empty():
 		return ERR_FILE_CORRUPT
-	var session := Session.new(scenario)
+	var session := Session.new(frozen)
 	var result := session.play(next.state.draft, visit.dry, visit.op_id)
 	if result.is_empty():
 		return ERR_INVALID_DATA

@@ -100,3 +100,53 @@ func test_other_profile_parts_are_rejected_even_with_matching_revision() -> void
 	assert_false(slots.can_restore)
 	assert_eq(slots.open(0), OK)
 	assert_eq(slots.store.id, first.id)
+
+
+func test_lost_index_never_replaces_existing_profile() -> void:
+	var slots := Slots.new(legacy)
+	assert_eq(slots.open(0), OK)
+	var store := slots.store
+	var change := store.snapshot()
+	change.state.profile.gold = 125
+	assert_eq(store.commit(1, {"grant": 125}, change, {}), OK)
+	var path := slots.root + "/index.json"
+	assert_eq(DirAccess.rename_absolute(path, path + ".hidden"), OK)
+	if FileAccess.file_exists(path + ".bak"):
+		assert_eq(DirAccess.rename_absolute(path + ".bak", path + ".older"), OK)
+	assert_eq(slots.open(0, true), ERR_FILE_CORRUPT)
+	assert_false(FileAccess.file_exists(path))
+	assert_eq(DirAccess.get_directories_at(slots.root + "/profiles").size(), 1)
+	if not FileAccess.file_exists(path):
+		assert_eq(DirAccess.rename_absolute(path + ".hidden", path), OK)
+		assert_eq(slots.open(0), OK)
+		assert_eq(slots.store.id, store.id)
+		assert_eq(slots.store.data.state.profile.gold, 125)
+
+
+func test_interrupted_creation_leaves_no_orphan_after_retry_and_erase() -> void:
+	var slots := Slots.new(legacy)
+	slots.cut = "create"
+	assert_ne(slots.open(0), OK)
+	slots = Slots.new(legacy)
+	assert_eq(slots.open(0), OK)
+	var other := slots.store.id
+	slots.cut = "create"
+	assert_ne(slots.open(1), OK)
+	slots = Slots.new(legacy)
+	assert_eq(slots.open(1), OK)
+	assert_eq(slots.erase(1, slots.store.id), OK)
+	var folders := slots.root + "/profiles"
+	assert_eq(DirAccess.get_directories_at(folders), PackedStringArray([other]))
+	assert_eq(slots.erase(0, other), OK)
+	assert_true(DirAccess.get_directories_at(folders).is_empty())
+
+
+func test_pending_id_cannot_delete_a_published_profile() -> void:
+	var slots := Slots.new(legacy)
+	assert_eq(slots.open(0), OK)
+	var store := slots.store
+	var conflict := slots.index.duplicate(true)
+	conflict.pending_id = store.id
+	assert_eq(slots.disk.rotate(slots.root + "/index.json", conflict), OK)
+	assert_eq(slots.open(0), ERR_FILE_CORRUPT)
+	assert_true(FileAccess.file_exists(store.path + "/current.json"))

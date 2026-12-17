@@ -133,3 +133,40 @@ func test_reward_is_atomic_at_all_save_boundaries() -> void:
 		assert_eq(slots.store.claim(2, "r1"), OK)
 		assert_eq(slots.store.data.state.profile.gold, 125)
 		assert_eq(slots.store.rev, 3)
+
+
+func test_commit_rejects_foreign_or_stale_snapshot_at_same_sequence() -> void:
+	var slots := Slots.new(legacy)
+	assert_eq(slots.open(0), OK)
+	var foreign := slots.store.snapshot()
+	foreign.state.profile.gold = 90
+	assert_eq(slots.open(1), OK)
+	var store := slots.store
+	assert_ne(store.commit(1, {"draft": 1}, foreign, {}), OK)
+	assert_eq(store.rev, 1)
+	assert_eq(store.data.state.profile.gold, 0)
+	var wrong_generation := store.snapshot()
+	wrong_generation.base.generation += 1
+	assert_eq(store.commit(1, {"draft": 1}, wrong_generation, {}), ERR_INVALID_DATA)
+	var stale := store.snapshot()
+	assert_eq(store.commit(1, {"local": 1}, store.snapshot(), {}), OK)
+	stale.ledger.seq = 1
+	assert_ne(store.commit(2, {"draft": 2}, stale, {}), OK)
+	assert_eq(slots.open(1), OK)
+	assert_eq(slots.store.data.state.profile.gold, 0)
+
+
+func test_future_format_is_blocked_before_integer_only_validation() -> void:
+	var slots := Slots.new(legacy)
+	assert_eq(slots.open(0), OK)
+	var store := slots.store
+	assert_eq(store.commit(1, {"test": 1}, store.snapshot(), {}), OK)
+	var path := store.path + "/current.json"
+	var future := '{"newfield":0.25,"schema":3}'
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	file.store_string(future)
+	file.close()
+	assert_eq(slots.open(0), ERR_UNAVAILABLE)
+	assert_false(slots.can_restore)
+	assert_eq(slots.open(0, true), ERR_UNAVAILABLE)
+	assert_eq(FileAccess.get_file_as_string(path), future)

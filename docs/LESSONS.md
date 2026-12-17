@@ -163,6 +163,12 @@ Uzupełnienie po review PR #105. Sprawdź [obejście przeszkody](../game/tests/g
 - **Kontrola** — [zmieniony plik](../game/tests/gut/test_offline_commit.gd), [przerwanie usuwania](../game/tests/gut/test_offline_migration.gd) i [premia po restarcie](../game/tests/gut/test_offline_visit.gd).
 - **Stan** — aktywna. Testy obejmują zmianę pojedynczego bajtu, zapis przez nieaktualną sesję i ponowne użycie Czytelni.
 
+### Uzupełnienie L-016 po review PR #109
+
+- **Błąd i przyczyna** — numer operacji nie identyfikuje profilu. Brak indeksu mylono z pierwszym startem, a katalog tworzono przed zapisaniem informacji o rozpoczętej operacji. Walidator v2 odrzucał nowe typy przed odczytem wersji. Wynik wizyty zależał od modyfikowalnego scenariusza.
+- **Reguła** — powiąż migawkę z profilem, generacją, rewizją i manifestem. Sprawdź wersję przed ograniczeniami v2. Publikuj rezerwację ID przed utworzeniem katalogu i sprzątaj tylko wskazane, nieaktywne ID. Nie zastępuj zagubionego indeksu nowym. Wykonuj zamiar z zatwierdzonych danych.
+- **Kontrola** — zestawy `test_offline_commit`, `test_offline_migration` i `test_offline_visit` sprawdzają obcą migawkę, utratę indeksu, awarię tworzenia, nowszy format z ułamkiem i zgodność wyniku przed restartem i po nim. Pięć nowych regresji odtworzono przed zmianą.
+
 ## Szablon nowej lekcji
 
 ```md

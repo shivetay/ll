@@ -38,14 +38,19 @@ func read(path: String, sealed := true) -> Dictionary:
 
 
 func decode(raw: String, sealed: bool) -> Dictionary:
+	## Nowszy dokument może zawierać typy spoza podzbioru obsługiwanego przez v2.
+	if sealed:
+		var header := JSON.new()
+		if header.parse(raw) == OK and header.data is Dictionary:
+			var version: Variant = header.data.get("schema")
+			if (version is int or version is float) and version > 2:
+				error = ERR_UNAVAILABLE
+				return {}
 	var body: Variant = Reader.new().read(raw, LIMIT)
 	error = ERR_FILE_CORRUPT
 	if not body is Dictionary:
 		return {}
 	if sealed:
-		if body.get("schema") is int and body.schema > 2:
-			error = ERR_UNAVAILABLE
-			return {}
 		var checksum: Variant = body.get("sha256")
 		body.erase("sha256")
 		if body.get("schema") != 2 or hash_of(body) != checksum:
