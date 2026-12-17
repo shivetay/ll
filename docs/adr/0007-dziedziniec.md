@@ -12,7 +12,7 @@
 - Pies sprawdza trop co 5 s. Z wiatrem wykrywa źródło w zasięgu 4 pól w głównym stożku bez zasłaniających ścian. Poza stożkiem wybiera sąsiednie pole z silniejszym śladem. Początek tropienia wywołuje szczeknięcie 800/1000 i co najmniej alarm 1. A21 zawiesza reakcję jednego psa na 600 s. Talia pozostaje A01–A14.
 - Wiatr w tym profilu odwraca się co 10 minut, pierwszy raz minutę po starcie domyślnej próby. To umożliwia porównanie obu kierunków dostępnym przełącznikiem godziny.
 - Służąca, pisarz N20 i dozorczyni N23 mają osobne identyfikatory, zajęcia i pamięć. Po przerwie idą do aktualnego celu. Spotkanie wymaga obecności obu osób przy biurku. Dozorczyni sprawdza widoczne przybycie od południa. Cywile mogą wołać straż. Kontakt z nimi nie powoduje schwytania.
-- Warta pełniąca rolę N22 otrzymuje w następnym tiku miejsce, czas i źródło relacji. Sprawdza zgłoszone miejsce lub źródło usłyszanego szczekania. Pościg wymaga własnego rozpoznania. Raport i powtórka korzystają z publicznych sygnałów. Prywatne obserwacje i współrzędne aktorów pozostają w śladzie wykonania.
+- Warta pełniąca rolę N22 otrzymuje w następnym tiku miejsce, czas i źródło relacji. Sprawdza zgłoszone miejsce lub źródło usłyszanego szczekania. Pościg wymaga własnego rozpoznania. Straż i cywile mogą zauważyć A13 przez cały czas zabierania księgi. Każdy świadek reaguje raz na próbę. Równoczesny hałas linki nie odwołuje sprawdzenia zgłoszenia. Raport i powtórka korzystają z publicznych sygnałów. Prywatne obserwacje i współrzędne aktorów pozostają w śladzie wykonania.
 
 ## Alternatywy i skutki
 
@@ -22,5 +22,6 @@ Dodanie obsady do każdej mapy zmieniłoby wyniki starszych prób. Osobna kopia 
 
 1. Wejdź w **Rozpoznanie → Wybierz dziedziniec → Potwierdź**. Otwórz planer. Przed zwiadem kierunek jest nieznany. Próba nie ujawnia obsady.
 2. Wróć do rozpoznania. Wybierz **Zwiad → Sprawdź zwiad → Potwierdź**. Otwórz planer i zmień 09:00 na 09:01. O 09:00 wiatr wieje na wschód, a o 09:01 na zachód.
-3. Wróć do 09:00 i wykonaj zachodnią auto-trasę. W raporcie i powtórce sprawdź szczeknięcie w 5 s, wołanie w 16 s i zgłoszenie w 17 s. Wynik to 76 s i alarm 2. Po restarcie raport powinien pozostać taki sam.
+3. Wróć do 09:00 i wykonaj zachodnią auto-trasę. W raporcie i powtórce sprawdź szczeknięcie w 5 s, wołanie w 16 s i zgłoszenie w 17 s. Straż rozpoznaje kradzież w 25 s. Przy postawie ostrożnej następuje odwrót w 26 s z alarmem 2. Po restarcie raport powinien pozostać taki sam.
 4. W kolejnej próbie wybierz Dziedziniec i wejście południowe. Sprawdź wołanie dozorczyni przy wejściu i linkę w 1 s. W prostym zamku przy tej samej trasie pozostaje linka.
+5. Aby sprawdzić udany skok, wybierz nową próbę na Dziedzińcu, zachód i start minutę później. Przed ruchem do stołu dodaj ruch do dzwonu i A05. Po dojściu do księgi, przed A13, wstaw 30 s czekania. Złodziej powinien dostarczyć księgę w 136 s.

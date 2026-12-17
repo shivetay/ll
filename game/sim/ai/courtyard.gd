@@ -24,7 +24,7 @@ func _init(location: Dictionary, start: int) -> void:
 
 
 ## Zmiany prywatne trafiają do śladu. Raport otrzymuje tylko słyszalne sygnały.
-func advance(tick: int, path: Array, signals: Array, loot: bool, guards: Guards, alarm: Alarm,
+func advance(tick: int, path: Array, signals: Array, guards: Guards, alarm: Alarm,
 		available: bool) -> Array:
 	var changes := []
 	for cell: Vector2i in path:
@@ -47,8 +47,6 @@ func advance(tick: int, path: Array, signals: Array, loot: bool, guards: Guards,
 	var observations := signals.duplicate()
 	if tick == 0 and path.back() == _entrance:
 		observations.append({"origin_id": "arrival", "kind": "arrival", "cell": _entrance, "person": "player"})
-	if loot:
-		observations.append({"origin_id": "ledger", "kind": "violation", "cell": path.back(), "person": "player"})
 	for id: String in people:
 		var person: Civilian = people[id]
 		person.advance(tick)

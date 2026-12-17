@@ -87,10 +87,10 @@ func test_meeting_requires_both_people_and_interruption_releases_station() -> vo
 	assert_eq(guards.prepare(data), OK)
 	var alarm := preload("res://sim/ai/visit_security.gd").new()
 	for tick in range(216):
-		yard.advance(tick, [Vector2i(0, 1)], [], false, guards, alarm, false)
+		yard.advance(tick, [Vector2i(0, 1)], [], guards, alarm, false)
 		if tick == 200:
 			assert_true(yard.people.leon.service.is_empty())
 	assert_eq(yard.people.leon.service.get("participant"), "marta")
 	yard.people.marta.interrupt(216, 5)
-	yard.advance(216, [Vector2i(0, 1)], [], false, guards, alarm, false)
+	yard.advance(216, [Vector2i(0, 1)], [], guards, alarm, false)
 	assert_true(yard.people.leon.service.is_empty())

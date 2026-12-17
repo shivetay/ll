@@ -36,15 +36,16 @@ static func project(data: Dictionary) -> View:
 	if view.rules.has("cards") and not loc.has("security_version"):
 		## Zapis M1 sprzed LL-019 miał stałe punkty interakcji.
 		view.objects.merge({"light": "bell", "cover": "west", "lock": "seal"})
-	elif view.rules.has("cards") and loc.points.has("plate"):
+	elif view.rules.has("cards"):
 		view.rules["security"] = 1
 		if loc.has("courtyard"):
 			view.rules["courtyard"] = 1
 			if data.world.minute > OBSERVED_MIN:
 				view.rules["wind_known"] = 1
-		var cell: Array = loc.points.plate
-		if view.rows[cell[1]][cell[0]] == ".":
-			view.points["passage"] = cell.duplicate()
+		if loc.points.has("plate"):
+			var cell: Array = loc.points.plate
+			if view.rows[cell[1]][cell[0]] == ".":
+				view.points["passage"] = cell.duplicate()
 	for item: Dictionary in loc.objects:
 		if view.rules.has("cards") and item.kind in ["light", "cover", "lock"] and view.points.has(item.point):
 			view.objects[item.kind] = item.point

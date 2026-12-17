@@ -414,6 +414,11 @@ func _resolve(draft: Dictionary) -> Dictionary:
 			break
 		if _resting and _calm >= 3 and _current.action in ["wait", "A02"]:
 			_current.end_s = _clock.tick
+		## A13 jest widoczna w każdym zajętym przedziale, także w ostatnim.
+		## Wspólny identyfikator pozwala każdemu świadkowi rozpoznać ją raz.
+		if _yard != null and not _current.is_empty() and _current.action == "A13":
+			events.append({"origin_id": "ledger_%d" % _current.attempt, "kind": "violation",
+				"cell": _cell, "person": "player"})
 		var done := []
 		var completed := false
 		var before := _control.decisions.size()
@@ -456,8 +461,7 @@ func _resolve(draft: Dictionary) -> Dictionary:
 					trail.append(Vector2i(pair[0], pair[1]))
 			if trail.is_empty():
 				trail.append(_cell)
-			var loot: bool = not _current.is_empty() and _current.action == "A13" and _clock.tick == _current.start_s + 1
-			actors = _yard.advance(_clock.tick, trail, events, loot, _guards, _security, not _cards.neutralized(_clock.tick))
+			actors = _yard.advance(_clock.tick, trail, events, _guards, _security, not _cards.neutralized(_clock.tick))
 		if _cards != null and (_cards.neutralized(_clock.tick) or _cards.effects.has("hidden")):
 			events.clear()
 		if _security != null and _noise_origin != "" and events.any(func(e): return e.kind == "noise" and e.volume >= 700):

@@ -109,7 +109,8 @@ func assign_inspections(changes: Array) -> void:
 	for change: Array in changes:
 		var id: String = change[1]
 		for fact: Dictionary in change[3].observations:
-			if not fact.applied or (fact.kind != "report" and not fact.origin_id.begins_with("dog_")):
+			## Priorytet bodźca ogranicza wynik S, nie przydział sprawdzenia miejsca.
+			if fact.kind != "report" and not fact.origin_id.begins_with("dog_"):
 				continue
 			if fact.kind != "report" and _inspection.has(id):
 				continue

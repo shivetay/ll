@@ -40,11 +40,15 @@ func test_later_start_changes_bark_and_guard_checks_only_reported_place() -> voi
 	data.location.courtyard = 1
 	var early := Heist.execute(data)
 	assert_true(early.trace.contains("investigate_place"))
-	assert_false(early.security.any(func(e): return e.kind == "CHASE"))
+	assert_false(early.security.any(func(e): return e.kind == "CHASE" and e.tick <= 17))
+	assert_true(early.security.any(func(e): return e.kind == "SEEN" and e.tick == 25))
+	assert_eq(early.code, "RETREAT")
+	assert_eq(early.tick, 26)
 	data.plan.start_min += 1
 	var late := Heist.execute(data)
 	assert_false(late.security.any(func(e): return e.kind == "BARK" and e.tick == 5))
 	assert_true(late.security.any(func(e): return e.kind == "REPORTED" and e.tick == 17))
+	assert_true(late.security.any(func(e): return e.kind == "SEEN" and e.tick == 35))
 	assert_false(late.security.any(func(e): return e.kind == "CONTACT"))
 
 
@@ -53,7 +57,15 @@ func test_delaying_theft_until_break_avoids_witness() -> void:
 	data.plan.start_min += 1
 	data.plan.steps.insert(3, ["wait", 60])
 	var result := Heist.execute(data)
+	assert_eq(result.code, "RETREAT")
+	assert_true(result.security.any(func(e): return e.kind == "SEEN" and e.tick == 76))
+	assert_false(result.security.any(func(e): return e.kind == "WITNESS"))
+	## Przy tej samej godzinie kradzieży A05 wyłącza obserwację drugiej warty.
+	data.plan.steps[3][1] = 30
+	data.plan.steps = [["move", "bell"], ["A05", "sleep"]] + data.plan.steps
+	result = Heist.execute(data)
 	assert_eq(result.code, "SUCCESS")
+	assert_eq(result.tick, 136)
 	assert_false(result.security.any(func(e): return e.kind == "WITNESS"))
 
 
