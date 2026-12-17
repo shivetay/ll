@@ -630,7 +630,7 @@ func _request(dry: bool, operation_id: int) -> void:
 	_next_operation += 1
 	if dry and board.view.rules.has("patrol"):
 		_memory_trial = true
-		_report = Forecast.sample(board.view.snapshot(), draft(), 0)
+		_report = Forecast.sample(board.view.snapshot(), draft(), 0, true)
 		if _report.is_empty():
 			_report = {"code": "INVALID"}
 		_first_row = 0

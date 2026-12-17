@@ -14,6 +14,7 @@ var wire := false
 var fatigue: int
 var graph: Graph
 var attempts := {}
+var attempts_by_target := false
 var start_min: int
 var objects: Dictionary
 ## Planer zna publiczną zmianę warty, wykonawca podmienia ją na rzeczywisty harmonogram.
@@ -217,7 +218,7 @@ func quote(step: Array) -> Dictionary:
 			error = "SHIFT_END"
 	return {"watch": watch, "action": id, "target": option, "start_s": tick, "end_s": tick + mod[2], "cells": cells,
 		"dest": dest, "error": error, "noise": noise, "physical": physical, "chance": chance,
-		"parts": parts, "resource": resource, "amount": amount, "skip": skip, "attempt": attempts.get(id, 0) + 1}
+		"parts": parts, "resource": resource, "amount": amount, "skip": skip, "attempt": attempts.get(_attempt_key(id, option), 0) + 1}
 
 
 ## Ostatnie osiągnięte pole w danym tiku, również przy przerwaniu ruchu.
@@ -240,12 +241,17 @@ func locate(cell: Vector2i) -> void:
 	graph.points[position] = cell
 
 
+## Tylko porównanie i próba M1 zmieniają numerację. Zachowaj strumienie zapisanych wizyt.
+func _attempt_key(id: String, target: Variant) -> String:
+	return id + "." + str(target) if attempts_by_target else id
+
+
 func begin(q: Dictionary, seed := "", domain := "preview") -> void:
 	if q.error != "" or q.skip:
 		return
 	if q.amount > 0:
 		kit[q.resource] -= q.amount
-	attempts[q.action] = q.attempt
+	attempts[_attempt_key(q.action, q.target)] = q.attempt
 	if q.action == "A02":
 		effects["hidden"] = q.end_s
 	if q.chance > 0 and seed != "":

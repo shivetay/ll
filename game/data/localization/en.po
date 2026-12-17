@@ -1254,8 +1254,14 @@ msgstr "Knowledge uncertainty"
 msgid "PLAN_F_TOOLS"
 msgstr "Picks left (min.)"
 
+msgid "PLAN_F_FAILURE"
+msgstr "Failure"
+
+msgid "PLAN_F_WARNING"
+msgstr "Risk"
+
 msgid "PLAN_F_CAUSES"
-msgstr "Most frequent causes"
+msgstr "Causes and risks"
 
 msgid "PLAN_F_TIP"
 msgstr "Pin this plan, then edit it. Both versions will use the same samples."

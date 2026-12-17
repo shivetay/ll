@@ -1254,8 +1254,14 @@ msgstr "Niepewność wiedzy"
 msgid "PLAN_F_TOOLS"
 msgstr "Pozostałe wytrychy (min.)"
 
+msgid "PLAN_F_FAILURE"
+msgstr "Porażka"
+
+msgid "PLAN_F_WARNING"
+msgstr "Ryzyko"
+
 msgid "PLAN_F_CAUSES"
-msgstr "Najczęstsze przyczyny"
+msgstr "Przyczyny i zagrożenia"
 
 msgid "PLAN_F_TIP"
 msgstr "Zapamiętaj plan, potem go zmień. Obie wersje sprawdzisz na tych samych próbkach."

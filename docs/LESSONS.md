@@ -241,3 +241,11 @@ Podczas testu dotyku publikacja wyniku prognozy usuwała przycisk między naciś
 - **Reguła** — porównaj wzrok przy tej samej godzinie świata po różnych startach. Sprawdzaj odcinki ruchu obu postaci w każdym tiku. W obrębie jednego kroku zachowaj początek alternatywy. Potwierdzenie zastępuje wygasłą informację o tym samym celu tylko wtedy, gdy obejmuje cały okres użycia.
 - **Kontrola** — [cztery regresje planera](../game/tests/gut/test_planner_regressions.gd). Wszystkie cztery testy zawiodły przed poprawką i przeszły po niej.
 - **Stan** — aktywna.
+
+## L-023 · Prognoza · Porównywalność prób i diagnoza
+
+- **Źródło** — review PR #117, LL-022.
+- **Błąd i przyczyna** — wspólne ziarno nie chroniło rzutu po zmianie celu poprzedniej karty. Pierwsza decyzja zasłaniała późniejszy odwrót, a sukces ukrywał alarm. Diagnostyka limitu czekania przerywała pełną prognozę.
+- **Reguła** — porównaj rzuty po użyciu tej samej akcji na innym celu. Oddziel przyczyny porażek od aktywacji planu B i zagrożeń. Sprawdź czas dojścia do wyjścia po błędzie.
+- **Kontrola** — [cztery regresje prognozy](../game/tests/gut/test_forecast_regressions.gd). Wszystkie cztery zawiodły przed poprawką i przeszły po niej.
+- **Stan** — aktywna.

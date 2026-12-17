@@ -6,10 +6,11 @@ const Heist = preload("res://sim/visit/heist.gd")
 const Session = preload("res://sim/visit/heist_session.gd")
 const Recon = preload("res://sim/recon/recon.gd")
 const LIMIT := 16
+const CATEGORIES := ["F_FAILURE", "B", "F_WARNING"]
 
 
 ## Numery próbek są wspólne dla A i B, niezależne od seeda, czasu i kolejności edycji.
-static func sample(snapshot: Dictionary, plan: Dictionary, index: int) -> Dictionary:
+static func sample(snapshot: Dictionary, plan: Dictionary, index: int, diagnose_timeout := false) -> Dictionary:
 	if index < 0 or index >= LIMIT:
 		return {}
 	var view := View.new()
@@ -18,7 +19,7 @@ static func sample(snapshot: Dictionary, plan: Dictionary, index: int) -> Dictio
 	if not check.errors.is_empty():
 		return {}
 	var seed := ("M1-forecast-v1/%d" % index).sha256_text().left(16)
-	var result := Heist.model(view, plan, seed)
+	var result := Heist.model(view, plan, seed, diagnose_timeout)
 	if not result.has("track"):
 		return {}
 	var report := Session.model_report(result, check.trial)
@@ -55,13 +56,39 @@ static func _uncertainty(snapshot: Dictionary, plan: Dictionary, duration: int) 
 	return "KNOWN"
 
 
+static func _count(group: Dictionary, category: String, reason: String, step: int) -> void:
+	var key := "%d/%s" % [step, reason]
+	if not group.has(key):
+		group[key] = {"category": category, "reason": reason, "step": step, "count": 0}
+	group[key].count += 1
+
+
+static func _diagnose(report: Dictionary, groups: Dictionary) -> void:
+	if report.code != "SUCCESS":
+		var reason: String = report.code
+		var step: int = report.get("step", 1)
+		if reason == "RETREAT" and not report.decisions.is_empty():
+			var last: Dictionary = report.decisions.back()
+			reason = last.reason
+			step = last.step
+		_count(groups.F_FAILURE, "F_FAILURE", reason, step)
+	## W jednej próbce licz tylko pierwsze wystąpienie danego zagrożenia.
+	var seen := {}
+	for event: Dictionary in report.get("security", []):
+		if event.kind in seen or event.kind not in ["ALARM", "BARK", "WITNESS", "REPORTED",
+				"SEEN", "CHASE", "CONTACT", "WIRE", "TILE", "OVERTIME", "GATE_CLOSED"]:
+			continue
+		seen[event.kind] = true
+		_count(groups.F_WARNING, "F_WARNING", event.kind, event.get("step", 1))
+
+
 static func summarize(snapshot: Dictionary, plan: Dictionary, reports: Array) -> Dictionary:
 	if reports.is_empty():
 		return {}
 	var stats := {"count": reports.size(), "success": 0, "caught": 0, "late": 0,
 		"backup": 0, "saved": 0, "causes": [], "tools": 2147483647}
 	var times: Array[int] = []
-	var causes := {}
+	var groups := {"F_FAILURE": {}, "B": {}, "F_WARNING": {}}
 	for report: Dictionary in reports:
 		var win: bool = report.code == "SUCCESS"
 		stats.success += int(win)
@@ -73,17 +100,10 @@ static func summarize(snapshot: Dictionary, plan: Dictionary, reports: Array) ->
 		for decision: Dictionary in report.decisions:
 			if decision.kind == "B":
 				used = true
+				_count(groups.B, "B", decision.reason, decision.step)
 		stats.backup += int(used)
 		stats.saved += int(win and used)
-		if win and not used:
-			continue
-		var issue: Dictionary = report.decisions.front() if not report.decisions.is_empty() else {}
-		var reason: String = issue.get("reason", report.code)
-		var step: int = issue.get("step", report.get("step", 1))
-		var key := "%d/%s" % [step, reason]
-		if not causes.has(key):
-			causes[key] = {"reason": reason, "step": step, "count": 0}
-		causes[key].count += 1
+		_diagnose(report, groups)
 	times.sort()
 	var middle := times.size() / 2
 	stats["typical"] = (times[middle] + times[(times.size() - 1) / 2] + 1) / 2
@@ -92,8 +112,14 @@ static func summarize(snapshot: Dictionary, plan: Dictionary, reports: Array) ->
 	stats["uncertainty"] = _uncertainty(snapshot, plan, stats.typical)
 	if not snapshot.rules.has("observed"):
 		stats.caught = -1
-	var ordered := causes.values()
-	ordered.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		return a.count > b.count if a.count != b.count else a.step < b.step)
-	stats.causes = ordered.slice(0, 3)
+	## W porównaniu A/B mieści się tylko pierwszy wiersz. Pokaż najpierw powód porażki.
+	for category: String in CATEGORIES:
+		var ordered: Array = groups[category].values()
+		ordered.sort_custom(func(x: Dictionary, y: Dictionary) -> bool:
+			if x.count != y.count:
+				return x.count > y.count
+			return x.step < y.step if x.step != y.step else x.reason < y.reason)
+		stats.causes.append_array(ordered.slice(0, 3 - stats.causes.size()))
+		if stats.causes.size() == 3:
+			break
 	return stats

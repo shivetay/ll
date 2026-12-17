@@ -28,6 +28,7 @@ var _reflex := []
 var _calm := 0
 var _cards: Actions
 var _model := false
+var _diagnose_timeout := false
 var _track := []
 var _seed := "0000000000000000"
 var _noise := 0
@@ -55,9 +56,10 @@ static func rehearse(view: View, draft: Dictionary) -> Dictionary:
 
 
 ## Ocena M1 korzysta tylko z projekcji. Nawet przy pełnym zwiadzie nie zna seeda wizyty.
-static func model(view: View, draft: Dictionary, sample_seed: String) -> Dictionary:
+static func model(view: View, draft: Dictionary, sample_seed: String, diagnose_timeout := false) -> Dictionary:
 	var run := new()
 	run._model = true
+	run._diagnose_timeout = diagnose_timeout
 	run._clock.capture = false
 	run._view = view
 	run._seed = sample_seed
@@ -294,7 +296,7 @@ func _react(reasons: Array, steps: Array, sneak_failed := false) -> String:
 			_pause = true
 		return ""
 	## Próba bez przypisanej reguły zachowuje diagnostykę A01 z LL-017.
-	if reason == "TIMEOUT" and (_guards == null or _model) and not _branch:
+	if reason == "TIMEOUT" and (_guards == null or _diagnose_timeout) and not _branch:
 		return reason
 	return _retreat(reason, _config.stance if reason == "DETECTED" else "RETREAT")
 
@@ -397,6 +399,8 @@ func _record_security(changes: Array) -> void:
 	if _security == null:
 		return
 	while _logged < _security.events.size():
+		if _model:
+			_security.events[_logged]["step"] = _index + 1
 		changes.append([5, "alarm", _logged, _security.events[_logged]])
 		_logged += 1
 
@@ -409,6 +413,7 @@ func _resolve(draft: Dictionary) -> Dictionary:
 	if _view.rules.has("cards"):
 		_config = draft.get("backup", Backup.DEFAULT)
 		_cards = Actions.new(_view, draft.entry, draft.start_min)
+		_cards.attempts_by_target = _model
 		_cards.graph = _graph
 		if _guards != null and not _guards.schedule.shifts.is_empty():
 			_cards.shifts = _guards.schedule.shifts

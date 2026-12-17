@@ -70,7 +70,7 @@ static func draw(p: CanvasLayer, results_only := false) -> void:
 			p._label(Rect2(652, 220, 596, 80), p._text("F_OK"), 24)
 		for i in causes.size():
 			var cause: Dictionary = causes[i]
-			var text := "%s    ·    %d/%d\n%s" % [p._text("STEP") % cause.step, cause.count,
+			var text := "%s  ·  %s  ·  %d/%d\n%s" % [p._text(cause.category), p._text("STEP") % cause.step, cause.count,
 				task.summary.count, p._text(cause.reason)]
 			p._label(Rect2(652, 158 + 106 * i, 596, 96), text, 23)
 	p._label(Rect2(20, 514, 1240, 38), p._text("F_NOTE"), 21, p.GOLD)
@@ -80,7 +80,7 @@ static func draw(p: CanvasLayer, results_only := false) -> void:
 			var detail: String = p._text("F_OK")
 			if not stats.causes.is_empty():
 				var cause: Dictionary = stats.causes[0]
-				detail = "%s · %s · %d/%d" % [p._text("STEP") % cause.step, p._text(cause.reason), cause.count, stats.count]
+				detail = "%s · %s · %s · %d/%d" % [p._text(cause.category), p._text("STEP") % cause.step, p._text(cause.reason), cause.count, stats.count]
 			p._label(Rect2(32 + i * 620, 552, 596, 38), detail, 20)
 	else:
 		p._label(Rect2(20, 552, 1240, 38), p._text("F_PAIR" if comparing else "F_TIP"), 20)
