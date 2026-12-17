@@ -179,10 +179,52 @@ func _forecast_facts(start_min: int, trial: Array) -> Array:
 	return entries
 
 
-func _warning(state: Actions) -> String:
-	if state.tick > _view.window[1] - 1200:
-		return "B_FORCED"
-	return "" if state.effects.has("stamp") else "MISSING_STAMP"
+## Po rozpoczęciu koszt już poniesiono. Efekt wymaga ukończenia karty.
+func advance_card(state: Actions, q: Dictionary) -> String:
+	var cutoff: int = _view.window[1] - Backup.RETURN_MARGIN
+	state.begin(q)
+	if q.end_s <= cutoff:
+		var outcome := state.finish(q)
+		if q.end_s < cutoff or outcome in ["SUCCESS", "MISSING_STAMP"]:
+			return outcome
+	else:
+		if not q.cells.is_empty():
+			var edge := Actions.edge_at(q, cutoff)
+			q.cells = q.cells.slice(0, edge + 1)
+			state.locate(Vector2i(q.cells.back()[0], q.cells.back()[1]))
+			q.dest = state.position
+		q.end_s = cutoff
+		state.tick = cutoff
+		state.effects.erase("hidden")
+	return "B_FORCED"
+
+
+func _return_to_exit(state: Actions, trial: Array, report: Schema) -> void:
+	if state.position == _view.exit_id:
+		return
+	var route := state.quote(["move", _view.exit_id])
+	if route.error != "":
+		report.fail("/plan/backup", route.error, "exit")
+		return
+	route["retreat"] = true
+	state.begin(route)
+	state.finish(route)
+	trial.append(route)
+
+
+## Limit długości szkicu LL-017 obowiązuje niezależnie od rzeczywistej trasy.
+## Sprawdzaj go osobno, bez dopisywania pominiętych kroków do prognozy.
+func _check_window(report: Schema, entry: String, start: int, steps: Array) -> void:
+	var nominal := Actions.new(_view, entry, start)
+	for i in steps.size():
+		var q := nominal.quote(steps[i])
+		if q.error != "":
+			return
+		if q.end_s >= _view.window[1]:
+			report.fail("/plan/steps/%d" % i, "WINDOW_CLOSED", "end < window end")
+			return
+		nominal.begin(q)
+		nominal.finish(q)
 
 
 func _cards(report: Schema, entry: String, start: int, steps: Array, enforce: bool, backup: Dictionary) -> Dictionary:
@@ -214,9 +256,11 @@ func _cards(report: Schema, entry: String, start: int, steps: Array, enforce: bo
 		if enforce and q.end_s >= _view.window[1]:
 			report.fail(path, "WINDOW_CLOSED", "end < window end")
 			break
-		state.begin(q)
-		var outcome := state.finish(q)
+		var outcome := advance_card(state, q)
 		trial.append(q)
+		if outcome == "B_FORCED":
+			terminal = outcome
+			break
 		if outcome in ["TIMEOUT", "SHIFT_END"]:
 			var rule := control.first(backup, i, [outcome])
 			if not rule.is_empty() and rule.action == Backup.EXIT:
@@ -225,21 +269,28 @@ func _cards(report: Schema, entry: String, start: int, steps: Array, enforce: bo
 			if not rule.is_empty():
 				var alternative := state.quote(rule.action)
 				if alternative.error == "" and alternative.end_s < _view.window[1]:
-					state.begin(alternative)
-					if state.finish(alternative) == "":
+					var result_b := advance_card(state, alternative)
+					if result_b in ["", "B_FORCED"]:
 						alternative.start_s = q.start_s
 						trial[-1] = alternative
+						if result_b == "B_FORCED":
+							terminal = result_b
+							break
 						continue
 			terminal = outcome
 			failed_step = i + 1
 			break
+	if terminal == "B_FORCED" and enforce:
+		_check_window(report, entry, start, steps)
+	if terminal in ["B_FORCED", "RETREAT"]:
+		_return_to_exit(state, trial, report)
 	if steps.is_empty() or steps[-1][0] != "A14":
 		report.fail("/plan/steps", "MISSING_EXIT", "A14")
 	var result := {"errors": report.errors, "trial": trial}
 	if report.errors.is_empty():
 		result.forecast = {"end_s": state.tick, "return_min": start + 1440,
 			"fog": _view.rows.any(func(row: String) -> bool: return "?" in row),
-			"warning": terminal if terminal != "" else _warning(state),
+			"warning": terminal if terminal != "" else ("" if state.effects.has("stamp") else "MISSING_STAMP"),
 			"failure_step": failed_step,
 			"facts": _forecast_facts(start, trial), "remaining": state.kit}
 	return result

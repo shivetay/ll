@@ -2,6 +2,7 @@ extends RefCounted
 
 const Schema = preload("res://sim/input/scenario_schema.gd")
 const TRIGGERS := ["CARD_FAILED", "TIMEOUT", "NO_ROUTE", "RESOURCE", "SHIFT_END", "SUSPICION", "DETECTED"]
+const RETURN_MARGIN := 1200
 const EXIT := ["return", "east"]
 const DEFAULT := {"stance": "cautious", "rules": []}
 

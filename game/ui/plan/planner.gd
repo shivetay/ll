@@ -301,7 +301,8 @@ func _map() -> void:
 		var caption := _text(id)
 		for i in board.trial.size():
 			var step: Dictionary = board.trial[i]
-			if step.action in ["move", "run", "A03"] and step.target == id:
+			if not step.get("retreat", false) and step.action in ["move", "run", "A03"] \
+					and step.target == id and step.get("dest", id) == id:
 				caption = "%d · %s" % [i + 1, caption]
 				break
 		_button(id, Rect2(p - Vector2(66, 48), Vector2(132, 96)), caption,
@@ -377,6 +378,8 @@ func _timeline() -> void:
 				break
 	elif editor.result.forecast.warning != "":
 		status = _text(editor.result.forecast.warning)
+		if editor.result.forecast.warning in ["RETREAT", "B_FORCED"]:
+			status += " · %d s" % editor.result.forecast.end_s
 		error = editor.result.forecast.get("failure_step", 0) - 1
 		if error >= 0:
 			status = _text("STEP") % (error + 1) + " · " + status
@@ -402,7 +405,7 @@ func _timeline() -> void:
 		_button("Next", Rect2(1176, 504, 96, 96), ">", _page.bind(1))
 	for i in range(page * PAGE, mini(editor.steps.size(), (page + 1) * PAGE)):
 		var timing := "—"
-		if i < board.trial.size():
+		if i < board.trial.size() and not board.trial[i].get("retreat", false):
 			timing = "%d–%d s" % [board.trial[i].start_s, board.trial[i].end_s]
 		for rule: Dictionary in editor.backup.rules:
 			if rule.step == i:

@@ -90,7 +90,8 @@ func test_zero_duration_steps_and_strict_window() -> void:
 	for i in 9:
 		editor.insert_step(["wait", 179])
 	editor.insert_step(["wait", 112])
-	assert_eq(editor.result.forecast.end_s, 1799)
+	assert_eq(editor.result.forecast.end_s, 605)
+	assert_eq(editor.result.forecast.warning, "B_FORCED")
 	editor.insert_step(["wait", 1])
 	assert_eq(editor.result.errors[0].code, "WINDOW_CLOSED")
 	data.plan.steps = [["wait", 60], ["A01", "shift"], ["move", "bell"], ["A10", "torch"], ["A10", "torch"]] + data.plan.steps

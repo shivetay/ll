@@ -102,11 +102,8 @@ func _begin(step: Array) -> bool:
 func _move() -> Array:
 	if _cards != null and not _current.is_empty() and not _current.cells.is_empty():
 		var changes := []
-		var span: int = _current.end_s - _current.start_s
-		var edges: int = _current.cells.size() - 1
-		var elapsed_s: int = _clock.tick - _current.start_s
-		var first: int = (elapsed_s - 1) * edges / span
-		var last: int = elapsed_s * edges / span
+		var first := Actions.edge_at(_current, _clock.tick - 1)
+		var last := Actions.edge_at(_current, _clock.tick)
 		if _current.action == "A09" and _current.get("roll", -1) >= _current.chance:
 			return []
 		for i in range(first + 1, last + 1):
@@ -181,13 +178,7 @@ func _interrupt() -> void:
 	_pause = false
 	_reflex.clear()
 	_cards.tick = _clock.tick
-	if _graph.points[_cards.position] != _cell:
-		_cards.position = "here"
-		_graph.points["here"] = _cell
-		for point: String in _view.points:
-			if _graph.points.get(point) == _cell:
-				_cards.position = point
-				break
+	_cards.locate(_cell)
 
 
 func _retreat(reason: String, kind := "RETREAT") -> String:
@@ -201,18 +192,19 @@ func _retreat(reason: String, kind := "RETREAT") -> String:
 	return ""
 
 
-func _react(reasons: Array, steps: Array) -> String:
+func _react(reasons: Array, steps: Array, sneak_failed := false) -> String:
 	if _control.returning:
 		return ""
-	if _clock.tick >= _view.window[1] - 1200:
+	if _clock.tick >= _view.window[1] - Backup.RETURN_MARGIN:
 		return _retreat("B_TIME", "FORCED")
 	if _control.bold_goal != "" and _cards.effects.has(_control.bold_goal):
 		return _retreat("DETECTED", "bold")
-	if reasons.is_empty():
+	if reasons.is_empty() and not sneak_failed:
 		return ""
-	var reason: String = reasons[0]
 	if not _branch:
-		var rule := _control.first(_config, _index, reasons)
+		## Porażka A03 uruchamia regułę, ale sama nie przerywa wizyty.
+		var triggers := reasons + ["CARD_FAILED"] if sneak_failed else reasons
+		var rule := _control.first(_config, _index, triggers)
 		if not rule.is_empty():
 			_interrupt()
 			_control.record(_clock.tick, _index, "B", rule["when"], rule.id)
@@ -225,7 +217,10 @@ func _react(reasons: Array, steps: Array) -> String:
 			else:
 				_pending.append(rule.action)
 			return ""
-	elif reason == "CARD_FAILED" and not _pending.is_empty():
+	if reasons.is_empty():
+		return ""
+	var reason: String = reasons[0]
+	if _branch and reason == "CARD_FAILED" and not _pending.is_empty():
 		return ""
 	if reason == "DETECTED" and _config.stance == "bold" and not _cards.effects.has("ledger"):
 		_control.bold_goal = "ledger"
@@ -278,16 +273,13 @@ func _next_card(steps: Array) -> String:
 	return _react([_blocked], steps)
 
 
-func _card_done(code: String) -> String:
-	if _control.returning:
-		return "RETREAT"
+func _card_done() -> void:
 	if _resting:
 		_resting = false
-	elif code == "":
+	else:
 		_index += 1
 		_branch = false
 		_pending.clear()
-	return code
 
 
 func _resolve(draft: Dictionary) -> Dictionary:
@@ -317,6 +309,7 @@ func _resolve(draft: Dictionary) -> Dictionary:
 			_current.end_s = _clock.tick
 		var done := []
 		var reasons := []
+		var completed := false
 		var before := _control.decisions.size()
 		if not _current.is_empty() and _clock.tick == _current.end_s:
 			done.append([0, "player", 0, {"completed": _current.action}])
@@ -324,7 +317,9 @@ func _resolve(draft: Dictionary) -> Dictionary:
 			if _cards != null:
 				done.append([1, "player", 0, {"effects": _cards.effects.duplicate(), "outcome": code,
 					"noise": _timeline.back().noise}])
-				code = _card_done(code)
+				if _control.returning:
+					code = "RETREAT"
+				completed = code == ""
 				if code in ["CARD_FAILED", "TIMEOUT", "SHIFT_END"]:
 					reasons.append(code)
 					code = ""
@@ -340,7 +335,8 @@ func _resolve(draft: Dictionary) -> Dictionary:
 			events.append({"origin_id": _noise_origin, "kind": "noise",
 				"cell": _cell, "volume": _noise})
 			_noise = 0
-		if _cards != null and _cards.effects.get("conflict", false):
+		var sneak_failed: bool = _cards != null and _cards.effects.get("conflict", false)
+		if sneak_failed:
 			events.append({"origin_id": "sneak_%d" % _timeline.size(), "kind": "conflict",
 				"cell": _cell, "person": "player"})
 			_cards.effects.erase("conflict")
@@ -369,7 +365,11 @@ func _resolve(draft: Dictionary) -> Dictionary:
 			break
 		var starts := []
 		if _cards != null:
-			var terminal := _react(reasons, draft.steps)
+			## Reakcje w tiku dojścia należą jeszcze do kończącego się kroku.
+			var was_branch := _branch
+			var terminal := _react(reasons, draft.steps, sneak_failed)
+			if completed and not _control.returning and (was_branch or not _branch):
+				_card_done()
 			if terminal != "":
 				_log_decisions(starts, before)
 				return _finish(6, terminal, starts)
@@ -390,9 +390,9 @@ func _resolve(draft: Dictionary) -> Dictionary:
 					"attempt": _current.attempt, "roll": _current.get("roll", -1), "skip": _current.skip})
 			starts.append([0, "player", starts.size(), event])
 			if _current.end_s == _clock.tick:
-				var skipped := _complete()
+				_complete()
 				if _cards != null:
-					_card_done(skipped)
+					_card_done()
 		_log_decisions(starts, before)
 		if not _clock.record(6, starts) or not _clock.record(7, []):
 			break

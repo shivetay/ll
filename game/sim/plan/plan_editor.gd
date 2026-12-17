@@ -61,8 +61,7 @@ func context(count: int) -> Dictionary:
 		if cause == "":
 			if q.action == "A14":
 				return {"state": state, "blocked": true}
-			state.begin(q)
-			cause = state.finish(q)
+			cause = _preview.advance_card(state, q)
 		if cause == "":
 			continue
 		var rule := control.first(backup, i, ["RESOURCE" if cause.begins_with("NEED_") else cause])
@@ -71,8 +70,7 @@ func context(count: int) -> Dictionary:
 		q = state.quote(rule.action)
 		if q.error != "":
 			return {"state": state, "blocked": true}
-		state.begin(q)
-		if state.finish(q) != "":
+		if _preview.advance_card(state, q) != "":
 			return {"state": state, "blocked": true}
 	return {"state": state, "blocked": false}
 

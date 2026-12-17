@@ -64,3 +64,14 @@ func test_rule_undo_stance_and_dry_report() -> void:
 	await _tap("EditCopy")
 	assert_false(boot.screen.editor.context(1).blocked)
 	assert_eq(boot.screen.editor.context(1).state.tick, 60)
+
+
+func test_forced_return_time_is_not_assigned_to_the_next_card() -> void:
+	boot._open_plan(true)
+	var board: Control = boot.screen.board
+	boot.screen.editor.insert_step(["A01", 971])
+	boot.screen._refresh()
+	assert_true(boot.screen.editor.context(1).blocked)
+	assert_true(board.get_children().any(func(n): return n is Label and n.text.contains("605 s")))
+	assert_eq(board.get_node("east").text, tr("PLAN_east"))
+	assert_false(board.get_node("Step1").text.contains("605"))
