@@ -4,7 +4,7 @@ const Actor = preload("actor.gd")
 const Motion = preload("motion.gd")
 const Layers = preload("stone_layers.gd")
 const SPEED := 6.0
-const CLIPS := {"use": 3, "take": 8, "exit": 10, "wait": 0}
+const CLIPS := {"A01": 0, "A02": 0, "A08": 3, "A13": 8, "A14": 10, "use": 3, "take": 8, "exit": 10, "wait": 0}
 const LINE := Color("87d8c6")
 var actor := Actor.new()
 var clock := Label.new()
@@ -25,7 +25,7 @@ func setup(report: Dictionary, move_seconds: int) -> void:
 	if report.has("unfinished"):
 		_steps.append(report.unfinished)
 	_tick = report.tick
-	_interrupted = report.code in ["NO_ROUTE", "DETECTED", "WINDOW_CLOSED"]
+	_interrupted = report.code in ["NO_ROUTE", "DETECTED", "WINDOW_CLOSED", "TIMEOUT", "CARD_FAILED"]
 	clock.position = Vector2(500, 399)
 	clock.size = Vector2(280, 64)
 	clock.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -60,6 +60,10 @@ func seek(seconds: float) -> void:
 	if index + 1 < _track.size():
 		var arrival: int = _track[index + 1][0]
 		var start: int = arrival - _move
+		for row: Dictionary in _steps:
+			if row.has("dest") and row.start_s < arrival and arrival <= row.end_s:
+				start = maxi(row.start_s, _track[index][0])
+				break
 		if _time >= start:
 			var next := _point(index + 1)
 			_direction = _facing(next - actor.position)

@@ -30,7 +30,10 @@ func _auto() -> void:
 		if point != position:
 			steps.append(["move", point])
 			position = point
-		steps.append(action)
+		if _view.rules.has("cards") and action[0] != "use":
+			steps.append(["A13", "ledger"] if action[0] == "take" else ["A14", "gate"])
+		else:
+			steps.append(action)
 	selected = -1
 
 
@@ -69,6 +72,14 @@ func insert_step(step: Array) -> void:
 	_save()
 	selected += 1
 	steps.insert(selected, step.duplicate())
+	_refresh()
+
+
+func replace_step(step: Array) -> void:
+	if selected < 0:
+		return
+	_save()
+	steps[selected] = step.duplicate()
 	_refresh()
 
 

@@ -122,6 +122,10 @@ Uzupełnienie po review PR #105. Sprawdź [obejście przeszkody](../game/tests/g
 - **Kontrola** — [test podglądu](../game/tests/gut/test_plan_preview.gd) wstawia wait na 20 i 21 s. Ukończenie na granicy zachowuje ważność, sekunda później fakt jest nieaktualny.
 - **Stan** — aktywna. Testy z oczekiwaniem ujawniły błąd przed poprawką.
 
+### Uzupełnienie L-012 po LL-017
+
+- A01 zapisuje termin jako minutę świata. Wykluczenie samego czasownika `wait` ponownie dopuściło porównanie liczby z ID. Sprawdzaj typ argumentu przy dopasowaniu faktów. [Test zegara](../game/tests/gut/test_action_screen.gd) dodaje sześć minut, sprawdza prognozę i anuluje edycję.
+
 ## L-013 · planer · Równoważne trasy i ponowny import
 
 - **Źródło** — review PR #103, LL-010.

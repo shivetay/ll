@@ -55,6 +55,7 @@ func _valid_draft(draft: Dictionary) -> bool:
 			or not draft.get("target", "") is String:
 		return false
 	var schema := Schema.new()
+	schema.cards = view.rules.has("cards")
 	schema.check_draft(draft.entry, draft.start_min, draft.steps)
 	return schema.errors.is_empty()
 
@@ -133,6 +134,8 @@ func resume() -> Error:
 	visit.history.append({"id": visit.id, "report": result, "trace": trace.sha256_text(),
 		"read": false, "remaining_s": 0})
 	if not visit.dry:
+		if result.has("kit"):
+			next.state.profile.gold = result.kit.gold
 		next.state.minute = result.return_min
 		next.state.fatigue = result.fatigue
 	return store.commit(next.ledger.seq + 1, {"resolve": visit.id}, next,

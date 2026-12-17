@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Catalog = preload("res://data/actions.gd")
 const Reader = preload("scenario_json.gd")
 const VERSION := {"schema": 1, "content": "m0.1", "sim": 1}
 const FIELDS := {
@@ -39,6 +40,7 @@ const VALUES := {
 	"state": ["active"], "verb": ["move", "wait", "use", "take", "exit"],
 }
 
+var cards := false
 var errors: Array[Dictionary] = []
 var _id := RegEx.create_from_string(r"\A[A-Za-z0-9._-]{1,64}\z")
 var _seed := RegEx.create_from_string(r"\A[0-9a-f]{16}\z")
@@ -54,6 +56,9 @@ func check(data: Variant) -> void:
 		elif typeof(data[key]) != typeof(VERSION[key]) or data[key] != VERSION[key]:
 			fail("/" + key, "UNSUPPORTED_" + key.to_upper(), str(VERSION[key]))
 	if errors.is_empty():
+		if data.get("contract") is Dictionary:
+			cards = data.contract.get("id") is String and data.contract.id == "recon" \
+				and data.contract.get("window_s") is Array and data.contract.window_s == [0, 1800]
 		_check(data, FIELDS, "")
 
 
@@ -98,7 +103,18 @@ func _check(value: Variant, rule: Variant, path: String) -> void:
 		if not value is Array or value.size() != 2:
 			fail(path, "TYPE", rule)
 		elif rule == "step":
-			_check(value[0], "verb", path + "/0")
+			if cards and value[0] is String:
+				var verb: String = value[0]
+				if verb == "A01" and value[1] is int:
+					_check(value[1], "n", path + "/1")
+					return
+				if verb not in ["move", "wait", "use", "run"] and not Catalog.ROWS.has(verb):
+					fail(path + "/0", "UNKNOWN_VALUE", "M1")
+				elif Catalog.ROWS.has(verb) and verb != "A03" and value[1] is String:
+					if value[1] == "clock" or value[1] not in Catalog.ROWS[verb][0]:
+						fail(path + "/1", "UNKNOWN_VALUE", "M1")
+			else:
+				_check(value[0], "verb", path + "/0")
 			_check(value[1], "seconds" if value[0] is String and value[0] == "wait" else "id", path + "/1")
 		else:
 			_check(value[0], "n", path + "/0")

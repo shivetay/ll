@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Actions = preload("actions.gd")
 const View = preload("res://sim/recon/knowledge_view.gd")
 const Graph = preload("res://sim/map/route_graph.gd")
 const Schema = preload("res://sim/input/scenario_schema.gd")
@@ -22,6 +23,17 @@ func is_current(view: View) -> bool:
 func available(position: String, taken := false) -> Array:
 	if not _graph.points.has(position):
 		return []
+	if _view.rules.has("cards"):
+		var state := Actions.new(_view, position, _view.minute)
+		if taken:
+			state.effects["ledger"] = true
+		var choices := []
+		for id: String in ["move", "run", "wait", "use"] + Actions.Catalog.ROWS.keys():
+			for option: Variant in state.variants(id):
+				var step := [id, _view.minute + 1 if id == "A01" and option == "clock" else option]
+				if state.quote(step).error == "":
+					choices.append(step)
+		return choices
 	var actions := []
 	var ids := _graph.points.keys()
 	ids.sort()
@@ -55,6 +67,7 @@ func validate_execution(entry: String, start_min: int, steps: Array) -> Dictiona
 func _check(entry: String, start_min: int, steps: Array, enforce_window: bool) -> Dictionary:
 	var report := Schema.new()
 	var trial := []
+	report.cards = _view.rules.has("cards")
 	report.check_draft(entry, start_min, steps)
 	if not report.errors.is_empty():
 		return {"errors": report.errors, "trial": trial}
@@ -63,6 +76,8 @@ func _check(entry: String, start_min: int, steps: Array, enforce_window: bool) -
 		return {"errors": report.errors, "trial": trial}
 	if start_min < _view.minute or start_min + 1440 > _view.deadline:
 		report.fail("/plan/start_min", "DEADLINE", "start + 1440 <= deadline")
+	if report.cards:
+		return _cards(report, entry, start_min, steps, enforce_window)
 	var position := entry
 	var elapsed: int = _view.window[0]
 	var taken := false
@@ -139,18 +154,51 @@ func _forecast_facts(start_min: int, trial: Array) -> Array:
 			var step: Dictionary = trial[i]
 			var begin: int = step.start_s
 			var end: int = step.end_s
-			if step.action == "move":
+			if step.action in ["move", "run", "A03", "A09", "A12"]:
 				if not _view.points.has(fact.target):
 					continue
 				# Pole początkowe należy do poprzedniego odcinka.
 				var edge: int = step.cells.find(_view.points[fact.target], 1)
 				if edge < 1:
 					continue
-				end = begin + edge * _view.rules.move
-				begin = end - _view.rules.move
-			elif step.action == "wait" or step.target != fact.target:
+				var length: int = step.cells.size() - 1
+				var span := end - begin
+				end = begin + (edge * span + length - 1) / length
+				begin += (edge - 1) * span / length
+			elif not step.target is String:
+				continue
+			elif step.target != fact.target and not (step.action == "A14" and fact.target == _view.exit_id):
 				continue
 			var valid := _view.notes.covers(fact.id, start_min * 60 + begin, start_min * 60 + end)
 			fact.uses.append({"step": i + 1, "current": valid,
 				"confirmed": valid and fact.status == "confirmed"})
 	return entries
+
+
+func _cards(report: Schema, entry: String, start: int, steps: Array, enforce: bool) -> Dictionary:
+	var state := Actions.new(_view, entry, start)
+	var trial := []
+	for i in steps.size():
+		var q := state.quote(steps[i])
+		var path := "/plan/steps/%d" % i
+		if q.error != "":
+			report.fail(path, q.error, "card")
+			break
+		if q.action == "A14" and i != steps.size() - 1:
+			report.fail(path, "INVALID_EXIT", "last")
+			break
+		if enforce and q.end_s >= _view.window[1]:
+			report.fail(path, "WINDOW_CLOSED", "end < window end")
+			break
+		state.begin(q)
+		state.finish(q)
+		trial.append(q)
+	if steps.is_empty() or steps[-1][0] != "A14":
+		report.fail("/plan/steps", "MISSING_EXIT", "A14")
+	var result := {"errors": report.errors, "trial": trial}
+	if report.errors.is_empty():
+		result.forecast = {"end_s": state.tick, "return_min": start + 1440,
+			"fog": _view.rows.any(func(row: String) -> bool: return "?" in row),
+			"warning": "" if state.effects.has("stamp") else "MISSING_STAMP",
+			"facts": _forecast_facts(start, trial), "remaining": state.kit}
+	return result

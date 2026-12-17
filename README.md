@@ -4,6 +4,8 @@ Gra 2D o planowaniu średniowiecznych skoków, przeznaczona wyłącznie na [Andr
 
 [Projekt solo 3.0 • zakres, architektura, dane, zapis, nawigacja i prototyp](docs/start/01-gdd.md)
 
+Nowa próba M1 otwiera okno skoku na 30 minut i talię A01–A14. Strzałki przewijają karty. Dotknij wybranego kroku ponownie, żeby zmienić jego wariant. [Checklista LL-017 na telefon](docs/produkcja/LL-017-telefon.md) zawiera też test aktualizacji dotychczasowego zapisu.
+
 ## Praca z agentem
 
 Zacznij od [instrukcji agenta](AGENTS.md) i [rejestru lekcji](docs/LESSONS.md).

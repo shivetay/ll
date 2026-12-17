@@ -698,3 +698,273 @@ msgstr "12 h   ·   Brąz — droga    Czerwień — obserwacja"
 
 msgid "REC_MISSED"
 msgstr "Zwiad nie potwierdził położenia linki"
+
+msgid "PLAN_A01"
+msgstr "Warta"
+
+msgid "PLAN_A02"
+msgstr "Ukrycie"
+
+msgid "PLAN_A03"
+msgstr "Przemknij"
+
+msgid "PLAN_A04"
+msgstr "Wabik"
+
+msgid "PLAN_A05"
+msgstr "Uśpij"
+
+msgid "PLAN_A06"
+msgstr "Przekup"
+
+msgid "PLAN_A07"
+msgstr "Ogłusz"
+
+msgid "PLAN_A08"
+msgstr "Drzwi"
+
+msgid "PLAN_A09"
+msgstr "Wspinaczka"
+
+msgid "PLAN_A10"
+msgstr "Zgaś"
+
+msgid "PLAN_A11"
+msgstr "Rozbrój"
+
+msgid "PLAN_A12"
+msgstr "Obejdź"
+
+msgid "PLAN_A13"
+msgstr "Weź łup"
+
+msgid "PLAN_A14"
+msgstr "Wyjdź"
+
+msgid "PLAN_run"
+msgstr "Biegnij"
+
+msgid "PLAN_shift"
+msgstr "Zmiana warty · 60 s"
+
+msgid "PLAN_limit"
+msgstr "Limit 30 s"
+
+msgid "PLAN_lure"
+msgstr "Wabik"
+
+msgid "PLAN_sleep"
+msgstr "Ładunek snu"
+
+msgid "PLAN_offer"
+msgstr "Oferta strażnika"
+
+msgid "PLAN_stun"
+msgstr "Strażnik"
+
+msgid "PLAN_key"
+msgstr "Klucz"
+
+msgid "PLAN_force"
+msgstr "Siłowo"
+
+msgid "PLAN_pick"
+msgstr "Wytrych"
+
+msgid "PLAN_rope"
+msgstr "Lina"
+
+msgid "PLAN_torch"
+msgstr "Pochodnia"
+
+msgid "PLAN_wire"
+msgstr "Linka"
+
+msgid "PLAN_bypass"
+msgstr "Korytarz"
+
+msgid "PLAN_ledger"
+msgstr "Księga"
+
+msgid "PLAN_gate"
+msgstr "Brama główna"
+
+msgid "PLAN_canal"
+msgstr "Kanał"
+
+msgid "PLAN_vertical"
+msgstr "Pion"
+
+msgid "PLAN_desk"
+msgstr "Stół"
+
+msgid "PLAN_gold"
+msgstr "Złoto"
+
+msgid "PLAN_tool"
+msgstr "Narzędzie"
+
+msgid "PLAN_slot"
+msgstr "Miejsce"
+
+msgid "PLAN_AT_bell"
+msgstr "Podejdź do dzwonu"
+
+msgid "PLAN_AT_seal"
+msgstr "Podejdź do stołu"
+
+msgid "PLAN_AT_book"
+msgstr "Podejdź do księgi"
+
+msgid "PLAN_AT_south"
+msgstr "Idź na południe"
+
+msgid "PLAN_AT_east"
+msgstr "Podejdź do bramy"
+
+msgid "PLAN_AT_west"
+msgstr "Idź na zachód"
+
+msgid "PLAN_NEED_LOOT"
+msgstr "Najpierw zabierz łup"
+
+msgid "PLAN_NEED_LURE"
+msgstr "Brak wabika"
+
+msgid "PLAN_NEED_SLEEP"
+msgstr "Brak ładunku snu"
+
+msgid "PLAN_NEED_GOLD"
+msgstr "Za mało złota"
+
+msgid "PLAN_NEED_TOOL"
+msgstr "Zużyte narzędzie"
+
+msgid "PLAN_NEED_ROPE"
+msgstr "Zużyta lina"
+
+msgid "PLAN_NEED_SLOT"
+msgstr "Pełna torba"
+
+msgid "PLAN_HEAVY"
+msgstr "Za duży ciężar"
+
+msgid "PLAN_KEY"
+msgstr "Klucz nie pasuje"
+
+msgid "PLAN_DOOR_OPEN"
+msgstr "Drzwi już otwarte"
+
+msgid "PLAN_NO_GUARD"
+msgstr "Strażnik niedostępny"
+
+msgid "PLAN_LATE_SLEEP"
+msgstr "Za późno na sen"
+
+msgid "PLAN_CARD_FAILED"
+msgstr "Nieudana próba karty"
+
+msgid "PLAN_TIMEOUT"
+msgstr "Minął limit czekania"
+
+msgid "PLAN_CERTAIN"
+msgstr "Bez rzutu"
+
+msgid "PLAN_SKIP"
+msgstr "Pomiń bez kosztu"
+
+msgid "PLAN_SHEET"
+msgstr "Krok %d  ·  %s  ·  od %d s"
+
+msgid "PLAN_DETAIL"
+msgstr "%d s   ·   Hałas %d/1000   ·   %s"
+
+msgid "PLAN_PARTS"
+msgstr "Baza %s   Profil %s   Sprzęt %s\nSytuacja %s   Cel %s   Zmęczenie %s"
+
+msgid "PLAN_SPEND"
+msgstr "%s −%d   ·   Zostanie %d"
+
+msgid "PLAN_ZERO"
+msgstr "Bez wydatków"
+
+msgid "PLAN_SOURCE"
+msgstr "Szkic klienta"
+
+msgid "PLAN_FAIL"
+msgstr "Porażka kończy skok. Koszt pozostaje."
+
+msgid "PLAN_STOP"
+msgstr "Przerwanie nie daje efektu końcowego."
+
+msgid "PLAN_FIX_FIRST"
+msgstr "Popraw wcześniejszy krok"
+
+msgid "PLAN_E_move"
+msgstr "Przejdź do wskazanego punktu."
+
+msgid "PLAN_E_run"
+msgstr "Szybciej, ale głośniej."
+
+msgid "PLAN_E_wait"
+msgstr "Pozostań w miejscu przez wybrany czas."
+
+msgid "PLAN_E_use"
+msgstr "Przybij pieczęć potrzebną do sukcesu."
+
+msgid "PLAN_E_A01"
+msgstr "Czekaj do zmiany w 60 s. Upływ limitu kończy skok."
+
+msgid "PLAN_E_A02"
+msgstr "Schowaj się w cieniu na czas oczekiwania."
+
+msgid "PLAN_E_A03"
+msgstr "Cichy ruch. Błąd przy dzwonie wywoła konflikt."
+
+msgid "PLAN_E_A04"
+msgstr "Odwróć uwagę na 60 s. Testy +5 pp."
+
+msgid "PLAN_E_A05"
+msgstr "Sen zadziała przy zmianie warty w 60 s."
+
+msgid "PLAN_E_A06"
+msgstr "Uzyskaj zgodę strażnika do końca warty."
+
+msgid "PLAN_E_A07"
+msgstr "Wyłącz strażnika na 120 s."
+
+msgid "PLAN_E_A08"
+msgstr "Otwórz drzwi. Siła zostawia ślad."
+
+msgid "PLAN_E_A09"
+msgstr "Wejdź po linie z południa do stołu."
+
+msgid "PLAN_E_A10"
+msgstr "Zgaś pochodnię, aby skraść się bez testu."
+
+msgid "PLAN_E_A11"
+msgstr "Unieszkodliw potwierdzoną linkę na południu."
+
+msgid "PLAN_E_A12"
+msgstr "Omiń pion drogą z południa do stołu."
+
+msgid "PLAN_E_A13"
+msgstr "Schowaj księgę w torbie. Masa +3."
+
+msgid "PLAN_E_A14"
+msgstr "Opuść zamek z księgą i pieczęcią."
+
+msgid "PLAN_BAL"
+msgstr "Złoto %d   ·   Aktywność %d s"
+
+msgid "PLAN_UNTIL_CLOCK"
+msgstr "Poczekaj do wskazanej godziny w oknie skoku."
+
+msgid "PLAN_VISIT"
+msgstr "Powrót D%d %02d:%02d  ·  Zmęczenie %d/100"
+
+msgid "PLAN_DECK_HINT"
+msgstr "Wybierz kartę poniżej. Strzałki zmieniają stronę."
+
+msgid "PLAN_SAVE_CARD"
+msgstr "Zapisz"

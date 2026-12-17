@@ -20,6 +20,7 @@ const GREEN := Color("294b42")
 const RED := Color("723832")
 
 var practice := false
+var deck := preload("deck.gd").new()
 var icons := {}
 var frame := Control.new()
 var _origin := Vector2.ZERO
@@ -43,9 +44,13 @@ var _last_draft := {}
 
 func setup(view: View) -> void:
 	var atlas := Icons.new(true)
-	icons = {"wait": atlas.get_icon("A01"), "take": atlas.get_icon("A13"), "exit": atlas.get_icon("A14")}
+	for i in range(1, 15):
+		var id := "A%02d" % i
+		icons[id] = atlas.get_icon(id)
+	icons.merge({"wait": atlas.get_icon("A01"), "take": atlas.get_icon("A13"), "exit": atlas.get_icon("A14")})
 	for verb: String in Art.ICONS:
 		icons[verb] = Art.texture(verb)
+	icons.run = icons.move
 	board.view = view
 	editor = Editor.new(view)
 	target = view.objects.ledger
@@ -135,7 +140,10 @@ func _notification(what: int) -> void:
 
 
 func _back() -> void:
-	if _route_open:
+	if deck.selected != "":
+		deck.close()
+		_refresh()
+	elif _route_open:
 		_route_open = false
 		_refresh()
 	elif _finished():
@@ -241,6 +249,9 @@ func _refresh() -> void:
 	if current != _last_draft:
 		_last_draft = current
 		draft_changed.emit(current)
+	if deck.selected != "":
+		deck.draw(self)
+		return
 	_header()
 	_map()
 	_timeline()
@@ -317,9 +328,21 @@ func _select(index: int) -> void:
 	page = maxi(0, index) / PAGE
 
 
+func _pick(index: int) -> void:
+	if board.view.rules.has("cards") and index == editor.selected:
+		deck.edit(self, editor.steps[index])
+	else:
+		_select(index)
+		deck.page = 0
+
+
 func _step_name(step: Array) -> String:
-	if step[0] == "move":
+	if step[0] in ["move", "run", "A03"]:
 		return _text("move") + " · " + _text(step[1])
+	if step[0] in ["A08", "A14"] and step[1] in ["key", "force", "pick", "gate", "canal", "vertical"]:
+		return _text(step[1])
+	if step[0] == "A01" and step[1] is int:
+		return _text("wait") + " " + _clock(step[1])
 	if step[0] == "wait":
 		return _text("wait") + " %d s" % step[1]
 	return _text(step[0])
@@ -345,7 +368,7 @@ func _timeline() -> void:
 		status = _text(editor.result.forecast.warning)
 		fill = RED
 	else:
-		status = _text("OK") + "   %d / 180 s" % editor.result.forecast.end_s
+		status = _text("OK") + "   %d / %d s" % [editor.result.forecast.end_s, board.view.window[1]]
 	if error >= 0:
 		_button("Error", Rect2(12, 392, 406, 96), status, _select.bind(error), fill, 19)
 	else:
@@ -356,7 +379,7 @@ func _timeline() -> void:
 		_button("Later", Rect2(820, 392, 194, 96), _text("LATER"), _shift.bind(1))
 		_button("Delete", Rect2(1030, 392, 238, 96), _text("DELETE"), _remove, RED)
 	else:
-		_label(Rect2(610, 392, 650, 96), _text("HINT"), 21)
+		_label(Rect2(610, 392, 650, 96), _text("DECK_HINT" if board.view.rules.has("cards") else "HINT"), 21)
 	if page > 0:
 		_button("Prev", Rect2(8, 504, 96, 96), "<", _page.bind(-1))
 	if page < last:
@@ -371,7 +394,7 @@ func _timeline() -> void:
 		if i == error:
 			state = Card.CONFLICT
 		_card("Step%d" % i, Rect2(120 + (i % PAGE) * 176, 504, 160, 96),
-			"%d. %s\n%s" % [i + 1, _step_name(editor.steps[i]), timing], _select.bind(i), state, 16, i == editor.selected)
+			"%d. %s\n%s" % [i + 1, _step_name(editor.steps[i]), timing], _pick.bind(i), state, 16, i == editor.selected)
 
 
 func _undo() -> void:
@@ -401,6 +424,9 @@ func _add(step: Array) -> void:
 
 
 func _deck() -> void:
+	if board.view.rules.has("cards"):
+		deck.draw(self)
+		return
 	var where := _text("BEFORE") if editor.selected < 0 else _text("AFTER") % (editor.selected + 1)
 	_label(Rect2(4, 616, 220, 96), where, 19, GOLD)
 	var cards := [["move", target], ["wait", delay], ["use", "desk"], ["take", "ledger"], ["exit", board.view.exit_id]]
@@ -504,6 +530,9 @@ func _draw_report() -> void:
 	if not _report.dry:
 		var date := World.at(_report.return_min)
 		info = _text("COST") % [date.day, int(date.clock / 60), date.clock % 60, _report.fatigue]
+		if _report.has("kit"):
+			info = _text("VISIT") % [date.day, date.clock / 60, date.clock % 60, _report.fatigue]
+			info += "   ·   " + _text("BAL") % [_report.kit.gold, _report.active]
 	_label(Rect2(60, 134, 1160, 40), info, 21)
 	if _report.code == "MISSING_STAMP":
 		_label(Rect2(60, 177, 1160, 44), _text("TIP"), 24, GOLD)
@@ -515,7 +544,12 @@ func _draw_report() -> void:
 		var row: Dictionary = rows[i]
 		var y := 234 + (i - _first_row) * 51
 		_label(Rect2(90, y, 128, 48), "%02d" % (i + 1), 22, GOLD)
-		_label(Rect2(230, y, 540, 48), _step_name([row.action, row.target]), 24)
+		var caption := _step_name([row.action, row.target])
+		if row.has("roll"):
+			caption += "   %d %s %d" % [row.roll, "<" if row.roll < row.chance else "≥", row.chance]
+		if row.get("skip", false):
+			caption += "  ·  " + _text("SKIP")
+		_label(Rect2(230, y, 540, 48), caption, 22)
 		_label(Rect2(780, y, 410, 48), "%d–%d s" % [row.start_s, row.end_s], 24)
 	if _first_row > 0:
 		_button("ReportPrev", Rect2(100, 568, 220, 96), _text("PREV"), _turn.bind(-PAGE))
