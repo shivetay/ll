@@ -19,6 +19,7 @@ const PAPER := Color("edd7b2")
 const GREEN := Color("294b42")
 const RED := Color("723832")
 
+var practice := false
 var icons := {}
 var frame := Control.new()
 var _origin := Vector2.ZERO
@@ -137,6 +138,8 @@ func _back() -> void:
 	if _route_open:
 		_route_open = false
 		_refresh()
+	elif _finished():
+		closed.emit()
 	elif not _report.is_empty():
 		_edit_copy()
 		_refresh()
@@ -256,12 +259,17 @@ func _header() -> void:
 	var alt := "south" if editor.entry == "west" else "west"
 	_button("Entry", Rect2(386, 6, 210, 96), _text("ENTRY") + " · " + _text(editor.entry),
 		editor.choose.bind(alt, editor.start), GREEN, 19)
-	var late := editor.start == 961
-	_button("Time", Rect2(612, 6, 118, 96), "21:01" if late else "21:00",
-		editor.choose.bind(editor.entry, 960 if late else 961), RED if late else DARK, 24)
+	var late := editor.start != board.view.minute
+	_button("Time", Rect2(612, 6, 118, 96), _clock(editor.start),
+		editor.choose.bind(editor.entry, board.view.minute + (0 if late else 1)), RED if editor.start + 1440 > board.view.deadline else DARK, 24)
 	_button("Auto", Rect2(746, 6, 180, 96), _text("AUTO"), editor.auto_route, GREEN)
 	_button("Clear", Rect2(942, 6, 152, 96), _text("CLEAR"), editor.clear_steps)
 	_button("Undo", Rect2(1110, 6, 158, 96), _text("UNDO"), _undo)
+
+
+static func _clock(minute: int) -> String:
+	var time: int = World.at(minute).clock
+	return "%02d:%02d" % [time / 60, time % 60]
 
 
 func _map() -> void:
@@ -282,7 +290,7 @@ func _map() -> void:
 		if note.status == "confirmed" and note.target == "desk":
 			_label(Rect2(560, 108, 300, 54), _text("seal") + " · " + _text("CONFIRMED"), 21)
 	_label(Rect2(890, 284, 370, 42), _text("RETURN") + "   " +
-		("D2  21:00" if editor.start == 960 else "D2  21:01"), 22)
+		("D%d  %s" % [World.at(editor.start + 1440).day, _clock(editor.start + 1440)]), 22)
 	for issue: Dictionary in editor.result.errors:
 		if issue.code == "DEADLINE":
 			var warning := _label(Rect2(890, 326, 370, 42), _text("DEADLINE"), 20, Color("ff9c84"))
@@ -454,12 +462,19 @@ func _turn(offset: int) -> void:
 	_first_row += offset
 
 
+func _finished() -> bool:
+	return practice and _report.has("dry") and not _report.dry
+
+
 func _draw_report() -> void:
 	var paper := ColorRect.new()
 	paper.size = board.size
 	paper.color = Board.INK
 	board.add_child(paper)
-	_button("EditCopy", Rect2(880, 568, 300, 96), _text("FIX"), _edit_copy, GREEN, 26)
+	if _finished():
+		_button("Notebook", Rect2(880, 568, 300, 96), tr("REC_TITLE"), _back, GREEN, 26)
+	else:
+		_button("EditCopy", Rect2(880, 568, 300, 96), _text("FIX"), _edit_copy, GREEN, 26)
 	if _report.code == "INVALID":
 		_label(Rect2(70, 260, 1140, 100), _text("INVALID"), 32)
 		return

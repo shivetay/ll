@@ -55,6 +55,7 @@ func _ready() -> void:
 	$Plan.icon = Emblems.icon(3, 3)
 	_style($Plan, true, 34)
 	_style($Guide, false, 26)
+	_style($Recon, false, 28)
 	select(0)
 	resized.connect(_layout)
 	_layout()
@@ -148,6 +149,8 @@ func layout_in(area: Rect2, dp_per_unit: float) -> void:
 	$Plan.size = Vector2(356, height)
 	$Guide.size = Vector2(196, height)
 	$Guide.position = Vector2(area.end.x - 244, area.position.y + 24)
+	$Recon.size = Vector2(280, height)
+	$Recon.position = $Guide.position - Vector2(280 + gap, 0)
 	hero.scale = Vector2.ONE * (350.0 / hero.texture.get_height()) * ratio
 	hero.position = offset + Vector2(412, 573) * ratio
 	shadow.position = hero.position - Vector2(6, 6) * ratio

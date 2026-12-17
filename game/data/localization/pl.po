@@ -503,3 +503,198 @@ msgstr "Skok w toku"
 
 msgid "SAVE_REVEALED"
 msgstr "Raport"
+
+msgid "REC_TITLE"
+msgstr "Rozpoznanie"
+
+msgid "REC_MAP_TITLE"
+msgstr "Szkic klienta  ·  Zamek"
+
+msgid "REC_LEGEND"
+msgstr "A Dzwon    B Archiwum    C Brama    ? Mgła"
+
+msgid "REC_GOAL"
+msgstr "Cel   ·   Księga w archiwum"
+
+msgid "REC_RETURN"
+msgstr "Powrót %s   ·   Termin %s"
+
+msgid "REC_FINISHED"
+msgstr "Skok zakończony. Raport jest zapisany."
+
+msgid "REC_NOTES"
+msgstr "Notatnik"
+
+msgid "REC_SOURCES"
+msgstr "Źródła"
+
+msgid "REC_SCOUT"
+msgstr "Zwiad"
+
+msgid "REC_BACK"
+msgstr "Kryjówka"
+
+msgid "REC_PLAN"
+msgstr "Zaplanuj skok"
+
+msgid "REC_REPORT"
+msgstr "Otwórz raport"
+
+msgid "REC_WIRE"
+msgstr "Linka alarmowa"
+
+msgid "REC_RUMOUR"
+msgstr "Pogłoska"
+
+msgid "REC_AGREE"
+msgstr "Zgodne relacje"
+
+msgid "REC_DISPUTE"
+msgstr "Spór"
+
+msgid "REC_PROOF"
+msgstr "Potwierdzone"
+
+msgid "REC_EXPIRED"
+msgstr "Wygasło"
+
+msgid "REC_UNKNOWN"
+msgstr "Brak danych"
+
+msgid "REC_CHALLENGED"
+msgstr "Podważone"
+
+msgid "REC_LEDGER"
+msgstr "Księga w archiwum"
+
+msgid "REC_NORTH"
+msgstr "Linka na północy"
+
+msgid "REC_SOUTH"
+msgstr "Linka na południu"
+
+msgid "REC_TOWER"
+msgstr "Izba przy dzwonie"
+
+msgid "REC_LOFT"
+msgstr "Poddasze"
+
+msgid "REC_PASSAGE"
+msgstr "Południowa wnęka"
+
+msgid "REC_WALL"
+msgstr "Mur"
+
+msgid "REC_CLIENT"
+msgstr "Klient"
+
+msgid "REC_ARCHIVE"
+msgstr "Archiwum"
+
+msgid "REC_INFORMANT"
+msgstr "Informatorka"
+
+msgid "REC_FENCE"
+msgstr "Paser"
+
+msgid "REC_UNTIL"
+msgstr "do %s"
+
+msgid "REC_RESET"
+msgstr "Nowa próba M1"
+
+msgid "REC_RESET_DETAIL"
+msgstr "Zaczniesz od szkicu klienta ze 120 złota i terminem 48 h. Bieżące notatki i szkic planu zostaną zastąpione. Zapis M0 pozostanie bez zmian."
+
+msgid "REC_REPLAY"
+msgstr "Przebieg zwiadu"
+
+msgid "REC_OWNED"
+msgstr "Brak nowych danych"
+
+msgid "REC_PRICE"
+msgstr "%d złota  ·  0 min"
+
+msgid "REC_RUMOUR_OFFER"
+msgstr "Paser  ·  Pogłoska o lince"
+
+msgid "REC_FILE_OFFER"
+msgstr "Informatorka  ·  Rejestr zabezpieczeń"
+
+msgid "REC_MAP_OFFER"
+msgstr "Archiwum  ·  Plan zamku"
+
+msgid "REC_RUMOUR_DETAIL"
+msgstr "Jedna niepotwierdzona relacja o położeniu linki, ważna przez 12 h. Zakup nie daje dowodu."
+
+msgid "REC_FILE_DETAIL"
+msgstr "Jeden dokument potwierdzający położenie linki do końca umowy. Nie odsłania nowych pomieszczeń."
+
+msgid "REC_MAP_DETAIL"
+msgstr "Potwierdzony plan trzech sektorów do końca umowy. Płacisz tylko za brakujące wpisy. Plan nie pokazuje warty ani pułapek."
+
+msgid "REC_BALANCE"
+msgstr "Koszt %d złota · 0 min · 0 F. Zostanie %d złota."
+
+msgid "REC_bell"
+msgstr "Dzwon"
+
+msgid "REC_book"
+msgstr "Archiwum"
+
+msgid "REC_south"
+msgstr "Brama"
+
+msgid "REC_WAIT"
+msgstr "Czekaj %d min"
+
+msgid "REC_LENGTH"
+msgstr "Obserwuj %d min"
+
+msgid "REC_BLOCK"
+msgstr "12 h  ·  +6 F  ·  Bez opłat"
+
+msgid "REC_LATE"
+msgstr "Po zwiadzie zabraknie doby na skok."
+
+msgid "REC_INVALID"
+msgstr "Wybierz punkty i zmieść trasę w 12 h."
+
+msgid "REC_REVIEW"
+msgstr "Sprawdź zwiad"
+
+msgid "REC_TRAVEL"
+msgstr "Dojście do każdego punktu i powrót zajmują po 30 min."
+
+msgid "REC_AFTER"
+msgstr "Koniec zwiadu %s · Zmęczenie %d F. Powrót ze skoku %s. Koszt 0 złota."
+
+msgid "REC_EXPIRES"
+msgstr "Pogłoska wygaśnie przed skokiem."
+
+msgid "REC_CANCEL"
+msgstr "Anuluj"
+
+msgid "REC_CONFIRM"
+msgstr "Potwierdź"
+
+msgid "REC_ERROR"
+msgstr "Nie zapisano. Sprawdź ofertę i zapis."
+
+msgid "REC_VERIFY"
+msgstr "Sprawdź rejestr"
+
+msgid "REC_FOUND"
+msgstr "Nowe wpisy · %d"
+
+msgid "REC_PLAY"
+msgstr "Wznów"
+
+msgid "REC_PAUSE"
+msgstr "Pauza"
+
+msgid "REC_AXIS"
+msgstr "12 h   ·   Brąz — droga    Czerwień — obserwacja"
+
+msgid "REC_MISSED"
+msgstr "Zwiad nie potwierdził położenia linki"
