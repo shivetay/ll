@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Actions = preload("actions.gd")
+const View = preload("res://sim/recon/knowledge_view.gd")
 const Items = preload("res://data/loadout.gd")
 const Cards = preload("res://data/actions.gd")
 const Backup = preload("backup.gd")
@@ -60,53 +62,128 @@ static func _possible(action: Array, trigger: String, cost: Dictionary) -> bool:
 	return true
 
 
-## Maksima po drogach, w tym koszt pierwszej próby przed reakcją. Reguły
-## tego samego kroku są alternatywami. Wyjście kończy tylko własną gałąź.
-static func requirements(plan: Dictionary) -> Dictionary:
+static func _mass(bag: Dictionary) -> int:
+	var total := 0
+	for id: String in Items.STOCK:
+		var count: int = bag.get(id, 0)
+		total += Items.MASS[id] * (int(count > 0) if id == "tool" else count)
+	return total
+
+
+## Wyceniaj przed rezerwacją. Dostępność zapasu sprawdzamy dopiero po zebraniu
+## wymagań, aby pusta sakiewka nie przesłoniła końca warty.
+static func _state(view: View, plan: Dictionary, cost: Dictionary, elapsed: Dictionary) -> Actions:
+	var state := Actions.new(view, plan.entry, plan.start_min)
+	state.tick = elapsed.get("tick", 0)
+	state.position = elapsed.get("position", plan.entry)
+	state.effects = elapsed.get("effects", {}).duplicate(true)
+	state.kit.gold = 2147483647
+	state.kit.mass = _mass(plan.get("bag", {}))
+	for id: String in Items.CONSUMED:
+		state.kit.mass -= cost[id] * Items.MASS[id]
+	state.kit.mass = maxi(0, state.kit.mass) + (Items.LEDGER if cost.has("ledger") else 0)
+	return state
+
+
+## Wycena przejścia dotyczy jednej drogi. Zachowaj koszt przerwanej karty,
+## ale po granicy odwrotu nie przenoś efektu ani kolejnych wymagań.
+static func _advance(path: Dictionary, action: Array, view: View, plan: Dictionary, failed := false) -> Dictionary:
+	var cost: Dictionary = path.cost.duplicate()
+	var next := {"cost": cost, "outcome": "", "chance": -1}
+	if view == null:
+		_use(cost, action)
+	else:
+		var state := _state(view, plan, cost, path)
+		var q := state.quote(action)
+		if q.error != "":
+			## Pokaż przekroczenie udźwigu również wtedy, gdy sama karta
+			## odrzuciła podniesienie księgi przed wykonaniem.
+			if q.error == "HEAVY" and action[0] == "A13":
+				_use(cost, action)
+			next.outcome = q.error
+			return next
+		var cutoff: int = view.window[1] - Backup.RETURN_MARGIN
+		next.chance = q.chance
+		if not q.skip and (action[0] != "A13" or q.end_s <= cutoff):
+			_use(cost, action)
+		if q.end_s >= cutoff:
+			next.outcome = "B_FORCED"
+			return next
+		state.begin(q)
+		if failed:
+			q.roll = q.chance
+		var outcome := state.finish(q)
+		next.outcome = "" if failed else outcome
+		next.merge({"tick": state.tick, "position": state.position, "effects": state.effects})
+	if failed and action[0] == "A11":
+		cost.erase("safe")
+	return next
+
+
+## Maksima po drogach. Reguły tego samego kroku są alternatywami.
+## Bez migawki można policzyć statyczny koszt samych kart.
+static func requirements(plan: Dictionary, view: View = null) -> Dictionary:
 	var need := EMPTY.duplicate()
-	var paths := [EMPTY.duplicate()]
+	var paths := [{"cost": EMPTY.duplicate()}]
 	var pickups := []
 	var rules: Array = plan.get("backup", Backup.DEFAULT).rules
 	for i in plan.steps.size():
 		var action: Array = plan.steps[i]
 		var following := []
 		for before: Dictionary in paths:
-			var begin := following.size()
-			var after := before.duplicate()
-			_use(after, action)
-			following.append(after)
+			var after := _advance(before, action, view, plan)
+			var options := [after]
 			var triggers := {}
 			for rule: Dictionary in rules:
-				if rule.step != i or rule["when"] in triggers:
+				var reason: String = rule["when"]
+				if rule.step != i or reason in triggers:
 					continue
-				triggers[rule["when"]] = true
-				if rule.action == Backup.EXIT or not _possible(action, rule["when"], before):
+				triggers[reason] = true
+				if rule.action == Backup.EXIT or not _possible(action, reason, before.cost):
 					continue
-				var blocked: bool = rule["when"] in ["RESOURCE", "KEY", "GATE_CLOSED", "NO_ROUTE", "SHIFT_END"]
-				var branch: Dictionary = (before if blocked else after).duplicate()
-				if action[0] == "A11" and rule["when"] == "CARD_FAILED":
-					branch.erase("safe")
+				if after.outcome != "" and reason != after.outcome:
+					continue
+				if view != null and reason in ["SHIFT_END", "TIMEOUT"] and reason != after.outcome:
+					continue
+				if reason == "CARD_FAILED" and after.chance == 0:
+					continue
+				var blocked := reason in ["RESOURCE", "KEY", "GATE_CLOSED", "NO_ROUTE", "SHIFT_END"]
+				var branch: Dictionary = before if blocked else after
+				if reason == "CARD_FAILED":
+					branch = _advance(before, action, view, plan, true)
 				if rule.action[0] == "retry":
 					for attempt in range(1, rule.action[1]):
-						branch.erase("safe")
-						_use(branch, action)
+						if branch.outcome != "":
+							break
+						branch = _advance(branch, action, view, plan, attempt < rule.action[1] - 1)
 				else:
-					_use(branch, rule.action)
-				following.append(branch)
-			if not before.has("ledger"):
-				for j in range(begin, following.size()):
-					var cost: Dictionary = following[j]
-					if cost.has("ledger") and cost not in pickups:
-						pickups.append(cost)
+					branch = _advance(branch, rule.action, view, plan)
+				options.append(branch)
+			for option: Dictionary in options:
+				if not before.cost.has("ledger") and option.cost.has("ledger"):
+					pickups.append(option.cost)
+				for id: String in need:
+					need[id] = maxi(need[id], option.cost[id])
+				if option.outcome == "":
+					following.append(option)
 		paths = following
-		for cost: Dictionary in paths:
-			for id: String in need:
-				need[id] = maxi(need[id], cost[id])
+		if paths.is_empty():
+			break
 	return {"need": need, "pickups": pickups}
 
 
-static func suggest(plan: Dictionary, wallet: int) -> Dictionary:
-	var bag: Dictionary = requirements(plan).need
+static func suggest(plan: Dictionary, wallet: int, view: View = null) -> Dictionary:
+	var minimal := plan.duplicate()
+	minimal.erase("bag")
+	var bag: Dictionary = requirements(minimal, view).need
+	## Kolejne konieczne stosy mogą uruchomić test obciążenia A09 lub A14.
+	if view != null:
+		for i in plan.get("backup", Backup.DEFAULT).rules.size() + 1:
+			minimal.bag = bag
+			var updated: Dictionary = requirements(minimal, view).need
+			if updated == bag:
+				break
+			bag = updated
 	for id: String in Items.STOCK:
 		bag[id] = mini(bag[id], Items.STOCK[id])
 	if bag.tool > 0:
@@ -123,17 +200,16 @@ static func missing(packed: Dictionary, required: Dictionary) -> String:
 	return ""
 
 
-static func assess(plan: Dictionary, wallet: int) -> Dictionary:
-	var req := requirements(plan)
+static func assess(plan: Dictionary, wallet: int, view: View = null) -> Dictionary:
+	var req := requirements(plan, view)
 	var bag: Dictionary = plan.bag
-	var mass := 0
+	var mass := _mass(bag)
 	var slots := 0
 	var absent := missing(bag, req.need)
 	var error := "" if absent == "" else "BAG_NEED_" + absent.to_upper()
 	for id: String in Items.STOCK:
 		if bag[id] > 0:
 			slots += 1
-			mass += Items.MASS[id] * (1 if id == "tool" else bag[id])
 	var peak := mass
 	var max_slots := slots
 	for cost: Dictionary in req.pickups:
@@ -158,7 +234,8 @@ static func assess(plan: Dictionary, wallet: int) -> Dictionary:
 		"max_slots": max_slots, "extra": burden(peak, Items.CAPACITY), "suggested": suggested}
 
 
-static func equip(rules: Dictionary, plan: Dictionary) -> bool:
+static func equip(view: View, plan: Dictionary) -> bool:
+	var rules := view.rules
 	if not plan.has("bag"):
 		return true
 	if not rules.has("patrol") or not valid(plan.bag) or not plan.get("steps") is Array \
@@ -170,7 +247,7 @@ static func equip(rules: Dictionary, plan: Dictionary) -> bool:
 	if not schema.errors.is_empty():
 		return false
 	var wallet: int = rules.gold
-	var state := assess(plan, wallet)
+	var state := assess(plan, wallet, view)
 	if state.error != "":
 		return false
 	var result: Dictionary = plan.bag.duplicate()
@@ -178,13 +255,6 @@ static func equip(rules: Dictionary, plan: Dictionary) -> bool:
 		"capacity": Items.CAPACITY, "purse": plan.bag.gold, "outside": wallet - plan.bag.gold})
 	rules["packed"] = result
 	return true
-
-
-static func consume(kit_state: Dictionary, resource: String, amount: int) -> void:
-	if resource in Items.CONSUMED:
-		kit_state.mass -= Items.MASS[resource] * amount
-		if kit_state[resource] == 0:
-			kit_state.slot += 1
 
 
 static func settle(result: Dictionary) -> void:

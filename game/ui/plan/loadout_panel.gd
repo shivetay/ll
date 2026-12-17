@@ -18,8 +18,8 @@ func _gold(plan: Dictionary, amount: int, wallet: int) -> void:
 	choice.gold = clampi(amount, 0, wallet)
 
 
-func _pack(plan: Dictionary, wallet: int) -> void:
-	choice = Bag.suggest(plan, wallet)
+func _pack(p: CanvasLayer, plan: Dictionary, wallet: int) -> void:
+	choice = Bag.suggest(plan, wallet, p.board.view)
 
 
 func _item(p: CanvasLayer, plan: Dictionary, info: Dictionary, id: String, box: Rect2) -> void:
@@ -37,7 +37,7 @@ func _item(p: CanvasLayer, plan: Dictionary, info: Dictionary, id: String, box: 
 func draw(p: CanvasLayer) -> void:
 	var plan: Dictionary = p.draft()
 	var wallet: int = p.board.view.rules.gold
-	var info := Bag.assess(plan, wallet)
+	var info := Bag.assess(plan, wallet, p.board.view)
 	var bag: Dictionary = plan.bag
 	p._label(Rect2(24, 8, 460, 54), p._text("BAG_TITLE"), 32, p.GOLD)
 	p._label(Rect2(484, 8, 770, 54), p._text("BAG_LOAD") % [info.slots, info.mass, info.peak, info.extra], 22)
@@ -64,7 +64,7 @@ func draw(p: CanvasLayer) -> void:
 	p._label(Rect2(24, 521, 1232, 64), p._text(error if error != "" else "BAG_READY"), 23,
 		Color("ffb29c") if error != "" else Color("a9e3ca"))
 	p._button("Back", Rect2(24, 600, 312, 100), p._text("F_BACK"), p.tools.close)
-	p._button("Pack", Rect2(352, 600, 440, 100), p._text("BAG_PACK"), _pack.bind(plan, wallet), p.GOLD, 23)
+	p._button("Pack", Rect2(352, 600, 440, 100), p._text("BAG_PACK"), _pack.bind(p, plan, wallet), p.GOLD, 23)
 	if error == "":
 		p._button("Launch", Rect2(808, 600, 448, 100), p._text("BAG_GO"),
 			p._request.bind(false, p._next_operation), p.GREEN, 28)

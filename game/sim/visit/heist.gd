@@ -87,7 +87,7 @@ static func execute(data: Dictionary, violation_tick := -1, reports: Array = [],
 	run._view = Castle.project(data)
 	run._view.notes.add_reports(reports)
 	run._view.rules.merge(limits)
-	if not Bag.equip(run._view.rules, data.plan):
+	if not Bag.equip(run._view, data.plan):
 		return {"code": "INVALID"}
 	run._seed = data.seed
 	## Bohater wybiera tylko znane pola. Świat może je dodatkowo zablokować.

@@ -78,7 +78,7 @@ func draft() -> Dictionary:
 		value.merge({"deck_open": tools.deck_open, "deck_page": deck.page, "large": tools.large})
 		value["backup"] = editor.backup.duplicate(true)
 	if board.view.rules.has("patrol"):
-		value["bag"] = Bag.suggest(value, board.view.rules.gold) if packing.choice.is_empty() else packing.choice.duplicate()
+		value["bag"] = Bag.suggest(value, board.view.rules.gold, board.view) if packing.choice.is_empty() else packing.choice.duplicate()
 		value["auto_pack"] = packing.choice.is_empty()
 	return value
 
@@ -321,6 +321,9 @@ func _refresh() -> void:
 			continue
 		board.remove_child(node)
 		node.queue_free()
+	var current := draft()
+	if board.view.rules.has("patrol") and _report.is_empty():
+		editor.preview_bag(current)
 	board.trial = _report.planned if _route_open else editor.result.trial
 	board.comparing = _route_open
 	board.selected = -1 if _route_open else editor.selected
@@ -331,9 +334,8 @@ func _refresh() -> void:
 		else:
 			_draw_report()
 		return
-	var current := draft()
 	if board.view.rules.has("patrol"):
-		var valid: bool = editor.result.errors.is_empty() and Bag.assess(current, board.view.rules.gold).error == ""
+		var valid: bool = editor.result.errors.is_empty() and editor.bag_valid
 		forecast.update(board.view, current, valid, Time.get_ticks_msec())
 	if current != _last_draft:
 		_last_draft = current
@@ -359,7 +361,7 @@ func _header() -> void:
 	_button("Back", Rect2(12, 6, 112, 96), _text("BACK"), _back)
 	if editor.result.errors.is_empty():
 		var prepare := board.view.rules.has("patrol")
-		if not prepare or Bag.assess(draft(), board.view.rules.gold).error == "":
+		if not prepare or editor.bag_valid:
 			_button("Trial", Rect2(140, 6, 104, 96), _text("TRIAL"), _request.bind(true, _next_operation), DARK, 19)
 		if not editor.result.forecast.get("failure_step", 0):
 			var action := tools.open_bag if prepare else _request.bind(false, _next_operation)

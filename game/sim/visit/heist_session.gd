@@ -38,7 +38,7 @@ func play(draft: Dictionary, dry: bool, operation_id: int) -> Dictionary:
 	var view := Castle.project(_baseline)
 	view.notes.add_reports(reports)
 	view.rules.merge(limits)
-	if not Bag.equip(view.rules, draft):
+	if not Bag.equip(view, draft):
 		return {}
 	var check := Preview.new(view).evaluate(draft.entry, draft.start_min, draft.steps, draft.get("backup", Backup.DEFAULT))
 	if not check.errors.is_empty():

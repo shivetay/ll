@@ -116,8 +116,8 @@ func prepare(draft: Dictionary, dry: bool) -> Error:
 	prepared.resume(view.snapshot())
 	if view.rules.has("patrol") and not draft.has("bag"):
 		draft = draft.duplicate(true)
-		draft.bag = Bag.suggest(draft, view.rules.gold)
-	if not Bag.equip(prepared.rules, draft):
+		draft.bag = Bag.suggest(draft, view.rules.gold, view)
+	if not Bag.equip(prepared, draft):
 		return ERR_INVALID_DATA
 	var check := Preview.new(prepared).evaluate(draft.entry, draft.start_min, draft.steps, draft.get("backup", Backup.DEFAULT))
 	if not check.errors.is_empty() or (not dry and check.forecast.get("failure_step", 0) > 0):

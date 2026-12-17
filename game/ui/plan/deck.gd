@@ -18,7 +18,8 @@ func _t(key: String) -> String:
 
 
 func _context(p: CanvasLayer) -> void:
-	var context: Dictionary = p.editor.context(p.editor.selected if _editing else p.editor.selected + 1)
+	var context: Dictionary = p.editor.options(p.editor.selected if _editing else p.editor.selected + 1,
+		p.packing.choice.is_empty())
 	_state = context.state
 	_blocked = context.blocked
 

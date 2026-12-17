@@ -16,7 +16,7 @@ static func sample(snapshot: Dictionary, plan: Dictionary, index: int, diagnose_
 		return {}
 	var view := View.new()
 	view.resume(snapshot)
-	if not Bag.equip(view.rules, plan):
+	if not Bag.equip(view, plan):
 		return {}
 	var check := Preview.new(view).evaluate(plan.entry, plan.start_min, plan.steps, plan.get("backup", preload("backup.gd").DEFAULT))
 	if not check.errors.is_empty():
