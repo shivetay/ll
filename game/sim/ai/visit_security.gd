@@ -100,6 +100,10 @@ func trigger(tick: int, id: String, known: bool) -> int:
 	return volume
 
 
+func occupied(id: String) -> bool:
+	return _pending.has(id) or _chase.has(id)
+
+
 func detect(tick: int, id: String, cell: Vector2i) -> void:
 	if _chase.has(id):
 		return

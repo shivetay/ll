@@ -38,6 +38,10 @@ static func project(data: Dictionary) -> View:
 		view.objects.merge({"light": "bell", "cover": "west", "lock": "seal"})
 	elif view.rules.has("cards") and loc.points.has("plate"):
 		view.rules["security"] = 1
+		if loc.has("courtyard"):
+			view.rules["courtyard"] = 1
+			if data.world.minute > OBSERVED_MIN:
+				view.rules["wind_known"] = 1
 		var cell: Array = loc.points.plate
 		if view.rows[cell[1]][cell[0]] == ".":
 			view.points["passage"] = cell.duplicate()

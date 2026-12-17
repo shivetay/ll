@@ -309,6 +309,12 @@ func _map() -> void:
 			func() -> void: target = id, color, 19)
 	if practice:
 		_wire_summary()
+		if board.view.rules.has("courtyard"):
+			var wind := "WIND_UNKNOWN"
+			if board.view.rules.has("wind_known"):
+				var direction := preload("res://data/courtyard.gd").wind(editor.start, 0)
+				wind = "WIND_EAST" if direction == Vector2i.RIGHT else "WIND_WEST"
+			_label(Rect2(886, 108, 368, 54), _text(wind), 20, Color("9cdaca")).name = "Wind"
 	for note: Dictionary in board.view.notes.entries(board.view.minute):
 		if note.status == "rumour" and note.target == "bell":
 			_label(Rect2(36, 108, 320, 54), _text("bell") + " · " + _text("RUMOUR"), 21, GOLD)

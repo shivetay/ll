@@ -6,6 +6,8 @@ Gra 2D o planowaniu średniowiecznych skoków, przeznaczona wyłącznie na [Andr
 
 Nowa próba M1 otwiera okno skoku na 30 minut i talię A01–A14. Strzałki przewijają karty. Dotknij wybranego kroku ponownie, żeby zmienić jego wariant. [Checklista LL-017 na telefon](docs/produkcja/LL-017-telefon.md) zawiera też test aktualizacji dotychczasowego zapisu.
 
+W **Rozpoznanie → Wybierz dziedziniec** włączysz psa, wiatr i cywilów. Po zwiadzie sprawdź kierunek wiatru w planerze. [Zasady i kroki testu LL-020](docs/adr/0007-dziedziniec.md).
+
 ## Praca z agentem
 
 Zacznij od [instrukcji agenta](AGENTS.md) i [rejestru lekcji](docs/LESSONS.md).

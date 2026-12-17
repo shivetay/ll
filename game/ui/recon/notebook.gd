@@ -276,8 +276,13 @@ func _notes() -> void:
 			func() -> void: _page = (_page + 1) % count)
 	if _data.complete:
 		_button("Reset", Rect2(436, 604, 300, 110), _t("RESET"), _ask.bind({"kind": "reset"}))
-	elif not _data.trace.is_empty():
-		_button("Replay", Rect2(436, 604, 310, 110), _t("REPLAY"), _play)
+	else:
+		var variant := run.variant()
+		if variant.allowed:
+			_button("Variant", Rect2(436, 604, 256, 110), tr("PLAN_COURTYARD_ON" if _data.courtyard else "PLAN_COURTYARD_OFF"),
+				_ask.bind(variant), 3 if _data.courtyard else 0, 21)
+		if not _data.trace.is_empty():
+			_button("Replay", Rect2(714, 604, 192, 110), _t("REPLAY"), _play, 0, 20)
 
 
 func _offers() -> void:
@@ -337,7 +342,10 @@ func _confirm_view() -> void:
 	var kind: String = _pending.kind
 	var caption := _t("RESET_DETAIL")
 	var title := _t("RESET")
-	if kind == "buy":
+	if kind == "variant":
+		title = tr("PLAN_COURTYARD" if _pending.enable else "PLAN_SIMPLE")
+		caption = tr("PLAN_YARD_INFO" if _pending.enable else "PLAN_SIMPLE_INFO")
+	elif kind == "buy":
 		title = _t(_pending.product + "_OFFER")
 		caption = _t(_pending.product + "_DETAIL") + "\n\n" + _t("BALANCE") % [
 			_pending.price, _data.gold - _pending.price]
