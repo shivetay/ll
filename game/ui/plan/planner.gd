@@ -284,6 +284,8 @@ func _map() -> void:
 				break
 		_button(id, Rect2(p - Vector2(66, 48), Vector2(132, 96)), caption,
 			func() -> void: target = id, color, 19)
+	if practice:
+		_wire_summary()
 	for note: Dictionary in board.view.notes.entries(board.view.minute):
 		if note.status == "rumour" and note.target == "bell":
 			_label(Rect2(36, 108, 320, 54), _text("bell") + " · " + _text("RUMOUR"), 21, GOLD)
@@ -295,6 +297,19 @@ func _map() -> void:
 		if issue.code == "DEADLINE":
 			var warning := _label(Rect2(890, 326, 370, 42), _text("DEADLINE"), 20, Color("ff9c84"))
 			warning.name = "Deadline"
+
+
+func _wire_summary() -> void:
+	var facts := board.view.notes.entries(editor.start)
+	var status := preload("res://sim/recon/recon.gd").status(
+		{"notes": facts.filter(func(f: Dictionary) -> bool: return f.get("topic") == "wire")}, "wire", editor.start)
+	var title := tr("REC_WIRE")
+	for fact: Dictionary in facts:
+		if fact.get("topic") == "wire" and fact.status != "expired" and (status != "PROOF" or fact.proof):
+			if status != "DISPUTE":
+				title = tr("REC_" + fact.value)
+			break
+	_label(Rect2(36, 108, 500, 54), title + " · " + tr("REC_" + status), 21, GOLD)
 
 
 func _select(index: int) -> void:

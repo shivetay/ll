@@ -169,6 +169,14 @@ Uzupełnienie po review PR #105. Sprawdź [obejście przeszkody](../game/tests/g
 - **Reguła** — powiąż migawkę z profilem, generacją, rewizją i manifestem. Sprawdź wersję przed ograniczeniami v2. Publikuj rezerwację ID przed utworzeniem katalogu i sprzątaj tylko wskazane, nieaktywne ID. Nie zastępuj zagubionego indeksu nowym. Wykonuj zamiar z zatwierdzonych danych.
 - **Kontrola** — zestawy `test_offline_commit`, `test_offline_migration` i `test_offline_visit` sprawdzają obcą migawkę, utratę indeksu, awarię tworzenia, nowszy format z ułamkiem i zgodność wyniku przed restartem i po nim. Pięć nowych regresji odtworzono przed zmianą.
 
+## L-017 · Rozpoznanie · Zgodność notatnika, prognozy i zapisu
+
+- **Źródło** — review PR #110, LL-016.
+- **Błąd i przyczyna** — po publikacji zapisu utrata odpowiedzi zostawiała ekran ze starym saldem. Planer odtwarzał sam szkic klienta. Kontrola danych wejściowych pomijała wznowienie i górną granicę czasu przed dodawaniem.
+- **Reguła** — odczytaj dziennik dla tego samego profilu i żądania. Zweryfikuj konfigurację, wpisy i ślad przed użyciem. Prognozę i próbę buduj z tych samych jawnych obserwacji. Rozmiary dotykowe sprawdzaj także poniżej 568 × 320 dp.
+- **Kontrola** — [wznowienie](../game/tests/gut/test_recon_resume.gd), [granice czasu](../game/tests/gut/test_recon_rules.gd) i [saldo oraz przewijanie](../game/tests/gut/test_recon_screen.gd).
+- **Stan** — aktywna.
+
 ## Szablon nowej lekcji
 
 ```md

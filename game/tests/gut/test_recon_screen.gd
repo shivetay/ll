@@ -68,3 +68,48 @@ func test_localized_controls_fit_at_568_by_320() -> void:
 					for other in boxes:
 						assert_false(box.grow(8.0 * 1280 / 568).intersects(other), node.name)
 					boxes.append(box)
+
+
+func test_lost_response_refreshes_balance_before_next_purchase() -> void:
+	var boot := Boot.instantiate()
+	add_child_autofree(boot)
+	boot._open_recon()
+	var notebook: Control = boot.notebook
+	notebook.run.slots.store.cut = "response"
+	for id in ["SOURCES", "FILE", "Confirm"]:
+		notebook.sheet.get_node(id).pressed.emit()
+		await get_tree().process_frame
+	assert_eq(notebook._data.gold, 106)
+	assert_eq(notebook._data.wire, "PROOF")
+	assert_ne(notebook._feedback, "ERROR")
+	assert_false(notebook.run.offer("FILE").allowed)
+	assert_eq(notebook.run.apply(notebook.run.offer("MAP")), OK)
+	assert_eq(notebook.run.panel().gold, 85)
+
+
+func test_small_safe_area_can_pan_to_both_edges_without_buying() -> void:
+	var boot := Boot.instantiate()
+	add_child_autofree(boot)
+	boot._open_recon()
+	var book: Control = boot.notebook
+	assert_true(book.has_method("layout_in"))
+	if not book.has_method("layout_in"):
+		return
+	for area in [Rect2(12, 5, 512, 288), Rect2(0, 0, 540, 300)]:
+		book.layout_in(area, 1.0)
+		var sheet: Control = book.sheet
+		assert_gte(sheet.scale.y * sheet.get_node("Plan").size.y, 48.0)
+		for direction in [-1, 1]:
+			var press := InputEventScreenTouch.new()
+			press.pressed = true
+			press.position = area.get_center()
+			book._input(press)
+			var drag := InputEventScreenDrag.new()
+			drag.position = press.position + Vector2.ONE * 100 * direction
+			book._input(drag)
+			var corner: Vector2 = sheet.global_position
+			if direction < 0:
+				assert_eq(corner + sheet.size * sheet.scale, area.end)
+			else:
+				assert_eq(corner, area.position)
+		assert_eq(book.run.panel().gold, 120)

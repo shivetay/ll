@@ -17,6 +17,11 @@ const RED := Color("ffac93")
 const TABS := ["NOTES", "SOURCES", "SCOUT"]
 var run: Run
 var sheet := Control.new()
+var _frame := Control.new()
+var _origin := Vector2.ZERO
+var _offset := Vector2.ZERO
+var _dragging := false
+var _uncertain := false
 var _icons := Icons.new(true)
 var _frames := {}
 var _tab := 0
@@ -46,7 +51,9 @@ func _ready() -> void:
 	background.modulate = Color("373338")
 	add_child(background)
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(sheet)
+	_frame.clip_contents = true
+	add_child(_frame)
+	_frame.add_child(sheet)
 	sheet.size = Vector2(1280, 720)
 	resized.connect(_resize)
 	_resize()
@@ -59,9 +66,35 @@ func _resize() -> void:
 		var safe := get_viewport().get_final_transform().affine_inverse() * Rect2(DisplayServer.get_display_safe_area())
 		if area.intersects(safe):
 			area = area.intersection(safe)
-	var ratio := minf(area.size.x / 1280, area.size.y / 720)
-	sheet.scale = Vector2.ONE * ratio
-	sheet.position = area.get_center() - sheet.size * ratio / 2
+	var density := 1.0
+	if OS.get_name() == "Android":
+		density = get_viewport().get_final_transform().get_scale().x / DisplayServer.screen_get_scale()
+	layout_in(area, density)
+
+
+func layout_in(area: Rect2, dp_per_unit: float) -> void:
+	_frame.position = area.position
+	_frame.size = area.size
+	var fit := minf(area.size.x / sheet.size.x, area.size.y / sheet.size.y)
+	sheet.scale = Vector2.ONE * maxf(fit, 0.44 / dp_per_unit)
+	sheet.position = (area.size - sheet.size * sheet.scale) / 2
+
+
+func _input(event: InputEvent) -> void:
+	if not is_visible_in_tree():
+		return
+	if event is InputEventScreenTouch and event.index == 0 and event.pressed:
+		_origin = event.position
+		_offset = sheet.position
+		_dragging = false
+	elif event is InputEventScreenDrag and event.index == 0:
+		var margin := _frame.size - sheet.size * sheet.scale
+		var delta: Vector2 = event.position - _origin
+		if (margin.x < 0 or margin.y < 0) and delta.length() > 12 * sheet.scale.x:
+			_dragging = true
+		if _dragging:
+			var centered := margin.max(Vector2.ZERO) / 2
+			sheet.position = (_offset + delta).clamp(margin.min(centered), centered)
 
 
 func _notification(what: int) -> void:
@@ -137,7 +170,7 @@ func _button(id: String, box: Rect2, caption: String, action: Callable, style :=
 
 
 func _invoke(generation: int, action: Callable) -> void:
-	if generation != _generation or not is_visible_in_tree():
+	if _dragging or generation != _generation or not is_visible_in_tree():
 		return
 	_feedback = ""
 	action.call()
@@ -188,6 +221,10 @@ func refresh() -> void:
 	panel.size = Vector2(630, 523)
 	panel.color = Color("121a20ed")
 	sheet.add_child(panel)
+	if _uncertain:
+		_label(Rect2(650, 200, 580, 110), tr("SAVE_UNKNOWN"), 22, RED)
+		_button("Back", Rect2(34, 604, 200, 110), _t("BACK"), _back)
+		return
 	if not _pending.is_empty():
 		_confirm_view()
 		return
@@ -316,7 +353,8 @@ func _confirm_view() -> void:
 
 
 func _commit() -> void:
-	var result := run.restart() if _pending.kind == "reset" else run.apply(_pending)
+	var result := run.confirm(_pending)
+	_uncertain = result == ERR_BUSY
 	_feedback = "ERROR" if result != OK else ""
 	if result == OK and _pending.kind == "scout" and run.panel().wire != "PROOF":
 		_feedback = "MISSED"

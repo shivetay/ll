@@ -16,13 +16,26 @@ func add(id: String, target: String, source: String, confidence: int,
 		"expires_min": mini(natural, hard), "library_bonus_applied": false}
 
 
+## Wyłącznie jawne wpisy notatnika. Nie dopisuj ponownie celu z paczki.
+func add_reports(reports: Array) -> void:
+	for report: Dictionary in reports:
+		if report.topic == "goal":
+			continue
+		var id := "recon_%d" % report.id
+		var fact := report.duplicate(true)
+		fact.merge({"id": id, "target": report.topic, "observed_min": report.at,
+			"natural_until": report.until, "hard_until": report.until, "expires_min": report.until,
+			"confidence": 1000 if report.proof else 0, "library_bonus_applied": false}, true)
+		_facts[id] = fact
+
+
 func status(id: String, minute: int) -> String:
 	if not _facts.has(id) or minute < _facts[id].observed_min:
 		return "unknown"
 	var fact: Dictionary = _facts[id]
 	if minute >= fact.expires_min:
 		return "expired"
-	return "confirmed" if fact.source == "client" else "rumour"
+	return "confirmed" if fact.get("proof", fact.source == "client") else "rumour"
 
 
 ## Bezwzględne sekundy świata. Ostatni tik może zakończyć się na granicy.

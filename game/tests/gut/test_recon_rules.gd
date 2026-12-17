@@ -51,3 +51,9 @@ func test_observation_order_duration_and_return_fit() -> void:
 	assert_eq(Recon.itinerary(["book"], 0, 35), [])
 	assert_eq(Recon.itinerary(["book", "bell", "south"], 75, 180), [])
 	assert_eq(Recon.itinerary(["book", "bell", "south"], 60, 180).size(), 3)
+
+
+func test_wait_cannot_wrap_the_clock() -> void:
+	assert_eq(Recon.itinerary(["south"], 9223372036854775800, 60), [])
+	assert_eq(Recon.itinerary(["south"], 630, 30).size(), 1)
+	assert_eq(Recon.itinerary(["south"], 645, 30), [])

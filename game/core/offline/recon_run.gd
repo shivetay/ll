@@ -9,16 +9,18 @@ const Slots = preload("slots.gd")
 const Journey = preload("journey.gd")
 var journey: Journey
 var slots: Slots
+var _source: Save
 
 
 func open(source: Save, confirm := false) -> Error:
+	_source = source
 	slots = Slots.new(source, true)
 	var result := slots.open(0, confirm)
 	if result != OK:
 		return result
 	journey = Journey.new(slots.store)
 	if not slots.store.data.state.has("recon"):
-		return _start()
+		return _start() if slots.store.data.ledger.seq == 0 else ERR_FILE_CORRUPT
 	result = journey.load_scenario()
 	return journey.resume() if result == OK else result
 
@@ -94,6 +96,27 @@ func trip(sites: Array, wait: int, duration: int) -> Dictionary:
 	request.allowed = request.allowed and not request.route.is_empty() \
 		and Recon.fits(state.minute, state.scenario.contract.deadline_min)
 	return request
+
+
+## Po utracie odpowiedzi odczytaj dziennik bez powtarzania operacji.
+func confirm(request: Dictionary) -> Error:
+	var reset: bool = request.get("kind") == "reset"
+	if not reset and not request.get("seq") is int:
+		return ERR_INVALID_PARAMETER
+	var seq: int = slots.store.data.ledger.seq + 1 if reset else request.seq
+	var expected := {"practice": slots.store.data.state.scenario.contract.id} if reset else request
+	var result := restart() if reset else apply(request)
+	if result != ERR_BUSY:
+		return result
+	var fresh := new()
+	if fresh.open(_source) != OK or fresh.slots.store.id != slots.store.id:
+		return ERR_BUSY
+	var store := fresh.slots.store
+	if not store.data.ledger.ops.has(str(seq)) or store.commit(seq, expected, {}, {}) != OK:
+		return ERR_BUSY
+	slots = fresh.slots
+	journey = fresh.journey
+	return OK
 
 
 func apply(request: Dictionary) -> Error:

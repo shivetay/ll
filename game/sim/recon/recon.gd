@@ -92,7 +92,7 @@ static func quote(book: Dictionary, offer: String, level: int, heat: int, wit: i
 
 ## Jeden blok. Każde dojście trwa 30 min, powrót również.
 static func itinerary(sites: Array, wait: int, duration: int) -> Array:
-	if sites.is_empty() or wait < 0 or wait % 15 != 0 or duration < 30 or duration > 180 or duration % 15 != 0:
+	if sites.is_empty() or wait < 0 or wait > 720 or wait % 15 != 0 or duration < 30 or duration > 180 or duration % 15 != 0:
 		return []
 	var route := []
 	var used := {}
@@ -173,13 +173,15 @@ static func valid_config(config: Variant, data: Dictionary) -> bool:
 		return false
 	if not event.get("start") is int or not event.get("end") is int or not event.get("period") is int:
 		return false
-	if event.end <= event.start or event.period < event.end - event.start:
+	if event.start < 0 or event.end > data.contract.deadline_min or event.end <= event.start or event.period < event.end - event.start:
 		return false
 	var points := ["tower", "loft", "plate"]
 	for i in SITES.size():
 		var site: Variant = config.sites.get(SITES[i])
 		if not site is Dictionary or not site.get("label") is String or not site.get("cell") is Array:
 			return false
-		if site.cell != data.location.points.get(points[i]):
+		if site.cell.size() != 2 or not site.cell[0] is int or not site.cell[1] is int:
+			return false
+		if site.label != ["TOWER", "LOFT", "PASSAGE"][i] or site.cell != data.location.points.get(points[i]):
 			return false
 	return true
