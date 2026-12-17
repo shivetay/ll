@@ -1193,3 +1193,99 @@ msgstr "Patrol poza trasą zwiadu"
 
 msgid "PLAN_VISIT_TIME"
 msgstr "Okno skoku"
+
+msgid "PLAN_FORECAST"
+msgstr "Ocena planu"
+
+msgid "PLAN_F_WORK"
+msgstr "Obliczam…"
+
+msgid "PLAN_F_WIN"
+msgstr "Sukces"
+
+msgid "PLAN_F_BLIND"
+msgstr "Bez zwiadu · krótka wizyta"
+
+msgid "PLAN_F_BLIND_LONG"
+msgstr "Bez zwiadu · co najmniej minuta"
+
+msgid "PLAN_F_DISPUTED"
+msgstr "Sprzeczne informacje"
+
+msgid "PLAN_F_PARTIAL"
+msgstr "Niepełny zwiad lub brak dowodu"
+
+msgid "PLAN_F_KNOWN"
+msgstr "Zbadane strefy i potwierdzona linka"
+
+msgid "PLAN_F_PIN"
+msgstr "Zapamiętaj jako A"
+
+msgid "PLAN_F_CLEAR"
+msgstr "Usuń porównanie"
+
+msgid "PLAN_F_NOW"
+msgstr "Aktualny plan"
+
+msgid "PLAN_F_STORED"
+msgstr "Zapamiętany plan"
+
+msgid "PLAN_F_NONE"
+msgstr "Brak oceny"
+
+msgid "PLAN_F_ALL"
+msgstr "Wszystkie udane"
+
+msgid "PLAN_F_RANGE"
+msgstr "Przedział Wilsona 95%"
+
+msgid "PLAN_F_LATE"
+msgstr "Spóźnienie"
+
+msgid "PLAN_F_SAVED"
+msgstr "sukces po B"
+
+msgid "PLAN_F_TIME"
+msgstr "Mediana / najpóźniej"
+
+msgid "PLAN_F_UNKNOWN"
+msgstr "Niepewność wiedzy"
+
+msgid "PLAN_F_TOOLS"
+msgstr "Pozostałe wytrychy (min.)"
+
+msgid "PLAN_F_FAILURE"
+msgstr "Porażka"
+
+msgid "PLAN_F_WARNING"
+msgstr "Ryzyko"
+
+msgid "PLAN_F_CAUSES"
+msgstr "Przyczyny i zagrożenia"
+
+msgid "PLAN_F_TIP"
+msgstr "Zapamiętaj plan, potem go zmień. Obie wersje sprawdzisz na tych samych próbkach."
+
+msgid "PLAN_F_PAIR"
+msgstr "A i B korzystają z tych samych próbek i aktualnej wiedzy."
+
+msgid "PLAN_F_PRELIM"
+msgstr "Ocena wstępna"
+
+msgid "PLAN_F_NOTE"
+msgstr "Wynik dotyczy znanych zagrożeń. Nawet komplet sukcesów nie gwarantuje powodzenia."
+
+msgid "PLAN_F_FIX"
+msgstr "Popraw plan"
+
+msgid "PLAN_F_SAMPLES"
+msgstr "Próby"
+
+msgid "PLAN_F_TRIAL"
+msgstr "Próba na sucho · stała próbka"
+
+msgid "PLAN_F_BACK"
+msgstr "Wróć do planu"
+
+msgid "PLAN_F_OK"
+msgstr "Brak problemów w próbkach"

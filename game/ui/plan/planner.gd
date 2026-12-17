@@ -20,6 +20,10 @@ const GREEN := Color("294b42")
 const RED := Color("723832")
 
 var tools := preload("planner_tools.gd").new()
+const Forecast = preload("res://sim/plan/forecast.gd")
+const ForecastPanel = preload("forecast_panel.gd")
+var forecast := preload("res://core/plan_forecast.gd").new()
+var _memory_trial := false
 var practice := false
 var backup_panel := preload("backup_panel.gd").new()
 var deck := preload("deck.gd").new()
@@ -94,6 +98,29 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_resize)
 	_resize()
 	_refresh()
+
+
+func _exit_tree() -> void:
+	forecast.close()
+
+
+func _process(_delta: float) -> void:
+	if not visible or not _report.is_empty() or not board.view.rules.has("patrol"):
+		return
+	if editor.sync_knowledge():
+		_refresh()
+	if not forecast.poll(Time.get_ticks_msec()):
+		return
+	if tools.panel == "forecast":
+		ForecastPanel.redraw(self)
+	elif board.has_node("Forecast"):
+		var button: Button = board.get_node("Forecast")
+		button.text = ForecastPanel.caption(self)
+		button.accessibility_name = button.text
+
+
+func _pin() -> void:
+	forecast.pin(Time.get_ticks_msec())
 
 
 func _resize() -> void:
@@ -298,6 +325,8 @@ func _refresh() -> void:
 			_draw_report()
 		return
 	var current := draft()
+	if board.view.rules.has("patrol"):
+		forecast.update(board.view, current, editor.result.errors.is_empty(), Time.get_ticks_msec())
 	if current != _last_draft:
 		_last_draft = current
 		draft_changed.emit(current)
@@ -599,6 +628,13 @@ func _request(dry: bool, operation_id: int) -> void:
 	if operation_id != _next_operation or not _report.is_empty():
 		return
 	_next_operation += 1
+	if dry and board.view.rules.has("patrol"):
+		_memory_trial = true
+		_report = Forecast.sample(board.view.snapshot(), draft(), 0, true)
+		if _report.is_empty():
+			_report = {"code": "INVALID"}
+		_first_row = 0
+		return
 	visit_requested.emit(draft(), dry, operation_id)
 
 
@@ -610,6 +646,10 @@ func show_report(report: Dictionary, plan: Dictionary) -> void:
 
 
 func _edit_copy() -> void:
+	if _memory_trial:
+		_memory_trial = false
+		_report = {}
+		return
 	if not _copy.is_empty():
 		editor.edit_copy(_copy)
 		_select(-1)
@@ -657,14 +697,15 @@ func _draw_report() -> void:
 	if _finished():
 		_button("Notebook", Rect2(880, 568, 300, 96), tr("REC_TITLE"), _back, GREEN, 26)
 	else:
-		_button("EditCopy", Rect2(880, 568, 300, 96), _text("FIX"), _edit_copy, GREEN, 26)
+		_button("EditCopy", Rect2(880, 568, 300, 96), _text("F_BACK" if _memory_trial else "FIX"), _edit_copy, GREEN, 26)
 	if _report.code == "INVALID":
 		_label(Rect2(70, 260, 1140, 100), _text("INVALID"), 32)
 		return
 	if not _report.get("track", []).is_empty():
 		_button("Route", Rect2(580, 568, 280, 96), _text("ROUTE"), _show_route.bind(true))
 	var title := _text("TRIAL" if _report.dry else "REPORT")
-	_label(Rect2(60, 16, 1160, 50), "%s #%d    /    %s" % [title, _report.attempt, _text("TITLE")], 24, GOLD)
+	var heading := "%s #%d    /    %s" % [title, _report.attempt, _text("TITLE")]
+	_label(Rect2(60, 16, 1160, 50), _text("F_TRIAL") if _memory_trial else heading, 24, GOLD)
 	var outcome := _text(_report.code) + "   ·   %d s" % _report.tick
 	var color := Color("8bddad") if _report.code == "SUCCESS" else Color("ffa18a")
 	_label(Rect2(60, 68, 1160, 64), outcome, 36, color)

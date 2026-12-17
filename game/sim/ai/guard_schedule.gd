@@ -90,7 +90,7 @@ func prepare(data: Dictionary, jitter := false, patrols: Dictionary = {}) -> Err
 
 
 func planned_cell(id: String, tick: int) -> Vector2i:
-	var cell: Array = points[Patrol.point(start_min, tick, watches[id])]
+	var cell: Array = points.get(Patrol.point(start_min, tick, watches[id]), [-1, -1])
 	return Vector2i(cell[0], cell[1])
 
 
@@ -99,7 +99,8 @@ func planned_facing(id: String, tick: int) -> Vector2i:
 	var cell := planned_cell(id, tick)
 	if cell == routes[id][0]:
 		return Vector2i.DOWN
-	return cell - planned_cell(id, tick - seconds)
+	var previous := planned_cell(id, tick - seconds)
+	return Vector2i.DOWN if previous.x < 0 else cell - previous
 
 
 func active(tick: int) -> Array[String]:

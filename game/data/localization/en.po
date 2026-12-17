@@ -1193,3 +1193,99 @@ msgstr "Patrol outside scouted route"
 
 msgid "PLAN_VISIT_TIME"
 msgstr "Visit window"
+
+msgid "PLAN_FORECAST"
+msgstr "Plan forecast"
+
+msgid "PLAN_F_WORK"
+msgstr "Calculating…"
+
+msgid "PLAN_F_WIN"
+msgstr "Success"
+
+msgid "PLAN_F_BLIND"
+msgstr "Unscouted · short visit"
+
+msgid "PLAN_F_BLIND_LONG"
+msgstr "Unscouted · at least one minute"
+
+msgid "PLAN_F_DISPUTED"
+msgstr "Conflicting reports"
+
+msgid "PLAN_F_PARTIAL"
+msgstr "Partial survey or missing proof"
+
+msgid "PLAN_F_KNOWN"
+msgstr "Surveyed areas and confirmed wire"
+
+msgid "PLAN_F_PIN"
+msgstr "Pin as A"
+
+msgid "PLAN_F_CLEAR"
+msgstr "Clear comparison"
+
+msgid "PLAN_F_NOW"
+msgstr "Current plan"
+
+msgid "PLAN_F_STORED"
+msgstr "Pinned plan"
+
+msgid "PLAN_F_NONE"
+msgstr "No estimate"
+
+msgid "PLAN_F_ALL"
+msgstr "All successful"
+
+msgid "PLAN_F_RANGE"
+msgstr "95% Wilson interval"
+
+msgid "PLAN_F_LATE"
+msgstr "Late"
+
+msgid "PLAN_F_SAVED"
+msgstr "success after B"
+
+msgid "PLAN_F_TIME"
+msgstr "Median / latest"
+
+msgid "PLAN_F_UNKNOWN"
+msgstr "Knowledge uncertainty"
+
+msgid "PLAN_F_TOOLS"
+msgstr "Picks left (min.)"
+
+msgid "PLAN_F_FAILURE"
+msgstr "Failure"
+
+msgid "PLAN_F_WARNING"
+msgstr "Risk"
+
+msgid "PLAN_F_CAUSES"
+msgstr "Causes and risks"
+
+msgid "PLAN_F_TIP"
+msgstr "Pin this plan, then edit it. Both versions will use the same samples."
+
+msgid "PLAN_F_PAIR"
+msgstr "A and B use the same samples and current knowledge."
+
+msgid "PLAN_F_PRELIM"
+msgstr "Preliminary estimate"
+
+msgid "PLAN_F_NOTE"
+msgstr "Results cover known threats. Even a perfect run of samples is no guarantee."
+
+msgid "PLAN_F_FIX"
+msgstr "Fix plan"
+
+msgid "PLAN_F_SAMPLES"
+msgstr "Samples"
+
+msgid "PLAN_F_TRIAL"
+msgstr "Dry run · fixed sample"
+
+msgid "PLAN_F_BACK"
+msgstr "Back to plan"
+
+msgid "PLAN_F_OK"
+msgstr "No problems in these samples"
