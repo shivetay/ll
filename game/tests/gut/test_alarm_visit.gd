@@ -70,8 +70,16 @@ func test_wrong_key_is_private_and_force_can_replace_it() -> void:
 
 func test_chase_and_contact_interrupt_bold_loot_once() -> void:
 	data.plan.backup = {"stance": "bold", "rules": []}
+	var escape := Heist.execute(data, 4)
+	assert_eq(escape.code, "RETREAT")
+	assert_eq(escape.tick, 46)
+	assert_true(escape.effects.has("ledger"))
+	assert_false(escape.security.any(func(e): return e.kind == "CONTACT"))
+	data.plan.steps.insert(3, ["wait", 10])
 	var result := Heist.execute(data, 4)
 	assert_eq(result.code, "CAUGHT")
+	assert_eq(result.tick, 49)
+	assert_eq(result.unfinished.action, "A13")
 	assert_false(result.effects.has("ledger"))
 	assert_eq(result.security.filter(func(e): return e.kind == "CONTACT").size(), 1)
 	assert_true(result.security.any(func(e): return e.kind == "REPORTED" and e.tick == 9))
@@ -115,3 +123,18 @@ func test_alarm_from_plate_selects_return_at_arrival() -> void:
 	assert_false(result.effects.has("ledger"))
 	assert_eq(result.decisions.front().tick, 35)
 	assert_eq(result.decisions.front().reason, "ALARM")
+
+
+func test_corridor_bypass_crosses_same_wire_as_walking_but_rope_avoids_it() -> void:
+	data.plan.entry = "south"
+	var walk := Heist.execute(data)
+	data.plan.steps[0] = ["A12", "bypass"]
+	var corridor := Heist.execute(data)
+	assert_eq(corridor.timeline[0].cells, walk.timeline[0].cells)
+	assert_eq(corridor.discoveries, ["wire"])
+	assert_eq_deep(corridor.security, walk.security)
+	data.plan.steps[0] = ["A09", "rope"]
+	var climb := Heist.execute(data)
+	assert_eq(climb.code, "SUCCESS")
+	assert_eq(climb.discoveries, [])
+	assert_eq(climb.alarm, 0)

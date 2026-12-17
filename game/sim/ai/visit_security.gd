@@ -49,10 +49,12 @@ func advance(tick: int, end: int, guards: Guards = null, disabled := false) -> v
 	for id: String in _pending.keys():
 		if disabled or (guards != null and id not in guards.schedule.active(tick)):
 			_pending.erase(id)
-		elif tick >= _pending[id]:
+		elif tick >= _pending[id].due:
+			var report: Dictionary = _pending[id]
 			_pending.erase(id)
 			log_event(tick, "REPORTED")
 			raise_to(tick, 2)
+			_start_chase(tick, id, report.goal, report.last)
 	if tick == end:
 		log_event(tick, "OVERTIME")
 		log_event(tick, "SEEN")
@@ -101,11 +103,20 @@ func trigger(tick: int, id: String, known: bool) -> int:
 func detect(tick: int, id: String, cell: Vector2i) -> void:
 	if _chase.has(id):
 		return
+	if _pending.has(id):
+		_pending[id].goal = cell
+		_pending[id].last = tick
+		return
 	log_event(tick, "SEEN")
 	raise_to(tick, 1)
 	if level < 2:
-		_pending[id] = tick + Rules.REPORT_DELAY
-	_chase[id] = {"goal": cell, "since": tick, "last": tick}
+		_pending[id] = {"due": tick + Rules.REPORT_DELAY, "goal": cell, "last": tick}
+		return
+	_start_chase(tick, id, cell, tick)
+
+
+func _start_chase(tick: int, id: String, cell: Vector2i, observed: int) -> void:
+	_chase[id] = {"goal": cell, "since": tick, "last": observed}
 	log_event(tick, "CHASE")
 
 
@@ -126,13 +137,15 @@ static func contact(previous: Vector2i, current: Vector2i, path: Array) -> bool:
 ## Cel to ostatnia zaobserwowana pozycja. Alarm nie przekazuje pozycji innym wartom.
 func pursue(tick: int, guards: Guards, path: Array, hidden: bool, disabled: bool, changes: Array) -> bool:
 	var caught := false
-	var active := guards.schedule.active(tick)
+	## Ruch z przedziału [t−1, t) należy do kończącej się warty.
+	var active := guards.schedule.active(tick - 1)
 	for id: String in _chase.keys():
+		var chase: Dictionary = _chase[id]
+		if tick <= chase.since:
+			continue
 		if id not in active or disabled:
 			_chase.erase(id)
-			_pending.erase(id)
 			continue
-		var chase: Dictionary = _chase[id]
 		var previous: Vector2i = guards.positions[id]
 		var current := previous
 		var target: Vector2i = path.back()
@@ -146,7 +159,7 @@ func pursue(tick: int, guards: Guards, path: Array, hidden: bool, disabled: bool
 			_chase.erase(id)
 			continue
 		var interval := guards.schedule.seconds if level < 3 else maxi(1, guards.schedule.seconds / 2)
-		if tick > chase.since and (tick - chase.since) % interval == 0:
+		if (tick - chase.since) % interval == 0:
 			var route := Grid.find(_rows, previous, chase.goal, interval)
 			if route.size() > 1:
 				current = route[1]

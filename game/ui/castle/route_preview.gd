@@ -27,7 +27,8 @@ func setup(report: Dictionary, move_seconds: int) -> void:
 	if report.has("alarm"):
 		security = Label.new()
 		security.position = Vector2(70, 105)
-		security.size = Vector2(1140, 50)
+		security.size = Vector2(1140, 62)
+		security.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		security.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		security.add_theme_font_size_override("font_size", 22)
 		security.add_theme_color_override("font_color", Color("ffdb91"))
@@ -99,7 +100,8 @@ func seek(seconds: float) -> void:
 func _security_at(tick: int) -> void:
 	var level := 0
 	var states := []
-	var last := ""
+	var latest := -1
+	var signals := []
 	for e: Dictionary in _events:
 		if e.tick > tick:
 			break
@@ -107,10 +109,12 @@ func _security_at(tick: int) -> void:
 		if e.kind in ["DARK", "DOOR", "DISARMED", "GATE_CLOSED"]:
 			states.append(tr("PLAN_" + e.kind))
 		elif e.kind != "ALARM":
-			last = tr("PLAN_" + e.kind)
+			if latest != e.tick:
+				latest = e.tick
+				signals.clear()
+			signals.append(tr("PLAN_" + e.kind))
 	states.push_front(tr("PLAN_ALARM") + " %d" % level)
-	if last != "":
-		states.append(last)
+	states.append_array(signals)
 	security.text = "   ·   ".join(states)
 
 

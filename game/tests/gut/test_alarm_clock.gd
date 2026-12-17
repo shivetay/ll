@@ -66,3 +66,4 @@ func test_interrupted_guard_does_not_deliver_report() -> void:
 	alarm.advance(16, 1800)
 	assert_eq(alarm.level, 1)
 	assert_eq(alarm.t2, -1)
+	assert_false(alarm.events.any(func(e): return e.kind == "CHASE"))

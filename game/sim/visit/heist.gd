@@ -320,7 +320,7 @@ func _security_tick(previous: Vector2i, moves: Array, signals: Array) -> String:
 		var pair: Array = move[3].cell
 		path.append(Vector2i(pair[0], pair[1]))
 	var hidden := _cards.effects.has("hidden")
-	var caught := _security.pursue(tick, _guards, path, hidden, disabled, moves)
+	var caught := _security.pursue(tick, _guards, path, hidden, _cards.neutralized(tick - 1), moves)
 	var method := ""
 	if not _current.is_empty():
 		if _current.action == "A14":
@@ -338,7 +338,8 @@ func _security_tick(previous: Vector2i, moves: Array, signals: Array) -> String:
 		if _current.action == "run" and _security.lit(cell, _cards.effects.has("dark")):
 			signals.append({"origin_id": "run_%d_%d" % [tick, i], "kind": "violation",
 				"cell": cell, "person": "player"})
-		if _current.action in ["A09", "A12"]:
+		## A09 korzysta z pionu. A12 omija pion zwykłym korytarzem.
+		if _current.action == "A09":
 			continue
 		if prior == _security.traps.get("wire", Vector2i(-1, -1)) and not _cards.effects.has("safe"):
 			_trap("wire", prior, _cards.wire, signals)

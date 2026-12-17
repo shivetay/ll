@@ -197,6 +197,14 @@ Uzupełnienie po review PR #105. Sprawdź [obejście przeszkody](../game/tests/g
 - **Kontrola** — [granice planu B](../game/tests/gut/test_plan_b_boundaries.gd) i [oś czasu](../game/tests/gut/test_plan_b_screen.gd). Sprawdź wykrycie przed dojściem, w jego chwili i po nim, porażkę A03 oraz zgodność czasu i zasobów prognozy z wykonaniem.
 - **Stan** — aktywna.
 
+## L-020 · Zabezpieczenia · Trasa, role straży i równoczesne zdarzenia
+
+- **Źródło** — review PR #114, LL-019.
+- **Błąd i przyczyna** — A12 pomijała linkę na zwykłej trasie. Zgłoszenie i pościg biegły równolegle. Zmiana warty usuwała ostatni ruch. Powtórka zachowywała jeden z kilku sygnałów.
+- **Reguła** — sprawdzaj pułapki na przebytych odcinkach. Zarezerwuj czas zgłoszenia przed pościgiem. Rozlicz ruch strażnika z poprzedniej sekundy przed zmianą warty. Przy przewijaniu odtwórz wszystkie sygnały z jednej chwili.
+- **Kontrola** — [trasy](../game/tests/gut/test_alarm_visit.gd), [pościg](../game/tests/gut/test_alarm_pursuit.gd) i [powtórka](../game/tests/gut/test_alarm_replay.gd). Pięć nowych testów wykryło problemy przed poprawką. Sprawdź kontakt w sekundzie 59, 60 i po zmianie oraz przewijanie przed zgłoszenie.
+- **Stan** — aktywna.
+
 ## Szablon nowej lekcji
 
 ```md
