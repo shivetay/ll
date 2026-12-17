@@ -91,7 +91,7 @@ func prepare(draft: Dictionary, dry: bool) -> Error:
 	if not _valid_draft(draft):
 		return ERR_INVALID_DATA
 	var check := Preview.new(view).evaluate(draft.entry, draft.start_min, draft.steps)
-	if not check.errors.is_empty():
+	if not check.errors.is_empty() or (not dry and check.forecast.get("failure_step", 0) > 0):
 		return ERR_INVALID_DATA
 	var next := _freeze(draft)
 	var seq: int = next.ledger.seq + 1

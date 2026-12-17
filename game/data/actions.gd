@@ -15,7 +15,7 @@ const ROWS := {
 	"A10": [["torch"], "bell", 12, 50, true, 0, "", 0],
 	"A11": [["wire"], "south", 60, 50, true, 5500, "tool", 1],
 	"A12": [["bypass"], "south", 0, 100, true, 0, "", 0],
-	"A13": [["ledger"], "book", 30, 50, true, 0, "slot", 1],
+	"A13": [["ledger"], "", 30, 50, true, 0, "slot", 1],
 	"A14": [["gate", "canal", "vertical"], "east", 30, 100, true, 6500, "", 0],
 }
 const KIT := {"lure": 1, "sleep": 1, "tool": 2, "rope": 1, "slot": 4,

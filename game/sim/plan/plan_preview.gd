@@ -178,9 +178,15 @@ func _forecast_facts(start_min: int, trial: Array) -> Array:
 func _cards(report: Schema, entry: String, start: int, steps: Array, enforce: bool) -> Dictionary:
 	var state := Actions.new(_view, entry, start)
 	var trial := []
+	var terminal := ""
+	var failed_step := 0
 	for i in steps.size():
 		var q := state.quote(steps[i])
 		var path := "/plan/steps/%d" % i
+		if q.error == "SHIFT_END":
+			terminal = q.error
+			failed_step = i + 1
+			break
 		if q.error != "":
 			report.fail(path, q.error, "card")
 			break
@@ -191,14 +197,19 @@ func _cards(report: Schema, entry: String, start: int, steps: Array, enforce: bo
 			report.fail(path, "WINDOW_CLOSED", "end < window end")
 			break
 		state.begin(q)
-		state.finish(q)
+		var outcome := state.finish(q)
 		trial.append(q)
+		if outcome in ["TIMEOUT", "SHIFT_END"]:
+			terminal = outcome
+			failed_step = i + 1
+			break
 	if steps.is_empty() or steps[-1][0] != "A14":
 		report.fail("/plan/steps", "MISSING_EXIT", "A14")
 	var result := {"errors": report.errors, "trial": trial}
 	if report.errors.is_empty():
 		result.forecast = {"end_s": state.tick, "return_min": start + 1440,
 			"fog": _view.rows.any(func(row: String) -> bool: return "?" in row),
-			"warning": "" if state.effects.has("stamp") else "MISSING_STAMP",
+			"warning": terminal if failed_step else ("" if state.effects.has("stamp") else "MISSING_STAMP"),
+			"failure_step": failed_step,
 			"facts": _forecast_facts(start, trial), "remaining": state.kit}
 	return result

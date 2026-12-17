@@ -50,9 +50,12 @@ func test_requirements_cost_time_signal_and_effect() -> void:
 		state.wire = true
 		if c[0] == "A14":
 			state.effects = {"ledger": true, "stamp": true}
+		if c[0] == "A06":
+			state.tick = 60
+		var start := state.tick
 		var q := state.quote(c.slice(0, 2))
 		assert_eq(q.error, "", c[0])
-		assert_eq([q.end_s, q.noise, q.resource, q.amount], c.slice(3, 7), c[0])
+		assert_eq([q.end_s - start, q.noise, q.resource, q.amount], c.slice(3, 7), c[0])
 		var stock: int = state.kit.get(q.resource, 0)
 		state.begin(q)
 		assert_eq(state.kit.get(q.resource, 0), stock - c[6])
@@ -61,7 +64,7 @@ func test_requirements_cost_time_signal_and_effect() -> void:
 		elif c[7] not in ["time", "exit"]:
 			assert_false(state.effects.has(c[7]))
 		var result := state.finish(q)
-		assert_eq(state.tick, c[3])
+		assert_eq(state.tick - start, c[3])
 		match c[7]:
 			"exit": assert_eq(result, "SUCCESS")
 			"hidden": assert_false(state.effects.has("hidden"))

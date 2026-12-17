@@ -968,3 +968,6 @@ msgstr "Choose a card below. Use the arrows to turn pages."
 
 msgid "PLAN_SAVE_CARD"
 msgstr "Save"
+
+msgid "PLAN_SHIFT_END"
+msgstr "Shift ends too soon"

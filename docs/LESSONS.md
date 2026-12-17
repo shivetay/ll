@@ -181,6 +181,14 @@ Uzupełnienie po review PR #105. Sprawdź [obejście przeszkody](../game/tests/g
 - **Kontrola** — [wznowienie](../game/tests/gut/test_recon_resume.gd), [granice czasu](../game/tests/gut/test_recon_rules.gd) i [saldo oraz przewijanie](../game/tests/gut/test_recon_screen.gd).
 - **Stan** — aktywna.
 
+## L-018 · Karty · Granice kroku i warty
+
+- **Źródło** — review PR #111, LL-017.
+- **Błąd i przyczyna** — prognoza pomijała wynik zakończenia kroku. Stałe punkty zastępowały położenie obiektów, a przekupienie przechodziło na kolejną wartę. Dwa hałasy mogły dostać ten sam identyfikator.
+- **Reguła** — zatrzymaj prognozę na pewnej porażce. Przed pobraniem zasobu sprawdź cel, trasę i czas warty. Przy zakończeniu ponownie sprawdź strażnika. Zachowaj rodzaj ruchu w interfejsie i identyfikuj hałas po kroku i próbie.
+- **Kontrola** — [granice akcji](../game/tests/gut/test_action_boundaries.gd) i [oś czasu, raport i powtórka](../game/tests/gut/test_action_screen.gd).
+- **Stan** — aktywna.
+
 ## Szablon nowej lekcji
 
 ```md

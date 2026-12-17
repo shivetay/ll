@@ -968,3 +968,6 @@ msgstr "Wybierz kartę poniżej. Strzałki zmieniają stronę."
 
 msgid "PLAN_SAVE_CARD"
 msgstr "Zapisz"
+
+msgid "PLAN_SHIFT_END"
+msgstr "Za krótka warta"

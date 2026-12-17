@@ -15,12 +15,16 @@ var fatigue: int
 var graph: Graph
 var attempts := {}
 var start_min: int
+var objects: Dictionary
+## Planer zna publiczną zmianę warty, wykonawca podmienia ją na rzeczywisty harmonogram.
+var shifts := {"first": [0, 60], "second": [60, 1800]}
 
 
 func _init(view: View, entry: String, start: int) -> void:
 	start_min = start
 	position = entry
 	graph = view.graph()
+	objects = view.objects.duplicate()
 	kit = Catalog.KIT.duplicate()
 	kit.gold = view.rules.gold
 	fatigue = view.rules.fatigue
@@ -46,6 +50,10 @@ func visible(id: String) -> bool:
 func _block(id: String, option: Variant, point: String) -> String:
 	if not visible(id):
 		return "TARGET_UNAVAILABLE"
+	if id in ["use", "A13"]:
+		point = objects.get(option, "")
+		if not graph.points.has(point):
+			return "TARGET_UNAVAILABLE"
 	if point != "" and position != point:
 		return "AT_" + point
 	if id in ["A06", "A07"] and neutralized(tick):
@@ -60,6 +68,8 @@ func _block(id: String, option: Variant, point: String) -> String:
 			if option == "key" and kit.key != kit.lock:
 				return "KEY"
 		"A09", "A14":
+			if id == "A09" and not graph.can_climb(position, "seal"):
+				return "NO_ROUTE"
 			if kit.mass > kit.capacity:
 				return "HEAVY"
 			if id == "A14" and not effects.has("ledger"):
@@ -72,8 +82,17 @@ func _block(id: String, option: Variant, point: String) -> String:
 	return ""
 
 
+func _watch(at: int) -> Dictionary:
+	for guard: String in shifts:
+		var interval: Array = shifts[guard]
+		if interval[0] <= at and at < interval[1]:
+			return {"guard": guard, "until": interval[1]}
+	return {}
+
+
 func neutralized(at: int) -> bool:
-	return effects.get("stun", 0) > at or asleep(at) or effects.has("offer")
+	var offer: Dictionary = effects.get("offer", {})
+	return effects.get("stun", 0) > at or asleep(at) or (not offer.is_empty() and offer == _watch(at))
 
 
 func asleep(at: int) -> bool:
@@ -86,7 +105,7 @@ func quote(step: Array) -> Dictionary:
 	var option: Variant = step[1]
 	var row: Array = Catalog.ROWS.get(id, [[], "", 0, 0, false, 0, "", 0])
 	if id == "use":
-		row = [[], "seal", 10, 0, false, 0, "", 0]
+		row = [[], "", 10, 0, false, 0, "", 0]
 	if id == "A01" and option is int:
 		if option <= start_min or option >= start_min + 30:
 			return {"error": "TARGET_UNAVAILABLE"}
@@ -179,7 +198,12 @@ func quote(step: Array) -> Dictionary:
 		for part: int in parts:
 			chance += part
 		chance = clampi(chance, 500, 9500)
-	return {"action": id, "target": option, "start_s": tick, "end_s": tick + mod[2], "cells": cells,
+	var watch := {}
+	if id == "A06" and error == "":
+		watch = _watch(tick)
+		if watch.is_empty() or tick + seconds >= watch.until:
+			error = "SHIFT_END"
+	return {"watch": watch, "action": id, "target": option, "start_s": tick, "end_s": tick + mod[2], "cells": cells,
 		"dest": dest, "error": error, "noise": noise, "physical": physical, "chance": chance,
 		"parts": parts, "resource": resource, "amount": amount, "skip": skip, "attempt": attempts.get(id, 0) + 1}
 
@@ -206,6 +230,8 @@ func finish(q: Dictionary) -> String:
 		return ""
 	if q.physical:
 		active += q.end_s - q.start_s
+	if q.action == "A06" and (q.watch.is_empty() or _watch(tick) != q.watch or neutralized(tick)):
+		return "SHIFT_END"
 	if q.get("roll", -1) >= q.chance:
 		if q.action == "A08":
 			q.noise = 300 if kit.tool == 0 else 100
@@ -221,7 +247,7 @@ func finish(q: Dictionary) -> String:
 		"A02": effects.erase("hidden")
 		"A04": effects["lure"] = tick + 60
 		"A05": effects["sleep"] = 1860
-		"A06": effects["offer"] = true
+		"A06": effects["offer"] = q.watch.duplicate()
 		"A07": effects["stun"] = mini(tick + 120, 60) if tick < 60 else tick + 120
 		"A08":
 			effects["door"] = true

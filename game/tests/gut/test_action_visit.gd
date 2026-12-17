@@ -26,7 +26,7 @@ func after_each() -> void:
 func test_trial_intent_resume_and_replay_charge_only_once() -> void:
 	var draft: Dictionary = data.plan
 	draft.selected = 1
-	draft.steps = [["move", "bell"], ["A06", "offer"]] + draft.steps
+	draft.steps = [["A01", "shift"], ["move", "bell"], ["A06", "offer"]] + draft.steps
 	assert_eq(run.journey.save_draft(draft), OK)
 	assert_eq(run.journey.prepare(draft, true), OK)
 	assert_eq(run.journey.resume(), OK)
@@ -38,9 +38,9 @@ func test_trial_intent_resume_and_replay_charge_only_once() -> void:
 	assert_eq(run.open(save), OK)
 	assert_eq(run.panel().gold, 100)
 	var report := run.journey.report()
-	assert_true(report.timeline[1].has("roll"))
-	assert_eq(report.timeline[1].amount, 20)
-	assert_eq(report.timeline[1].chance, 5000)
+	assert_true(report.timeline[2].has("roll"))
+	assert_eq(report.timeline[2].amount, 20)
+	assert_eq(report.timeline[2].chance, 5000)
 	assert_eq(run.journey.resume(), OK)
 	run = Run.new()
 	assert_eq(run.open(save), OK)

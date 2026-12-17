@@ -72,6 +72,11 @@ func replay() -> Dictionary:
 		report.effects = _last.effects.duplicate()
 		report.active = _last.active
 		report.timeline = _last.timeline.duplicate(true)
+		## Identyfikator strażnika jest prywatną częścią symulacji.
+		for step: Dictionary in report.timeline:
+			step.erase("watch")
+		if report.effects.has("offer"):
+			report.effects["offer"] = true
 	if not report.dry:
 		report["fatigue"] = _last.fatigue
 		report["return_min"] = _last.return_min

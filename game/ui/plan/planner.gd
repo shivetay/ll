@@ -264,7 +264,8 @@ func _header() -> void:
 	_button("Back", Rect2(12, 6, 112, 96), _text("BACK"), _back)
 	if editor.result.errors.is_empty():
 		_button("Trial", Rect2(140, 6, 104, 96), _text("TRIAL"), _request.bind(true, _next_operation), DARK, 19)
-		_button("Execute", Rect2(260, 6, 110, 96), _text("RUN"), _request.bind(false, _next_operation), GREEN, 19)
+		if not editor.result.forecast.get("failure_step", 0):
+			_button("Execute", Rect2(260, 6, 110, 96), _text("RUN"), _request.bind(false, _next_operation), GREEN, 19)
 	else:
 		_label(Rect2(130, 6, 250, 96), _text("TITLE"), 24)
 	var alt := "south" if editor.entry == "west" else "west"
@@ -290,7 +291,7 @@ func _map() -> void:
 		var caption := _text(id)
 		for i in board.trial.size():
 			var step: Dictionary = board.trial[i]
-			if step.action == "move" and step.target == id:
+			if step.action in ["move", "run", "A03"] and step.target == id:
 				caption = "%d · %s" % [i + 1, caption]
 				break
 		_button(id, Rect2(p - Vector2(66, 48), Vector2(132, 96)), caption,
@@ -338,7 +339,7 @@ func _pick(index: int) -> void:
 
 func _step_name(step: Array) -> String:
 	if step[0] in ["move", "run", "A03"]:
-		return _text("move") + " · " + _text(step[1])
+		return _text(step[0]) + " · " + _text(step[1])
 	if step[0] in ["A08", "A14"] and step[1] in ["key", "force", "pick", "gate", "canal", "vertical"]:
 		return _text(step[1])
 	if step[0] == "A01" and step[1] is int:
@@ -366,6 +367,9 @@ func _timeline() -> void:
 				break
 	elif editor.result.forecast.warning != "":
 		status = _text(editor.result.forecast.warning)
+		error = editor.result.forecast.get("failure_step", 0) - 1
+		if error >= 0:
+			status = _text("STEP") % (error + 1) + " · " + status
 		fill = RED
 	else:
 		status = _text("OK") + "   %d / %d s" % [editor.result.forecast.end_s, board.view.window[1]]

@@ -21,12 +21,12 @@ Wróć do auto-trasy przed kolejnym przykładem. „Początek” wstawia przed p
 
 | Karta | Co sprawdzić |
 |---|---|
-| A01 Warta | Na początku czekanie do zmiany trwa 60 s. Limit 30 s daje przekroczenie limitu w próbie. Wariant zegara +6 min daje plan 436 s. |
+| A01 Warta | Na początku czekanie do zmiany trwa 60 s. Ustaw limit 30 s. Sprawdź numer błędnego kroku, brak przycisku wykonania i koniec próby po 30 s. Wariant zegara +6 min daje plan 436 s. |
 | A02 Ukrycie | Zachód, 30/60/120 s lub do zmiany. Hałas 50/1000. |
-| A03 Przemknij | Zachód → Księga przez dzwon, 9 s i 65%. Otwórz składniki szansy. |
+| A03 Przemknij | Zachód → Księga przez dzwon, 9 s i 65%. Otwórz składniki szansy. Porównaj nazwy chodu, biegu i przemykania na osi czasu, w raporcie i podczas powtórki. |
 | A04 Wabik | 6 s, hałas 600/1000, jeden wabik. Przez 60 s premia sytuacyjna +5 pp. |
 | A05 Uśpij | Przy dzwonie przed zmianą, 30 s i jeden ładunek. Zbyt późne rozpoczęcie blokuje kartę. |
-| A06 Przekup | Przy dzwonie, 60 s, 20 złota i 50%. Próba nie obciąża salda. Wykonanie pobiera kwotę raz, również przy odmowie. |
+| A06 Przekup | Po dojściu do dzwonu w 2 s sprawdź komunikat „Za krótka warta”. Dodaj A01 „Zmiana warty” przed dojściem. Teraz przekupienie trwa 60 s, kosztuje 20 złota i ma 50% szans. Próba nie obciąża salda. Wykonanie pobiera kwotę raz, również przy odmowie. |
 | A07 Ogłusz | Przy dzwonie, 12 s i 50%. Przy niedostępnym strażniku sprawdź powód. |
 | A08 Drzwi | Stół. Klucz 30 s bez zużycia, siła 60 s i jedno użycie, wytrych 120 s i 60%. |
 | A09 Wspinaczka | Południe → Stół, 120 s i jedno użycie liny. |

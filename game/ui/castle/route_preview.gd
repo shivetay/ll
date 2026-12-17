@@ -25,9 +25,9 @@ func setup(report: Dictionary, move_seconds: int) -> void:
 	if report.has("unfinished"):
 		_steps.append(report.unfinished)
 	_tick = report.tick
-	_interrupted = report.code in ["NO_ROUTE", "DETECTED", "WINDOW_CLOSED", "TIMEOUT", "CARD_FAILED"]
-	clock.position = Vector2(500, 399)
-	clock.size = Vector2(280, 64)
+	_interrupted = report.code in ["NO_ROUTE", "DETECTED", "WINDOW_CLOSED", "TIMEOUT", "SHIFT_END", "CARD_FAILED"]
+	clock.position = Vector2(240, 399)
+	clock.size = Vector2(800, 64)
 	clock.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	clock.add_theme_font_size_override("font_size", 32)
 	add_child(clock)
@@ -71,6 +71,8 @@ func seek(seconds: float) -> void:
 			actor.position = actor.position.lerp(next, progress)
 			actor.pose(1, _direction, progress * 2)
 	for step: Dictionary in _steps:
+		if step.action in ["move", "run", "A03"] and step.start_s <= _time and _time < step.end_s:
+			clock.text = tr("PLAN_" + step.action) + "  ·  " + clock.text
 		if _time >= step.start_s and (_time < step.end_s or _time == step.end_s and step.action == "exit") and CLIPS.has(step.action):
 			actor.pose(CLIPS[step.action], _direction, (_time - step.start_s) / SPEED,
 				(step.end_s - step.start_s) / SPEED)

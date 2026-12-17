@@ -27,7 +27,9 @@ func _context(p: CanvasLayer) -> void:
 			_blocked = true
 			return
 		_state.begin(q)
-		_state.finish(q)
+		if _state.finish(q) in ["TIMEOUT", "SHIFT_END"]:
+			_blocked = true
+			return
 
 
 func _quote(id: String, option: Variant) -> Dictionary:

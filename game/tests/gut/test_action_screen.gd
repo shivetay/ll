@@ -96,3 +96,38 @@ func test_wait_until_clock_and_cancel_edit() -> void:
 	for id in ["Step0", "Less", "CancelCard"]:
 		await _tap(id)
 	assert_eq(boot.screen.editor.steps[0], ["A01", 966])
+
+
+func test_movement_names_on_timeline_report_and_replay() -> void:
+	boot._open_plan(true)
+	var screen: CanvasLayer = boot.screen
+	for locale in ["pl", "en"]:
+		TranslationServer.set_locale(locale)
+		await get_tree().process_frame
+		for verb in ["move", "run", "A03"]:
+			var title := tr("PLAN_" + verb)
+			assert_true(screen._step_name([verb, "book"]).begins_with(title))
+			var route := preload("res://ui/castle/route_preview.gd").new()
+			add_child_autofree(route)
+			route.setup({"track": [[0, 0, 1], [2, 1, 1]], "timeline": [
+				{"action": verb, "target": "book", "start_s": 0, "end_s": 2}],
+				"tick": 2, "code": "SUCCESS"}, 10)
+			route.seek(1.0)
+			assert_true(route.clock.text.contains(title), route.clock.text)
+
+
+func test_timeout_points_to_step_and_keeps_dry_trial() -> void:
+	boot._open_plan(true)
+	assert_true(await _find("A01"))
+	for id in ["A01", "Variant", "AddCard"]:
+		await _tap(id)
+	var board: Control = boot.screen.board
+	assert_false(board.has_node("Execute"))
+	assert_true(board.has_node("Trial"))
+	assert_true(board.get_node("Error").text.contains(tr("PLAN_STEP") % 1))
+	assert_true(board.get_node("Error").text.contains(tr("PLAN_TIMEOUT")))
+	assert_eq(boot.notebook.run.journey.prepare(boot.screen.draft(), false), ERR_INVALID_DATA)
+	await _tap("Trial")
+	assert_eq(boot.notebook.run.journey.report().code, "TIMEOUT")
+	assert_eq(boot.notebook.run.journey.report().tick, 30)
+	assert_eq(boot.notebook.run.panel().now, 960)

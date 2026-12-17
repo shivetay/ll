@@ -12,6 +12,8 @@ const Actions = preload("res://sim/plan/actions.gd")
 var _cards: Actions
 var _seed := "0000000000000000"
 var _noise := 0
+var _noise_origin := ""
+var _blocked := "NO_ROUTE"
 var _clock := Clock.new()
 var _guards: Guards
 var _graph: Graph
@@ -62,10 +64,13 @@ func _begin(step: Array) -> bool:
 	if _cards != null:
 		_current = _cards.quote(step)
 		if _current.error != "":
+			if _current.error == "SHIFT_END":
+				_blocked = "SHIFT_END"
 			_current = {}
 			return false
 		_cards.begin(_current, _seed, "preview" if _guards == null else "execution")
 		_noise = _current.noise
+		_noise_origin = "card_%d_%d" % [_timeline.size() + 1, _current.attempt]
 		return true
 	var verb: String = step[0]
 	var cost: int = _view.rules.get(verb, 0)
@@ -158,6 +163,8 @@ func _resolve(draft: Dictionary) -> Dictionary:
 	if _view.rules.has("cards"):
 		_cards = Actions.new(_view, draft.entry, draft.start_min)
 		_cards.graph = _graph
+		if _guards != null:
+			_cards.shifts = _guards.schedule.shifts
 	var opening: int = _view.window[0]
 	while _clock.tick < _view.window[1]:
 		var moves := []
@@ -186,7 +193,7 @@ func _resolve(draft: Dictionary) -> Dictionary:
 			events.append({"origin_id": "witnessed_violation", "kind": "violation",
 				"cell": _cell, "person": "player"})
 		if _noise > 0:
-			events.append({"origin_id": "card_%d" % _timeline.size(), "kind": "noise",
+			events.append({"origin_id": _noise_origin, "kind": "noise",
 				"cell": _cell, "volume": _noise})
 			_noise = 0
 		if _cards != null and _cards.effects.get("conflict", false):
@@ -209,7 +216,7 @@ func _resolve(draft: Dictionary) -> Dictionary:
 		var starts := []
 		while _current.is_empty() and _clock.tick >= opening:
 			if not _begin(draft.steps[_timeline.size()]):
-				return _finish(6, "NO_ROUTE", [])
+				return _finish(6, _blocked, starts)
 			var event := {"step": _timeline.size() + 1, "action": _current.action, "target": _current.target}
 			if _cards != null:
 				event.merge({"version": 1, "cost": _current.amount, "resource": _current.resource,
