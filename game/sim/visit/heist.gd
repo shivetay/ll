@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Bag = preload("res://sim/plan/loadout.gd")
 const Castle = preload("res://sim/map/castle.gd")
 const Graph = preload("res://sim/map/route_graph.gd")
 const Preview = preload("res://sim/plan/plan_preview.gd")
@@ -86,6 +87,8 @@ static func execute(data: Dictionary, violation_tick := -1, reports: Array = [],
 	run._view = Castle.project(data)
 	run._view.notes.add_reports(reports)
 	run._view.rules.merge(limits)
+	if not Bag.equip(run._view.rules, data.plan):
+		return {"code": "INVALID"}
 	run._seed = data.seed
 	## Bohater wybiera tylko znane pola. Świat może je dodatkowo zablokować.
 	run._graph = run._view.graph()
@@ -104,7 +107,10 @@ static func execute(data: Dictionary, violation_tick := -1, reports: Array = [],
 	if result.has("trace"):
 		var solo := Solo.new(data.plan.start_min, data.profile.fatigue, data.profile.gold)
 		var activity: int = result.get("active", result.tick)
-		if not solo.visit(1, activity, 0):
+		var load_ratio := 0
+		if result.get("kit", {}).has("peak"):
+			load_ratio = Bag.load_q(result.kit.peak, result.kit.capacity)
+		if not solo.visit(1, activity, load_ratio):
 			return {"code": "INVALID"}
 		result["return_min"] = solo.minute
 		result["fatigue"] = solo.fatigue
@@ -211,6 +217,7 @@ func _finish(phase: int, code: String, changes: Array) -> Dictionary:
 		if not _interrupted.is_empty():
 			result["unfinished"] = _interrupted
 		result["kit"] = _cards.kit.duplicate()
+		Bag.settle(result)
 		result["effects"] = _cards.effects.duplicate()
 		result["active"] = _cards.active
 		if not _current.is_empty() and _current.physical:

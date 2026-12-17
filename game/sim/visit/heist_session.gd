@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Bag = preload("res://sim/plan/loadout.gd")
 const Heist = preload("heist.gd")
 const Castle = preload("res://sim/map/castle.gd")
 const Preview = preload("res://sim/plan/plan_preview.gd")
@@ -30,12 +31,15 @@ func play(draft: Dictionary, dry: bool, operation_id: int) -> Dictionary:
 	if operation_id == _last_operation:
 		if dry != (not _last.has("fatigue")) or draft.entry != _plan.entry \
 				or draft.start_min != _plan.start_min or draft.steps != _plan.steps \
-				or draft.get("backup", {}) != _plan.get("backup", {}):
+				or draft.get("backup", {}) != _plan.get("backup", {}) \
+				or draft.get("bag") != _plan.get("bag"):
 			return {}
 		return replay()
 	var view := Castle.project(_baseline)
 	view.notes.add_reports(reports)
 	view.rules.merge(limits)
+	if not Bag.equip(view.rules, draft):
+		return {}
 	var check := Preview.new(view).evaluate(draft.entry, draft.start_min, draft.steps, draft.get("backup", Backup.DEFAULT))
 	if not check.errors.is_empty():
 		return {}
@@ -43,6 +47,8 @@ func play(draft: Dictionary, dry: bool, operation_id: int) -> Dictionary:
 		"steps": draft.steps.duplicate(true)}
 	if draft.has("backup"):
 		plan["backup"] = draft.backup.duplicate(true)
+	if draft.has("bag"):
+		plan["bag"] = draft.bag.duplicate()
 	var result: Dictionary
 	if dry:
 		result = Heist.rehearse(view, plan)

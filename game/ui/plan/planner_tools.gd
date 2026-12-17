@@ -10,6 +10,10 @@ var large := false
 var deck_open := false
 
 
+func open_bag() -> void:
+	panel = "bag"
+
+
 func open_forecast() -> void:
 	panel = "forecast"
 
@@ -63,6 +67,8 @@ func draw(p: CanvasLayer) -> void:
 	if panel == "forecast":
 		shade.name = "ForecastShade"
 		p.ForecastPanel.draw(p)
+	elif panel == "bag":
+		p.packing.draw(p)
 	elif panel == "time":
 		_time(p)
 	else:

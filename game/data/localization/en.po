@@ -1289,3 +1289,66 @@ msgstr "Back to plan"
 
 msgid "PLAN_F_OK"
 msgstr "No problems in these samples"
+
+msgid "PLAN_BAG_NEXT"
+msgstr "Next"
+
+msgid "PLAN_BAG_TITLE"
+msgstr "Bag and purse"
+
+msgid "PLAN_BAG_LOAD"
+msgstr "Slots %d/4   ·   Load %d/10   ·   Peak %d/10   ·   F +%d"
+
+msgid "PLAN_BAG_HELP"
+msgstr "Tap to cycle quantity. The tool shows durability. Each stack takes one slot."
+
+msgid "PLAN_BAG_ITEM"
+msgstr "Unit mass %d   ·   Required %d"
+
+msgid "PLAN_BAG_BOOK"
+msgstr "Ledger   ·   A13   ·   Mass 3\nPeak slots %d/4"
+
+msgid "PLAN_BAG_CASH"
+msgstr "Purse %d/%d   ·   Bribes %d   ·   Suggested %d   ·   Free gold %d"
+
+msgid "PLAN_BAG_MIN"
+msgstr "Minimum · %d"
+
+msgid "PLAN_BAG_RESERVE"
+msgstr "Buffer +20%% · %d"
+
+msgid "PLAN_BAG_READY"
+msgstr "Starting locks the plan and gear. Unspent gold returns to your wallet."
+
+msgid "PLAN_BAG_PACK"
+msgstr "Pack required items"
+
+msgid "PLAN_BAG_GO"
+msgstr "Start heist"
+
+msgid "PLAN_BAG_BLOCK"
+msgstr "Start blocked"
+
+msgid "PLAN_BAG_RECEIPT"
+msgstr "Purse  ·  Spent %d  ·  Returned %d"
+
+msgid "PLAN_BAG_NEED_TOOL"
+msgstr "Not enough tool durability"
+
+msgid "PLAN_BAG_NEED_ROPE"
+msgstr "Missing rope"
+
+msgid "PLAN_BAG_NEED_KEY"
+msgstr "Missing key"
+
+msgid "PLAN_BAG_NEED_LURE"
+msgstr "Missing lure"
+
+msgid "PLAN_BAG_NEED_SLEEP"
+msgstr "Missing sleep charge"
+
+msgid "PLAN_BAG_SLOTS"
+msgstr "Leave room for the ledger or remove a stack."
+
+msgid "PLAN_BAG_GOLD"
+msgstr "Check the minimum bribe amount and your balance."

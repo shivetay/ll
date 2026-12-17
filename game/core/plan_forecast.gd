@@ -37,8 +37,14 @@ var _started := 0
 var _valid := false
 
 
+func can_evaluate() -> bool:
+	return _valid
+
+
 func update(view: View, draft: Dictionary, valid: bool, now: int) -> void:
 	var plan := {"entry": draft.entry, "start_min": draft.start_min, "steps": draft.steps, "backup": draft.backup}
+	if draft.has("bag"):
+		plan["bag"] = draft.bag
 	var snapshot := view.snapshot()
 	if _knowledge == snapshot and _plan == plan and _valid == valid:
 		return

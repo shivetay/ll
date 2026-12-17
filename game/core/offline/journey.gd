@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Bag = preload("res://sim/plan/loadout.gd")
 const ReconSave = preload("recon_validation.gd")
 const Store = preload("store.gd")
 const Importer = preload("res://sim/input/scenario_import.gd")
@@ -46,6 +47,7 @@ func load_scenario() -> Error:
 		if view.rules.has("cards"):
 			view.rules.merge(_limits())
 			if view.rules.has("patrol"):
+				view.rules["inventory"] = true
 				view.rules["heat_band"] = int(state.profile.heat / 25)
 	if not state.draft.is_empty() and not _valid_draft(state.draft):
 		return ERR_FILE_CORRUPT
@@ -67,6 +69,10 @@ func _valid_draft(draft: Dictionary) -> bool:
 			or not draft.get("page", 0) is int or not draft.get("delay", 10) is int \
 			or not draft.get("deck_page", 0) is int or not draft.get("deck_open", false) is bool \
 			or not draft.get("large", false) is bool or not draft.get("target", "") is String:
+		return false
+	if not draft.get("auto_pack", false) is bool:
+		return false
+	if draft.has("bag") and (not view.rules.has("patrol") or not Bag.valid(draft.bag)):
 		return false
 	var schema := Schema.new()
 	schema.cards = view.rules.has("cards")
@@ -106,14 +112,21 @@ func prepare(draft: Dictionary, dry: bool) -> Error:
 		return ERR_INVALID_DATA
 	if view.rules.has("cards"):
 		view.rules.merge(_limits(), true)
-	var check := Preview.new(view).evaluate(draft.entry, draft.start_min, draft.steps, draft.get("backup", Backup.DEFAULT))
+	var prepared := View.new()
+	prepared.resume(view.snapshot())
+	if view.rules.has("patrol") and not draft.has("bag"):
+		draft = draft.duplicate(true)
+		draft.bag = Bag.suggest(draft, view.rules.gold)
+	if not Bag.equip(prepared.rules, draft):
+		return ERR_INVALID_DATA
+	var check := Preview.new(prepared).evaluate(draft.entry, draft.start_min, draft.steps, draft.get("backup", Backup.DEFAULT))
 	if not check.errors.is_empty() or (not dry and check.forecast.get("failure_step", 0) > 0):
 		return ERR_INVALID_DATA
 	var next := _freeze(draft)
 	var seq: int = next.ledger.seq + 1
 	var id := "%s-%d-%d" % [store.id, store.generation, seq]
 	next.visits.merge({"phase": "intent", "id": id, "dry": dry, "op_id": seq,
-		"seed": scenario.seed, "reserved": [], "versions": Store.VERSION}, true)
+		"seed": scenario.seed, "reserved": [draft.bag.duplicate()] if draft.has("bag") and not dry else [], "versions": Store.VERSION}, true)
 	return store.commit(seq, {"start": id, "dry": dry, "draft": draft}, next, {"visit": id})
 
 
@@ -135,6 +148,9 @@ func resume() -> Error:
 	if visit.get("op_id") != next.ledger.seq or not visit.get("dry") is bool \
 			or not visit.get("id") is String or next.state.draft.is_empty():
 		return ERR_FILE_CORRUPT
+	var expected := [next.state.draft.bag] if not visit.dry and next.state.draft.has("bag") else []
+	if visit.get("reserved", []) != expected:
+		return ERR_FILE_CORRUPT
 	var session := Session.new(frozen)
 	if next.state.has("recon"):
 		if not ReconSave.valid(next.state, frozen, visit):
@@ -147,6 +163,7 @@ func resume() -> Error:
 	visit.attempt += 1
 	result.attempt = visit.attempt
 	visit.phase = "revealed"
+	visit.reserved = []
 	var trace := session.archive_trace()
 	visit.history.append({"id": visit.id, "report": result, "trace": trace.sha256_text(),
 		"read": false, "remaining_s": 0})

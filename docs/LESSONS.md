@@ -249,3 +249,11 @@ Podczas testu dotyku publikacja wyniku prognozy usuwała przycisk między naciś
 - **Reguła** — porównaj rzuty po użyciu tej samej akcji na innym celu. Oddziel przyczyny porażek od aktywacji planu B i zagrożeń. Sprawdź czas dojścia do wyjścia po błędzie.
 - **Kontrola** — [cztery regresje prognozy](../game/tests/gut/test_forecast_regressions.gd). Wszystkie cztery zawiodły przed poprawką i przeszły po niej.
 - **Stan** — aktywna.
+
+## L-024 · Torba · Przerwanie podnoszenia łupu
+
+- **Źródło** — test obu wariantów LL-023.
+- **Błąd i przyczyna** — A13 zajmowała miejsce na początku karty. Wykrycie na dziedzińcu przerwało akcję, więc masa nie wzrosła, ale torbie brakowało miejsca.
+- **Reguła** — przy starcie sprawdź miejsce. Zajęcie miejsca, zwiększenie masy i przekazanie celu wykonaj razem przy ukończeniu. Koszty materiałów pozostają przy rozpoczęciu.
+- **Kontrola** — [test obu wariantów](../game/tests/gut/test_loadout.gd) sprawdza przerwanie A13 z masą 5 i dwoma wolnymi miejscami oraz odbiór z masą 8 i jednym wolnym miejscem.
+- **Stan** — aktywna.

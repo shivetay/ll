@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Bag = preload("res://sim/plan/loadout.gd")
 const Catalog = preload("res://data/actions.gd")
 const View = preload("res://sim/recon/knowledge_view.gd")
 const Graph = preload("res://sim/map/route_graph.gd")
@@ -32,6 +33,10 @@ func _init(view: View, entry: String, start: int) -> void:
 	objects = view.objects.duplicate()
 	kit = Catalog.KIT.duplicate()
 	kit.gold = view.rules.gold
+	if view.rules.has("packed"):
+		kit.merge(view.rules.packed, true)
+	elif view.rules.has("inventory"):
+		kit.merge(Bag.Items.STOCK, true)
 	fatigue = view.rules.fatigue
 	for fact: Dictionary in view.notes.entries(start):
 		if fact.get("topic") == "wire" and fact.status == "confirmed" and fact.value == "SOUTH":
@@ -89,7 +94,7 @@ func _block(id: String, option: Variant, point: String) -> String:
 		"A13":
 			if effects.has("ledger"):
 				return "ALREADY_TAKEN"
-			if kit.mass + 3 > kit.capacity:
+			if kit.mass + Bag.Items.LEDGER > kit.capacity:
 				return "HEAVY"
 	return ""
 
@@ -249,8 +254,10 @@ func _attempt_key(id: String, target: Variant) -> String:
 func begin(q: Dictionary, seed := "", domain := "preview") -> void:
 	if q.error != "" or q.skip:
 		return
-	if q.amount > 0:
+	if q.amount > 0 and not (q.action == "A13" and kit.has("purse")):
 		kit[q.resource] -= q.amount
+		if kit.has("purse"):
+			Bag.consume(kit, q.resource, q.amount)
 	attempts[_attempt_key(q.action, q.target)] = q.attempt
 	if q.action == "A02":
 		effects["hidden"] = q.end_s
@@ -295,6 +302,9 @@ func finish(q: Dictionary) -> String:
 		"A11": effects["safe"] = true
 		"A13":
 			effects["ledger"] = true
-			kit.mass += 3
+			kit.mass += Bag.Items.LEDGER
+			if kit.has("peak"):
+				kit.slot -= 1
+				kit.peak = maxi(kit.peak, kit.mass)
 		"A14": return "SUCCESS" if effects.has("stamp") else "MISSING_STAMP"
 	return ""

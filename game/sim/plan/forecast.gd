@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Bag = preload("res://sim/plan/loadout.gd")
 const View = preload("res://sim/recon/knowledge_view.gd")
 const Preview = preload("plan_preview.gd")
 const Heist = preload("res://sim/visit/heist.gd")
@@ -15,6 +16,8 @@ static func sample(snapshot: Dictionary, plan: Dictionary, index: int, diagnose_
 		return {}
 	var view := View.new()
 	view.resume(snapshot)
+	if not Bag.equip(view.rules, plan):
+		return {}
 	var check := Preview.new(view).evaluate(plan.entry, plan.start_min, plan.steps, plan.get("backup", preload("backup.gd").DEFAULT))
 	if not check.errors.is_empty():
 		return {}
