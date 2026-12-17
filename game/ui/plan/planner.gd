@@ -20,6 +20,7 @@ const GREEN := Color("294b42")
 const RED := Color("723832")
 
 var practice := false
+var backup_panel := preload("backup_panel.gd").new()
 var deck := preload("deck.gd").new()
 var icons := {}
 var frame := Control.new()
@@ -64,8 +65,11 @@ func setup(view: View) -> void:
 
 
 func draft() -> Dictionary:
-	return {"entry": editor.entry, "start_min": editor.start, "steps": editor.steps.duplicate(true),
+	var value := {"entry": editor.entry, "start_min": editor.start, "steps": editor.steps.duplicate(true),
 		"selected": editor.selected, "target": target, "page": page, "delay": delay}
+	if board.view.rules.has("cards"):
+		value["backup"] = editor.backup.duplicate(true)
+	return value
 
 
 func restore(saved: Dictionary, report: Dictionary) -> void:
@@ -140,7 +144,10 @@ func _notification(what: int) -> void:
 
 
 func _back() -> void:
-	if deck.selected != "":
+	if backup_panel.opened:
+		backup_panel.opened = false
+		_refresh()
+	elif deck.selected != "":
 		deck.close()
 		_refresh()
 	elif _route_open:
@@ -249,6 +256,9 @@ func _refresh() -> void:
 	if current != _last_draft:
 		_last_draft = current
 		draft_changed.emit(current)
+	if backup_panel.opened:
+		backup_panel.draw(self)
+		return
 	if deck.selected != "":
 		deck.draw(self)
 		return
@@ -378,12 +388,14 @@ func _timeline() -> void:
 	else:
 		_label(Rect2(12, 392, 406, 96), status, 21, GOLD if fill == GREEN else Color("ff9c84"))
 	_button("Start", Rect2(434, 392, 160, 96), _text("FIRST"), _select.bind(-1))
+	if board.view.rules.has("cards") and not editor.steps.is_empty():
+		_button("PlanB", Rect2(1096, 392, 172, 96), "%s %d/%d" % [_text("B"), editor.backup.rules.size(), board.view.rules.get("slots", 1)], backup_panel.open.bind(self), GOLD, 19)
 	if editor.selected >= 0:
-		_button("Earlier", Rect2(610, 392, 194, 96), _text("EARLIER"), _shift.bind(-1))
-		_button("Later", Rect2(820, 392, 194, 96), _text("LATER"), _shift.bind(1))
-		_button("Delete", Rect2(1030, 392, 238, 96), _text("DELETE"), _remove, RED)
+		_button("Earlier", Rect2(610, 392, 146, 96), _text("EARLIER"), _shift.bind(-1))
+		_button("Later", Rect2(772, 392, 146, 96), _text("LATER"), _shift.bind(1))
+		_button("Delete", Rect2(934, 392, 146, 96), _text("DELETE"), _remove, RED)
 	else:
-		_label(Rect2(610, 392, 650, 96), _text("DECK_HINT" if board.view.rules.has("cards") else "HINT"), 21)
+		_label(Rect2(610, 392, 470 if board.view.rules.has("cards") else 650, 96), _text("B_PICK" if board.view.rules.has("cards") else "HINT"), 19)
 	if page > 0:
 		_button("Prev", Rect2(8, 504, 96, 96), "<", _page.bind(-1))
 	if page < last:
@@ -392,6 +404,10 @@ func _timeline() -> void:
 		var timing := "—"
 		if i < board.trial.size():
 			timing = "%d–%d s" % [board.trial[i].start_s, board.trial[i].end_s]
+		for rule: Dictionary in editor.backup.rules:
+			if rule.step == i:
+				timing = "B · " + timing
+				break
 		var state := Card.READY if editor.result.errors.is_empty() else Card.NORMAL
 		if i == editor.selected:
 			state = Card.SELECTED
@@ -484,8 +500,7 @@ func _request(dry: bool, operation_id: int) -> void:
 	if operation_id != _next_operation or not _report.is_empty():
 		return
 	_next_operation += 1
-	visit_requested.emit({"entry": editor.entry, "start_min": editor.start,
-		"steps": editor.steps.duplicate(true)}, dry, operation_id)
+	visit_requested.emit(draft(), dry, operation_id)
 
 
 func show_report(report: Dictionary, plan: Dictionary) -> void:
@@ -509,6 +524,22 @@ func _turn(offset: int) -> void:
 
 func _finished() -> bool:
 	return practice and _report.has("dry") and not _report.dry
+
+
+## Zachowaj kolejność decyzji i kart o tym samym czasie rozpoczęcia.
+func _report_rows() -> Array:
+	var rows := []
+	var decisions: Array = _report.get("decisions", [])
+	var i := 0
+	for step: Dictionary in _report.timeline:
+		while i < decisions.size() and decisions[i].tick <= step.start_s:
+			rows.append({"decision": decisions[i]})
+			i += 1
+		rows.append(step)
+	while i < decisions.size():
+		rows.append({"decision": decisions[i]})
+		i += 1
+	return rows
 
 
 func _draw_report() -> void:
@@ -543,11 +574,15 @@ func _draw_report() -> void:
 	elif _report.has("cause"):
 		var cause: Dictionary = _report.cause
 		_label(Rect2(60, 177, 1160, 44), _text("CAUSE") % [cause.source, cause.observed_at], 24, GOLD)
-	var rows: Array = _report.timeline
+	var rows := _report_rows()
 	for i in range(_first_row, mini(rows.size(), _first_row + PAGE)):
 		var row: Dictionary = rows[i]
 		var y := 234 + (i - _first_row) * 51
 		_label(Rect2(90, y, 128, 48), "%02d" % (i + 1), 22, GOLD)
+		if row.has("decision"):
+			var d: Dictionary = row.decision
+			_label(Rect2(210, y, 980, 48), "%d s  ·  %s  ·  %s  ·  %s" % [d.tick, _text("STEP") % d.step, _text(d.kind), _text(d.reason)], 20, GOLD)
+			continue
 		var caption := _step_name([row.action, row.target])
 		if row.has("roll"):
 			caption += "   %d %s %d" % [row.roll, "<" if row.roll < row.chance else "≥", row.chance]

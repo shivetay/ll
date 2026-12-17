@@ -18,18 +18,9 @@ func _t(key: String) -> String:
 
 
 func _context(p: CanvasLayer) -> void:
-	_state = Actions.new(p.board.view, p.editor.entry, p.editor.start)
-	_blocked = false
-	var count: int = p.editor.selected if _editing else p.editor.selected + 1
-	for i in count:
-		var q := _state.quote(p.editor.steps[i])
-		if q.error != "" or q.action == "A14":
-			_blocked = true
-			return
-		_state.begin(q)
-		if _state.finish(q) in ["TIMEOUT", "SHIFT_END"]:
-			_blocked = true
-			return
+	var context: Dictionary = p.editor.context(p.editor.selected if _editing else p.editor.selected + 1)
+	_state = context.state
+	_blocked = context.blocked
 
 
 func _quote(id: String, option: Variant) -> Dictionary:

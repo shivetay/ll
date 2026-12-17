@@ -4,6 +4,8 @@ const Heist = preload("heist.gd")
 const Castle = preload("res://sim/map/castle.gd")
 const Preview = preload("res://sim/plan/plan_preview.gd")
 
+const Backup = preload("res://sim/plan/backup.gd")
+var limits := {}
 var reports: Array = []
 var _baseline: Dictionary
 var _last := {}
@@ -27,23 +29,27 @@ func play(draft: Dictionary, dry: bool, operation_id: int) -> Dictionary:
 		return {}
 	if operation_id == _last_operation:
 		if dry != (not _last.has("fatigue")) or draft.entry != _plan.entry \
-				or draft.start_min != _plan.start_min or draft.steps != _plan.steps:
+				or draft.start_min != _plan.start_min or draft.steps != _plan.steps \
+				or draft.get("backup", {}) != _plan.get("backup", {}):
 			return {}
 		return replay()
 	var view := Castle.project(_baseline)
 	view.notes.add_reports(reports)
-	var check := Preview.new(view).evaluate(draft.entry, draft.start_min, draft.steps)
+	view.rules.merge(limits)
+	var check := Preview.new(view).evaluate(draft.entry, draft.start_min, draft.steps, draft.get("backup", Backup.DEFAULT))
 	if not check.errors.is_empty():
 		return {}
 	var plan := {"entry": draft.entry, "start_min": draft.start_min,
 		"steps": draft.steps.duplicate(true)}
+	if draft.has("backup"):
+		plan["backup"] = draft.backup.duplicate(true)
 	var result: Dictionary
 	if dry:
 		result = Heist.rehearse(view, plan)
 	else:
 		var data := _baseline.duplicate(true)
 		data.plan.merge(plan, true)
-		result = Heist.execute(data, _control_tick, reports)
+		result = Heist.execute(data, _control_tick, reports, limits)
 	if not result.has("trace"):
 		return {}
 	result["planned"] = check.trial
@@ -68,6 +74,7 @@ func replay() -> Dictionary:
 		report.timeline.append({"action": row.action, "target": row.target,
 			"start_s": row.start_s, "end_s": row.end_s})
 	if _last.has("kit"):
+		report.decisions = _last.decisions.duplicate(true)
 		report.kit = _last.kit.duplicate()
 		report.effects = _last.effects.duplicate()
 		report.active = _last.active
