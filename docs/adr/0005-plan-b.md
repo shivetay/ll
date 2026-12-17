@@ -10,7 +10,7 @@
 - Złodziej najpierw rozlicza wynik końcowy. Od sekundy 600 wraca do znanego wyjścia. Odwrót ma pierwszeństwo przed regułą i odruchem oraz nie zajmuje slotu.
 - Pierwsza pasująca reguła działa raz. Po jej sukcesie następuje kolejny krok. Niepowodzenie odnogi prowadzi do odwrotu. Ponowienie jest osobną opcją z limitem do trzech prób łącznie. Każda próba ponownie wymaga zasobu. Rozpoczęta karta zachowuje koszt po przerwaniu.
 - Postawa ostrożna przy podejrzeniu szuka znanego miejsca ukrycia do trzech pól lub czeka do 15 s. Po wykryciu wraca. Śmiała po wykryciu próbuje zdobyć księgę i wraca. Raport zapisuje krok, sekundę, decyzję i powód.
-- Spryt i Inteligencja współdzielą limit czterech reguł. Profil M1 bez awansów ma jeden slot i jedną próbę. Premie pochodzą spoza szkicu. Progi rang wymagają osobnego potwierdzenia. Utrata slotu zatrzymuje start i pozostawia reguły w szkicu.
+- Spryt i Inteligencja współdzielą limit czterech reguł. Profil M1 bez awansów ma jeden slot i jedną próbę. Premie pochodzą spoza szkicu. Spryt (Przebiegłość) III, Inteligencja III i Inteligencja VI dają po jednym dodatkowym slocie. W tablicy rang profilu są to indeksy 1 i 5 zgodnie z [kolejnością ścieżek](../produkcja/13-sciezki.md). Utrata slotu zatrzymuje start i pozostawia reguły w szkicu.
 
 ## Rozważane warianty i skutki
 

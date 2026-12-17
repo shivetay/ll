@@ -9,11 +9,11 @@ LL-017, 033, 039, 055, 068. Badamy, czy każda inwestycja otwiera użyteczny spo
 | Ścieżka | Test na randze I | Test na randze III | Po próbie mistrzowskiej, VI | Co mierzyć |
 |---|---|---|---|---|
 | Ukrywanie | Cichy krok, −15% hałasu ruchu | Czas pozostania w ukryciu | Pierwsze użycie Ducha i kolejne zdarzenie | Liczba przerw planu |
-| Przebiegłość | Przyrost podejrzliwości wolniejszy o 15% | Dostęp do stroju | Dwie tożsamości w jednej wizycie | Koszt przygotowania i liczba zgodnych rozmów |
+| Przebiegłość | Przyrost podejrzliwości wolniejszy o 15% | Dostęp do stroju i jedna reguła planu B (Spryt III) | Dwie tożsamości w jednej wizycie | Koszt przygotowania i liczba zgodnych rozmów |
 | Siła | +20% udźwigu | Przeniesienie ciężkiego obiektu | Jeden przedmiot ponadgabarytowy | Zysk po odjęciu regeneracji i wartość pozostawionego łupu |
 | Mechanizmy i pułapki | Rozpoznanie podczas zwiadu | Specjalistyczny wariant A11 | Jedno ponowienie testu | Nieudane akcje i koszt materiałów |
 | Alchemia | Podstawowe receptury | Dodatkowa porcja z szansą 25% | Jedna wzmocniona mikstura | Użyteczne porcje, czas produkcji i koszt |
-| Inteligencja | Dodatkowy fakt zwiadu | Jedna reguła planu B | Dwie kolejne reguły | Błąd prognozy i przydatne uruchomienia B |
+| Inteligencja | Dodatkowy fakt zwiadu | Jedna reguła planu B | Jedna kolejna reguła | Błąd prognozy i przydatne uruchomienia B |
 | Charyzma | Informacje tańsze o 10% | Opcje perswazji | Dodatkowa próba rozmowy | Cena wiedzy i zmiana relacji |
 | Ślusarstwo | +5 p.p. do właściwych testów | Dodatkowa próba w akcji | Automatyczny najłatwiejszy wariant | Czas kroku, liczba testów i zużycie |
 | Zręczność | Dostępna premia kieszonkowa | Alternatywa dachowa | Unikalne przejście i reakcja | Długość planu i udział ofert z alternatywą |

@@ -50,9 +50,12 @@ func load_scenario() -> Error:
 	return OK
 
 
-## Profil demonstracyjny M1 nie ma jeszcze awansów ani premii z ekwipunku.
+## Kolejność dziewięciu ścieżek z docs/produkcja/13-sciezki.md.
 func _limits() -> Dictionary:
-	return Backup.limits(0, 0)
+	const GUILE := 1
+	const INTELLIGENCE := 5
+	var ranks: Array = store.data.state.ranks
+	return Backup.limits(int(ranks[GUILE] >= 3), int(ranks[INTELLIGENCE] >= 3) + int(ranks[INTELLIGENCE] >= 6))
 
 
 func _valid_draft(draft: Dictionary) -> bool:
@@ -98,6 +101,8 @@ func prepare(draft: Dictionary, dry: bool) -> Error:
 		return ERR_BUSY
 	if not _valid_draft(draft):
 		return ERR_INVALID_DATA
+	if view.rules.has("cards"):
+		view.rules.merge(_limits(), true)
 	var check := Preview.new(view).evaluate(draft.entry, draft.start_min, draft.steps, draft.get("backup", Backup.DEFAULT))
 	if not check.errors.is_empty() or (not dry and check.forecast.get("failure_step", 0) > 0):
 		return ERR_INVALID_DATA
