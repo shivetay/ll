@@ -15,9 +15,9 @@ static func pointer(path: String, key: String) -> String:
 	return path + "/" + key.replace("~", "~0").replace("/", "~1")
 
 
-func read(source: String) -> Variant:
-	if source.length() > MAX_BYTES or source.to_utf8_buffer().size() > MAX_BYTES:
-		return _fail("", "SIZE_LIMIT", "256 KiB")
+func read(source: String, limit := MAX_BYTES) -> Variant:
+	if source.length() > limit or source.to_utf8_buffer().size() > limit:
+		return _fail("", "SIZE_LIMIT", "%d KiB" % (limit / 1024))
 	_text = source
 	var result: Variant = _value("", 0)
 	if errors.is_empty() and _peek() != "":

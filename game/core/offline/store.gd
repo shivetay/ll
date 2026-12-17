@@ -1,0 +1,288 @@
+extends RefCounted
+
+const Disk = preload("disk.gd")
+const Profile = preload("res://core/profile.gd")
+const PARTS := ["state", "visits", "ledger"]
+const VERSION := {"content": "m0.1", "generator": 1, "sim": 1}
+var disk := Disk.new()
+var id: String
+var generation: int
+var path: String
+var _index_file: String
+var _slot: int
+var rev := 0
+var data := {}
+var receipt := {}
+var can_restore := false
+var restore_rev := 0
+var restore_phase := ""
+var cut := ""
+var _current := {}
+var _blocked := false
+
+
+func _init(root: String, entry: Dictionary) -> void:
+	_index_file = root + "/index.json"
+	_slot = entry.slot
+	id = entry.profile_id
+	generation = entry.generation
+	path = root.path_join("profiles").path_join(id)
+
+
+func snapshot() -> Dictionary:
+	var copy := data.duplicate(true)
+	copy.base = {"profile_id": id, "generation": generation, "rev": rev, "manifest": Disk.hash_of(_current)}
+	return copy
+
+
+## Przed wykonaniem zamiaru odśwież także dziennik, z którego korzysta commit.
+func reload_current() -> Error:
+	if _blocked or not _live() or disk.read(path + "/current.json") != _current:
+		return ERR_BUSY
+	var published := _load(_current)
+	if published.is_empty():
+		return ERR_FILE_CORRUPT
+	data = published
+	return OK
+
+
+func create(profile: Dictionary) -> Error:
+	var state := {"profile": profile, "minute": 960, "fatigue": 0,
+		"identity": "technical" if profile == Profile.initial() else "incomplete",
+		"ranks": [0,0,0,0,0,0,0,0,0], "trained": false, "draft": {}, "knowledge": {}}
+	var visits := {"phase": "draft", "attempt": 0, "history": [], "traces": []}
+	var ledger := {"seq": 0, "ops": {}, "rights": {}}
+	return _publish({"state": state, "visits": visits, "ledger": ledger}, "")
+
+
+func _valid(value: Dictionary) -> bool:
+	for key: String in PARTS:
+		if not value.get(key) is Dictionary:
+			return false
+	var state: Dictionary = value.state
+	var visits: Dictionary = value.visits
+	var ledger: Dictionary = value.ledger
+	if not _valid_visits(visits):
+		return false
+	return not Profile.validated(state.get("profile")).is_empty() \
+		and state.get("minute") is int and state.minute >= 0 and state.get("fatigue") is int \
+		and state.get("identity") in ["technical", "incomplete", "confirmed"] \
+		and state.get("ranks") is Array and state.ranks.size() == 9 \
+		and state.get("draft") is Dictionary and state.get("knowledge") is Dictionary \
+		and ledger.get("seq") is int and ledger.seq >= 0 \
+		and ledger.get("ops") is Dictionary and ledger.get("rights") is Dictionary
+
+
+func _valid_visits(visits: Dictionary) -> bool:
+	if visits.get("phase") not in ["draft", "intent", "revealed"] \
+			or not visits.get("history") is Array or visits.get("attempt") != visits.history.size() \
+			or not visits.get("traces") is Array or visits.traces.size() > 10:
+		return false
+	for hash: Variant in visits.traces:
+		if not hash is String or hash.length() != 64 or not hash.is_valid_hex_number():
+			return false
+	if visits.phase == "draft":
+		return true
+	if not visits.get("op_id") is int or visits.get("id") != "%s-%d-%d" % [id, generation, visits.op_id]:
+		return false
+	if visits.phase == "intent":
+		return visits.get("dry") is bool and visits.get("seed") is String
+	if visits.history.is_empty() or visits.traces.is_empty():
+		return false
+	var last: Variant = visits.history.back()
+	return last is Dictionary and last.get("id") == visits.id and last.get("trace") == visits.traces.back() \
+		and last.get("report") is Dictionary and last.report.get("attempt") == visits.attempt \
+		and last.report.get("code") is String and last.report.get("timeline") is Array \
+		and last.report.get("planned") is Array and last.report.get("track") is Array
+
+
+func _load(manifest: Dictionary) -> Dictionary:
+	if manifest.get("profile_id") != id or manifest.get("generation") != generation \
+			or not manifest.get("rev") is int or manifest.rev < 1 \
+			or not manifest.get("files") is Dictionary:
+		return {}
+	var value := {}
+	for key: String in PARTS:
+		var meta: Variant = manifest.files.get(key)
+		if not meta is Dictionary:
+			return {}
+		var file := path.path_join("%d/%s.json" % [manifest.rev, key])
+		var raw := disk.text(file)
+		if raw.sha256_text() != meta.get("sha256") or raw.to_utf8_buffer().size() != meta.get("size"):
+			return {}
+		var part := disk.decode(raw, false)
+		if part.get("rev") != manifest.rev or part.get("profile_id") != id \
+				or part.get("generation") != generation or not part.has(key):
+			return {}
+		value[key] = part[key]
+	if not _valid(value) or manifest.get("op_seq") != value.ledger.seq \
+			or manifest.get("previous_rev") != manifest.rev - 1 or value.ledger.seq != manifest.rev - 1:
+		return {}
+	if value.ledger.ops.size() != value.ledger.seq:
+		return {}
+	for i in range(1, value.ledger.seq + 1):
+		var op: Variant = value.ledger.ops.get(str(i))
+		if not op is Dictionary or not op.get("hash") is String or not op.get("result") is Dictionary:
+			return {}
+	if value.visits.phase != "draft" and value.state.draft.is_empty():
+		return {}
+	return value
+
+
+func open(confirm := false) -> Error:
+	var manifest := disk.read(path + "/current.json")
+	if disk.error not in [OK, ERR_FILE_CORRUPT, ERR_FILE_NOT_FOUND]:
+		return disk.error
+	if not manifest.is_empty():
+		for key: String in VERSION:
+			if manifest.get(key) != VERSION[key]:
+				return ERR_UNAVAILABLE
+	var value := _load(manifest)
+	if value.is_empty():
+		manifest = disk.read(path + "/previous.json")
+		value = _load(manifest)
+		if value.is_empty():
+			return ERR_FILE_CORRUPT
+		can_restore = true
+		restore_rev = manifest.rev
+		restore_phase = value.visits.phase
+	for key: String in VERSION:
+		if manifest.get(key) != VERSION[key]:
+			can_restore = false
+			return ERR_UNAVAILABLE
+	if can_restore:
+		if not confirm:
+			return ERR_FILE_CORRUPT
+		var restore := disk.replace(path + "/current.json", JSON.stringify(Disk.seal(manifest)))
+		if restore != OK:
+			return restore
+		if disk.read(path + "/current.json") != manifest:
+			return ERR_BUSY
+		can_restore = false
+	_current = manifest
+	rev = manifest.rev
+	data = value
+	return OK
+
+
+## Dla ponowienia liczy się treść polecenia, a nie ponownie obliczony wynik.
+func commit(seq: int, request: Dictionary, value: Dictionary, result: Dictionary, trace := "") -> Error:
+	receipt = {}
+	if _blocked or rev == 0 or not _live():
+		return ERR_BUSY
+	## Ponowienie może przyjść ze starszej rewizji, ale tylko z tego samego profilu.
+	var base: Variant = value.get("base", {})
+	if not value.is_empty() and (not base is Dictionary or base.get("profile_id") != id \
+			or base.get("generation") != generation):
+		return ERR_INVALID_DATA
+	var key := str(seq)
+	var digest := Disk.hash_of(request)
+	if data.ledger.ops.has(key):
+		var prior: Dictionary = data.ledger.ops[key]
+		if prior.hash != digest:
+			return ERR_ALREADY_EXISTS
+		receipt = prior.result.duplicate(true)
+		return OK
+	if base.get("rev") != rev or base.get("manifest") != Disk.hash_of(_current):
+		return ERR_INVALID_DATA
+	var next := value.duplicate(true)
+	next.erase("base")
+	if not trace.is_empty():
+		if not next.get("visits") is Dictionary or not next.visits.get("traces") is Array:
+			return ERR_INVALID_DATA
+		next.visits.traces.append(trace.sha256_text())
+		if next.visits.traces.size() > 10:
+			next.visits.traces.pop_front()
+	if seq != data.ledger.seq + 1 or not _valid(next) or next.ledger.seq != data.ledger.seq:
+		return ERR_INVALID_DATA
+	next.ledger.ops = data.ledger.ops.duplicate(true)
+	next.ledger.ops[key] = {"hash": digest, "result": result.duplicate(true)}
+	next.ledger.seq = seq
+	var status := _publish(next, trace)
+	if status == OK:
+		receipt = result.duplicate(true)
+	return status
+
+
+func _live() -> bool:
+	var index := disk.read(_index_file)
+	if not index.get("slots") is Array or index.slots.size() != 3:
+		return false
+	var entry: Variant = index.slots[_slot]
+	return entry is Dictionary and entry.get("status") == "live" \
+		and entry.get("generation") == generation and entry.get("profile_id") == id
+
+
+func _publish(next: Dictionary, trace: String) -> Error:
+	if cut == "before":
+		return ERR_FILE_CANT_WRITE
+	if rev > 0:
+		if disk.read(path + "/current.json") != _current or _load(_current).is_empty():
+			return ERR_BUSY
+	var number := rev + 1
+	var manifest := VERSION.duplicate()
+	manifest.merge({"schema": 2, "profile_id": id, "generation": generation, "rev": number,
+		"previous_rev": rev, "op_seq": next.ledger.seq, "files": {}})
+	if not trace.is_empty():
+		var trace_file := path + "/traces/" + trace.sha256_text() + ".json"
+		if disk.text(trace_file) != trace and disk.replace(trace_file, trace) != OK:
+			return ERR_FILE_CANT_WRITE
+	for key: String in PARTS:
+		var part := {"profile_id": id, "generation": generation, "rev": number}
+		part[key] = next[key]
+		var raw := JSON.stringify(part)
+		var file := path.path_join("%d/%s.json" % [number, key])
+		if disk.replace(file, raw) != OK or cut == key:
+			return ERR_FILE_CANT_WRITE
+		manifest.files[key] = {"size": raw.to_utf8_buffer().size(), "sha256": raw.sha256_text()}
+	var temp := path + "/current.tmp"
+	if disk.stage(temp, JSON.stringify(Disk.seal(manifest))) != OK or cut == "manifest":
+		return ERR_FILE_CANT_WRITE
+	if disk.read(temp) != manifest or _load(manifest) != next:
+		return ERR_INVALID_DATA
+	if rev > 0:
+		var backup := disk.replace(path + "/previous.json", JSON.stringify(Disk.seal(_current)))
+		if backup != OK or cut == "previous":
+			return ERR_FILE_CANT_WRITE
+	var swap := DirAccess.rename_absolute(temp, path + "/current.json")
+	if swap != OK:
+		return swap
+	_blocked = true
+	if cut == "current" or disk.read(path + "/current.json") != manifest \
+			or _load(manifest) != next or cut == "response":
+		return ERR_BUSY
+	_cleanup(next.visits.traces)
+	_current = manifest
+	rev = number
+	data = next
+	_blocked = false
+	return OK
+
+
+func _cleanup(traces: Array) -> void:
+	if rev == 0 or disk.read(path + "/previous.json") != _current or _load(_current).is_empty():
+		return
+	for folder in DirAccess.get_directories_at(path):
+		if folder.is_valid_int() and folder.to_int() < rev:
+			Disk.purge(path.path_join(folder))
+	if DirAccess.dir_exists_absolute(path + "/traces"):
+		for file in DirAccess.get_files_at(path + "/traces"):
+			var hash := file.get_basename()
+			if hash not in traces and hash not in data.visits.traces:
+				DirAccess.remove_absolute(path + "/traces/" + file)
+
+
+## Prawo powstaje we wcześniejszej rewizji. Ekran odbioru nie podaje kwoty.
+func claim(seq: int, right_id: String) -> Error:
+	var request := {"claim": right_id}
+	if data.ledger.ops.has(str(seq)):
+		return commit(seq, request, {}, {})
+	var next := snapshot()
+	var right: Variant = next.ledger.rights.get(right_id)
+	if not right is Dictionary or not right.get("gold") is int or right.gold < 0:
+		return ERR_INVALID_DATA
+	if right.get("claimed") != false:
+		return ERR_ALREADY_IN_USE
+	right.claimed = true
+	next.state.profile.gold += right.gold
+	return commit(seq, request, next, {"gold": next.state.profile.gold})

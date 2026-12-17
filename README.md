@@ -66,7 +66,9 @@ Gałęzie robocze i starsze APK mają tymczasowe podpisy. Przy konflikcie podpis
 ## Fundament aplikacji
 
 - Boot przez ProfileService wczytuje profil lub tworzy go przy pierwszym starcie. EventBus przekazuje wynik inicjalizacji. PlatformServices udostępnia adaptery offline bez wywołań sieciowych.
-- SaveService używa `user://save/slot_0.json` i kopii `slot_0.bak`. Schemat 1 dotyczy tylko początkowych liczników profilu. Pełny schemat §16.2 i migracje pozostają do wdrożenia. Uszkodzonego zapisu bez poprawnej kopii ani nowszego schematu gra nie nadpisuje. Zapis tymczasowy używa flush, odczytu kontrolnego SHA-256 i zmiany nazwy. Trwałość po zaniku zasilania wymaga osobnej weryfikacji fsync na urządzeniu.
+- [Zapis offline v2](docs/adr/0004-zapis-offline.md) w `user://save/v2` przechowuje indeks trzech miejsc. Boot otwiera miejsce 0. SaveService czyta stary `slot_0.json` i kopię `slot_0.bak` do jednorazowej migracji. Odzysk poprzedniej rewizji wymaga potwierdzenia. Nowszy nieobsługiwany format blokuje zapis.
+- Szkic zapisuje się po 2 s bez edycji, przy wyjściu z planera i przejściu w tło. Po restarcie wybierz „Zaplanuj skok”, aby otworzyć szkic lub ostatni raport. „Popraw kopię” wraca do edycji. Zamek M0.1 zachowuje niezależne próby. Pełny wybór profilu, kreator i licznik LL-024 pozostają osobnymi zadaniami.
+- Testy awarii to `game/tests/gut/test_offline_*.gd`. Na telefonie sprawdź zachowanie szkicu po zamknięciu procesu, wznowienie raportu i aktualizację z tym samym podpisem. Trwałość po nagłej utracie zasilania wymaga próby sprzętowej.
 - GameClock przesuwa czas jawnie o całkowitą liczbę sekund. Dla niezależnych strumieni PCG32 twórz instancje `preload("res://core/rng.gd").new(initial_seed, stream_id)`. Test sprawdza wzorzec PCG32, nie pełną symulację skoku.
 
 ## Układ repozytorium

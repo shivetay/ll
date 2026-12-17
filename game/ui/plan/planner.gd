@@ -1,6 +1,7 @@
 extends CanvasLayer
 
 signal closed
+signal draft_changed(draft: Dictionary)
 signal visit_requested(draft: Dictionary, dry: bool, operation_id: int)
 
 const World = preload("res://sim/time/world_time.gd")
@@ -36,6 +37,7 @@ var _copy := {}
 var _first_row := 0
 var _route_open := false
 var _generation := 0
+var _last_draft := {}
 
 
 func setup(view: View) -> void:
@@ -53,6 +55,24 @@ func setup(view: View) -> void:
 	board.theme = Theme.new()
 	board.theme.default_font = Board.BODY
 	board.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+
+
+func draft() -> Dictionary:
+	return {"entry": editor.entry, "start_min": editor.start, "steps": editor.steps.duplicate(true),
+		"selected": editor.selected, "target": target, "page": page, "delay": delay}
+
+
+func restore(saved: Dictionary, report: Dictionary) -> void:
+	if saved.is_empty():
+		return
+	editor.edit_copy(saved)
+	_select(saved.selected)
+	target = saved.get("target", target)
+	page = saved.get("page", page)
+	delay = saved.get("delay", delay)
+	_last_draft = draft()
+	if not report.is_empty():
+		show_report(report, saved)
 
 
 func _ready() -> void:
@@ -214,6 +234,10 @@ func _refresh() -> void:
 		else:
 			_draw_report()
 		return
+	var current := draft()
+	if current != _last_draft:
+		_last_draft = current
+		draft_changed.emit(current)
 	_header()
 	_map()
 	_timeline()
@@ -412,6 +436,7 @@ func _request(dry: bool, operation_id: int) -> void:
 
 
 func show_report(report: Dictionary, plan: Dictionary) -> void:
+	_last_draft = {}
 	_report = report if not report.is_empty() else {"code": "INVALID"}
 	_copy = plan if not report.is_empty() else {}
 	_first_row = 0

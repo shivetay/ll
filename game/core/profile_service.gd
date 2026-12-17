@@ -1,25 +1,43 @@
 extends Node
 
-const Profile = preload("res://core/profile.gd")
-var _profile: Dictionary = {}
+const Slots = preload("offline/slots.gd")
+const Journey = preload("offline/journey.gd")
+var slots: Slots
+var journey: Journey
 var is_ready: bool:
 	get:
-		return not _profile.is_empty()
+		return journey != null
 
 
-func initialize() -> Error:
-	_profile = SaveService.read_slot()
-	if SaveService.last_error == ERR_FILE_NOT_FOUND:
-		var initial := Profile.initial()
-		var result := SaveService.write_slot(initial)
-		if result != OK:
-			return result
-		_profile = initial
-	elif SaveService.last_error != OK:
-		return SaveService.last_error
+func initialize(confirm := false, slot := 0) -> Error:
+	journey = null
+	slots = Slots.new(SaveService)
+	var result := slots.open(slot, confirm)
+	if result != OK:
+		return result
+	var active := Journey.new(slots.store)
+	result = active.load_scenario()
+	if result == OK:
+		result = active.resume()
+	if result != OK:
+		return result
+	journey = active
 	EventBus.profile_loaded.emit()
 	return OK
 
 
 func snapshot() -> Dictionary:
-	return _profile.duplicate(true)
+	return slots.store.data.state.profile.duplicate(true) if is_ready else {}
+
+
+func draft() -> Dictionary:
+	return slots.store.data.state.draft.duplicate(true) if is_ready else {}
+
+
+func visit(plan: Dictionary, dry: bool) -> Error:
+	if not is_ready:
+		return ERR_UNCONFIGURED
+	var result := journey.prepare(plan, dry)
+	if result != OK:
+		return result
+	return journey.resume()

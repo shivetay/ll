@@ -95,3 +95,8 @@ static func _player_track(trace: String, rows: Array) -> Array:
 				return track
 			track.append([int(frame[0]), x, y])
 	return track
+
+
+## Wyłącznie dla trwałego zapisu. Widok otrzymuje tylko replay().
+func archive_trace() -> String:
+	return _last.get("trace", "")
