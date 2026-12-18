@@ -162,3 +162,76 @@ func test_write_error_still_allows_return_to_menu() -> void:
 	assert_eq(panel.sheet.get_node("done").text, "SOUND_LEAVE")
 	panel._close()
 	assert_true(boot.get_node("Content").visible)
+
+
+func test_leave_without_saving_after_transient_error_discards_live_changes() -> void:
+	var path: String = boot.sound.path
+	var saved: Dictionary = boot.sound.options.duplicate()
+	assert_eq(boot.sound.save(), OK)
+	boot._settings()
+	var panel: Control = boot.get_node("SoundSettings")
+	panel.sheet.get_node("music").value = 17
+	panel.sheet.get_node("mute").button_pressed = true
+	boot.sound.path = SaveService.directory
+	panel._close()
+	boot.sound.path = path
+	boot.sound._notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+	boot.sound._notification(NOTIFICATION_APPLICATION_FOCUS_IN)
+	assert_true(boot.sound.save_failed)
+	panel._close()
+	assert_eq(boot.sound.options, saved)
+	assert_false(AudioServer.is_bus_mute(AudioServer.get_bus_index("Music")))
+	boot.sound._notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+	var other := Boot.instantiate()
+	add_child_autofree(other)
+	assert_eq(other.sound.options, saved)
+
+
+func test_trial_route_plays_known_actions_with_captions_and_restarts() -> void:
+	boot._open_recon()
+	boot._open_plan(true)
+	var p: CanvasLayer = boot.screen
+	p.set_process(false)
+	var before: Dictionary = boot.notebook.run.slots.store.data.duplicate(true)
+	await _tap("Trial")
+	await _tap("Route")
+	assert_eq(boot.sound.track, "M08")
+	assert_true(p.board.has_node("Captions"))
+	p._process(0.05)
+	assert_eq(heard, ["S09"])
+	if p.board.has_node("Captions"):
+		assert_string_contains(p.board.get_node("Captions").text, tr("CAP_S09"))
+	p._notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+	p._process(2.0)
+	assert_eq(heard, ["S09"])
+	await _tap("Replay")
+	p._process(0.05)
+	assert_eq(heard, ["S09", "S09"])
+	await _tap("Summary")
+	assert_eq(boot.sound.track, "M07")
+	assert_eq(boot.notebook.run.slots.store.data, before)
+
+
+func test_last_captions_expire_without_advancing_or_replaying() -> void:
+	boot._open_recon()
+	var run: RefCounted = boot.notebook.run
+	assert_eq(run.apply(run.variant()), OK)
+	boot._open_plan(true)
+	for key in ["Execute", "Launch", "ConfirmLaunch"]:
+		await _tap(key)
+	Fake.elapse(run.journey)
+	boot._process(0)
+	await _tap("Route")
+	var p: CanvasLayer = boot.screen
+	var panel: RefCounted = p.log_panel
+	panel.cursor.speed = 8
+	panel.cursor.toggle()
+	panel.advance(p, 4.0)
+	assert_false(panel.cursor.playing)
+	var captions: Label = p.board.get_node("Captions")
+	assert_false(captions.text.is_empty())
+	heard.clear()
+	panel.advance(p, 2.0)
+	assert_eq(captions.text, "")
+	assert_eq(panel.cursor.seconds, float(panel.cursor.end))
+	assert_true(heard.is_empty())

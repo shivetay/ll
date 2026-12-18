@@ -31,19 +31,35 @@ func reset() -> void:
 	_time = 0
 
 
-## Przejście do przodu obejmuje wszystkie wpisy z tą samą sekundą.
-func collect(rows: Array, first: int, last: int, speed: int, delta: float) -> Array[String]:
-	var sounds: Array[String] = []
+static func tick(row: Dictionary) -> int:
+	var event: Dictionary = row.get("incident", row.get("decision", row))
+	return event.get("tick", event.get("start_s", 0))
+
+
+func elapse(delta: float) -> bool:
+	var previous := _labels.size()
 	_time += delta
 	for key: String in _labels.keys():
 		if _labels[key] <= _time:
 			_labels.erase(key)
+	return previous != _labels.size()
+
+
+## Jeden akcent na dźwięk i tik, również gdy klatka obejmuje kilka tików.
+func collect(rows: Array, first: int, last: int, speed: int, delta: float) -> Array[String]:
+	var sounds: Array[String] = []
+	var played := {}
+	elapse(delta)
 	for i in range(first, last + 1):
 		var event := cue(rows[i])
 		if event.is_empty():
 			continue
 		var id: String = event[0]
 		_labels[event[1]] = _time + 1.65
+		var at := tick(rows[i])
+		if played.get(id) == at:
+			continue
+		played[id] = at
 		if speed >= 4 and _time - _last.get(id, -1.0) < 0.3:
 			continue
 		_last[id] = _time

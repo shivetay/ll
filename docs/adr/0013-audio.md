@@ -6,9 +6,9 @@
 
 ## Decyzja
 
-- Jedna instancja odtwarzacza na ekran startowy. Lokalne ustawienia w pliku sound.cfg obok katalogu profili. Domyślnie muzyka 55%, efekty 80%, napisy i wibracje włączone. Wyciszenie zachowuje poziomy. Po błędzie zapisu użytkownik może wyjść bez utrwalenia zmian.
+- Jedna instancja odtwarzacza na ekran startowy. Lokalne ustawienia w pliku sound.cfg obok katalogu profili. Domyślnie muzyka 55%, efekty 80%, napisy i wibracje włączone. Wyciszenie zachowuje poziomy. Po błędzie zapisu „Wyjdź bez zapisu” przywraca ostatnie zapisane wartości. Do czasu odrzucenia zmian aplikacja wstrzymuje automatyczne ponowienie zapisu.
 - W menu gra M10, w planerze i raporcie M07, w odtwarzaczu M08. Licznik ma neutralne tło M10 niezależne od przebiegu. Do ujawnienia brak efektów wizyty i wibracji. Android korzysta z uprawnienia VIBRATE przy zmianie kroków i pojawieniu się konfliktu.
-- Zdarzenia odtwarzacza wyznacza przedział indeksów przekroczonych w ruchu do przodu. Na początku obejmuje on sekundę zero. Skok i przeciągnięcie pomijają całą docelową sekundę. Pauza i zmiana tempa zachowują indeks. Przy ×4 i ×8 powtórzenia tego samego efektu w ciągu 300 ms łączą się. Napisy są niezależne od zajętych głosów oraz wyciszenia. Po utracie aktywności pauzujemy muzykę i zatrzymujemy efekty.
+- Zdarzenia odtwarzacza wyznacza przedział indeksów przekroczonych w ruchu do przodu. Na początku obejmuje on sekundę zero. Skok i przeciągnięcie pomijają całą docelową sekundę. Pauza i zmiana tempa zachowują indeks. W jednym tiku identyczny efekt gra raz przy każdym tempie. Napisy wygasają także po zatrzymaniu kursora. Próba odtwarza sygnały i napisy z prognozy w dotychczasowym tempie ×6. Przy ×4, ×6 i ×8 powtórzenia tego samego efektu w ciągu 300 ms łączą się. Napisy są niezależne od zajętych głosów oraz wyciszenia. Po utracie aktywności pauzujemy muzykę i zatrzymujemy efekty.
 - [Katalog](../produkcja/audio.csv) przypisuje akcenty A01–A14. Bez zapisanego podłoża krok brzmi jak łupek. S29 ma odmiany dla alarmu, psa, pułapki i decyzji. Osiem głosów efektów współdzieli kanały według [priorytetów](../produkcja/10-audio.md). Ustawienia i warianty brzmienia pozostają poza stanem gry.
 
 ## Źródła i konsekwencje

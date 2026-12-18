@@ -7,15 +7,15 @@ var events := []
 var index := -1
 var end := 0
 var next_sound := 0
-var sounds := preload("res://ui/audio/replay_sounds.gd").new()
+const Sounds = preload("res://ui/audio/replay_sounds.gd")
+var sounds := Sounds.new()
 
 
 func setup(rows: Array, tick: int) -> void:
 	events.clear()
 	end = tick
 	for row: Dictionary in rows:
-		var event: Dictionary = row.get("incident", row.get("decision", row))
-		events.append(event.get("tick", event.get("start_s", 0)))
+		events.append(Sounds.tick(row))
 	seek(0)
 	next_sound = 0
 

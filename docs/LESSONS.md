@@ -298,3 +298,19 @@ Podczas testu dotyku publikacja wyniku prognozy usuwała przycisk między naciś
 - **Reguła** — wariant odtwarzaj z zapisu danej wizyty. Przy braku dowodu pokaż nieznane miejsce. Sprawdź wymagane pola i typy przed odczytem, uwzględniając starszy format.
 - **Kontrola** — [testy zapisu](../game/tests/gut/test_report_save.gd) sprawdzają oba warianty sprzed wprowadzenia ocen, reset umowy i odrzucenie niekompletnego raportu.
 - **Stan** — aktywna.
+
+## L-030 · Audio · Próba i powtórka
+
+- **Źródło** — review PR #121, LL-026.
+- **Błąd i przyczyna** — warunek oceny wizyty pomijał próbę. Ostatnie napisy zależały od ruchu kursora, a poza szybkim tempem dwa zdarzenia mogły odtworzyć ten sam efekt jednocześnie.
+- **Reguła** — podłącz obie trasy do wspólnego odtwarzacza sygnałów. Oddziel czas napisów od pozycji kursora. Zachowuj opis każdego zdarzenia przed połączeniem dźwięków według tiku i identyfikatora.
+- **Kontrola** — [próba, restart i koniec](../game/tests/gut/test_audio_visit.gd) oraz [kilka zdarzeń w jednym tiku](../game/tests/gut/test_audio_replay.gd). Sprawdź również różne tiki przekroczone w jednej klatce.
+- **Stan** — aktywna.
+
+## L-031 · Ustawienia · Wyjście po błędzie zapisu
+
+- **Źródło** — review PR #121, LL-026.
+- **Błąd i przyczyna** — ponowne zamknięcie panelu próbowało zapisać ustawienia mimo zmiany etykiety przycisku na „Wyjdź bez zapisu”.
+- **Reguła** — po błędzie rozróżniaj odrzucenie zmian i ponowienie zapisu. Zablokuj automatyczne ponowienie w tle i odtwórz ostatnie trwałe wartości także w działającym mikserze.
+- **Kontrola** — [test chwilowej awarii](../game/tests/gut/test_audio_visit.gd) przywraca możliwość zapisu przed wyjściem i sprawdza utratę fokusu oraz restart.
+- **Stan** — aktywna.

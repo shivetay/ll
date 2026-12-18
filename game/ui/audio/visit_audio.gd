@@ -8,6 +8,8 @@ const VARIANTS := ["S01", "S09", "S10", "S11", "S12"]
 const LIMIT := 8
 var options := {"music": 55, "effects": 80, "mute": false, "text": true, "vibe": true}
 var path: String
+var _saved := {}
+var save_failed := false
 var track := ""
 var counting := false
 var _voices: Array[AudioStreamPlayer] = []
@@ -26,6 +28,7 @@ func _ready() -> void:
 			var value: Variant = file.get_value("sound", key, options[key])
 			if typeof(value) == typeof(options[key]):
 				options[key] = clampi(value, 0, 100) if value is int else value
+	_saved = options.duplicate()
 	add_child(_music)
 	_music.bus = "Music"
 	for i in LIMIT:
@@ -41,9 +44,18 @@ func save() -> Error:
 	for key: String in options:
 		file.set_value("sound", key, options[key])
 	var result := DirAccess.make_dir_recursive_absolute(path.get_base_dir())
-	if result != OK:
-		return result
-	return file.save(path)
+	if result == OK:
+		result = file.save(path)
+	save_failed = result != OK
+	if not save_failed:
+		_saved = options.duplicate()
+	return result
+
+
+func discard_changes() -> void:
+	options = _saved.duplicate()
+	save_failed = false
+	apply_levels()
 
 
 func apply_levels() -> void:
@@ -85,7 +97,8 @@ func _notification(what: int) -> void:
 		_music.stream_paused = _paused or _unfocused
 		if _paused or _unfocused:
 			stop_effects()
-			save()
+			if not save_failed:
+				save()
 
 
 func pulse(conflict: bool) -> void:

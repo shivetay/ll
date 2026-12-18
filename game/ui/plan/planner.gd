@@ -701,10 +701,10 @@ func _finished() -> bool:
 
 
 ## Zachowaj kolejność decyzji i kart o tym samym czasie rozpoczęcia.
-static func report_rows(report: Dictionary) -> Array:
+static func report_rows(report: Dictionary, trial_playback := false) -> Array:
 	var rows := []
 	var actions: Array = report.timeline.duplicate()
-	if report.has("outcome") and report.has("unfinished"):
+	if (report.has("outcome") or trial_playback) and report.has("unfinished"):
 		for cut: Dictionary in report.get("interruptions", [report.unfinished]):
 			var row := cut.duplicate()
 			row["interrupted"] = true
@@ -715,7 +715,7 @@ static func report_rows(report: Dictionary) -> Array:
 			actions.insert(pos, row)
 	var decisions: Array = report.get("decisions", [])
 	var security: Array = report.get("security", [])
-	if report.has("outcome") and report.has("cause"):
+	if (report.has("outcome") or trial_playback) and report.has("cause"):
 		security = security.duplicate()
 		var tick: int = report.cause.observed_at
 		var pos := 0
@@ -821,11 +821,14 @@ func _draw_report() -> void:
 
 func _show_route(enabled: bool) -> void:
 	_route_open = enabled
-	if sound != null and _report.has("outcome"):
+	if enabled and _memory_trial:
+		log_panel.start_trial(self)
+	if sound != null and (_memory_trial or _report.has("outcome")):
 		sound.stop_effects()
 		sound.theme("M08" if enabled else "M07")
 	if not enabled:
 		log_panel.cursor.playing = false
+		log_panel.playing_view = false
 
 
 func _draw_route() -> void:
@@ -836,7 +839,10 @@ func _draw_route() -> void:
 	route.name = "Playback"
 	board.add_child(route)
 	route.setup(_report, board.view.rules.move)
-	_label(Rect2(80, 14, 1120, 80), _text("ROUTE"), 36, GOLD)
+	if _memory_trial:
+		log_panel.draw_trial(self)
+	else:
+		_label(Rect2(80, 14, 1120, 80), _text("ROUTE"), 36, GOLD)
 	_label(Rect2(70, 464, 560, 72), _text("DASHED"), 23, GOLD)
 	_label(Rect2(650, 464, 560, 72), _text("DRY_LINE" if _report.dry else "ACTUAL"), 23, Route.LINE)
 	_button("Summary", Rect2(168, 572, 400, 108), _text("REPORT"), _show_route.bind(false))

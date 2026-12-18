@@ -77,3 +77,35 @@ func test_fast_repeats_group_per_sound_without_losing_warnings() -> void:
 		assert_eq(cursor.sounds.collect(traps, 0, 1, speed, 0.1), ["S29_trap"])
 		assert_string_contains(cursor.sounds.caption(), tr("PLAN_TILE"))
 		assert_eq(cursor.sounds.collect(traps, 0, 0, speed, 0.31), ["S29_trap"])
+
+
+func test_same_tick_groups_only_matching_sounds_and_keeps_each_caption() -> void:
+	var events := [{"incident": {"tick": 25, "kind": "DETECTED"}},
+		{"decision": {"tick": 25}}, {"incident": {"tick": 25, "kind": "CHASE"}},
+		{"incident": {"tick": 26, "kind": "CHASE"}}]
+	for speed in [1, 2, 4, 8]:
+		cursor.setup(events, 30)
+		cursor.speed = speed
+		cursor.toggle()
+		var expected := ["S29", "S29_plan"]
+		if speed <= 2:
+			expected.append("S29")
+		cursor.advance(26.1 / speed)
+		assert_eq(cursor.take_sounds(events, 26.1 / speed), expected)
+		assert_string_contains(cursor.sounds.caption(), tr("PLAN_DETECTED"))
+		assert_string_contains(cursor.sounds.caption(), tr("PLAN_CHASE"))
+
+
+func test_trial_interruption_has_sound_without_inventing_a_completed_target() -> void:
+	const Planner = preload("res://ui/plan/planner.gd")
+	var report := {"timeline": [], "tick": 25, "dry": true,
+		"unfinished": {"action": "A13", "start_s": 15, "end_s": 35},
+		"cause": {"observed_at": 25}}
+	assert_true(Planner.report_rows(report).is_empty())
+	var rows := Planner.report_rows(report, true)
+	assert_eq(rows.size(), 2)
+	assert_false(rows[0].has("target"))
+	assert_eq(rows[0].end_s, 25)
+	assert_eq(Cues.cue(rows[0])[0], "S12")
+	assert_eq(Cues.cue(rows[1])[1], "PLAN_DETECTED")
+	assert_eq(report.unfinished.end_s, 35)

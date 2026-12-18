@@ -8,6 +8,7 @@ const VisitAudio = preload("visit_audio.gd")
 var sound: VisitAudio
 var sheet := Panel.new()
 var _error: Label
+var _discard := false
 
 
 func _ready() -> void:
@@ -107,7 +108,10 @@ func _notification(what: int) -> void:
 
 
 func _close() -> void:
-	if sound.save() != OK and _error.text.is_empty():
+	if _discard:
+		sound.discard_changes()
+	elif sound.save() != OK:
+		_discard = true
 		_error.text = "SOUND_ERROR"
 		sheet.get_node("done").text = "SOUND_LEAVE"
 		return
