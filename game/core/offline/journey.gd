@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Summary = preload("visit_summary.gd")
 const Clock = preload("countdown.gd")
 const Bag = preload("res://sim/plan/loadout.gd")
 const ReconSave = preload("recon_validation.gd")
@@ -45,6 +46,12 @@ func load_scenario() -> Error:
 		if not ReconSave.valid(state, scenario, store.data.visits):
 			return ERR_FILE_CORRUPT
 		view.notes.add_reports(state.recon.notes)
+		if state.has("parent_visit"):
+			var history: Array = store.data.visits.history
+			var first: Dictionary = history[-2 if store.data.visits.phase == "revealed" else -1].report
+			view.minute = first.return_min
+			view.rules.gold = first.kit.gold
+			view.rules.fatigue = first.fatigue
 		if view.rules.has("cards"):
 			view.rules.merge(_limits())
 			if view.rules.has("patrol"):
@@ -92,6 +99,8 @@ func _freeze(draft: Dictionary) -> Dictionary:
 
 
 func save_draft(draft: Dictionary) -> Error:
+	if store.data.visits.phase == "revealed" and store.data.state.has("recon") and not store.data.visits.dry:
+		return ERR_BUSY
 	if store.data.visits.phase in ["intent", "committed_hidden"]:
 		return ERR_BUSY
 	if not _valid_draft(draft):
@@ -107,6 +116,8 @@ func save_draft(draft: Dictionary) -> Error:
 
 
 func prepare(draft: Dictionary, dry: bool) -> Error:
+	if dry and store.data.state.has("parent_visit"):
+		return ERR_BUSY
 	if store.data.visits.phase != "draft":
 		return ERR_BUSY
 	if not _valid_draft(draft):
@@ -130,6 +141,7 @@ func prepare(draft: Dictionary, dry: bool) -> Error:
 		"seed": scenario.seed, "reserved": [draft.bag.duplicate()] if draft.has("bag") and not dry else [], "versions": Store.VERSION}, true)
 	if not dry and view.rules.has("patrol"):
 		next.visits.duration_s = Clock.duration(check.forecast.end_s)
+		next.visits["summary_version"] = 1
 	return store.commit(seq, {"start": id, "dry": dry, "draft": draft}, next, {"visit": id})
 
 
@@ -160,7 +172,14 @@ func resume() -> Error:
 	var expected := [next.state.draft.bag] if not visit.dry and next.state.draft.has("bag") else []
 	if visit.get("reserved", []) != expected:
 		return ERR_FILE_CORRUPT
-	var session := Session.new(frozen)
+	## Zachowaj godzinę rozpoznania. Późniejszy powrót nie oznacza wykonanego zwiadu.
+	var baseline: Dictionary = frozen.duplicate(true)
+	if next.state.has("parent_visit"):
+		baseline.profile.gold = next.state.profile.gold
+		baseline.profile.fatigue = next.state.fatigue
+		if next.state.draft.start_min < next.state.minute:
+			return ERR_INVALID_DATA
+	var session := Session.new(baseline)
 	if next.state.has("recon"):
 		if not ReconSave.valid(next.state, frozen, visit):
 			return ERR_FILE_CORRUPT
@@ -170,6 +189,8 @@ func resume() -> Error:
 	if result.is_empty():
 		return ERR_INVALID_DATA
 	result.attempt = visit.attempt + 1
+	if visit.get("summary_version") == 1:
+		Summary.record(result, next.state, visit.id)
 	var trace := session.archive_trace()
 	var entry := {"id": visit.id, "report": result, "trace": trace.sha256_text(),
 		"read": false, "remaining_s": 0}
@@ -198,10 +219,13 @@ func _reveal(next: Dictionary, entry: Dictionary, trace: String) -> Error:
 	var timed: bool = visit.phase == "committed_hidden"
 	visit.erase("pending")
 	visit.erase("duration_s")
+	visit.erase("summary_version")
 	visit.attempt += 1
 	visit.phase = "revealed"
 	visit.reserved = []
 	visit.history.append(entry)
+	if visit.history.size() > 10:
+		visit.history[-11].report.erase("track")
 	if not visit.dry:
 		if result.has("kit"):
 			next.state.profile.gold = result.kit.gold
@@ -226,10 +250,39 @@ func report() -> Dictionary:
 	var visit: Dictionary = store.data.visits
 	if visit.phase != "revealed" or visit.history.is_empty():
 		return {}
-	var last: Dictionary = visit.history.back()
-	var result: Dictionary = last.report.duplicate(true)
-	var file: String = store.path + "/traces/" + last.trace + ".json"
+	return archived(visit.id)
+
+
+func archive() -> Array:
+	var entries := []
+	var history: Array = store.data.visits.history
+	for i in range(history.size() - 1, -1, -1):
+		var entry: Dictionary = history[i]
+		var r: Dictionary = entry.report
+		if not r.dry:
+			entries.append({"id": entry.id, "attempt": r.attempt, "back": r.return_min,
+				"outcome": r.get("outcome", r.code), "yard": r.get("courtyard", false)})
+	return entries
+
+
+func archived(id: String) -> Dictionary:
+	var visits: Dictionary = store.data.visits
+	for i in range(visits.history.size() - 1, -1, -1):
+		var entry: Dictionary = visits.history[i]
+		if entry.id == id:
+			var result: Dictionary = entry.report.duplicate(true)
+			if i < visits.history.size() - 10 or entry.trace not in visits.traces:
+				result.erase("track")
+			else:
+				_verify_track(result, entry.trace)
+			return result
+	return {}
+
+
+func _verify_track(result: Dictionary, hash_id: String) -> void:
+	var file: String = store.path + "/traces/" + hash_id + ".json"
 	var trace := store.disk.text(file)
-	if trace.is_empty() or trace.sha256_text() != last.trace:
+	if trace.is_empty() or trace.sha256_text() != hash_id:
 		result.erase("track")
-	return result
+	elif result.has("rows"):
+		result.track = Session.player_track(trace, result.rows)

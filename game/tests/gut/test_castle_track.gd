@@ -45,7 +45,7 @@ func test_unknown_frame_stops_projection_and_guard_is_ignored() -> void:
 		[1, 1, [[0, "g2", 0, {"cell": [2, 0]}]], false],
 		[2, 1, [[0, "player", 0, {"cell": [1, 0]}]], false],
 		[3, 1, [[0, "player", 0, {"cell": [2, 0]}]], false]]
-	assert_eq(Session._player_track(JSON.stringify(frames), [".?."]), [[0, 0, 0]])
+	assert_eq(Session.player_track(JSON.stringify(frames), [".?."]), [[0, 0, 0]])
 
 
 func test_route_uses_board_coordinates_and_replay_does_not_charge() -> void:

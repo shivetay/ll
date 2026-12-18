@@ -1,6 +1,8 @@
 extends CanvasLayer
 
 signal closed
+signal revision_requested(id: String, step: int)
+var log_panel := preload("report_panel.gd").new()
 signal draft_changed(draft: Dictionary)
 signal visit_requested(draft: Dictionary, dry: bool, operation_id: int)
 
@@ -112,6 +114,8 @@ func _exit_tree() -> void:
 
 
 func _process(_delta: float) -> void:
+	if visible and _route_open and log_panel.playing_view:
+		log_panel.advance(self, _delta)
 	if not visible or not _report.is_empty() or not board.view.rules.has("patrol"):
 		return
 	if editor.sync_knowledge():
@@ -225,7 +229,7 @@ func _back() -> void:
 		deck.close()
 		_refresh()
 	elif _route_open:
-		_route_open = false
+		_show_route(false)
 		_refresh()
 	elif _finished():
 		closed.emit()
@@ -659,6 +663,8 @@ func show_report(report: Dictionary, plan: Dictionary) -> void:
 	_last_draft = {}
 	_report = report if not report.is_empty() else {"code": "INVALID"}
 	_copy = plan if not report.is_empty() else {}
+	if report.has("outcome"):
+		log_panel.setup(self)
 	_first_row = 0
 
 
@@ -707,6 +713,9 @@ static func report_rows(report: Dictionary) -> Array:
 
 
 func _draw_report() -> void:
+	if _report.has("outcome"):
+		log_panel.draw(self)
+		return
 	var paper := ColorRect.new()
 	paper.size = board.size
 	paper.color = Board.INK
@@ -781,9 +790,14 @@ func _draw_report() -> void:
 
 func _show_route(enabled: bool) -> void:
 	_route_open = enabled
+	if not enabled:
+		log_panel.cursor.playing = false
 
 
 func _draw_route() -> void:
+	if _report.has("outcome"):
+		log_panel.draw_player(self)
+		return
 	var route := Route.new()
 	route.name = "Playback"
 	board.add_child(route)

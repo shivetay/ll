@@ -127,6 +127,9 @@ func _begin(step: Array) -> bool:
 			_blocked = "RESOURCE" if _current.error.begins_with("NEED_") else _current.error
 			_current = {}
 			return false
+		## Powiązanie z zamiarem nie zależy od liczby reakcji i ponowień.
+		_current["plan_index"] = _index
+		_current["origin"] = "RETURN" if _control.returning else ("REFLEX" if _resting else ("B" if _branch else "PLAN"))
 		_cards.begin(_current, _seed, "preview" if _model or _guards == null else "execution")
 		_noise = _current.noise
 		_noise_origin = "card_%d_%d" % [_timeline.size() + 1, _current.attempt]
@@ -226,14 +229,15 @@ func _finish(phase: int, code: String, changes: Array) -> Dictionary:
 	if code in ["DETECTED", "WINDOW_CLOSED", "CAUGHT"] and not _current.is_empty() \
 			and (_cards != null or _current.action in ["use", "take", "exit"]):
 		result["unfinished"] = {"action": _current.action, "start_s": _current.start_s,
-			"end_s": _current.end_s}
+			"end_s": _current.end_s, "plan_index": _index}
 	return result
 
 
 ## Indeks głównego kroku jest niezależny od liczby wykonanych kart.
 func _interrupt() -> void:
 	if not _current.is_empty():
-		_interrupted = {"action": _current.action, "start_s": _current.start_s, "end_s": _clock.tick}
+		_interrupted = {"action": _current.action, "start_s": _current.start_s, "end_s": _clock.tick,
+			"plan_index": _index}
 		if _current.physical:
 			_cards.active += _clock.tick - _current.start_s
 		_cards.effects.erase("hidden")

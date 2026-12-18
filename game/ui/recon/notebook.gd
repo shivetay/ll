@@ -1,6 +1,8 @@
 extends Control
 
 signal closed
+signal archived(id: String)
+var _archive_page := -1
 signal plan
 
 const Run = preload("res://core/offline/recon_run.gd")
@@ -107,6 +109,10 @@ func _notification(what: int) -> void:
 
 
 func _back() -> void:
+	if _archive_page >= 0:
+		_archive_page = -1
+		refresh()
+		return
 	if _pending.is_empty() and _replay < 0:
 		closed.emit()
 	else:
@@ -196,6 +202,11 @@ func refresh() -> void:
 	if _replay >= 0:
 		_focus = _data.trace[_replay].site
 	set_process(_replay >= 0)
+	if _archive_page >= 0:
+		_archive()
+		return
+	if not run.journey.counting() and _pending.is_empty() and _replay < 0 and not run.journey.archive().is_empty():
+		_button("Archive", Rect2(367, 0, 192, 110), tr("LOG_ARCHIVE"), _archive_to.bind(0), 0, 21)
 	_label(Rect2(36, 12, 380, 72), _t("TITLE"), 45, GOLD, true)
 	var stats := [_date(_data.now), str(_data.gold), "%d / 100" % _data.fatigue]
 	for i in 3:
@@ -234,7 +245,7 @@ func refresh() -> void:
 	for i in 3:
 		var tab := _button(TABS[i], Rect2(628 + i * 210, 70, 190, 110), _t(TABS[i]),
 			_tab_to.bind(i), 1 if _tab == i else 0)
-		tab.disabled = (_data.report or run.journey.counting()) and i != 0
+		tab.disabled = (_data.report or run.journey.counting() or run.slots.store.data.state.has("parent_visit")) and i != 0
 	match _tab:
 		0: _notes()
 		1: _offers()
@@ -243,6 +254,27 @@ func refresh() -> void:
 	var action := _button("Plan", Rect2(928, 604, 322, 110), _t("REPORT" if _data.report else "PLAN"), plan.emit, 2, 27)
 	if run.journey.counting():
 		preload("res://ui/boot/countdown_panel.gd").bar(action, run.journey.remaining(), run.slots.store.data.visits.duration_s)
+
+
+func _archive_to(page: int) -> void:
+	_archive_page = page
+
+
+func _archive() -> void:
+	var all := run.journey.archive()
+	var start := _archive_page * 4
+	_label(Rect2(36, 8, 1180, 72), tr("LOG_ARCHIVE"), 42, GOLD, true)
+	for i in mini(4, all.size() - start):
+		var item: Dictionary = all[start + i]
+		var place := tr("LOG_YARD" if item.yard else "LOG_CASTLE")
+		var title := "#%d   ·   %s   ·   %s   ·   %s" % [item.attempt, place, _date(item.back),
+			tr("LOG_" + item.outcome) if item.outcome in ["SUCCESS", "ESCAPE", "CAUGHT", "PARTIAL"] else tr("PLAN_" + item.outcome)]
+		_button("Entry%d" % i, Rect2(38, 90 + i * 126, 1204, 110), title, archived.emit.bind(item.id), 0, 25)
+	_button("Return", Rect2(38, 600, 370, 110), tr("REC_TITLE"), _back)
+	if start > 0:
+		_button("OlderPrev", Rect2(438, 600, 380, 110), tr("PLAN_PREV"), _archive_to.bind(_archive_page - 1))
+	if start + 4 < all.size():
+		_button("OlderNext", Rect2(846, 600, 396, 110), tr("PLAN_MORE"), _archive_to.bind(_archive_page + 1))
 
 
 func _notes() -> void:

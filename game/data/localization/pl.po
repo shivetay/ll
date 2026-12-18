@@ -1379,3 +1379,144 @@ msgstr "Skok trwa"
 
 msgid "SAVE_RETRY"
 msgstr "Spróbuj ponownie"
+
+msgid "LOG_ARCHIVE"
+msgstr "Archiwum"
+
+msgid "LOG_CASTLE"
+msgstr "Zamek"
+
+msgid "LOG_YARD"
+msgstr "Dziedziniec"
+
+msgid "LOG_VISIT"
+msgstr "Wizyta %d/2"
+
+msgid "LOG_BACK"
+msgstr "Powrót D%d %02d:%02d"
+
+msgid "LOG_DONE"
+msgstr "Umowa ukończona"
+
+msgid "LOG_FAILED"
+msgstr "Umowa nieudana"
+
+msgid "LOG_ACTIVE"
+msgstr "Umowa aktywna"
+
+msgid "LOG_Result"
+msgstr "Wynik"
+
+msgid "LOG_Balance"
+msgstr "Bilans i wiedza"
+
+msgid "LOG_Timeline"
+msgstr "Plan i przebieg"
+
+msgid "LOG_SUCCESS"
+msgstr "Udany skok"
+
+msgid "LOG_PARTIAL"
+msgstr "Częściowy sukces"
+
+msgid "LOG_ESCAPE"
+msgstr "Ucieczka"
+
+msgid "LOG_CAUGHT"
+msgstr "Schwytanie"
+
+msgid "LOG_ROUTE"
+msgstr "Zobacz powtórkę"
+
+msgid "LOG_MISSING"
+msgstr "Brak zapisu animacji"
+
+msgid "LOG_FIX"
+msgstr "Popraw krok %d"
+
+msgid "LOG_CLOSED"
+msgstr "Umowa zamknięta"
+
+msgid "LOG_HISTORY"
+msgstr "Wpis historyczny"
+
+msgid "LOG_GOLD"
+msgstr "Złoto   %d → %d"
+
+msgid "LOG_DIFF"
+msgstr "Pierwsza różnica w kroku %d"
+
+msgid "LOG_MATCH"
+msgstr "Przebieg zgodny z planem"
+
+msgid "LOG_DISCRETION"
+msgstr "Księga dostarczona. Alarm naruszył warunek dyskrecji."
+
+msgid "LOG_LIMIT"
+msgstr "Wykorzystano obie wizyty."
+
+msgid "LOG_LATE"
+msgstr "Do terminu zostało mniej niż dobę."
+
+msgid "LOG_QUIET"
+msgstr "Cel osiągnięty. Dyskrecja zachowana."
+
+msgid "LOG_FATIGUE"
+msgstr "Zmęczenie %d → %d   ·   Ruch %d s   ·   Masa do %d"
+
+msgid "LOG_DURATION"
+msgstr "Skok %d min %02d s   ·   Koszt w kalendarzu 1 doba"
+
+msgid "LOG_NOTES"
+msgstr "Wiedza ze skoku"
+
+msgid "LOG_NONE"
+msgstr "Brak nowych odkryć"
+
+msgid "LOG_NEW"
+msgstr "Nowy fakt"
+
+msgid "LOG_CORRECTED"
+msgstr "Sprostowanie"
+
+msgid "LOG_REPEATED"
+msgstr "Powtórzenie"
+
+msgid "LOG_CONFIRMED"
+msgstr "Potwierdzenie"
+
+msgid "LOG_SEEK"
+msgstr "Czas powtórki"
+
+msgid "LOG_PREV"
+msgstr "Poprz. zdarzenie"
+
+msgid "LOG_NEXT"
+msgstr "Następne zdarzenie"
+
+msgid "LOG_PLAY"
+msgstr "Odtwórz"
+
+msgid "LOG_PAUSE"
+msgstr "Pauza"
+
+msgid "LOG_slot"
+msgstr "miejsce"
+
+msgid "LOG_gold"
+msgstr "złoto"
+
+msgid "LOG_RETURN"
+msgstr "Odwrót"
+
+msgid "LOG_REFLEX"
+msgstr "Odruch"
+
+msgid "LOG_B"
+msgstr "Plan B"
+
+msgid "LOG_SKIPPED"
+msgstr "Nie wykonano"
+
+msgid "LOG_INTERRUPTED"
+msgstr "Przerwano"

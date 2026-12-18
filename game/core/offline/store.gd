@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Summary = preload("visit_summary.gd")
 const Disk = preload("disk.gd")
 const Profile = preload("res://core/profile.gd")
 const PARTS := ["state", "visits", "ledger"]
@@ -86,6 +87,11 @@ func _valid_visits(visits: Dictionary) -> bool:
 			or not visits.get("history") is Array or visits.get("attempt") != visits.history.size() \
 			or not visits.get("traces") is Array or visits.traces.size() > 10:
 		return false
+	if visits.has("summary_version") and (visits.summary_version != 1 or not visits.has("duration_s")):
+		return false
+	for entry: Variant in visits.history:
+		if not Summary.valid(entry):
+			return false
 	for hash: Variant in visits.traces:
 		if not hash is String or hash.length() != 64 or not hash.is_valid_hex_number():
 			return false
@@ -98,7 +104,7 @@ func _valid_visits(visits: Dictionary) -> bool:
 	if visits.phase == "committed_hidden":
 		var pending: Variant = visits.get("pending")
 		return visits.has("duration_s") and visits.get("dry") == false and not visits.traces.is_empty() \
-			and pending is Dictionary and pending.get("id") == visits.id and pending.get("trace") == visits.traces.back() \
+			and Summary.valid(pending) and pending.get("id") == visits.id and pending.get("trace") == visits.traces.back() \
 			and pending.get("report") is Dictionary and pending.report.get("attempt") == visits.attempt + 1 \
 			and pending.report.get("dry") == false and pending.report.get("tick") is int \
 			and pending.report.get("code") is String and pending.report.get("track") is Array \

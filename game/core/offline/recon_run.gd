@@ -46,6 +46,7 @@ func _start() -> Error:
 	state.recon = Recon.initial(state.minute, data.contract.deadline_min)
 	state.config = config
 	state.draft = {}
+	state.erase("parent_visit")
 	next.visits.phase = "draft"
 	var result := slots.store.commit(next.ledger.seq + 1, {"practice": data.contract.id}, next, {})
 	return journey.load_scenario() if result == OK else result
@@ -54,6 +55,46 @@ func _start() -> Error:
 func complete() -> bool:
 	var visits: Dictionary = slots.store.data.visits
 	return visits.phase == "revealed" and not visits.dry
+
+
+## Wyłącznie bieżący, otwarty kontrakt może utworzyć kolejny szkic.
+func revise(id: String, step: int) -> Error:
+	var store := slots.store
+	var next := store.snapshot()
+	var state: Dictionary = next.state
+	if not complete() or next.visits.id != id or state.has("parent_visit"):
+		return ERR_BUSY
+	var first: Dictionary = next.visits.history.back().report
+	if first.get("contract") != "ACTIVE" or first.get("number") != 1 \
+			or state.minute + 1440 > state.scenario.contract.deadline_min:
+		return ERR_BUSY
+	state["parent_visit"] = id
+	## A01 przechowuje minutę kalendarza, a nie odległość od wejścia.
+	var offset: int = state.minute - state.draft.start_min
+	for action: Array in state.draft.steps:
+		_shift_wait(action, offset)
+	for rule: Dictionary in state.draft.get("backup", {}).get("rules", []):
+		_shift_wait(rule.action, offset)
+	state.draft.start_min = state.minute
+	state.draft.selected = clampi(step, 0, state.draft.steps.size() - 1)
+	state.draft.page = state.draft.selected / 6
+	state.draft.deck_open = false
+	next.visits.phase = "draft"
+	next.visits.history.back().read = true
+	var result := store.commit(next.ledger.seq + 1, {"revise": id, "step": step}, next, {})
+	if result == ERR_BUSY:
+		var fresh := new()
+		if fresh.open(_source) == OK and fresh.slots.store.data.state.get("parent_visit") == id \
+				and fresh.slots.store.data.visits.phase == "draft" and fresh.slots.store.data.state.draft == state.draft:
+			slots = fresh.slots
+			journey = fresh.journey
+			return OK
+	return journey.load_scenario() if result == OK else result
+
+
+static func _shift_wait(action: Array, offset: int) -> void:
+	if action[0] == "A01" and action[1] is int:
+		action[1] += offset
 
 
 func restart() -> Error:
@@ -78,7 +119,7 @@ func panel() -> Dictionary:
 
 func _request(kind: String) -> Dictionary:
 	return {"kind": kind, "profile": slots.store.id, "seq": slots.store.data.ledger.seq + 1,
-		"allowed": slots.store.data.visits.phase == "draft"}
+		"allowed": slots.store.data.visits.phase == "draft" and not slots.store.data.state.has("parent_visit")}
 
 
 func variant() -> Dictionary:

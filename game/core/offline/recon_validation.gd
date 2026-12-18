@@ -20,6 +20,41 @@ static func discoveries(report: Dictionary, offset: int) -> Array:
 
 ## Czas scenariusza oznacza stan przed skokiem, także po powrocie z wykonania.
 static func valid(state: Dictionary, data: Dictionary, visits: Dictionary) -> bool:
+	if state.has("parent_visit"):
+		return _valid_second(state, data, visits)
+	return _valid_first(state, data, visits)
+
+
+static func _valid_second(state: Dictionary, data: Dictionary, visits: Dictionary) -> bool:
+	var settled: bool = visits.phase == "revealed" and not visits.dry
+	var index: int = visits.history.size() - (2 if settled else 1)
+	if index < 0 or not state.get("recon") is Dictionary or not state.recon.get("notes") is Array:
+		return false
+	var parent: Dictionary = visits.history[index]
+	var first: Dictionary = parent.report
+	if parent.id != state.parent_visit or first.get("visit_id") != parent.id or first.get("contract") != "ACTIVE" \
+			or first.get("number") != 1 or first.return_min != START + 1440 or data.world.minute != START:
+		return false
+	var prior := state.duplicate(true)
+	if settled:
+		var second: Dictionary = visits.history.back().report
+		if second.get("number") != 2 or second.get("contract") not in ["FAILED", "DONE"] \
+				or second.return_min != data.contract.deadline_min or second.gold_before != first.kit.gold \
+				or second.fatigue_before != first.fatigue or second.kit.gold < 0 or second.kit.gold > first.kit.gold:
+			return false
+		var notes: Array = prior.recon.notes
+		var offset: int = notes.size() - second.discoveries.size()
+		if offset < 2 or notes.slice(offset) != discoveries(second, offset):
+			return false
+		notes.resize(offset)
+	var last: Dictionary = visits.history.back().report
+	if state.minute != last.return_min or state.fatigue != last.fatigue or state.profile.gold != last.kit.gold:
+		return false
+	prior.profile.gold = first.kit.gold
+	return _valid_first(prior, data, {"phase": "revealed", "dry": false, "history": [parent]})
+
+
+static func _valid_first(state: Dictionary, data: Dictionary, visits: Dictionary) -> bool:
 	if state.knowledge.is_empty() or data.contract.id != "recon":
 		return false
 	if not Rules.valid_config(state.get("config"), data) or not state.get("recon") is Dictionary:

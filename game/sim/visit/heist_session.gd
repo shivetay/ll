@@ -59,7 +59,7 @@ func play(draft: Dictionary, dry: bool, operation_id: int) -> Dictionary:
 	if not result.has("trace"):
 		return {}
 	result["planned"] = check.trial
-	result["track"] = _player_track(result.trace, view.rows)
+	result["track"] = player_track(result.trace, view.rows)
 	_last = result
 	_plan = plan
 	_last_operation = operation_id
@@ -120,7 +120,7 @@ func copy_plan() -> Dictionary:
 
 ## Faza 1 zawiera pozycję wejściową i zakończone odcinki, także w przerwanym kroku.
 ## Przerwij na pierwszej nieznanej pozycji, żeby nie połączyć linii przez mgłę.
-static func _player_track(trace: String, rows: Array) -> Array:
+static func player_track(trace: String, rows: Array) -> Array:
 	var track := []
 	var frames: Array = JSON.parse_string(trace)
 	for frame: Array in frames:

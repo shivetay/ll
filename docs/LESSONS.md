@@ -281,3 +281,11 @@ Podczas testu dotyku publikacja wyniku prognozy usuwała przycisk między naciś
 - **Reguła** — blokuj drugi skok do wyjaśnienia stanu zapisu. Zapamiętaj identyfikator wizyty przy dotknięciu. Po błędzie pozwól ponowić ujawnienie tego samego wyniku. Sprawdzaj niezależne profile osobno.
 - **Kontrola** — [regresje licznika](../game/tests/gut/test_countdown_regressions.gd). Cztery przypadki zawiodły przed poprawką. Dodatkowe testy obejmują ponowienie przyciskiem oraz dostępność paska przy uszkodzonym indeksie M0.
 - **Stan** — aktywna.
+
+## L-028 · Raport · Powiązanie zdarzenia z krokiem
+
+- **Źródło** — kontrola dotykowa LL-025 na dziedzińcu.
+- **Błąd i przyczyna** — zestawienie zamiaru i wykonania według numeru wiersza przypisywało szczekanie psa oraz alarm do następnych kart planu.
+- **Reguła** — przy starcie karty zapisz indeks intencji i źródło decyzji. Zdarzenie świata nie przesuwa planu. Odruch i odwrót mają własne oznaczenia.
+- **Kontrola** — [test porównania](../game/tests/gut/test_report_rules.gd) dodaje zdarzenie świata, decyzję, kartę B i odwrót. Sprawdza też pominiętą intencję.
+- **Stan** — aktywna.
