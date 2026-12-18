@@ -1352,3 +1352,27 @@ msgstr "Zostaw miejsce na księgę lub zmniejsz liczbę stosów."
 
 msgid "PLAN_BAG_GOLD"
 msgstr "Sprawdź minimum na łapówki i dostępne złoto."
+
+msgid "PLAN_CONFIRM_TITLE"
+msgstr "Potwierdzasz skok?"
+
+msgid "PLAN_CONFIRM_GEAR"
+msgstr "Miejsca %d/4   ·   Masa %d/10   ·   Rezerwacja %d złota"
+
+msgid "PLAN_CONFIRM_RETURN"
+msgstr "Powrót   ·   D%d   %02d:%02d"
+
+msgid "TIMER_TITLE"
+msgstr "Skok trwa"
+
+msgid "TIMER_BAR"
+msgstr "Skok trwa  %s"
+
+msgid "TIMER_HINT"
+msgstr "Możesz wrócić do Rozpoznania.\nRaport pojawi się po odliczaniu."
+
+msgid "TIMER_READY"
+msgstr "Raport czeka w Rozpoznaniu"
+
+msgid "SAVE_COMMITTED_HIDDEN"
+msgstr "Skok trwa"

@@ -1,5 +1,7 @@
 extends GutTest
 
+const Fake = preload("countdown_clock.gd")
+
 const Run = preload("res://core/offline/recon_run.gd")
 const Save = preload("res://core/save_service.gd")
 var save: Save
@@ -44,6 +46,7 @@ func test_reserved_purse_survives_restart_and_settles_once() -> void:
 	assert_eq(run.slots.store.data.state.draft.bag.gold, 24)
 	run = Run.new()
 	assert_eq(run.open(save), OK)
+	assert_eq(Fake.complete(run.journey), OK)
 	var report := run.journey.report()
 	assert_eq(report.kit.get("spent"), 20)
 	assert_eq(report.kit.get("refund"), 4)
@@ -84,5 +87,6 @@ func test_reject_invented_stock_and_overdrawn_purse() -> void:
 	assert_false(run.offer("FILE").allowed)
 	assert_eq(run.slots.store.data.visits.reserved, [draft.bag])
 	assert_eq(run.journey.resume(), OK)
+	assert_eq(Fake.complete(run.journey), OK)
 	assert_eq(run.journey.report().kit.refund, 0)
 	assert_eq(run.slots.store.data.visits.reserved, [])

@@ -4,6 +4,31 @@ const Bag = preload("res://sim/plan/loadout.gd")
 const ICONS := {"tool": "A11", "lure": "A04", "sleep": "A05", "rope": "A09", "key": "A08"}
 const CARDS := {"tool": "A08 / A11", "lure": "A04", "sleep": "A05", "rope": "A09 / A14", "key": "A08"}
 var choice := {}
+var _confirmed := {}
+
+
+func _confirm(p: CanvasLayer) -> void:
+	_confirmed = p.draft()
+	p.tools.panel = "confirm_launch"
+
+
+func _launch(p: CanvasLayer, operation: int) -> void:
+	if _confirmed != p.draft() or not p.editor.bag_valid or not p.editor.result.errors.is_empty():
+		p.tools.open_bag()
+		return
+	p._request(false, operation)
+
+
+func confirm_view(p: CanvasLayer) -> void:
+	var date: Dictionary = p.World.at(_confirmed.start_min + 1440)
+	var info := Bag.assess(_confirmed, p.board.view.rules.gold, p.board.view)
+	p._label(Rect2(48, 80, 1184, 90), p._text("CONFIRM_TITLE"), 42, p.GOLD)
+	p._label(Rect2(48, 204, 1184, 68), p._text("CONFIRM_GEAR") % [info.slots, info.mass, _confirmed.bag.gold], 29)
+	p._label(Rect2(48, 286, 1184, 68), p._text("CONFIRM_RETURN") % [date.day, date.clock / 60, date.clock % 60], 30)
+	p._label(Rect2(48, 390, 1184, 66), p._text("BAG_READY"), 23, p.GOLD)
+	p._button("CancelLaunch", Rect2(96, 508, 528, 116), p._text("CANCEL"), p.tools.open_bag, p.DARK, 28)
+	p._button("ConfirmLaunch", Rect2(656, 508, 528, 116), p._text("BAG_GO"),
+		_launch.bind(p, p._next_operation), p.GREEN, 28)
 
 
 func _cycle(plan: Dictionary, id: String) -> void:
@@ -67,6 +92,6 @@ func draw(p: CanvasLayer) -> void:
 	p._button("Pack", Rect2(352, 600, 440, 100), p._text("BAG_PACK"), _pack.bind(p, plan, wallet), p.GOLD, 23)
 	if error == "":
 		p._button("Launch", Rect2(808, 600, 448, 100), p._text("BAG_GO"),
-			p._request.bind(false, p._next_operation), p.GREEN, 28)
+			_confirm.bind(p), p.GREEN, 28)
 	else:
 		p._label(Rect2(808, 600, 448, 100), p._text("BAG_BLOCK"), 24, p.GOLD)

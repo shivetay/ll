@@ -7,6 +7,7 @@ const Reader = preload("res://sim/input/scenario_json.gd")
 const Save = preload("res://core/save_service.gd")
 const Slots = preload("slots.gd")
 const Journey = preload("journey.gd")
+var resumed_visit := false
 var journey: Journey
 var slots: Slots
 var _source: Save
@@ -18,6 +19,7 @@ func open(source: Save, confirm := false) -> Error:
 	var result := slots.open(0, confirm)
 	if result != OK:
 		return result
+	resumed_visit = slots.store.data.visits.has("duration_s")
 	journey = Journey.new(slots.store)
 	if not slots.store.data.state.has("recon"):
 		return _start() if slots.store.data.ledger.seq == 0 else ERR_FILE_CORRUPT
@@ -64,8 +66,9 @@ func restart() -> Error:
 func panel() -> Dictionary:
 	var state: Dictionary = slots.store.data.state
 	var book: Dictionary = state.recon
+	var reserved: int = state.draft.bag.gold if journey.counting() else 0
 	return {"start": maxi(state.minute, state.draft.get("start_min", state.minute)),
-		"gold": state.profile.gold, "now": state.minute, "fatigue": state.fatigue,
+		"gold": state.profile.gold - reserved, "now": state.minute, "fatigue": state.fatigue,
 		"deadline": state.scenario.contract.deadline_min, "rows": state.knowledge.rows.duplicate(),
 		"notes": book.notes.duplicate(true), "trace": book.trace.duplicate(true),
 		"courtyard": state.scenario.location.has("courtyard"),

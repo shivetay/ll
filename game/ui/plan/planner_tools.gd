@@ -67,6 +67,8 @@ func draw(p: CanvasLayer) -> void:
 	if panel == "forecast":
 		shade.name = "ForecastShade"
 		p.ForecastPanel.draw(p)
+	elif panel == "confirm_launch":
+		p.packing.confirm_view(p)
 	elif panel == "bag":
 		p.packing.draw(p)
 	elif panel == "time":

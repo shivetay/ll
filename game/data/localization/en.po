@@ -1352,3 +1352,27 @@ msgstr "Leave room for the ledger or remove a stack."
 
 msgid "PLAN_BAG_GOLD"
 msgstr "Check the minimum bribe amount and your balance."
+
+msgid "PLAN_CONFIRM_TITLE"
+msgstr "Confirm the heist?"
+
+msgid "PLAN_CONFIRM_GEAR"
+msgstr "Slots %d/4   ·   Load %d/10   ·   Reserved gold %d"
+
+msgid "PLAN_CONFIRM_RETURN"
+msgstr "Return   ·   D%d   %02d:%02d"
+
+msgid "TIMER_TITLE"
+msgstr "Heist in progress"
+
+msgid "TIMER_BAR"
+msgstr "Heist  %s"
+
+msgid "TIMER_HINT"
+msgstr "You can return to Recon.\nThe report follows the countdown."
+
+msgid "TIMER_READY"
+msgstr "Report ready in Recon"
+
+msgid "SAVE_COMMITTED_HIDDEN"
+msgstr "Heist in progress"

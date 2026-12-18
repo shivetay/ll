@@ -62,6 +62,13 @@ func _valid(value: Dictionary) -> bool:
 	var state: Dictionary = value.state
 	var visits: Dictionary = value.visits
 	var ledger: Dictionary = value.ledger
+	if visits.has("duration_s"):
+		if visits.get("phase") not in ["intent", "committed_hidden"] or visits.get("dry") != false \
+				or not state.get("recon") is Dictionary or not state.get("draft") is Dictionary \
+				or not state.draft.get("bag") is Dictionary or not state.draft.bag.get("gold") is int \
+				or visits.get("reserved") != [state.draft.bag] or not state.get("scenario") is Dictionary \
+				or visits.get("seed") != state.scenario.get("seed"):
+			return false
 	if not _valid_visits(visits):
 		return false
 	return not Profile.validated(state.get("profile")).is_empty() \
@@ -75,7 +82,7 @@ func _valid(value: Dictionary) -> bool:
 
 
 func _valid_visits(visits: Dictionary) -> bool:
-	if visits.get("phase") not in ["draft", "intent", "revealed"] \
+	if visits.get("phase") not in ["draft", "intent", "committed_hidden", "revealed"] \
 			or not visits.get("history") is Array or visits.get("attempt") != visits.history.size() \
 			or not visits.get("traces") is Array or visits.traces.size() > 10:
 		return false
@@ -86,6 +93,18 @@ func _valid_visits(visits: Dictionary) -> bool:
 		return true
 	if not visits.get("op_id") is int or visits.get("id") != "%s-%d-%d" % [id, generation, visits.op_id]:
 		return false
+	if visits.has("duration_s") and (not visits.duration_s is int or visits.duration_s < 30 or visits.duration_s > 180):
+		return false
+	if visits.phase == "committed_hidden":
+		var pending: Variant = visits.get("pending")
+		return visits.has("duration_s") and visits.get("dry") == false and not visits.traces.is_empty() \
+			and pending is Dictionary and pending.get("id") == visits.id and pending.get("trace") == visits.traces.back() \
+			and pending.get("report") is Dictionary and pending.report.get("attempt") == visits.attempt + 1 \
+			and pending.report.get("dry") == false and pending.report.get("tick") is int \
+			and pending.report.get("code") is String and pending.report.get("track") is Array \
+			and pending.report.get("timeline") is Array and pending.report.get("planned") is Array \
+			and pending.report.get("return_min") is int and pending.report.get("fatigue") is int \
+			and pending.report.get("kit") is Dictionary and pending.report.kit.get("gold") is int
 	if visits.phase == "intent":
 		return visits.get("dry") is bool and visits.get("seed") is String
 	if visits.history.is_empty() or visits.traces.is_empty():

@@ -1,5 +1,7 @@
 extends GutTest
 
+const Fake = preload("countdown_clock.gd")
+
 const Run = preload("res://core/offline/recon_run.gd")
 const Save = preload("res://core/save_service.gd")
 var save: Save
@@ -36,6 +38,7 @@ func test_profile_is_saved_without_resetting_draft_or_spending_and_intent_resume
 	assert_false(run.variant().allowed)
 	run = Run.new()
 	assert_eq(run.open(save), OK)
+	assert_eq(Fake.complete(run.journey), OK)
 	var report := run.journey.report()
 	assert_true(report.security.any(func(e): return e.kind == "BARK"))
 	assert_false(str(report).contains("marta"))

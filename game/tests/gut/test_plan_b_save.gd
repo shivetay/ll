@@ -1,5 +1,7 @@
 extends GutTest
 
+const Fake = preload("countdown_clock.gd")
+
 const Run = preload("res://core/offline/recon_run.gd")
 const Save = preload("res://core/save_service.gd")
 const Heist = preload("res://sim/visit/heist.gd")
@@ -37,6 +39,7 @@ func test_restore_backup_before_and_after_intent() -> void:
 	draft.backup.rules.clear()
 	run = Run.new()
 	assert_eq(run.open(save), OK)
+	assert_eq(Fake.complete(run.journey), OK)
 	var report := run.journey.report()
 	assert_eq(report.code, "SUCCESS")
 	assert_eq(report.decisions[0].id, 9)

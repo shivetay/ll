@@ -13,6 +13,7 @@ var is_ready: bool:
 
 func initialize(confirm := false, slot := 0) -> Error:
 	journey = null
+	recon = null
 	slots = Slots.new(SaveService)
 	var result := slots.open(slot, confirm)
 	if result != OK:
@@ -46,6 +47,8 @@ func active(practice: bool) -> Journey:
 
 
 func visit(plan: Dictionary, dry: bool, practice := false) -> Error:
+	if recon != null and recon.journey != null and recon.journey.counting():
+		return ERR_BUSY
 	if not practice and not is_ready:
 		return ERR_UNCONFIGURED
 	var current := active(practice)

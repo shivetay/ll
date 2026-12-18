@@ -265,3 +265,11 @@ Podczas testu dotyku publikacja wyniku prognozy usuwała przycisk między naciś
 - **Reguła** — wyceniaj kroki na jawnej migawce z czasem, efektami i masą danej drogi. Oddziel rzeczy dostępne przy dodawaniu karty od rzeczy zabranych na skok. Zakończenie drogi odcina dalsze koszty. Sprawdź moment pobrania opłaty względem blokady.
 - **Kontrola** — [regresje torby](../game/tests/gut/test_loadout_regressions.gd). Cztery przypadki z review zawiodły na poprzedniej wersji. Zestaw sprawdza również krótki i pełny czas warty, oba obciążenia, przeciążenie przy A13, pusty stos oraz odwrót po limicie czekania.
 - **Stan** — aktywna.
+
+## L-026 · Zapis · Utrata odpowiedzi po odsłonięciu raportu
+
+- **Źródło** — test awarii LL-024.
+- **Błąd i przyczyna** — po publikacji wyniku bez potwierdzenia interfejs zatrzymywał się na zerze, mimo że raport był już na dysku.
+- **Reguła** — przy niepewnym wyniku zapisu odczytaj aktualny profil i sprawdź tożsamość oraz fazę wizyty przed pokazaniem raportu.
+- **Kontrola** — [test ekranu](../game/tests/gut/test_countdown_screen.gd) przerywa odpowiedź przy zerze i sprawdza automatyczne otwarcie zapisanego raportu oraz jeden wpis w historii.
+- **Stan** — aktywna.

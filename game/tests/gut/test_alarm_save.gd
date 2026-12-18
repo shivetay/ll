@@ -1,5 +1,7 @@
 extends GutTest
 
+const Fake = preload("countdown_clock.gd")
+
 const Run = preload("res://core/offline/recon_run.gd")
 const Save = preload("res://core/save_service.gd")
 var save: Save
@@ -36,6 +38,8 @@ func test_unknown_traps_are_recorded_once_across_restart() -> void:
 		if dry:
 			assert_eq(run.panel().notes, initial)
 		else:
+			assert_eq(run.panel().notes, initial)
+			assert_eq(Fake.complete(run.journey), OK)
 			assert_eq(run.panel().wire, "PROOF")
 			assert_eq(run.journey.report().discoveries, ["wire", "tile"])
 			assert_eq(run.panel().notes.size(), initial.size() + 2)
