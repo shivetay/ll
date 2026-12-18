@@ -7,17 +7,29 @@ on:
 
 permissions:
   contents: read
+  issues: read
+  pull-requests: read
 
 concurrency:
   group: android-debug-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  simulation:
+    uses: ./.github/workflows/simulation.yml
+
   apk:
+    needs: simulation
+    if: always() && !cancelled()
     environment: ${{ github.ref == 'refs/heads/main' && 'android-debug' || 'android-preview' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
+      - name: Require both architectures and approved fixtures
+        env:
+          RESULT: ${{ needs.simulation.result }}
+        run: test "$RESULT" = success
+
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           lfs: true
@@ -51,9 +63,6 @@ jobs:
           dest="$HOME/.local/share/godot/export_templates/4.6.stable"
           mkdir -p "$dest"
           unzip -qj templates.tpz templates/android_debug.apk templates/android_release.apk -d "$dest"
-
-      - name: Run foundation and GUT before signing
-        run: scripts/ci/test-godot.sh
 
       - name: Configure Android SDK and temporary debug signing
         run: |
@@ -131,8 +140,8 @@ jobs:
           grep -F "package: name='pl.shivetay.lockpicklords.debug' versionCode='$GITHUB_RUN_NUMBER'" "$RUNNER_TEMP/badging.txt"
           grep -E "^native-code: 'arm64-v8a'[[:space:]]*$" "$RUNNER_TEMP/badging.txt"
           unzip -Z1 "$apk" > "$RUNNER_TEMP/apk-files.txt"
-          if grep -E 'addons/ll_levels/|data/localization/editor/|assets/solver/' "$RUNNER_TEMP/apk-files.txt"; then
-            echo "::error::Editor plugin found in Android build"
+          if grep -E 'addons/ll_levels/|data/localization/editor/|assets/solver/|assets/tests/' "$RUNNER_TEMP/apk-files.txt"; then
+            echo "::error::Editor or test data found in Android build"
             exit 1
           fi
           unzip -p "$apk" assets/data/castles/m0.json | cmp - ../game/data/castles/m0.json

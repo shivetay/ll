@@ -28,6 +28,8 @@ check_godot() {
   fi
 }
 check_godot --editor --quit
+python3 -B scripts/ci/test_golden.py
+python3 scripts/ci/golden.py --project "$project"
 check_godot --quit-after 2
 check_godot --script res://tests/foundation.gd --quit-after 120
 grep -Fx 'Foundation failures: 0' "$work/godot.log"

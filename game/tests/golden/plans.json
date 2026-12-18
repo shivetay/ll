@@ -1,0 +1,17 @@
+[
+  {"id":"m0-success","map":"m0","seed":"000000000000002a","entry":"west","steps":[["move","seal"],["use","desk"],["move","book"],["take","ledger"],["move","east"],["exit","east"]]},
+  {"id":"m0-stamp","map":"m0","seed":"000000000000002b","entry":"west","steps":[["move","seal"],["move","book"],["take","ledger"],["move","east"],["exit","east"]]},
+  {"id":"m0-seen","map":"m0","seed":"000000000000002c","entry":"west","steps":[["move","seal"],["use","desk"],["move","book"],["take","ledger"],["move","east"],["exit","east"]],"violation":20},
+  {"id":"m0-last","map":"m0","seed":"000000000000002d","entry":"west","steps":[["wait",89],["move","seal"],["use","desk"],["move","book"],["take","ledger"],["move","east"],["exit","east"]]},
+  {"id":"m0-late","map":"m0","seed":"000000000000002e","entry":"west","steps":[["wait",90],["move","seal"],["use","desk"],["move","book"],["take","ledger"],["move","east"],["exit","east"]]},
+  {"id":"castle-success","map":"castle","seed":"000000000000002f","entry":"west","steps":[["move","seal"],["use","desk"],["move","book"],["A13","ledger"],["move","east"],["A14","gate"]]},
+  {"id":"castle-wire","map":"castle","seed":"0000000000000030","entry":"south","steps":[["move","seal"],["use","desk"],["move","book"],["A13","ledger"],["move","east"],["A14","gate"]]},
+  {"id":"castle-run","map":"castle","seed":"0000000000000031","entry":"west","steps":[["run","bell"],["move","seal"],["use","desk"],["move","book"],["A13","ledger"],["move","east"],["A14","gate"]]},
+  {"id":"castle-backup","map":"castle","seed":"0000000000000032","entry":"west","steps":[["A01","limit"],["move","seal"],["use","desk"],["move","book"],["A13","ledger"],["move","east"],["A14","gate"]],"backup":{"stance":"cautious","rules":[{"id":1,"step":0,"when":"TIMEOUT","action":["A04","lure"]}]}},
+  {"id":"castle-forced","map":"castle","seed":"0000000000000033","entry":"west","steps":[["A01",970],["move","seal"],["use","desk"],["move","book"],["A13","ledger"],["move","east"],["A14","gate"]],"violation":600,"backup":{"stance":"cautious","rules":[{"id":1,"step":1,"when":"DETECTED","action":["A04","lure"]}]}},
+  {"id":"yard-alarm","map":"yard","seed":"0000000000000034","entry":"west","steps":[["move","seal"],["use","desk"],["move","book"],["A13","ledger"],["move","east"],["A14","gate"]]},
+  {"id":"yard-return","map":"yard","seed":"0000000000000035","entry":"west","steps":[["move","seal"],["use","desk"],["move","book"],["A13","ledger"],["move","east"],["A14","gate"]],"backup":{"stance":"cautious","rules":[{"id":1,"step":3,"when":"ALARM","action":["return","east"]}]}},
+  {"id":"yard-south","map":"yard","seed":"0000000000000036","entry":"south","steps":[["move","seal"],["use","desk"],["move","book"],["A13","ledger"],["move","east"],["A14","gate"]]},
+  {"id":"yard-sleep","map":"yard","seed":"0000000000000037","entry":"south","steps":[["move","bell"],["A05","sleep"],["move","seal"],["use","desk"],["move","book"],["A13","ledger"],["move","east"],["A14","gate"]],"scout":true},
+  {"id":"yard-delay","map":"yard","seed":"0000000000000038","entry":"west","steps":[["move","seal"],["use","desk"],["move","book"],["A13","ledger"],["move","east"],["A14","gate"]],"delay":1}
+]

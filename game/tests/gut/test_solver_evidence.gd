@@ -70,3 +70,10 @@ func test_rope_attempt_has_one_packed_bypass_after_failure() -> void:
 	assert_eq(item.plan.bag.rope, 1)
 	assert_eq(item.plan.get("backup", {}).get("rules", []), [
 		{"id": 1, "step": 0, "when": "CARD_FAILED", "action": ["A12", "bypass"]}])
+
+
+func test_golden_acceptance_boundary_for_one_method() -> void:
+	assert_eq(Evidence.COUNT, 32)
+	for hits: int in [22, 23]:
+		var threshold := Evidence.threshold([{"hits": hits, "margin_s": 600}], 30)
+		assert_eq(threshold.met, hits == 23)
