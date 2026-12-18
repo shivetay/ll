@@ -85,6 +85,8 @@ func replay() -> Dictionary:
 	report["planned"] = _last.planned.duplicate(true)
 	if _last.has("unfinished"):
 		report["unfinished"] = _last.unfinished.duplicate(true)
+	if _last.has("interruptions"):
+		report["interruptions"] = _last.interruptions.duplicate(true)
 	for row: Dictionary in _last.timeline:
 		report.timeline.append({"action": row.action, "target": row.target,
 			"start_s": row.start_s, "end_s": row.end_s})

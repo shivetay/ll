@@ -1520,3 +1520,6 @@ msgstr "Not performed"
 
 msgid "LOG_INTERRUPTED"
 msgstr "Interrupted"
+
+msgid "LOG_UNKNOWN_PLACE"
+msgstr "Unknown location"

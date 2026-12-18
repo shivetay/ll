@@ -22,7 +22,7 @@ var _control := Backup.new()
 var _index := 0
 var _branch := false
 var _pending := []
-var _interrupted := {}
+var _interruptions := []
 var _pause := false
 var _resting := false
 var _reflex := []
@@ -217,8 +217,6 @@ func _finish(phase: int, code: String, changes: Array) -> Dictionary:
 		result["alarm"] = _security.level
 	if _cards != null:
 		result["decisions"] = _control.decisions
-		if not _interrupted.is_empty():
-			result["unfinished"] = _interrupted
 		result["kit"] = _cards.kit.duplicate()
 		Bag.settle(result)
 		result["effects"] = _cards.effects.duplicate()
@@ -228,16 +226,23 @@ func _finish(phase: int, code: String, changes: Array) -> Dictionary:
 	## Zachowaj czas gestu bez dopisywania ukończenia ani ujawniania celu.
 	if code in ["DETECTED", "WINDOW_CLOSED", "CAUGHT"] and not _current.is_empty() \
 			and (_cards != null or _current.action in ["use", "take", "exit"]):
-		result["unfinished"] = {"action": _current.action, "start_s": _current.start_s,
-			"end_s": _current.end_s, "plan_index": _index}
+		_record_interruption(_current.end_s)
+	if not _interruptions.is_empty():
+		result["unfinished"] = _interruptions.back()
+		result["interruptions"] = _interruptions
 	return result
+
+
+func _record_interruption(gesture_end := -1) -> void:
+	_interruptions.append({"action": _current.action, "start_s": _current.start_s,
+		"end_s": _clock.tick if gesture_end < 0 else gesture_end, "plan_index": _current.get("plan_index", _index),
+		"origin": _current.get("origin", "PLAN")})
 
 
 ## Indeks głównego kroku jest niezależny od liczby wykonanych kart.
 func _interrupt() -> void:
 	if not _current.is_empty():
-		_interrupted = {"action": _current.action, "start_s": _current.start_s, "end_s": _clock.tick,
-			"plan_index": _index}
+		_record_interruption()
 		if _current.physical:
 			_cards.active += _clock.tick - _current.start_s
 		_cards.effects.erase("hidden")

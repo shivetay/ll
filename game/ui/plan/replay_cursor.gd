@@ -9,6 +9,7 @@ var end := 0
 
 
 func setup(rows: Array, tick: int) -> void:
+	events.clear()
 	end = tick
 	for row: Dictionary in rows:
 		var event: Dictionary = row.get("incident", row.get("decision", row))
@@ -22,12 +23,28 @@ func seek(value: float) -> void:
 	playing = false
 
 
-func jump(direction: int) -> void:
-	if events.is_empty():
+func select_event(position: int) -> void:
+	if position < 0 or position >= events.size():
 		return
 	playing = false
-	index = clampi(index + direction, 0, events.size() - 1)
+	index = position
 	seconds = events[index]
+
+
+## Między zdarzeniami indeks wskazuje ostatni wcześniejszy wpis.
+func _target(direction: int) -> int:
+	if direction < 0 and index >= 0 and seconds > events[index]:
+		return index
+	return index + direction
+
+
+func can_jump(direction: int) -> bool:
+	var target := _target(direction)
+	return target >= 0 and target < events.size()
+
+
+func jump(direction: int) -> void:
+	select_event(_target(direction))
 
 
 func advance(delta: float) -> void:

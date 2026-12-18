@@ -35,7 +35,9 @@ func setup(report: Dictionary, move_seconds: int) -> void:
 		security.add_theme_constant_override("outline_size", 6)
 		add_child(security)
 	_steps = report.timeline.duplicate()
-	if report.has("unfinished"):
+	if report.has("interruptions"):
+		_steps.append_array(report.interruptions)
+	elif report.has("unfinished"):
 		_steps.append(report.unfinished)
 	_tick = report.tick
 	_interrupted = report.code in ["CAUGHT", "NO_ROUTE", "DETECTED", "WINDOW_CLOSED", "TIMEOUT", "SHIFT_END", "CARD_FAILED"]

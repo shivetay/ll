@@ -266,7 +266,7 @@ func _archive() -> void:
 	_label(Rect2(36, 8, 1180, 72), tr("LOG_ARCHIVE"), 42, GOLD, true)
 	for i in mini(4, all.size() - start):
 		var item: Dictionary = all[start + i]
-		var place := tr("LOG_YARD" if item.yard else "LOG_CASTLE")
+		var place := tr("LOG_UNKNOWN_PLACE") if item.yard == null else tr("LOG_YARD" if item.yard else "LOG_CASTLE")
 		var title := "#%d   ·   %s   ·   %s   ·   %s" % [item.attempt, place, _date(item.back),
 			tr("LOG_" + item.outcome) if item.outcome in ["SUCCESS", "ESCAPE", "CAUGHT", "PARTIAL"] else tr("PLAN_" + item.outcome)]
 		_button("Entry%d" % i, Rect2(38, 90 + i * 126, 1204, 110), title, archived.emit.bind(item.id), 0, 25)

@@ -289,3 +289,12 @@ Podczas testu dotyku publikacja wyniku prognozy usuwała przycisk między naciś
 - **Reguła** — przy starcie karty zapisz indeks intencji i źródło decyzji. Zdarzenie świata nie przesuwa planu. Odruch i odwrót mają własne oznaczenia.
 - **Kontrola** — [test porównania](../game/tests/gut/test_report_rules.gd) dodaje zdarzenie świata, decyzję, kartę B i odwrót. Sprawdza też pominiętą intencję.
 - **Stan** — aktywna.
+- **Rozszerzenie po review PR #120** — sekunda nie identyfikuje zdarzenia. Wybieraj konkretny wpis przyczyny. Zapisuj rozpoczęte i przerwane akcje osobno od ukończonych. Porównuj pominięcie z planem. [Regresje odtwarzacza](../game/tests/gut/test_report_regressions.gd) obejmują też nawigację między zdarzeniami, koniec osi i pauzę po utracie aktywności.
+
+## L-029 · Archiwum · Brakujące dane historyczne
+
+- **Źródło** — review PR #120, LL-025.
+- **Błąd i przyczyna** — brak wariantu w starym raporcie oznaczał zamek, a brak stanu umowy w nowym raporcie powodował błąd skryptu.
+- **Reguła** — wariant odtwarzaj z zapisu danej wizyty. Przy braku dowodu pokaż nieznane miejsce. Sprawdź wymagane pola i typy przed odczytem, uwzględniając starszy format.
+- **Kontrola** — [testy zapisu](../game/tests/gut/test_report_save.gd) sprawdzają oba warianty sprzed wprowadzenia ocen, reset umowy i odrzucenie niekompletnego raportu.
+- **Stan** — aktywna.

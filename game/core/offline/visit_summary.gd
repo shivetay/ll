@@ -51,27 +51,32 @@ static func divergence(report: Dictionary) -> int:
 		var row: Dictionary = actual[i]
 		if row.get("origin", "PLAN") != "PLAN" or row.get("plan_index", i) != i \
 				or [row.action, row.target] != steps[i] or row.end_s != planned[i].end_s \
-				or row.get("skip", false) or row.get("roll", -1) >= row.get("chance", 0):
+				or row.get("skip", false) != planned[i].get("skip", false) \
+				or row.get("roll", -1) >= row.get("chance", 0):
 			return i
 	return -1
 
 
-static func reasons(report: Dictionary) -> Array:
+static func reasons(report: Dictionary, rows: Array = []) -> Array:
 	var list := []
 	if report.get("outcome") == "PARTIAL":
 		for e: Dictionary in report.security:
 			if e.level >= 2:
-				list.append({"tick": e.tick, "key": "ALARM", "step": at_step(report, e.tick)})
+				list.append({"tick": e.tick, "key": "ALARM", "step": at_step(report, e.tick),
+					"event": rows.find({"incident": e})})
 				break
 	for d: Dictionary in report.get("decisions", []):
 		if not list.any(func(r: Dictionary) -> bool: return r.key == d.reason):
-			list.append({"tick": d.tick, "key": d.reason, "step": maxi(0, d.step - 1)})
+			list.append({"tick": d.tick, "key": d.reason, "step": maxi(0, d.step - 1),
+				"event": rows.find({"decision": d})})
 	if report.has("cause"):
 		var tick: int = report.cause.observed_at
 		if not list.any(func(r: Dictionary) -> bool: return r.tick == tick):
-			list.append({"tick": tick, "key": "DETECTED", "step": at_step(report, tick)})
+			list.append({"tick": tick, "key": "DETECTED", "step": at_step(report, tick),
+				"event": rows.find({"incident": {"tick": tick, "kind": "DETECTED", "volume": 0}})})
 	if list.is_empty() and report.code != "SUCCESS":
-		list.append({"tick": report.tick, "key": report.code, "step": maxi(0, divergence(report))})
+		list.append({"tick": report.tick, "key": report.code, "step": maxi(0, divergence(report)),
+			"event": rows.find({"tick": report.tick, "result": report.code})})
 	return list.slice(0, 3)
 
 
@@ -95,6 +100,8 @@ static func valid(entry: Variant) -> bool:
 			or not r.get("tick") is int or not r.get("timeline") is Array or not r.get("planned") is Array \
 			or (not r.dry and not r.get("return_min") is int):
 		return false
+	if not _valid_events(r):
+		return false
 	if not r.has("outcome"):
 		return not r.has("visit_id")
 	if r.get("visit_id") != entry.id or r.dry or r.get("number") not in [1, 2] \
@@ -105,4 +112,46 @@ static func valid(entry: Variant) -> bool:
 			or not r.get("rows") is Array or not r.get("steps") is Array or not r.get("knowledge") is Array \
 			or not r.get("discoveries") is Array or not r.get("courtyard") is bool or not r.get("move_seconds") is int:
 		return false
-	return r.outcome == outcome(r.code, r.peak_alarm) and r.contract == contract(r.outcome, r.number, r.return_min, r.deadline)
+	if not r.get("alarm") is int or not r.get("active") is int or not r.get("security") is Array \
+			or not r.get("decisions") is Array or not r.get("contract") is String \
+			or not r.kit.get("spent") is int or not r.kit.get("refund") is int or not r.kit.get("peak") is int:
+		return false
+	for row: Variant in r.rows:
+		if not row is String or row.length() != 7:
+			return false
+	for step: Variant in r.steps:
+		if not step is Array or step.size() != 2 or not step[0] is String:
+			return false
+	for fact: Variant in r.knowledge:
+		if not fact is Dictionary or not fact.get("topic") is String or not fact.get("status") is String:
+			return false
+	return r.rows.size() == 3 and r.outcome == outcome(r.code, r.peak_alarm) \
+		and r.contract == contract(r.outcome, r.number, r.return_min, r.deadline)
+
+
+static func _valid_events(r: Dictionary) -> bool:
+	for key in ["security", "decisions", "interruptions"]:
+		if r.has(key) and not r[key] is Array:
+			return false
+	for event: Variant in r.get("security", []):
+		if not event is Dictionary or not event.get("tick") is int or not event.get("kind") is String \
+				or not event.get("level") is int or not event.get("volume") is int:
+			return false
+	for decision: Variant in r.get("decisions", []):
+		if not decision is Dictionary or not decision.get("tick") is int or not decision.get("step") is int \
+				or not decision.get("kind") is String or not decision.get("reason") is String:
+			return false
+	for key in ["timeline", "planned", "interruptions"]:
+		for action: Variant in r.get(key, []):
+			if not _valid_action(action) or (key != "interruptions" and not action.has("target")):
+				return false
+			if key == "planned" and not action.get("cells") is Array:
+				return false
+	if r.has("cause") and (not r.cause is Dictionary or not r.cause.get("observed_at") is int):
+		return false
+	return not r.has("unfinished") or _valid_action(r.unfinished)
+
+
+static func _valid_action(action: Variant) -> bool:
+	return action is Dictionary and action.get("action") is String and action.get("start_s") is int \
+		and action.get("end_s") is int and action.get("plan_index", 0) is int

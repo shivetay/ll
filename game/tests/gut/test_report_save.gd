@@ -190,3 +190,40 @@ func test_invalid_grade_or_parent_does_not_reopen_contract() -> void:
 	next.visits.history.back().report.contract = "ACTIVE"
 	assert_eq(store.commit(next.ledger.seq + 1, {"wrong": true}, next, {}), ERR_INVALID_DATA)
 	assert_eq(run.journey.report().contract, "DONE")
+
+
+func _remove_summary_fields() -> void:
+	var store := run.slots.store
+	var next := store.snapshot()
+	var r: Dictionary = next.visits.history.back().report
+	for key in ["visit_id", "outcome", "number", "peak_alarm", "contract", "deadline",
+			"gold_before", "fatigue_before", "courtyard", "rows", "move_seconds", "steps", "knowledge"]:
+		r.erase(key)
+	assert_eq(store.commit(next.ledger.seq + 1, {"legacy": true}, next, {}), OK)
+
+
+func test_old_courtyard_report_never_defaults_to_castle() -> void:
+	assert_eq(run.apply(run.variant()), OK)
+	_visit()
+	_remove_summary_fields()
+	assert_eq(run.journey.archive()[0].yard, true)
+	assert_eq(run.restart(), OK)
+	assert_ne(run.journey.archive()[0].yard, false)
+
+
+func test_malformed_summary_is_rejected_without_script_error() -> void:
+	_visit()
+	var store := run.slots.store
+	for field in ["contract", "alarm", "active", "security", "decisions"]:
+		var next := store.snapshot()
+		next.visits.history.back().report.erase(field)
+		assert_eq(store.commit(next.ledger.seq + 1, {"bad": field}, next, {}), ERR_INVALID_DATA, field)
+	assert_eq(run.journey.report().contract, "DONE")
+
+
+func test_unidentified_old_location_after_reset_is_unknown() -> void:
+	_visit()
+	_remove_summary_fields()
+	assert_eq(run.journey.archive()[0].yard, false)
+	assert_eq(run.restart(), OK)
+	assert_null(run.journey.archive()[0].yard)

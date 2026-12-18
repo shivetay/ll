@@ -209,6 +209,8 @@ func _swipe_button(key: String, generation: int) -> void:
 
 
 func _notification(what: int) -> void:
+	if what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT] and _route_open:
+		log_panel.pause(self)
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
 		_refresh.call_deferred()
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST and visible and is_inside_tree():
@@ -691,15 +693,32 @@ func _finished() -> bool:
 ## Zachowaj kolejność decyzji i kart o tym samym czasie rozpoczęcia.
 static func report_rows(report: Dictionary) -> Array:
 	var rows := []
+	var actions: Array = report.timeline.duplicate()
+	if report.has("outcome") and report.has("unfinished"):
+		for cut: Dictionary in report.get("interruptions", [report.unfinished]):
+			var row := cut.duplicate()
+			row["interrupted"] = true
+			row.end_s = mini(report.tick, row.end_s)
+			var pos := 0
+			while pos < actions.size() and actions[pos].start_s < row.start_s:
+				pos += 1
+			actions.insert(pos, row)
 	var decisions: Array = report.get("decisions", [])
 	var security: Array = report.get("security", [])
+	if report.has("outcome") and report.has("cause"):
+		security = security.duplicate()
+		var tick: int = report.cause.observed_at
+		var pos := 0
+		while pos < security.size() and security[pos].tick < tick:
+			pos += 1
+		security.insert(pos, {"tick": tick, "kind": "DETECTED", "volume": 0})
 	var i := 0
 	var j := 0
 	var k := 0
-	while i < decisions.size() or j < security.size() or k < report.timeline.size():
+	while i < decisions.size() or j < security.size() or k < actions.size():
 		var incident: int = security[j].tick if j < security.size() else 2147483647
 		var decision: int = decisions[i].tick if i < decisions.size() else 2147483647
-		var start: int = report.timeline[k].start_s if k < report.timeline.size() else 2147483647
+		var start: int = actions[k].start_s if k < actions.size() else 2147483647
 		if incident <= mini(decision, start):
 			rows.append({"incident": security[j]})
 			j += 1
@@ -707,8 +726,10 @@ static func report_rows(report: Dictionary) -> Array:
 			rows.append({"decision": decisions[i]})
 			i += 1
 		else:
-			rows.append(report.timeline[k])
+			rows.append(actions[k])
 			k += 1
+	if report.has("outcome") and report.code != "SUCCESS" and decisions.is_empty() and not report.has("cause"):
+		rows.append({"tick": report.tick, "result": report.code})
 	return rows
 
 

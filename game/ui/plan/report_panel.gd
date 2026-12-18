@@ -18,7 +18,7 @@ func setup(p: CanvasLayer) -> void:
 	rows = p.report_rows(report)
 	cursor.setup(rows, report.tick)
 	comparison = compare(report, rows)
-	reasons = Summary.reasons(report)
+	reasons = Summary.reasons(report, rows)
 	selected = Summary.divergence(report)
 	if selected < 0 and not reasons.is_empty():
 		selected = reasons[0].step
@@ -34,7 +34,11 @@ func _page(delta: int) -> void:
 
 func _focus(p: CanvasLayer, i: int) -> void:
 	selected = reasons[i].step
-	cursor.seek(reasons[i].tick)
+	var event: int = reasons[i].get("event", -1)
+	if event >= 0:
+		cursor.select_event(event)
+	else:
+		cursor.seek(reasons[i].tick)
 	if not p._report.get("track", []).is_empty():
 		p._show_route(true)
 	else:
@@ -43,6 +47,8 @@ func _focus(p: CanvasLayer, i: int) -> void:
 
 
 func _line(p: CanvasLayer, row: Dictionary) -> String:
+	if row.has("result"):
+		return p._text(row.result)
 	if row.has("incident"):
 		var e: Dictionary = row.incident
 		var text: String = p._text(e.kind)
@@ -54,6 +60,8 @@ func _line(p: CanvasLayer, row: Dictionary) -> String:
 	if row.has("decision"):
 		var d: Dictionary = row.decision
 		return "%s   ·   %s   ·   %s" % [p._text("STEP") % d.step, p._text(d.kind), p._text(d.reason)]
+	if row.get("interrupted", false):
+		return "%s   ·   %d s   ·   %s" % [p._text(row.action), row.end_s - row.start_s, p.tr("LOG_INTERRUPTED")]
 	var line: String = p._step_name([row.action, row.target])
 	line += "   ·   %d s" % (row.end_s - row.start_s)
 	if row.get("attempt", 1) > 1:
@@ -184,10 +192,6 @@ func _timeline(p: CanvasLayer) -> void:
 		var text: String = p.tr("LOG_SKIPPED")
 		if event >= 0:
 			text = "%d s    %s" % [cursor.events[event], _line(p, rows[event])]
-			if step >= 0 and p._report.get("unfinished", {}).get("plan_index") == step and rows[event].has("decision"):
-				text += "   ·   " + p.tr("LOG_INTERRUPTED")
-		elif p._report.get("unfinished", {}).get("plan_index") == step:
-			text = p.tr("LOG_INTERRUPTED")
 		p._label(Rect2(394, y, 610, 82), text, 20).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if first > 0:
 		p._button("ReportPrev", Rect2(1040, 210, 200, 150), p._text("PREV"), _page.bind(-4))
@@ -228,6 +232,12 @@ func _seek(value: float, p: CanvasLayer) -> void:
 	_update(p)
 
 
+func pause(p: CanvasLayer) -> void:
+	if playing_view and cursor.playing:
+		cursor.playing = false
+		_update(p)
+
+
 func advance(p: CanvasLayer, delta: float) -> void:
 	if cursor.playing:
 		cursor.advance(delta)
@@ -239,6 +249,8 @@ func _update(p: CanvasLayer) -> void:
 	route.seek(cursor.seconds)
 	route.set_process(false)
 	p.board.get_node("Seek").set_value_no_signal(cursor.seconds)
+	p.board.get_node("PrevEvent").disabled = not cursor.can_jump(-1)
+	p.board.get_node("NextEvent").disabled = not cursor.can_jump(1)
 	var play: Button = p.board.get_node("Play")
 	play.text = p.tr("LOG_PAUSE" if cursor.playing else "LOG_PLAY")
 	play.accessibility_name = play.text

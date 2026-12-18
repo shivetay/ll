@@ -261,8 +261,22 @@ func archive() -> Array:
 		var r: Dictionary = entry.report
 		if not r.dry:
 			entries.append({"id": entry.id, "attempt": r.attempt, "back": r.return_min,
-				"outcome": r.get("outcome", r.code), "yard": r.get("courtyard", false)})
+				"outcome": r.get("outcome", r.code), "yard": _archive_yard(entry)})
 	return entries
+
+
+## Wariant bieżącego scenariusza nie opisuje poprzednich umów.
+func _archive_yard(entry: Dictionary) -> Variant:
+	var report: Dictionary = entry.report
+	if report.has("courtyard"):
+		return report.courtyard
+	var visits: Dictionary = store.data.visits
+	if visits.phase == "revealed" and visits.id == entry.id:
+		return store.data.state.scenario.location.has("courtyard")
+	for event: Dictionary in report.get("security", []):
+		if event.kind in ["BARK", "WITNESS"]:
+			return true
+	return null
 
 
 func archived(id: String) -> Dictionary:

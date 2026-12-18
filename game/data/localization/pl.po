@@ -1520,3 +1520,6 @@ msgstr "Nie wykonano"
 
 msgid "LOG_INTERRUPTED"
 msgstr "Przerwano"
+
+msgid "LOG_UNKNOWN_PLACE"
+msgstr "Nieznane miejsce"
