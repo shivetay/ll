@@ -14,7 +14,7 @@ const TARGETS := ["tower", "loft", "plate"]
 const DIRECTIONS := {"N": Vector2i.UP, "E": Vector2i.RIGHT, "S": Vector2i.DOWN, "W": Vector2i.LEFT}
 
 
-static func check(data: Dictionary, report: RefCounted) -> void:
+static func check(data: Dictionary, report: RefCounted, require_affordable := true) -> void:
 	var loc: Dictionary = data.location
 	var d: Dictionary = data.design
 	if d.version != 1 or loc.get("patrol_version") != 1:
@@ -49,7 +49,7 @@ static func check(data: Dictionary, report: RefCounted) -> void:
 	var ids := []
 	for site: Dictionary in d.sites:
 		ids.append(site.id)
-		if site.minutes < 30 or site.minutes > 180 or site.minutes % 15 != 0 or site.cost > data.profile.gold:
+		if site.minutes < 30 or site.minutes > 180 or site.minutes % 15 != 0 or (require_affordable and site.cost > data.profile.gold):
 			report.fail("/design/sites", "SOURCE_UNAVAILABLE", site.id)
 	if ids != SITES:
 		report.fail("/design/sites", "SOURCE_IDS", str(SITES))

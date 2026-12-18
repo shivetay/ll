@@ -200,3 +200,66 @@ msgstr "Użyj 1–64 znaków ASCII, cyfr, kropki, myślnika lub podkreślenia."
 
 msgid "ED_USED"
 msgstr "Wpis jest używany"
+
+msgid "ED_SOLVE"
+msgstr "Znajdź plany"
+
+msgid "ED_CASTLE"
+msgstr "Zamek"
+
+msgid "ED_YARD"
+msgstr "Dziedziniec"
+
+msgid "ED_STOP"
+msgstr "Przerwij"
+
+msgid "ED_PROGRESS"
+msgstr "Sprawdzone plany %d · stany %d"
+
+msgid "ED_SOLVED"
+msgstr "Plan potwierdzony"
+
+msgid "ED_NO_PLAN"
+msgstr "Brak rozwiązania w tym układzie lub terminie"
+
+msgid "ED_SEARCH_LIMIT"
+msgstr "Wyczerpano limit poszukiwań"
+
+msgid "ED_INVALID_DATA"
+msgstr "Błędne dane zamku"
+
+msgid "ED_INSUFFICIENT_KNOWLEDGE"
+msgstr "Brak wymaganej wiedzy"
+
+msgid "ED_THRESHOLD"
+msgstr "K%d · metody z zapasem ≥ %d min  %d/%d"
+
+msgid "ED_CERT"
+msgstr "%s · %d/32 · zapas %d s · testy %d · start %d · koszt %d złota"
+
+msgid "ED_BAG"
+msgstr "Torba"
+
+msgid "ED_PREP"
+msgstr "Przygotowanie"
+
+msgid "ED_REST_NONE"
+msgstr "bez odpoczynku"
+
+msgid "ED_REST_NAP"
+msgstr "drzemka"
+
+msgid "ED_REST_SLEEP"
+msgstr "sen"
+
+msgid "ED_REST_REST"
+msgstr "odpoczynek"
+
+msgid "ED_SCOUT_AT"
+msgstr "zwiad %s od +%d do +%d min"
+
+msgid "ED_PARTIAL"
+msgstr "Limit dalszych prób osiągnięty"
+
+msgid "ED_BAND"
+msgstr "Docelowa trudność %d–%d"

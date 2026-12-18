@@ -11,7 +11,8 @@ class Exclude extends EditorExportPlugin:
 		return "LLLevels"
 
 	func _export_file(path: String, _type: String, _features: PackedStringArray) -> void:
-		if path.begins_with("res://addons/ll_levels/") or path.begins_with("res://data/localization/editor/"):
+		if path.begins_with("res://addons/ll_levels/") or path.begins_with("res://solver/") \
+				or path.begins_with("res://data/localization/editor/"):
 			skip()
 
 

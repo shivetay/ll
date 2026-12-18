@@ -38,11 +38,7 @@ func import_text(source: String, file: String) -> Array[Dictionary]:
 	var report := Schema.new()
 	report.errors = reader.errors
 	if report.errors.is_empty():
-		report.check(candidate)
-	if report.errors.is_empty():
-		_links(candidate, report)
-		if candidate.has("design"):
-			preload("level_design.gd").check(candidate, report)
+		check_world(candidate, report)
 	if report.errors.is_empty():
 		var draft: Dictionary = candidate.plan
 		projected = Castle.project(candidate)
@@ -94,6 +90,15 @@ func _index(records: Array, path: String, report: Schema) -> Dictionary:
 			report.fail(path + "/%d/id" % i, "DUPLICATE_ID", "unique ID")
 		result[id] = records[i]
 	return result
+
+
+## Solver szuka własnego planu. Sprawdza te same dane przed uruchomieniem symulacji.
+func check_world(candidate: Variant, report: Schema, require_affordable := true) -> void:
+	report.check(candidate)
+	if report.errors.is_empty():
+		_links(candidate, report)
+		if candidate.has("design"):
+			preload("level_design.gd").check(candidate, report, require_affordable)
 
 
 func _links(data: Dictionary, report: Schema) -> void:

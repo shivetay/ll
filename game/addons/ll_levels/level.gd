@@ -43,7 +43,7 @@ static func config(data: Dictionary) -> Dictionary:
 
 
 ## Szkic może zawierać błędy merytoryczne, ale musi nadawać się do bezpiecznej edycji.
-static func shape(data: Variant) -> Array:
+static func shape(data: Variant, check_plan := true) -> Array:
 	var report := Schema.new()
 	report.check(data)
 	var errors := []
@@ -52,7 +52,7 @@ static func shape(data: Variant) -> Array:
 			errors.append(item)
 	if not errors.is_empty():
 		return errors
-	if data.plan.steps.size() != 6:
+	if check_plan and data.plan.steps.size() != 6:
 		return [{"path": "/plan/steps", "code": "M1_PLAN"}]
 	if not data.has("design") or data.design.routes.size() != 2 or data.location.guards.size() != 2 \
 			or data.design.sites.size() != 3 or data.location.grid.size() != 3 or data.knowledge.visible_rows.size() != 3:
@@ -63,8 +63,8 @@ static func shape(data: Variant) -> Array:
 	return []
 
 
-static func validate(data: Dictionary) -> Array:
-	var errors := shape(data)
+static func validate(data: Dictionary, check_plan := true) -> Array:
+	var errors := shape(data, check_plan)
 	if not errors.is_empty():
 		return errors
 	var loc: Dictionary = data.location
@@ -89,13 +89,20 @@ static func validate(data: Dictionary) -> Array:
 			errors.append({"path": "/location/points/" + id, "code": "MISSING_SITE"})
 	if loc.entries.is_empty() or loc.exit != "east" or loc.entries.any(func(id: String) -> bool: return id not in ["west", "south"]):
 		errors.append({"path": "/location/entries", "code": "M1_ACCESS"})
-	if not Recon.fits(data.world.minute, data.contract.deadline_min):
+	if check_plan and not Recon.fits(data.world.minute, data.contract.deadline_min):
 		errors.append({"path": "/contract/deadline_min", "code": "SCOUT_DEADLINE"})
 	for entry: String in loc.entries:
-		if entry in loc.blocked:
+		if check_plan and entry in loc.blocked:
 			errors.append({"path": "/location/entries/" + entry, "code": "BLOCKED_ENTRY"})
 	var importer := Importer.new()
-	for issue: Dictionary in importer.import_text(JSON.stringify(data), "level.json"):
+	var issues: Array
+	if check_plan:
+		issues = importer.import_text(JSON.stringify(data), "level.json")
+	else:
+		var report := Schema.new()
+		importer.check_world(data, report, false)
+		issues = report.errors
+	for issue: Dictionary in issues:
 		if not errors.any(func(e: Dictionary) -> bool: return e.path == issue.path and e.code == issue.code):
 			errors.append(issue)
 	if not errors.is_empty():
@@ -106,7 +113,7 @@ static func validate(data: Dictionary) -> Array:
 		if not view.points.has(fact.target) and not visible.has(fact.target):
 			errors.append({"path": "/knowledge/facts/" + fact.id, "code": "UNKNOWN_TARGET"})
 	var graph := Castle.execution(data)
-	for entry: String in loc.entries:
+	for entry: String in (loc.entries if check_plan else []):
 		var last := entry
 		for target: String in [found.desk, found.ledger, loc.exit]:
 			if graph.route(last, target).code != "OK":
