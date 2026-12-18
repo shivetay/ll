@@ -4,6 +4,7 @@ const Run = preload("offline/recon_run.gd")
 const Slots = preload("offline/slots.gd")
 const Journey = preload("offline/journey.gd")
 var recon: Run
+var _uncertain_recon := false
 var slots: Slots
 var journey: Journey
 var is_ready: bool:
@@ -13,6 +14,8 @@ var is_ready: bool:
 
 func initialize(confirm := false, slot := 0) -> Error:
 	journey = null
+	recon = null
+	_uncertain_recon = false
 	slots = Slots.new(SaveService)
 	var result := slots.open(slot, confirm)
 	if result != OK:
@@ -38,7 +41,10 @@ func draft() -> Dictionary:
 
 func open_recon(confirm := false) -> Error:
 	recon = Run.new()
-	return recon.open(SaveService, confirm)
+	var status := recon.open(SaveService, confirm)
+	if status == OK:
+		_uncertain_recon = false
+	return status
 
 
 func active(practice: bool) -> Journey:
@@ -46,10 +52,17 @@ func active(practice: bool) -> Journey:
 
 
 func visit(plan: Dictionary, dry: bool, practice := false) -> Error:
+	if _uncertain_recon:
+		return ERR_BUSY
+	if recon != null and recon.journey != null and recon.slots.store.data.visits.phase in ["intent", "committed_hidden"]:
+		return ERR_BUSY
 	if not practice and not is_ready:
 		return ERR_UNCONFIGURED
 	var current := active(practice)
 	var result := current.prepare(plan, dry)
-	if result != OK:
-		return result
-	return current.resume()
+	if result == OK:
+		result = current.resume()
+	## Po podmianie manifestu w pamięci może wciąż być szkic.
+	if practice and result == ERR_BUSY:
+		_uncertain_recon = true
+	return result

@@ -1,5 +1,7 @@
 extends GutTest
 
+const Fake = preload("countdown_clock.gd")
+
 const Run = preload("res://core/offline/recon_run.gd")
 const Save = preload("res://core/save_service.gd")
 const Editor = preload("res://sim/plan/plan_editor.gd")
@@ -80,6 +82,7 @@ func test_lost_scout_and_reset_responses_use_the_published_revision() -> void:
 	draft.selected = -1
 	assert_eq(run.journey.prepare(draft, false), OK)
 	assert_eq(run.journey.resume(), OK)
+	assert_eq(Fake.complete(run.journey), OK)
 	assert_true(run.complete())
 	run.slots.store.cut = "response"
 	assert_eq(run.confirm({"kind": "reset"}), OK)

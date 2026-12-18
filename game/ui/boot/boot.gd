@@ -1,5 +1,12 @@
 extends Control
 
+const Countdown = preload("countdown_panel.gd")
+const Run = preload("res://core/offline/recon_run.gd")
+var countdown: Countdown
+var _running: Run
+var _shown := -1
+var _restore_m0: ConfirmationDialog
+
 const Planner = preload("res://ui/plan/planner.gd")
 
 const Notebook = preload("res://ui/recon/notebook.gd")
@@ -16,7 +23,7 @@ func _ready() -> void:
 	_timer.wait_time = 2.0
 	add_child(_timer)
 	_timer.timeout.connect(_flush)
-	$Content/Plan.pressed.connect(_open_plan, CONNECT_DEFERRED)
+	$Content/Plan.pressed.connect(_home_pressed)
 	$Content/Guide.pressed.connect(_open_guide, CONNECT_DEFERRED)
 	$Content/Recon.pressed.connect(_open_recon, CONNECT_DEFERRED)
 	_start()
@@ -38,14 +45,53 @@ func _start(confirm := false) -> void:
 			dialog.cancel_button_text = tr("SAVE_CANCEL")
 			add_child(dialog)
 			dialog.confirmed.connect(_start.bind(true), CONNECT_ONE_SHOT)
-			dialog.popup_centered.call_deferred()
+			_restore_m0 = dialog
 	else:
 		$Content/Status.text = "BOOT_RECOVERED" if confirm else ""
+	## Niezależny profil M1 ma pierwszeństwo przed dialogiem odzysku M0.
+	if FileAccess.file_exists(SaveService.directory.path_join("recon/v2/index.json")):
+		if ProfileService.open_recon() == OK and ProfileService.recon.resumed_visit:
+			var active := ProfileService.recon
+			if active.journey.counting():
+				_running = active
+			_show_notebook(active)
+			_open_plan(true)
+	_offer_restore()
 	EventBus.boot_finished.emit(result)
+
+
+func _offer_restore() -> void:
+	if _restore_m0 != null and $Content.visible and _running == null:
+		_restore_m0.popup_centered.call_deferred()
+		_restore_m0 = null
+
+
+func _home_pressed() -> void:
+	## Zachowaj znaczenie przycisku z chwili dotknięcia, również przy 00:00.
+	var id: String = _running.slots.store.data.visits.id if _running != null else ""
+	_open_home_target.call_deferred(id)
+
+
+func _open_home_target(id: String) -> void:
+	if not $Content.visible:
+		return
+	if id.is_empty():
+		if _running == null:
+			_open_plan()
+		return
+	var active := ProfileService.recon
+	if active == null or active.slots.store.data.visits.get("id") != id:
+		return
+	if active.journey.counting() or active.complete():
+		_show_notebook(active)
+		_open_plan(true)
 
 
 func _open_recon(confirm := false) -> void:
 	if not $Content.visible:
+		return
+	if _running != null:
+		_show_notebook(_running)
 		return
 	var result := ProfileService.open_recon(confirm)
 	if result != OK:
@@ -61,10 +107,18 @@ func _open_recon(confirm := false) -> void:
 		else:
 			$Content/Status.text = "BOOT_NEWER" if result == ERR_UNAVAILABLE else "BOOT_ERROR"
 		return
+	if ProfileService.recon.journey.counting():
+		_running = ProfileService.recon
+	_show_notebook(ProfileService.recon)
+
+
+func _show_notebook(active: Run) -> void:
+	if $Content/Status.text == "TIMER_READY":
+		$Content/Status.text = ""
 	$Content.hide()
 	get_tree().quit_on_go_back = false
 	notebook = Notebook.new()
-	notebook.run = ProfileService.recon
+	notebook.run = active
 	notebook.plan.connect(_open_plan.bind(true))
 	notebook.closed.connect(_close_recon)
 	add_child(notebook)
@@ -76,10 +130,18 @@ func _close_recon() -> void:
 	notebook = null
 	get_tree().quit_on_go_back = true
 	$Content.show()
+	_offer_restore()
 
 
 func _open_plan(practice := false) -> void:
-	if screen != null:
+	if screen != null or countdown != null or (practice and notebook == null):
+		return
+	if _running != null:
+		if notebook == null:
+			if not $Content.visible:
+				return
+			_show_notebook(_running)
+		_show_countdown()
 		return
 	if practice:
 		notebook.hide()
@@ -168,6 +230,11 @@ func _visit(_draft: Dictionary, dry: bool, _operation_id: int) -> void:
 		return
 	_timer.stop()
 	_pending = {}
+	if active.counting():
+		_running = notebook.run
+		_close_plan()
+		_show_countdown()
+		return
 	screen.show_report(active.report(), draft)
 
 
@@ -184,3 +251,90 @@ func _open_guide() -> void:
 		$Content.show()
 		$Content/Guide.grab_focus()
 	, CONNECT_ONE_SHOT)
+
+
+func _show_countdown() -> void:
+	notebook.hide()
+	countdown = Countdown.new()
+	countdown.back.connect(_leave_countdown)
+	add_child(countdown)
+	_shown = -1
+	_tick()
+
+
+func _leave_countdown() -> void:
+	if countdown == null:
+		return
+	countdown.hide()
+	countdown.queue_free()
+	countdown = null
+	notebook.show()
+	notebook.refresh()
+
+
+func _process(_delta: float) -> void:
+	if _running != null and _running.journey.remaining() != _shown:
+		_tick()
+
+
+func _tick() -> void:
+	var left := _running.journey.remaining()
+	var total: int = _running.slots.store.data.visits.duration_s
+	_shown = left
+	if countdown != null:
+		countdown.display(left, total)
+	$Content/Plan.disabled = false
+	Countdown.bar($Content/Plan, left, total)
+	if notebook != null and notebook.sheet.has_node("Plan"):
+		Countdown.bar(notebook.sheet.get_node("Plan"), left, total)
+	if left > 0:
+		return
+	var id: String = _running.slots.store.data.visits.id
+	var status := _running.journey.resume()
+	if status == ERR_BUSY:
+		## Zapis mógł się udać mimo braku odpowiedzi. Porównaj tożsamość wizyty.
+		var fresh := Run.new()
+		if fresh.open(SaveService) == OK and fresh.complete() and fresh.slots.store.data.visits.id == id:
+			Countdown.Clock.finish(id)
+			ProfileService.recon = fresh
+			if notebook != null:
+				notebook.run = fresh
+			status = OK
+	if status != OK:
+		_offer_retry(id)
+		return
+	_running = null
+	$Content/Plan.disabled = not ProfileService.is_ready
+	$Content/Plan.text = "PLAN_OPEN"
+	$Content/Plan.accessibility_name = ""
+	var progress := $Content/Plan.get_node("Progress")
+	$Content/Plan.remove_child(progress)
+	progress.queue_free()
+	if countdown != null:
+		_leave_countdown()
+		_open_plan(true)
+	elif notebook != null:
+		notebook.refresh()
+	else:
+		$Content/Status.text = "TIMER_READY"
+		_offer_restore()
+
+
+func _offer_retry(id: String) -> void:
+	var dialog := ConfirmationDialog.new()
+	dialog.name = "RetryReveal"
+	dialog.title = tr("SAVE_TITLE")
+	dialog.dialog_text = tr("SAVE_FAILED")
+	dialog.ok_button_text = tr("SAVE_RETRY")
+	dialog.cancel_button_text = tr("SAVE_CANCEL")
+	add_child(dialog)
+	dialog.confirmed.connect(_retry_reveal.bind(id), CONNECT_ONE_SHOT)
+	dialog.close_requested.connect(dialog.queue_free)
+	dialog.canceled.connect(dialog.queue_free)
+	dialog.confirmed.connect(dialog.queue_free)
+	dialog.popup_centered()
+
+
+func _retry_reveal(id: String) -> void:
+	if _running != null and _running.slots.store.data.visits.id == id:
+		_tick()

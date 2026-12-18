@@ -35,6 +35,11 @@ func test_recon_and_original_planner_use_separate_profiles() -> void:
 	await get_tree().process_frame
 	boot.screen.board.get_node("Launch").pressed.emit()
 	await get_tree().process_frame
+	boot.screen.board.get_node("ConfirmLaunch").pressed.emit()
+	await get_tree().process_frame
+	assert_not_null(boot.countdown)
+	preload("countdown_clock.gd").elapse(boot.notebook.run.journey)
+	boot._process(0.0)
 	assert_true(boot.screen.board.has_node("Notebook"))
 	boot.screen._back()
 	assert_true(boot.notebook.run.complete())

@@ -212,7 +212,10 @@ func _notification(what: int) -> void:
 
 
 func _back() -> void:
-	if tools.panel != "":
+	if tools.panel == "confirm_launch":
+		tools.open_bag()
+		_refresh()
+	elif tools.panel != "":
 		tools.close()
 		_refresh()
 	elif backup_panel.opened:

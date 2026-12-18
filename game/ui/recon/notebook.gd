@@ -191,7 +191,7 @@ func refresh() -> void:
 		sheet.remove_child(child)
 		child.queue_free()
 	_data = run.panel()
-	if _data.report:
+	if _data.report or run.journey.counting():
 		_tab = 0
 	if _replay >= 0:
 		_focus = _data.trace[_replay].site
@@ -234,13 +234,15 @@ func refresh() -> void:
 	for i in 3:
 		var tab := _button(TABS[i], Rect2(628 + i * 210, 70, 190, 110), _t(TABS[i]),
 			_tab_to.bind(i), 1 if _tab == i else 0)
-		tab.disabled = _data.report and i != 0
+		tab.disabled = (_data.report or run.journey.counting()) and i != 0
 	match _tab:
 		0: _notes()
 		1: _offers()
 		2: _scout()
 	_button("Back", Rect2(34, 604, 200, 110), _t("BACK"), _back)
-	_button("Plan", Rect2(928, 604, 322, 110), _t("REPORT" if _data.report else "PLAN"), plan.emit, 2, 27)
+	var action := _button("Plan", Rect2(928, 604, 322, 110), _t("REPORT" if _data.report else "PLAN"), plan.emit, 2, 27)
+	if run.journey.counting():
+		preload("res://ui/boot/countdown_panel.gd").bar(action, run.journey.remaining(), run.slots.store.data.visits.duration_s)
 
 
 func _notes() -> void:
@@ -281,7 +283,7 @@ func _notes() -> void:
 		if variant.allowed:
 			_button("Variant", Rect2(436, 604, 256, 110), tr("PLAN_COURTYARD_ON" if _data.courtyard else "PLAN_COURTYARD_OFF"),
 				_ask.bind(variant), 3 if _data.courtyard else 0, 21)
-		if not _data.trace.is_empty():
+		if not run.journey.counting() and not _data.trace.is_empty():
 			_button("Replay", Rect2(714, 604, 192, 110), _t("REPLAY"), _play, 0, 20)
 
 

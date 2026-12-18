@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Clock = preload("countdown.gd")
 const Bag = preload("res://sim/plan/loadout.gd")
 const ReconSave = preload("recon_validation.gd")
 const Store = preload("store.gd")
@@ -91,7 +92,7 @@ func _freeze(draft: Dictionary) -> Dictionary:
 
 
 func save_draft(draft: Dictionary) -> Error:
-	if store.data.visits.phase == "intent":
+	if store.data.visits.phase in ["intent", "committed_hidden"]:
 		return ERR_BUSY
 	if not _valid_draft(draft):
 		return ERR_INVALID_DATA
@@ -127,6 +128,8 @@ func prepare(draft: Dictionary, dry: bool) -> Error:
 	var id := "%s-%d-%d" % [store.id, store.generation, seq]
 	next.visits.merge({"phase": "intent", "id": id, "dry": dry, "op_id": seq,
 		"seed": scenario.seed, "reserved": [draft.bag.duplicate()] if draft.has("bag") and not dry else [], "versions": Store.VERSION}, true)
+	if not dry and view.rules.has("patrol"):
+		next.visits.duration_s = Clock.duration(check.forecast.end_s)
 	return store.commit(seq, {"start": id, "dry": dry, "draft": draft}, next, {"visit": id})
 
 
@@ -137,6 +140,12 @@ func resume() -> Error:
 		return status
 	var next := store.snapshot()
 	var visit: Dictionary = next.visits
+	if visit.phase == "committed_hidden":
+		if Clock.left(visit) > 0:
+			return OK
+		if visit.get("reserved") != [next.state.draft.get("bag")] or visit.get("seed") != next.state.scenario.seed:
+			return ERR_FILE_CORRUPT
+		return _reveal(next, visit.pending, "")
 	if visit.phase != "intent":
 		return OK
 	## Również bez restartu wykonuj wyłącznie migawkę opublikowaną z zamiarem.
@@ -160,13 +169,39 @@ func resume() -> Error:
 	var result := session.play(next.state.draft, visit.dry, visit.op_id)
 	if result.is_empty():
 		return ERR_INVALID_DATA
+	result.attempt = visit.attempt + 1
+	var trace := session.archive_trace()
+	var entry := {"id": visit.id, "report": result, "trace": trace.sha256_text(),
+		"read": false, "remaining_s": 0}
+	## Zamiary sprzed LL-024 nie mają czasu prezentacji.
+	if not visit.has("duration_s"):
+		return _reveal(next, entry, trace)
+	visit.phase = "committed_hidden"
+	visit.pending = entry
+	var saved := store.commit(next.ledger.seq + 1, {"resolve": visit.id}, next, {"visit": visit.id}, trace)
+	if saved == OK:
+		Clock.start(visit.id)
+	return saved
+
+
+func counting() -> bool:
+	return store.data.visits.phase == "committed_hidden"
+
+
+func remaining() -> int:
+	return Clock.left(store.data.visits)
+
+
+func _reveal(next: Dictionary, entry: Dictionary, trace: String) -> Error:
+	var visit: Dictionary = next.visits
+	var result: Dictionary = entry.report
+	var timed: bool = visit.phase == "committed_hidden"
+	visit.erase("pending")
+	visit.erase("duration_s")
 	visit.attempt += 1
-	result.attempt = visit.attempt
 	visit.phase = "revealed"
 	visit.reserved = []
-	var trace := session.archive_trace()
-	visit.history.append({"id": visit.id, "report": result, "trace": trace.sha256_text(),
-		"read": false, "remaining_s": 0})
+	visit.history.append(entry)
 	if not visit.dry:
 		if result.has("kit"):
 			next.state.profile.gold = result.kit.gold
@@ -175,8 +210,13 @@ func resume() -> Error:
 			notes.append_array(ReconSave.discoveries(result, notes.size()))
 		next.state.minute = result.return_min
 		next.state.fatigue = result.fatigue
-	var saved := store.commit(next.ledger.seq + 1, {"resolve": visit.id}, next,
+	if timed and not ReconSave.valid(next.state, next.state.scenario, visit):
+		return ERR_FILE_CORRUPT
+	var request := {"reveal": visit.id} if timed else {"resolve": visit.id}
+	var saved := store.commit(next.ledger.seq + 1, request, next,
 		{"visit": visit.id, "attempt": visit.attempt}, trace)
+	if saved == OK and timed:
+		Clock.finish(visit.id)
 	if saved == OK and next.state.has("recon") and not visit.dry and view != null:
 		view.notes.add_reports(next.state.recon.notes)
 	return saved

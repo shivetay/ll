@@ -1,5 +1,7 @@
 extends GutTest
 
+const Fake = preload("countdown_clock.gd")
+
 const Run = preload("res://core/offline/recon_run.gd")
 const Save = preload("res://core/save_service.gd")
 const Slots = preload("res://core/offline/slots.gd")
@@ -27,6 +29,7 @@ func test_client_can_skip_scout_and_m0_remains_separate() -> void:
 	assert_eq(run.panel().deadline - run.panel().now, 2880)
 	assert_eq(run.journey.prepare(draft, false), OK)
 	assert_eq(run.journey.resume(), OK)
+	assert_eq(Fake.complete(run.journey), OK)
 	assert_eq(run.journey.report().code, "SUCCESS")
 	assert_eq(original.open(0), OK)
 	assert_eq(original.store.data.state.profile.gold, 0)
@@ -75,6 +78,7 @@ func test_scout_and_deadline_keep_plan_and_new_projection() -> void:
 	assert_ne(run.apply(run.trip(["book"], 0, 60)), OK)
 	assert_eq(run.journey.prepare(run.journey.store.data.state.draft, false), OK)
 	assert_eq(run.journey.resume(), OK)
+	assert_eq(Fake.complete(run.journey), OK)
 	assert_eq(run.journey.report().return_min, 3840)
 	assert_eq(run.journey.report().fatigue, 28)
 

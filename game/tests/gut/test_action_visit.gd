@@ -1,5 +1,7 @@
 extends GutTest
 
+const Fake = preload("countdown_clock.gd")
+
 const Run = preload("res://core/offline/recon_run.gd")
 const Save = preload("res://core/save_service.gd")
 const Heist = preload("res://sim/visit/heist.gd")
@@ -36,6 +38,7 @@ func test_trial_intent_resume_and_replay_charge_only_once() -> void:
 	assert_eq(run.journey.prepare(draft, false), OK)
 	run = Run.new()
 	assert_eq(run.open(save), OK)
+	assert_eq(Fake.complete(run.journey), OK)
 	assert_eq(run.panel().gold, 100)
 	var report := run.journey.report()
 	assert_true(report.timeline[2].has("roll"))
