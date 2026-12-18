@@ -208,6 +208,8 @@ func apply(request: Dictionary) -> Error:
 		data.profile.heat = state.profile.heat
 		data.profile.gold = state.profile.gold
 		Recon.purchase(data, book, state.config, request.product, state.ranks[0])
+		if request.product not in book.owned:
+			return ERR_INVALID_DATA
 		data.profile.gold -= request.price
 	else:
 		Recon.scout(data, book, state.config, request.route)

@@ -1,3 +1,4 @@
+@tool
 extends RefCounted
 
 const Backup = preload("backup.gd")

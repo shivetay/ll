@@ -55,11 +55,41 @@ static func project(data: Dictionary) -> View:
 			view.objects[item.kind] = item.point
 		if item.id in ["desk", "ledger"] and view.points.has(item.point):
 			view.objects[item.id] = item.point
+	if data.has("design"):
+		view.rules["handover"] = loc.guards[0].shift[1]
+		if view.rules.has("observed"):
+			view.rules["routes"] = _known_routes(data.design.routes, view.points)
+	var targets := visible_objects(loc, view) if data.has("design") else view.objects
 	for fact: Dictionary in data.knowledge.facts:
-		if view.minute >= OBSERVED_MIN and (view.points.has(fact.target) or view.objects.has(fact.target)):
+		if view.minute >= OBSERVED_MIN and (view.points.has(fact.target) or targets.has(fact.target)):
 			view.notes.add(fact.id, fact.target, fact.source, fact.confidence,
 				OBSERVED_MIN, fact.expires_min, view.deadline)
 	return view
+
+
+## Karty używają rodzaju obiektu, a autor i fakty jego ID z paczki.
+static func visible_objects(loc: Dictionary, view: View) -> Dictionary:
+	var visible := {}
+	for item: Dictionary in loc.objects:
+		var key: String = item.id if item.id in ["desk", "ledger"] else item.kind
+		if view.objects.get(key) == item.point:
+			visible[item.id] = item.point
+	return visible
+
+
+static func _known_routes(routes: Array, points: Dictionary) -> Array:
+	var result := []
+	for route: Array in routes:
+		var known := []
+		for stop: Dictionary in route:
+			if points.has(stop.point):
+				known.append(stop.duplicate())
+			elif not known.is_empty() and known.back().point == "":
+				known.back().duration_s += stop.duration_s
+			else:
+				known.append({"point": "", "face": "S", "duration_s": stop.duration_s})
+		result.append(known)
+	return result
 
 
 static func planner(data: Dictionary) -> Graph:

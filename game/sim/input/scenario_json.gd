@@ -1,3 +1,4 @@
+@tool
 extends RefCounted
 
 ## Ścisły podzbiór JSON dla M0.1. Zwykły JSON.parse traci powtórzone klucze

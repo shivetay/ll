@@ -130,6 +130,11 @@ jobs:
           "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/badging.txt"
           grep -F "package: name='pl.shivetay.lockpicklords.debug' versionCode='$GITHUB_RUN_NUMBER'" "$RUNNER_TEMP/badging.txt"
           grep -E "^native-code: 'arm64-v8a'[[:space:]]*$" "$RUNNER_TEMP/badging.txt"
+          unzip -Z1 "$apk" > "$RUNNER_TEMP/apk-files.txt"
+          if grep -E 'addons/ll_levels/|data/localization/editor/' "$RUNNER_TEMP/apk-files.txt"; then
+            echo "::error::Editor plugin found in Android build"
+            exit 1
+          fi
           unzip -p "$apk" assets/data/castles/m0.json | cmp - ../game/data/castles/m0.json
           unzip -p "$apk" assets/data/castles/m1.json | cmp - ../game/data/castles/m1.json
           unzip -p "$apk" assets/data/castles/observations.json | cmp - ../game/data/castles/observations.json

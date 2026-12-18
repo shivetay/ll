@@ -83,6 +83,18 @@ func test_scout_and_deadline_keep_plan_and_new_projection() -> void:
 	assert_eq(run.journey.report().fatigue, 28)
 
 
+func test_missing_wire_does_not_change_quote_or_charge_for_false_proof() -> void:
+	var state: Dictionary = run.slots.store.data.state
+	state.scenario = preload("res://addons/ll_levels/level.gd").template()
+	var quote := run.offer("FILE")
+	assert_true(quote.allowed)
+	var before := run.panel()
+	state.scenario.location.objects.remove_at(3)
+	assert_eq_deep(run.offer("FILE"), quote)
+	assert_eq(run.apply(quote), ERR_INVALID_DATA)
+	assert_eq_deep(run.panel(), before)
+
+
 func test_failed_commit_stale_quote_and_lost_acknowledgement() -> void:
 	var quote := run.offer("FILE")
 	var prior := run.panel()

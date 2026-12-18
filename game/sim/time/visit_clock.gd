@@ -1,3 +1,4 @@
+@tool
 extends RefCounted
 
 const Canonical = preload("res://sim/canonical.gd")

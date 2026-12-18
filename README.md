@@ -14,6 +14,8 @@ W nowym M1 otwórz **Ocena planu**, zapamiętaj wariant A i zmień plan. Przycis
 
 Na ekranie startowym wybierz **Dźwięk**, aby zmienić muzykę, efekty, napisy i wibracje. [Audio M1 i kontrola na Androidzie](docs/adr/0013-audio.md).
 
+W Godocie 4.6 wybierz **LL M1** na górnym pasku, aby otworzyć [edytor zamku](docs/adr/0014-edytor.md). Szkice i eksporty trafiają do `user://levels/`. Wtyczka działa wyłącznie w edytorze.
+
 ## Praca z agentem
 
 Zacznij od [instrukcji agenta](AGENTS.md) i [rejestru lekcji](docs/LESSONS.md).

@@ -1,0 +1,202 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "ED_AUTHOR"
+msgstr "Author world"
+
+msgid "ED_START"
+msgstr "Starting knowledge"
+
+msgid "ED_SCOUT"
+msgstr "After scouting"
+
+msgid "ED_NEW"
+msgstr "M1 template"
+
+msgid "ED_OPEN"
+msgstr "Open"
+
+msgid "ED_DRAFT_OPEN"
+msgstr "Open draft"
+
+msgid "ED_DRAFT"
+msgstr "Save draft"
+
+msgid "ED_EXPORT"
+msgstr "Export JSON"
+
+msgid "ED_FILES"
+msgstr "Folder"
+
+msgid "ED_UNDO"
+msgstr "Undo"
+
+msgid "ED_REDO"
+msgstr "Redo"
+
+msgid "ED_CHECK"
+msgstr "Validate and run"
+
+msgid "ED_PICK"
+msgstr "Select cell"
+
+msgid "ED_FLOOR"
+msgstr "Paint floor"
+
+msgid "ED_WALL"
+msgstr "Paint wall"
+
+msgid "ED_FOG"
+msgstr "Hide cell"
+
+msgid "ED_SHOW"
+msgstr "Reveal cell"
+
+msgid "ED_ZONE"
+msgstr "Paint zone"
+
+msgid "ED_SELECT_ZONE"
+msgstr "Select a zone first."
+
+msgid "ED_DISCARD"
+msgstr "Discard unsaved changes?"
+
+msgid "ED_REPLACE"
+msgstr "A new edit will clear redo history. Continue?"
+
+msgid "ED_SAVED"
+msgstr "Saved"
+
+msgid "ED_INVALID"
+msgstr "Fix errors in the author view."
+
+msgid "ED_GOLD"
+msgstr "Gold"
+
+msgid "ED_MINUTE"
+msgstr "World minute"
+
+msgid "ED_HELP"
+msgstr "Pick a tool below the list. Use Apply to commit inspector edits."
+
+msgid "ED_TRIAL"
+msgstr "Trial"
+
+msgid "ED_EXECUTION"
+msgstr "Execution"
+
+msgid "ED_ZONES"
+msgstr "Zones"
+
+msgid "ED_POINTS"
+msgstr "Points and entries"
+
+msgid "ED_OBJECTS"
+msgstr "Objects"
+
+msgid "ED_FACTS"
+msgstr "Facts"
+
+msgid "ED_PATROL"
+msgstr "Patrol"
+
+msgid "ED_WINDOWS"
+msgstr "Time windows"
+
+msgid "ED_SOURCES"
+msgstr "Scouting"
+
+msgid "ED_ID"
+msgstr "Identifier"
+
+msgid "ED_CELLS"
+msgstr "Cells"
+
+msgid "ED_MOVE"
+msgstr "Move to selected cell"
+
+msgid "ED_ENABLE"
+msgstr "Enable entry"
+
+msgid "ED_DISABLE"
+msgstr "Disable entry"
+
+msgid "ED_EXIT"
+msgstr "Exit"
+
+msgid "ED_POINT"
+msgstr "Point"
+
+msgid "ED_KIND"
+msgstr "Type"
+
+msgid "ED_TARGET"
+msgstr "Target"
+
+msgid "ED_SOURCE"
+msgstr "Source"
+
+msgid "ED_CONFIDENCE"
+msgstr "Confidence / 1000"
+
+msgid "ED_UNTIL"
+msgstr "Expires at minute"
+
+msgid "ED_SWITCH"
+msgstr "Switch guard"
+
+msgid "ED_FACE"
+msgstr "Facing"
+
+msgid "ED_DURATION"
+msgstr "Time on cell (s)"
+
+msgid "ED_PLACE"
+msgstr "Use selected point"
+
+msgid "ED_START_MIN"
+msgstr "Start (min from D1 dawn)"
+
+msgid "ED_DEADLINE"
+msgstr "Return deadline (min)"
+
+msgid "ED_HANDOVER"
+msgstr "Handover (s)"
+
+msgid "ED_SITE"
+msgstr "Event site"
+
+msgid "ED_FROM"
+msgstr "Start (min)"
+
+msgid "ED_TO"
+msgstr "End (min)"
+
+msgid "ED_PERIOD"
+msgstr "Repeat every (min)"
+
+msgid "ED_COST"
+msgstr "Cost (gold)"
+
+msgid "ED_MINUTES"
+msgstr "Observation time (min)"
+
+msgid "ED_APPLY"
+msgstr "Apply"
+
+msgid "ED_ADD"
+msgstr "Add"
+
+msgid "ED_REMOVE"
+msgstr "Remove"
+
+msgid "ED_NO_POINT"
+msgstr "Select a cell with a named point."
+
+msgid "ED_BAD_ID"
+msgstr "Use 1–64 ASCII letters, digits, dot, dash or underscore."
+
+msgid "ED_USED"
+msgstr "Record in use"

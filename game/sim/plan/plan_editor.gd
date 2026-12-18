@@ -111,7 +111,7 @@ func _refresh(packed: View = null) -> void:
 ## Zmiana warty nie jest przejściem między pozycjami dwóch strażników.
 func _crossed(tick: int, from: Array, path: Array, point: String) -> bool:
 	var before := patrol_at(tick - 1)
-	if before == "" or before == point or tick == Patrol.boundary(start):
+	if before == "" or before == point or tick == _view.rules.get("handover", Patrol.boundary(start)):
 		return false
 	for cell: Array in path:
 		if from == _view.points[point] and cell == _view.points[before]:
@@ -123,6 +123,8 @@ func _crossed(tick: int, from: Array, path: Array, point: String) -> bool:
 func patrol_at(tick: int) -> String:
 	if not _view.rules.has("observed"):
 		return ""
+	if _view.rules.has("routes"):
+		return Patrol.stop(_view.rules.routes[int(tick >= _view.rules.handover)], tick).point
 	return Patrol.known(_view.points, start, tick)
 
 

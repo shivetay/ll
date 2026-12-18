@@ -1,0 +1,202 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "ED_AUTHOR"
+msgstr "Świat autora"
+
+msgid "ED_START"
+msgstr "Wiedza startowa"
+
+msgid "ED_SCOUT"
+msgstr "Po zwiadzie"
+
+msgid "ED_NEW"
+msgstr "Zamek M1"
+
+msgid "ED_OPEN"
+msgstr "Otwórz"
+
+msgid "ED_DRAFT_OPEN"
+msgstr "Otwórz szkic"
+
+msgid "ED_DRAFT"
+msgstr "Zapisz szkic"
+
+msgid "ED_EXPORT"
+msgstr "Eksport JSON"
+
+msgid "ED_FILES"
+msgstr "Folder"
+
+msgid "ED_UNDO"
+msgstr "Cofnij"
+
+msgid "ED_REDO"
+msgstr "Ponów"
+
+msgid "ED_CHECK"
+msgstr "Sprawdź i uruchom"
+
+msgid "ED_PICK"
+msgstr "Wybierz pole"
+
+msgid "ED_FLOOR"
+msgstr "Maluj podłogę"
+
+msgid "ED_WALL"
+msgstr "Maluj ścianę"
+
+msgid "ED_FOG"
+msgstr "Ukryj pole"
+
+msgid "ED_SHOW"
+msgstr "Odsłoń pole"
+
+msgid "ED_ZONE"
+msgstr "Maluj strefę"
+
+msgid "ED_SELECT_ZONE"
+msgstr "Najpierw wybierz strefę z listy."
+
+msgid "ED_DISCARD"
+msgstr "Odrzucić niezapisane zmiany?"
+
+msgid "ED_REPLACE"
+msgstr "Nowa zmiana usunie historię ponowień. Kontynuować?"
+
+msgid "ED_SAVED"
+msgstr "Zapisano"
+
+msgid "ED_INVALID"
+msgstr "Popraw błędy w widoku autora."
+
+msgid "ED_GOLD"
+msgstr "Złoto"
+
+msgid "ED_MINUTE"
+msgstr "Minuta świata"
+
+msgid "ED_HELP"
+msgstr "Wybierz narzędzie pod listą. Zmiany w inspektorze zatwierdź przyciskiem Zastosuj."
+
+msgid "ED_TRIAL"
+msgstr "Próba"
+
+msgid "ED_EXECUTION"
+msgstr "Wykonanie"
+
+msgid "ED_ZONES"
+msgstr "Strefy"
+
+msgid "ED_POINTS"
+msgstr "Punkty i wejścia"
+
+msgid "ED_OBJECTS"
+msgstr "Obiekty"
+
+msgid "ED_FACTS"
+msgstr "Fakty"
+
+msgid "ED_PATROL"
+msgstr "Obchód"
+
+msgid "ED_WINDOWS"
+msgstr "Okna czasowe"
+
+msgid "ED_SOURCES"
+msgstr "Zwiad"
+
+msgid "ED_ID"
+msgstr "Identyfikator"
+
+msgid "ED_CELLS"
+msgstr "Pola"
+
+msgid "ED_MOVE"
+msgstr "Przenieś na wybrane pole"
+
+msgid "ED_ENABLE"
+msgstr "Włącz wejście"
+
+msgid "ED_DISABLE"
+msgstr "Wyłącz wejście"
+
+msgid "ED_EXIT"
+msgstr "Wyjście"
+
+msgid "ED_POINT"
+msgstr "Punkt"
+
+msgid "ED_KIND"
+msgstr "Typ"
+
+msgid "ED_TARGET"
+msgstr "Cel"
+
+msgid "ED_SOURCE"
+msgstr "Źródło"
+
+msgid "ED_CONFIDENCE"
+msgstr "Pewność / 1000"
+
+msgid "ED_UNTIL"
+msgstr "Ważny do minuty"
+
+msgid "ED_SWITCH"
+msgstr "Zmień strażnika"
+
+msgid "ED_FACE"
+msgstr "Kierunek patrzenia"
+
+msgid "ED_DURATION"
+msgstr "Czas na polu (s)"
+
+msgid "ED_PLACE"
+msgstr "Użyj zaznaczonego punktu"
+
+msgid "ED_START_MIN"
+msgstr "Start (min od świtu D1)"
+
+msgid "ED_DEADLINE"
+msgstr "Termin powrotu (min)"
+
+msgid "ED_HANDOVER"
+msgstr "Zmiana warty (s)"
+
+msgid "ED_SITE"
+msgstr "Miejsce zdarzenia"
+
+msgid "ED_FROM"
+msgstr "Początek (min)"
+
+msgid "ED_TO"
+msgstr "Koniec (min)"
+
+msgid "ED_PERIOD"
+msgstr "Powtarzaj co (min)"
+
+msgid "ED_COST"
+msgstr "Koszt (złoto)"
+
+msgid "ED_MINUTES"
+msgstr "Czas obserwacji (min)"
+
+msgid "ED_APPLY"
+msgstr "Zastosuj"
+
+msgid "ED_ADD"
+msgstr "Dodaj"
+
+msgid "ED_REMOVE"
+msgstr "Usuń"
+
+msgid "ED_NO_POINT"
+msgstr "Wybierz pole z punktem."
+
+msgid "ED_BAD_ID"
+msgstr "Użyj 1–64 znaków ASCII, cyfr, kropki, myślnika lub podkreślenia."
+
+msgid "ED_USED"
+msgstr "Wpis jest używany"

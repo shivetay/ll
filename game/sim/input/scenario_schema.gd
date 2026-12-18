@@ -1,3 +1,4 @@
+@tool
 extends RefCounted
 
 const Catalog = preload("res://data/actions.gd")
@@ -60,6 +61,8 @@ func check(data: Variant) -> void:
 			cards = data.contract.get("id") is String and data.contract.id == "recon" \
 				and data.contract.get("window_s") is Array and data.contract.window_s == [0, 1800]
 		var fields := FIELDS.duplicate(true)
+		if data.has("design"):
+			fields["design"] = preload("level_design.gd").FIELDS
 		if data.get("location") is Dictionary and data.location.has("security_version"):
 			fields.location["security_version"] = "positive"
 			if data.location.security_version != 1:

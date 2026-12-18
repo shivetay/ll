@@ -1,3 +1,4 @@
+@tool
 extends RefCounted
 
 const Items = preload("res://data/loadout.gd")
@@ -26,7 +27,7 @@ var shifts := {"first": [0, 60], "second": [60, 1800]}
 func _init(view: View, entry: String, start: int) -> void:
 	start_min = start
 	if view.rules.has("patrol"):
-		handover = preload("res://data/patrol_clock.gd").boundary(start)
+		handover = view.rules.get("handover", preload("res://data/patrol_clock.gd").boundary(start))
 		shifts = {"first": [0, handover], "second": [handover, 1800]}
 	position = entry
 	graph = view.graph()
