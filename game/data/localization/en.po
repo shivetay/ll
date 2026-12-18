@@ -1523,3 +1523,78 @@ msgstr "Interrupted"
 
 msgid "LOG_UNKNOWN_PLACE"
 msgstr "Unknown location"
+
+msgid "CAP_S01"
+msgstr "Selection • wood"
+
+msgid "CAP_S04"
+msgstr "Declined • latch"
+
+msgid "CAP_S06"
+msgstr "Pencil on the map"
+
+msgid "CAP_S07"
+msgstr "Coins on the counter"
+
+msgid "CAP_S09"
+msgstr "Footstep on slate"
+
+msgid "CAP_S10"
+msgstr "Footstep on boards"
+
+msgid "CAP_S11"
+msgstr "Footstep in mud"
+
+msgid "CAP_S12"
+msgstr "Cloth rustling"
+
+msgid "CAP_S15"
+msgstr "Key turning"
+
+msgid "CAP_S16"
+msgstr "Rope tightening"
+
+msgid "CAP_S17"
+msgstr "Hearth crackling"
+
+msgid "CAP_S20"
+msgstr "Pendulum"
+
+msgid "CAP_S25"
+msgstr "Approval"
+
+msgid "CAP_S29"
+msgstr "Replay signal"
+
+msgid "CAP_S31"
+msgstr "Distant rumble"
+
+msgid "SOUND_TITLE"
+msgstr "Sound"
+
+msgid "SOUND_MUSIC"
+msgstr "Music"
+
+msgid "SOUND_EFFECTS"
+msgstr "Effects"
+
+msgid "SOUND_MUTE"
+msgstr "Mute"
+
+msgid "SOUND_TEXT"
+msgstr "Captions"
+
+msgid "SOUND_VIBE"
+msgstr "Vibration"
+
+msgid "SOUND_DONE"
+msgstr "Done"
+
+msgid "SOUND_PLAN"
+msgstr "Decision"
+
+msgid "SOUND_ERROR"
+msgstr "Could not save settings"
+
+msgid "SOUND_LEAVE"
+msgstr "Leave without saving"

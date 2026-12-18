@@ -12,6 +12,8 @@ W nowym M1 dotknij punktu mapy, aby otworzyć talię. Po zwiadzie zmień godzin�
 
 W nowym M1 otwórz **Ocena planu**, zapamiętaj wariant A i zmień plan. Przycisk **Próba** odtwarza jedną stałą próbkę bez zapisywania wizyty. [Zasady i kroki testu LL-022](docs/adr/0009-ocena-planu.md).
 
+Na ekranie startowym wybierz **Dźwięk**, aby zmienić muzykę, efekty, napisy i wibracje. [Audio M1 i kontrola na Androidzie](docs/adr/0013-audio.md).
+
 ## Praca z agentem
 
 Zacznij od [instrukcji agenta](AGENTS.md) i [rejestru lekcji](docs/LESSONS.md).

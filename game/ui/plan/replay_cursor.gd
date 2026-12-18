@@ -6,6 +6,8 @@ var playing := false
 var events := []
 var index := -1
 var end := 0
+var next_sound := 0
+var sounds := preload("res://ui/audio/replay_sounds.gd").new()
 
 
 func setup(rows: Array, tick: int) -> void:
@@ -15,12 +17,15 @@ func setup(rows: Array, tick: int) -> void:
 		var event: Dictionary = row.get("incident", row.get("decision", row))
 		events.append(event.get("tick", event.get("start_s", 0)))
 	seek(0)
+	next_sound = 0
 
 
 func seek(value: float) -> void:
 	seconds = clampf(value, 0, end)
 	index = events.bsearch(floori(seconds), false) - 1
 	playing = false
+	next_sound = index + 1
+	sounds.reset()
 
 
 func select_event(position: int) -> void:
@@ -29,6 +34,8 @@ func select_event(position: int) -> void:
 	playing = false
 	index = position
 	seconds = events[index]
+	next_sound = events.bsearch(events[index], false)
+	sounds.reset()
 
 
 ## Między zdarzeniami indeks wskazuje ostatni wcześniejszy wpis.
@@ -49,15 +56,23 @@ func jump(direction: int) -> void:
 
 func advance(delta: float) -> void:
 	if playing:
-		seek(seconds + delta * speed)
+		seconds = minf(end, seconds + delta * speed)
+		index = events.bsearch(floori(seconds), false) - 1
 		playing = seconds < end
 
 
 func toggle() -> void:
 	if seconds >= end:
 		seek(0)
+		next_sound = 0
 	playing = not playing
 
 
 func faster() -> void:
 	speed = 1 if speed == 8 else speed * 2
+
+
+func take_sounds(rows: Array, delta: float) -> Array[String]:
+	var cues := sounds.collect(rows, next_sound, index, speed, delta)
+	next_sound = index + 1
+	return cues

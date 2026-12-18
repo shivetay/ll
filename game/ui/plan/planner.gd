@@ -29,6 +29,8 @@ const ForecastPanel = preload("forecast_panel.gd")
 var forecast := preload("res://core/plan_forecast.gd").new()
 var _memory_trial := false
 var practice := false
+const VisitAudio = preload("res://ui/audio/visit_audio.gd")
+var sound: VisitAudio
 var backup_panel := preload("backup_panel.gd").new()
 var deck := preload("deck.gd").new()
 var icons := {}
@@ -316,7 +318,15 @@ func _activate(action: Callable, generation: int) -> void:
 	## Po przebudowie odrzuć oczekujące dotknięcia poprzednich kontrolek.
 	if generation != _generation or not visible:
 		return
+	var editing := sound != null and _report.is_empty()
+	var previous := editor.steps.duplicate(true) if editing else []
+	var was_clear := editing and editor.conflicts.is_empty()
 	action.call()
+	if editing and visible and _report.is_empty():
+		var conflict := was_clear and not editor.conflicts.is_empty()
+		if conflict or previous != editor.steps:
+			sound.pulse(conflict)
+			sound.play("S04" if conflict else "S01")
 	if visible:
 		_refresh()
 
@@ -811,6 +821,9 @@ func _draw_report() -> void:
 
 func _show_route(enabled: bool) -> void:
 	_route_open = enabled
+	if sound != null and _report.has("outcome"):
+		sound.stop_effects()
+		sound.theme("M08" if enabled else "M07")
 	if not enabled:
 		log_panel.cursor.playing = false
 

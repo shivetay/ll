@@ -1523,3 +1523,78 @@ msgstr "Przerwano"
 
 msgid "LOG_UNKNOWN_PLACE"
 msgstr "Nieznane miejsce"
+
+msgid "CAP_S01"
+msgstr "Wybór • drewno"
+
+msgid "CAP_S04"
+msgstr "Odmowa • zasuwka"
+
+msgid "CAP_S06"
+msgstr "Grafit na mapie"
+
+msgid "CAP_S07"
+msgstr "Monety na ladzie"
+
+msgid "CAP_S09"
+msgstr "Krok na łupku"
+
+msgid "CAP_S10"
+msgstr "Krok na deskach"
+
+msgid "CAP_S11"
+msgstr "Krok w błocie"
+
+msgid "CAP_S12"
+msgstr "Szelest tkaniny"
+
+msgid "CAP_S15"
+msgstr "Obrót klucza"
+
+msgid "CAP_S16"
+msgstr "Naprężenie liny"
+
+msgid "CAP_S17"
+msgstr "Żar paleniska"
+
+msgid "CAP_S20"
+msgstr "Wahadło"
+
+msgid "CAP_S25"
+msgstr "Przychylność"
+
+msgid "CAP_S29"
+msgstr "Sygnał w powtórce"
+
+msgid "CAP_S31"
+msgstr "Daleki pomruk"
+
+msgid "SOUND_TITLE"
+msgstr "Dźwięk"
+
+msgid "SOUND_MUSIC"
+msgstr "Muzyka"
+
+msgid "SOUND_EFFECTS"
+msgstr "Efekty"
+
+msgid "SOUND_MUTE"
+msgstr "Wycisz"
+
+msgid "SOUND_TEXT"
+msgstr "Napisy"
+
+msgid "SOUND_VIBE"
+msgstr "Wibracje"
+
+msgid "SOUND_DONE"
+msgstr "Gotowe"
+
+msgid "SOUND_PLAN"
+msgstr "Decyzja"
+
+msgid "SOUND_ERROR"
+msgstr "Nie udało się zapisać ustawień"
+
+msgid "SOUND_LEAVE"
+msgstr "Wyjdź bez zapisu"
