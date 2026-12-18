@@ -1,3 +1,4 @@
+@tool
 extends RefCounted
 
 const Schema = preload("res://sim/input/scenario_schema.gd")

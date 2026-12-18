@@ -1,3 +1,4 @@
+@tool
 extends RefCounted
 
 const World = preload("world_time.gd")

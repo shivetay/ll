@@ -1,3 +1,4 @@
+@tool
 extends RefCounted
 
 const Rules = preload("res://data/security.gd")

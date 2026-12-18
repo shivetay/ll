@@ -1,3 +1,4 @@
+@tool
 extends RefCounted
 
 const Grid = preload("grid_path.gd")

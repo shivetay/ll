@@ -55,6 +55,17 @@ static func project(data: Dictionary) -> View:
 			view.objects[item.kind] = item.point
 		if item.id in ["desk", "ledger"] and view.points.has(item.point):
 			view.objects[item.id] = item.point
+	if data.has("design"):
+		view.rules["handover"] = loc.guards[0].shift[1]
+		if view.rules.has("observed"):
+			## Zachowaj czas pobytu poza znaną częścią trasy bez jej nazw i kierunków.
+			var routes: Array = data.design.routes.duplicate(true)
+			for route: Array in routes:
+				for stop: Dictionary in route:
+					if not view.points.has(stop.point):
+						stop.point = ""
+						stop.face = "S"
+			view.rules["routes"] = routes
 	for fact: Dictionary in data.knowledge.facts:
 		if view.minute >= OBSERVED_MIN and (view.points.has(fact.target) or view.objects.has(fact.target)):
 			view.notes.add(fact.id, fact.target, fact.source, fact.confidence,

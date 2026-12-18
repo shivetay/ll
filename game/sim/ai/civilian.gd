@@ -1,3 +1,4 @@
+@tool
 extends RefCounted
 
 const Profile = preload("res://data/courtyard.gd")

@@ -1,3 +1,4 @@
+@tool
 extends RefCounted
 
 ## A* na jednej kondygnacji. Kolejka malejąca, najlepszy węzeł na końcu.

@@ -1,3 +1,4 @@
+@tool
 extends RefCounted
 
 ## PCG32 XSH-RR. Każde zdarzenie otrzymuje osobną instancję.

@@ -1,3 +1,4 @@
+@tool
 extends RefCounted
 
 const Bag = preload("res://sim/plan/loadout.gd")

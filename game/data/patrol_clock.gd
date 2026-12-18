@@ -25,3 +25,16 @@ static func point(minute: int, tick: int, index: int) -> String:
 static func known(points: Dictionary, minute: int, tick: int) -> String:
 	var id := point(minute, tick, watch_index(minute, tick))
 	return id if points.has(id) else ""
+
+
+## Obchód w autorskim oknie wizyty. Postoje są wielokrotnością kroku straży.
+static func stop(route: Array, tick: int) -> Dictionary:
+	var period := 0
+	for item: Dictionary in route:
+		period += item.duration_s
+	var at := posmod(tick, period)
+	for item: Dictionary in route:
+		if at < item.duration_s:
+			return item
+		at -= item.duration_s
+	return {}

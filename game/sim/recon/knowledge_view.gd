@@ -1,3 +1,4 @@
+@tool
 extends RefCounted
 
 const Graph = preload("res://sim/map/route_graph.gd")

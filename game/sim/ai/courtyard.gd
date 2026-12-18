@@ -1,3 +1,4 @@
+@tool
 extends RefCounted
 
 const Dog = preload("scent_dog.gd")

@@ -1,3 +1,4 @@
+@tool
 extends RefCounted
 
 const Rng = preload("res://sim/event_rng.gd")
@@ -6,6 +7,7 @@ const World = preload("res://sim/time/world_time.gd")
 
 const Patrol = preload("res://data/patrol_clock.gd")
 var watches := {}
+var custom: Array = []
 var points := {}
 var choice: Dictionary = {}
 var shifts: Dictionary = {}
@@ -29,11 +31,14 @@ func prepare(data: Dictionary, jitter := false, patrols: Dictionary = {}) -> Err
 			return ERR_INVALID_DATA
 		points = loc.points.duplicate(true)
 		watches = {guards[0].id: 0, guards[1].id: 1}
-		if Patrol.watch_index(data.plan.start_min, 0) == 1:
-			guards.reverse()
-		var change := Patrol.boundary(data.plan.start_min)
-		guards[0].shift = [0, change]
-		guards[1].shift = [change, 1800]
+		if data.has("design"):
+			custom = data.design.routes
+		else:
+			if Patrol.watch_index(data.plan.start_min, 0) == 1:
+				guards.reverse()
+			var change := Patrol.boundary(data.plan.start_min)
+			guards[0].shift = [0, change]
+			guards[1].shift = [change, 1800]
 	var first: Dictionary = guards[0]
 	var second: Dictionary = guards[1]
 	var boundary: int = second.shift[0]
@@ -90,12 +95,16 @@ func prepare(data: Dictionary, jitter := false, patrols: Dictionary = {}) -> Err
 
 
 func planned_cell(id: String, tick: int) -> Vector2i:
-	var cell: Array = points.get(Patrol.point(start_min, tick, watches[id]), [-1, -1])
+	var point := Patrol.point(start_min, tick, watches[id]) if custom.is_empty() else str(Patrol.stop(custom[watches[id]], tick).point)
+	var cell: Array = points.get(point, [-1, -1])
 	return Vector2i(cell[0], cell[1])
 
 
 ## Na posterunku strażnik obserwuje korytarz. W marszu patrzy wzdłuż ostatniego odcinka.
 func planned_facing(id: String, tick: int) -> Vector2i:
+	if not custom.is_empty():
+		var stop := Patrol.stop(custom[watches[id]], tick)
+		return preload("res://sim/input/level_design.gd").DIRECTIONS[stop.face]
 	var cell := planned_cell(id, tick)
 	if cell == routes[id][0]:
 		return Vector2i.DOWN

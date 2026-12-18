@@ -1,3 +1,4 @@
+@tool
 extends RefCounted
 
 const Grid = preload("res://sim/map/grid_path.gd")
@@ -27,8 +28,9 @@ func prepare_model(view: RefCounted, start: int) -> void:
 	schedule.seconds = view.rules.move
 	if not view.rules.has("observed"):
 		return
-	var change := Schedule.Patrol.boundary(start)
-	var first := Schedule.Patrol.watch_index(start, 0)
+	schedule.custom = view.rules.get("routes", [])
+	var change: int = view.rules.get("handover", Schedule.Patrol.boundary(start))
+	var first := Schedule.Patrol.watch_index(start, 0) if schedule.custom.is_empty() else 0
 	schedule.shifts = {"first": [0, change], "second": [change, _finish]}
 	schedule.watches = {"first": first, "second": 1 - first}
 	schedule.points = view.points.duplicate(true)

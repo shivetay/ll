@@ -1,3 +1,4 @@
+@tool
 extends RefCounted
 
 const Reader = preload("scenario_json.gd")
@@ -40,6 +41,8 @@ func import_text(source: String, file: String) -> Array[Dictionary]:
 		report.check(candidate)
 	if report.errors.is_empty():
 		_links(candidate, report)
+		if candidate.has("design"):
+			preload("level_design.gd").check(candidate, report)
 	if report.errors.is_empty():
 		var draft: Dictionary = candidate.plan
 		projected = Castle.project(candidate)

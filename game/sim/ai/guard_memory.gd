@@ -1,3 +1,4 @@
+@tool
 extends RefCounted
 
 ## Jeden rejestr na strażnika i wizytę. Kolejność rozstrzyga konflikt sygnałów.
