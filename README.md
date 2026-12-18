@@ -67,7 +67,7 @@ scripts/ci/test-godot.sh
 
 Nowe testy dodawaj według obszaru w [game/tests/gut](game/tests/gut) jako `test_*.gd` dziedziczące po `GutTest`. Plik `.gdignore` ukrywa je w zwykłym projekcie i przy eksporcie. Kopia testowa pomija ten plik. Każdy zestaw musi mieć wynik w raporcie JUnit. Błąd silnika w logu, nieudany lub pominięty test i brak raportu zatrzymują przebieg.
 
-[Regresje LL-030](docs/adr/0016-regresje.md) sprawdzają 15 planów na obu CPU przed eksportem APK. Dokument opisuje raport pierwszej różnicy i akceptację zmian wzorców.
+[Regresje LL-030](docs/adr/0016-regresje.md) sprawdzają 17 scenariuszy na obu CPU przed eksportem APK. Dokument opisuje raport pierwszej różnicy i akceptację zmian wzorców.
 
 ## APK testowe na telefon ARM64
 

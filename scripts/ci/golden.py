@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 
@@ -28,12 +29,50 @@ def field_diff(a, b, path):
         return dict(field=path, expected=a, actual=b)
 
 
-def difference(a, b, section="trace"):
+def frame_error(frame):
+    if not isinstance(frame, list) or len(frame) != 4:
+        return "frame"
+    tick, phase, events, terminal = frame
+    if type(tick) is not int or tick < 0:
+        return "tick"
+    if type(phase) is not int or not 1 <= phase <= 7:
+        return "phase"
+    if type(terminal) is not bool:
+        return "terminal"
+    if not isinstance(events, list):
+        return "events"
+    for index, event in enumerate(events):
+        if (not isinstance(event, list) or len(event) != 4 or
+                [type(v) for v in event] != [int, str, int, dict]):
+            return f"events[{index}]"
+
+
+def encode(frame):
+    return json.dumps(frame, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+
+
+def difference(a, b, section="trace", *, raw=None):
     if section != "trace":
         return field_diff(a, b, section)
+    if not isinstance(a, list) or not isinstance(b, list):
+        return dict(field="trace", invalid="expected" if not isinstance(a, list) else "actual",
+                    expected=a, actual=b)
+    offset = 0
     for i in range(max(len(a), len(b))):
         left = a[i] if i < len(a) else None
         right = b[i] if i < len(b) else None
+        for side, frames in (("expected", a), ("actual", b)):
+            if i < len(frames):
+                error = frame_error(frames[i])
+                if error:
+                    tick, phase = i // 7, i % 7 + 1
+                    for frame in (left, right):
+                        if (isinstance(frame, list) and len(frame) >= 2
+                                and all(type(x) is int for x in frame[:2]) and 1 <= frame[1] <= 7):
+                            tick, phase = frame[:2]
+                            break
+                    return dict(tick=tick, phase=phase, actor="clock", field=error,
+                                invalid=side, index=i, expected=left, actual=right)
         frame = left or right
         at = dict(tick=frame[0], phase=frame[1], actor="clock")
         if not left or not right:
@@ -51,6 +90,21 @@ def difference(a, b, section="trace"):
                 if diff:
                     return {**at, "actor": (x or y)[1], **diff}
 
+        # Sprawdź również oryginalne bajty danej fazy przed przejściem do następnej.
+        if raw is not None:
+            segment = ("[" if i == 0 else ",") + encode(left)
+            last = i + 1 == len(a) == len(b)
+            if last:
+                segment += "]"
+            end = offset + len(segment)
+            if not raw.startswith(segment, offset) or (last and end != len(raw)):
+                # Dekoduj granicę tylko przy rozbieżności, aby pokazać całą zmienioną fazę.
+                start = raw.index("[", raw.index("[" if i == 0 else ",", offset) + 1)
+                _, stop = json.JSONDecoder().raw_decode(raw, start)
+                return dict(**at, field="encoding", expected=segment,
+                            actual=raw[offset:] if last else raw[offset:stop])
+            offset = end
+
 
 def run(project, tmp, mode, fps, language):
     target = tmp / (mode + ".json")
@@ -65,6 +119,7 @@ def run(project, tmp, mode, fps, language):
         raise ValueError(result["arch"])
     for name, row in result["runs"].items():
         raw = row["trace"]
+        row["_raw"] = raw
         row["trace"] = json.loads(raw) if raw else []
         row["sha256"] = hashlib.sha256(raw.encode()).hexdigest()
     return result
@@ -73,40 +128,52 @@ def run(project, tmp, mode, fps, language):
 def compare(expected, actual):
     for name, left in expected["runs"].items():
         right = actual["runs"][name]
-        diff = difference(left["trace"], right["trace"])
+        diff = difference(left["trace"], right["trace"], raw=right.get("_raw"))
         if not diff:
-            diff = field_diff({k: v for k, v in left.items() if k != "trace"},
-                              {k: v for k, v in right.items() if k != "trace"}, name)
+            diff = field_diff({k: v for k, v in left.items() if k not in ("trace", "_raw")},
+                              {k: v for k, v in right.items() if k not in ("trace", "_raw")}, name)
         if diff:
             return dict(case=name, seed=right["seed"], tick=right["state"].get("tick"),
                         phase="result", actor="simulation") | diff
     return field_diff(expected["time"], actual["time"], "time")
 
 
+def case_path(folder, name):
+    if (not isinstance(name, str) or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", name)
+            or name in ("time", "plans")):
+        raise ValueError(f"Niedozwolone ID wzorca {name!r}")
+    path = folder / (name + ".json")
+    if path.is_symlink() or path.resolve().parent != folder.resolve():
+        raise ValueError(f"Niedozwolona ścieżka {path}")
+    return path
+
+
 def save_candidates(folder, result):
     if os.getenv("CI"):
         raise ValueError("CI nie aktualizuje wzorców")
+    paths = {name: case_path(folder, name) for name in result["runs"]}
     folder.mkdir()
     for name, row in result["runs"].items():
-        frames = row.pop("trace")
-        header = json.dumps(row, sort_keys=True, ensure_ascii=False, indent=2)
-        lines = [json.dumps(f, ensure_ascii=False, separators=(",", ":")) for f in frames]
-        (folder / (name + ".json")).write_text(header[:-2] + ',\n  "trace": [\n' +
-                                               ",\n".join(lines) + "\n  ]\n}\n")
+        metadata = {k: v for k, v in row.items() if k not in ("trace", "_raw")}
+        header = json.dumps(metadata, sort_keys=True, ensure_ascii=False, indent=2)
+        lines = [encode(f) for f in row["trace"]]
+        paths[name].write_text(header[:-2] + ',\n  "trace": [\n' +
+                               ",\n".join(lines) + "\n  ]\n}\n")
     (folder / "time.json").write_text(json.dumps(result["time"], indent=2) + "\n")
 
 
 def check(args, report):
     base = args.project / "tests/golden"
     cases = json.loads((base / "plans.json").read_text())
+    paths = [case_path(base, c["id"]) for c in cases]
     ids = {c["id"] for c in cases}
     if len(ids) != len(cases) or any(sum(c["map"] == m for c in cases) < 5
                                      for m in ("m0", "castle", "yard")):
         raise ValueError("Niepełny zestaw planów lub powtórzone ID")
     expected = None
     if not args.candidates:
-        expected = dict(runs={c["id"]: json.loads((base / (c["id"] + ".json")).read_text())
-                              for c in cases}, time=json.loads((base / "time.json").read_text()))
+        expected = dict(runs={path.stem: json.loads(path.read_text()) for path in paths},
+                        time=json.loads((base / "time.json").read_text()))
     with tempfile.TemporaryDirectory() as work:
         for mode, fps, language in (("normal", 30, "pl"), ("reverse", 120, "en")):
             report.update(mode=mode, fps=fps, language=language)

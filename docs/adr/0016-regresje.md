@@ -7,7 +7,7 @@
 | Zestaw | Przypadki |
 | --- | --- |
 | M0 | Sukces, brak pieczęci, wykrycie, wyjście w 179 s, zamknięcie w 180 s |
-| Zamek M1 | Sukces, linka, bieg w świetle, plan B po przekroczeniu czasu, odwrót w 600 s |
+| Zamek M1 | Sukces, linka, bieg w świetle, plan B po przekroczeniu czasu, odwrót w 600 s, ten sam plan A08 z udanym otwarciem i z porażką uruchamiającą plan B |
 | Dziedziniec M1 | Alarm, powrót z planu B, południe z linką, zwiad i uśpienie, start minutę później |
 
 [Wspólny workflow](../../.github/workflows/simulation.yml) uruchamia Linux ARM64 i x86_64 równolegle. Każdy runner porównuje oba przebiegi z tymi samymi plikami. Pierwszy proces działa w PL przy 30 FPS, drugi w EN przy 120 FPS z odwróconą listą straży. Między wizytami mija klatka. Sama symulacja jest synchroniczna. To sprawdza deterministyczność logiki. Wydanie pozostaje wyłącznie na Androida ARM64.
@@ -17,13 +17,15 @@
 Po imporcie z README uruchom z katalogu repozytorium (Python 3.9 lub nowszy)
 
 ```bash
-python3 -B scripts/ci/test_golden.py
+python3 -B -m unittest discover -s scripts/ci -p 'test_golden*.py'
 LL_GOLDEN_DIR=/tmp/ll-report python3 scripts/ci/golden.py
 ```
 
-W razie rozbieżności pobierz z danego przebiegu artefakt LL030 dla swojej architektury. W difference.json znajdziesz pierwszy różniący się plan w kolejności katalogu, a w nim pierwszą zmienioną fazę, aktora, ścieżkę pola oraz obie wartości. Indeksy zdarzenia 0–3 oznaczają priorytet, aktora, numer i dane. Jeśli ślad jest równy, kontrola sprawdza też metadane i stan wynikowy. Błędy wejścia lub procesu mogą mieć wyłącznie opis błędu. Żadne dane profilu z telefonu nie są potrzebne.
+W razie rozbieżności pobierz z danego przebiegu artefakt LL030 dla swojej architektury. W difference.json znajdziesz pierwszy różniący się plan w kolejności katalogu, a w nim pierwszą zmienioną fazę, aktora, ścieżkę pola oraz obie wartości. Pole `encoding` oznacza zmianę zapisu JSON przy tych samych wartościach. Pole `invalid` wskazuje stronę z uszkodzoną strukturą fazy lub zdarzenia. Indeksy zdarzenia 0–3 oznaczają priorytet, aktora, numer i dane. Jeśli ślad jest równy, kontrola sprawdza też metadane i stan wynikowy. Błędy wejścia lub procesu mogą mieć wyłącznie opis błędu. Żadne dane profilu z telefonu nie są potrzebne.
 
 ## Zmiana wzorca
+
+Identyfikatory składają się z małych liter ASCII i cyfr. Segmenty można oddzielać pojedynczym myślnikiem. Nazwy `plans` i `time` są zarezerwowane.
 
 1. Ustal przyczynę różnicy, dodaj test reguły i porównaj wyniki. Po imporcie uruchom ręcznie `python3 scripts/ci/golden.py --candidates /tmp/ll-new`. Katalog docelowy musi być nowy. Oba przebiegi muszą się zgadzać. CI nie generuje kandydatów.
 2. Przejrzyj różnice i przenieś tylko uzasadnione pliki do game/tests/golden. W opisie PR dodaj wiersz `Golden-Reason: powód zmiany`.
@@ -36,7 +38,7 @@ Numery odwołują się do specyfikacji. Wiersze częściowe opisują granicę ob
 
 | ID | Obecna kontrola i zakres dalszych prac |
 | --- | --- |
-| S01 | 15 wzorców na obu CPU, permutacja NPC, ślady i stan |
+| S01 | 17 wzorców na obu CPU, permutacja NPC, ślady i stan |
 | S02 | Widoczność, ukryta blokada i linka w test_heist i test_alarm_visit |
 | S03 | Częściowo, granice rozpoznania w test_recon_rules. Pełne godziny rozmów pozostają do dodania |
 | S04 | A31 poza aktualną talią M1 |

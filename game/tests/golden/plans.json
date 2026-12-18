@@ -13,5 +13,7 @@
   {"id":"yard-return","map":"yard","seed":"0000000000000035","entry":"west","steps":[["move","seal"],["use","desk"],["move","book"],["A13","ledger"],["move","east"],["A14","gate"]],"backup":{"stance":"cautious","rules":[{"id":1,"step":3,"when":"ALARM","action":["return","east"]}]}},
   {"id":"yard-south","map":"yard","seed":"0000000000000036","entry":"south","steps":[["move","seal"],["use","desk"],["move","book"],["A13","ledger"],["move","east"],["A14","gate"]]},
   {"id":"yard-sleep","map":"yard","seed":"0000000000000037","entry":"south","steps":[["move","bell"],["A05","sleep"],["move","seal"],["use","desk"],["move","book"],["A13","ledger"],["move","east"],["A14","gate"]],"scout":true},
-  {"id":"yard-delay","map":"yard","seed":"0000000000000038","entry":"west","steps":[["move","seal"],["use","desk"],["move","book"],["A13","ledger"],["move","east"],["A14","gate"]],"delay":1}
+  {"id":"yard-delay","map":"yard","seed":"0000000000000038","entry":"west","steps":[["move","seal"],["use","desk"],["move","book"],["A13","ledger"],["move","east"],["A14","gate"]],"delay":1},
+  {"id":"castle-pick-success","map":"castle","seed":"0000000000000001","entry":"west","steps":[["move","seal"],["A08","pick"],["use","desk"],["move","book"],["A13","ledger"],["move","east"],["A14","gate"]],"backup":{"stance":"cautious","rules":[{"id":1,"step":1,"when":"CARD_FAILED","action":["A08","force"]}]}},
+  {"id":"castle-pick-fallback","map":"castle","seed":"0000000000000000","entry":"west","steps":[["move","seal"],["A08","pick"],["use","desk"],["move","book"],["A13","ledger"],["move","east"],["A14","gate"]],"backup":{"stance":"cautious","rules":[{"id":1,"step":1,"when":"CARD_FAILED","action":["A08","force"]}]}}
 ]
