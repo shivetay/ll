@@ -316,3 +316,11 @@ Podczas testu dotyku publikacja wyniku prognozy usuwała przycisk między naciś
 - **Reguła** — po błędzie rozróżniaj odrzucenie zmian i ponowienie zapisu. Zablokuj automatyczne ponowienie w tle i odtwórz ostatnie trwałe wartości także w działającym mikserze.
 - **Kontrola** — [test chwilowej awarii](../game/tests/gut/test_audio_visit.gd) przywraca możliwość zapisu przed wyjściem i sprawdza utratę fokusu oraz restart.
 - **Stan** — aktywna.
+
+## L-032 · Symulacja · Weryfikacja wpływu ziarna
+
+- **Źródło** — review PR #124, LL-030.
+- **Błąd i przyczyna** — wszystkie początkowe scenariusze miały jawne ziarna, lecz żadna akcja nie wykonywała rzutu.
+- **Reguła** — dla tej samej czynności sprawdź ziarna po obu stronach progu. Potwierdź rzut, decyzję i wykonanie alternatywy w śladzie.
+- **Kontrola** — [testy integralności](../scripts/ci/test_golden_integrity.py) sprawdzają oba wyniki A08, diagnostykę uszkodzonej fazy i zmian kodowania oraz ograniczenie zapisu do katalogu kandydatów.
+- **Stan** — aktywna.

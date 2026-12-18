@@ -24,6 +24,7 @@ Obowiązuje w całym repozytorium. Rozmawiaj z właścicielem po polsku. Zanim z
 - Dziel testy według obszaru na małe, niezależne pliki w `game/tests/`, np. osobno zegar, RNG, zapis i Boot. Przy rozbudowie `foundation.gd` wydziel przypadki danego obszaru do osobnego pliku. W skrypcie uruchamiającym zostaw wybór zestawów, wspólną inicjalizację i podsumowanie.
 - Każdy zestaw musi działać samodzielnie i w pełnym przebiegu, bez zależności od kolejności. Izoluj pliki tymczasowe i stan testów. W logu podaj nazwę zestawu i wynik. Błąd dowolnego zestawu musi zatrzymać publikację APK.
 - W CI wykonuj import raz na zadanie i uruchamiaj krótkie zestawy w jednym procesie Godota. Dłuższe, niezależne zestawy uruchamiaj równolegle, jeśli pomiar całego przebiegu potwierdza oszczędność czasu. Zachowaj pełny zakres testów przed udostępnieniem APK.
+- [Wzorce LL-030](docs/adr/0016-regresje.md) zatwierdza wyłącznie właściciel. Agent nie publikuje komentarza akceptacji, również kiedy ma dostęp do konta właściciela.
 
 ## Weryfikacja przed oddaniem
 
