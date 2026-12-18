@@ -1,0 +1,260 @@
+extends RefCounted
+
+const Summary = preload("res://core/offline/visit_summary.gd")
+const Cursor = preload("replay_cursor.gd")
+var cursor := Cursor.new()
+var tab := "Result"
+var rows := []
+var reasons := []
+var selected := -1
+var first := 0
+var comparison := []
+var can_revise := false
+var playing_view := false
+
+
+func setup(p: CanvasLayer) -> void:
+	var report: Dictionary = p._report
+	rows = p.report_rows(report)
+	cursor.setup(rows, report.tick)
+	comparison = compare(report, rows)
+	reasons = Summary.reasons(report, rows)
+	selected = Summary.divergence(report)
+	if selected < 0 and not reasons.is_empty():
+		selected = reasons[0].step
+
+
+func _tab(name: String) -> void:
+	tab = name
+
+
+func _page(delta: int) -> void:
+	first += delta
+
+
+func _focus(p: CanvasLayer, i: int) -> void:
+	selected = reasons[i].step
+	var event: int = reasons[i].get("event", -1)
+	if event >= 0:
+		cursor.select_event(event)
+	else:
+		cursor.seek(reasons[i].tick)
+	if not p._report.get("track", []).is_empty():
+		p._show_route(true)
+	else:
+		tab = "Timeline"
+		first = maxi(0, cursor.index) / 4 * 4
+
+
+func _line(p: CanvasLayer, row: Dictionary) -> String:
+	if row.has("result"):
+		return p._text(row.result)
+	if row.has("incident"):
+		var e: Dictionary = row.incident
+		var text: String = p._text(e.kind)
+		if e.kind == "ALARM":
+			text += " %d" % e.level
+		if e.volume > 0:
+			text += "  ·  %d/1000" % e.volume
+		return text
+	if row.has("decision"):
+		var d: Dictionary = row.decision
+		return "%s   ·   %s   ·   %s" % [p._text("STEP") % d.step, p._text(d.kind), p._text(d.reason)]
+	if row.get("interrupted", false):
+		return "%s   ·   %d s   ·   %s" % [p._text(row.action), row.end_s - row.start_s, p.tr("LOG_INTERRUPTED")]
+	var line: String = p._step_name([row.action, row.target])
+	line += "   ·   %d s" % (row.end_s - row.start_s)
+	if row.get("attempt", 1) > 1:
+		line += "   #%d" % row.attempt
+	if row.get("origin", "PLAN") != "PLAN":
+		line = p.tr("LOG_" + row.origin) + "   ·   " + line
+	if row.has("roll"):
+		line += "   %d %s %d" % [row.roll, "<" if row.roll < row.chance else "≥", row.chance]
+	if row.get("skip", false):
+		line += "   ·   " + p._text("SKIP")
+	if row.get("amount", 0) > 0:
+		line += "   ·   %s ×%d" % [p.tr("LOG_" + row.resource) if row.resource in ["slot", "gold"] else p._text(row.resource), row.amount]
+	return line
+
+
+func _box(p: CanvasLayer, box: Rect2, color: Color) -> void:
+	var bg := ColorRect.new()
+	bg.position = box.position
+	bg.size = box.size
+	bg.color = color
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.board.add_child(bg)
+
+
+func draw(p: CanvasLayer) -> void:
+	playing_view = false
+	var r: Dictionary = p._report
+	_box(p, Rect2(0, 0, 1280, 720), p.Board.INK)
+	var place: String = p.tr("LOG_YARD" if r.courtyard else "LOG_CASTLE")
+	var day: Dictionary = p.World.at(r.return_min)
+	p._label(Rect2(36, 12, 1208, 58), "%s   /   %s   ·   %s   /   %s" % [
+		place, p.tr("LOG_VISIT") % r.number, p.tr("LOG_BACK") % [day.day, day.clock / 60, day.clock % 60],
+		p.tr("LOG_" + r.contract)], 25, p.GOLD)
+	var tabs := ["Result", "Balance", "Timeline"]
+	for i in tabs.size():
+		var key: String = tabs[i]
+		p._button(key, Rect2(40 + i * 406, 86, 388, 96), p.tr("LOG_" + key), _tab.bind(key),
+			p.GOLD if tab == key else p.DARK, 26)
+	match tab:
+		"Result":
+			_result(p, r)
+		"Balance":
+			_balance(p, r)
+		"Timeline":
+			_timeline(p)
+	p._button("Notebook", Rect2(40, 590, 338, 100), p.tr("REC_TITLE"), p._back, p.DARK, 26)
+	if not r.get("track", []).is_empty():
+		p._button("Route", Rect2(398, 590, 378, 100), p.tr("LOG_ROUTE"), p._show_route.bind(true), p.GREEN, 25)
+	else:
+		p._label(Rect2(398, 590, 378, 100), p.tr("LOG_MISSING"), 22)
+	if can_revise:
+		p._button("Revise", Rect2(796, 590, 444, 100), p.tr("LOG_FIX") % (maxi(0, selected) + 1),
+			p.revision_requested.emit.bind(r.visit_id, maxi(0, selected)), p.GREEN, 25)
+	else:
+		var status := "LOG_CLOSED" if r.contract != "ACTIVE" else "LOG_HISTORY"
+		p._label(Rect2(796, 590, 444, 100), p.tr(status), 23, p.GOLD)
+
+
+func _result(p: CanvasLayer, r: Dictionary) -> void:
+	_box(p, Rect2(40, 204, 510, 362), Color("19262b"))
+	var color := Color("9cdaca") if r.outcome == "SUCCESS" else Color("f1bd80")
+	p._label(Rect2(52, 220, 486, 72), p.tr("LOG_" + r.outcome), 39, color)
+	p._label(Rect2(52, 296, 486, 48), "%s %d   ·   %d s" % [p._text("ALARM"), r.peak_alarm, r.tick], 25)
+	p._label(Rect2(52, 344, 486, 52), p.tr("LOG_GOLD") % [r.gold_before, r.kit.gold], 26, p.GOLD)
+	var diff := Summary.divergence(r)
+	var hint: String = p.tr("LOG_DIFF") % (diff + 1) if diff >= 0 else p.tr("LOG_MATCH")
+	p._label(Rect2(52, 408, 486, 50), hint, 22)
+	var detail: String = p._text(r.code)
+	if r.outcome == "PARTIAL":
+		detail = p.tr("LOG_DISCRETION")
+	elif r.contract == "FAILED":
+		detail = p.tr("LOG_LIMIT" if r.number == 2 else "LOG_LATE")
+	p._label(Rect2(52, 464, 486, 82), detail, 21, p.GOLD).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if reasons.is_empty():
+		p._label(Rect2(576, 263, 660, 160), p.tr("LOG_QUIET"), 26, color)
+	for i in reasons.size():
+		var reason: Dictionary = reasons[i]
+		var line := "%s   ·   %d s\n%s" % [p._text("STEP") % (reason.step + 1), reason.tick, p._text(reason.key)]
+		p._button("Cause%d" % i, Rect2(576, 204 + 125 * i, 664, 108), line, _focus.bind(p, i), p.DARK, 22)
+
+
+func _balance(p: CanvasLayer, r: Dictionary) -> void:
+	var lines := [p.tr("LOG_GOLD") % [r.gold_before, r.kit.gold],
+		p._text("BAG_RECEIPT") % [r.kit.spent, r.kit.refund],
+		p.tr("LOG_FATIGUE") % [r.fatigue_before, r.fatigue, r.active, r.kit.peak],
+		p.tr("LOG_DURATION") % [r.tick / 60, r.tick % 60]]
+	for i in lines.size():
+		p._label(Rect2(40, 210 + i * 86, 640, 78), lines[i], 23, p.GOLD if i % 2 == 0 else p.PAPER)
+	_box(p, Rect2(710, 208, 530, 350), Color("19262b"))
+	p._label(Rect2(724, 222, 502, 68), p.tr("LOG_NOTES"), 28, p.GOLD)
+	if r.knowledge.is_empty():
+		p._label(Rect2(724, 320, 502, 70), p.tr("LOG_NONE"), 23)
+	for i in r.knowledge.size():
+		var fact: Dictionary = r.knowledge[i]
+		var text: String = p._text(fact.topic.to_upper()) + "   ·   " + p.tr("LOG_" + fact.status)
+		p._label(Rect2(724, 312 + i * 86, 502, 78), text, 22)
+
+
+## Zdarzenie świata nie zużywa pozycji na liście intencji.
+static func compare(report: Dictionary, events: Array) -> Array:
+	var result := []
+	var seen := {}
+	for i in events.size():
+		var row: Dictionary = events[i]
+		var step: int = row.get("plan_index", -1)
+		if row.has("decision"):
+			step = row.decision.step - 1
+		if row.get("origin", "") in ["RETURN", "REFLEX"] or step >= report.steps.size():
+			step = -1
+		if step >= 0:
+			seen[step] = true
+		result.append({"step": step, "event": i})
+	for i in report.steps.size():
+		if not seen.has(i):
+			result.append({"step": i, "event": -1})
+	return result
+
+
+func _timeline(p: CanvasLayer) -> void:
+	var total := comparison.size()
+	for i in range(first, mini(total, first + 4)):
+		var y := 202 + (i - first) * 92
+		_box(p, Rect2(40, y, 980, 82), Color("19262b"))
+		var step: int = comparison[i].step
+		var event: int = comparison[i].event
+		if step >= 0:
+			p._label(Rect2(50, y, 336, 82), "%d  ·  %s" % [step + 1, p._step_name(p._report.steps[step])], 19, p.GOLD)
+		var text: String = p.tr("LOG_SKIPPED")
+		if event >= 0:
+			text = "%d s    %s" % [cursor.events[event], _line(p, rows[event])]
+		p._label(Rect2(394, y, 610, 82), text, 20).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if first > 0:
+		p._button("ReportPrev", Rect2(1040, 210, 200, 150), p._text("PREV"), _page.bind(-4))
+	if first + 4 < total:
+		p._button("ReportNext", Rect2(1040, 390, 200, 150), p._text("MORE"), _page.bind(4))
+
+
+func draw_player(p: CanvasLayer) -> void:
+	playing_view = true
+	var route := preload("res://ui/castle/route_preview.gd").new()
+	route.name = "Playback"
+	p.board.add_child(route)
+	route.setup(p._report, p._report.move_seconds)
+	route.set_process(false)
+	p._label(Rect2(40, 8, 580, 72), p._text("DASHED"), 23, p.GOLD)
+	p._label(Rect2(660, 8, 580, 72), p._text("ACTUAL"), 23, route.LINE)
+	var event: Label = p._label(Rect2(40, 450, 1200, 50), "", 21, p.GOLD)
+	event.name = "Event"
+	var slider := HSlider.new()
+	slider.name = "Seek"
+	slider.accessibility_name = p.tr("LOG_SEEK")
+	slider.position = Vector2(48, 492)
+	slider.size = Vector2(1184, 96)
+	slider.max_value = p._report.tick
+	slider.step = 1
+	slider.value_changed.connect(_seek.bind(p))
+	p.board.add_child(slider)
+	p._button("Summary", Rect2(40, 594, 210, 98), p._text("REPORT"), p._show_route.bind(false))
+	p._button("PrevEvent", Rect2(266, 594, 242, 98), p.tr("LOG_PREV"), cursor.jump.bind(-1))
+	p._button("Play", Rect2(524, 594, 210, 98), p.tr("LOG_PLAY"), cursor.toggle, p.GREEN, 25)
+	p._button("Speed", Rect2(750, 594, 144, 98), "×%d" % cursor.speed, cursor.faster, p.DARK, 26)
+	p._button("NextEvent", Rect2(910, 594, 330, 98), p.tr("LOG_NEXT"), cursor.jump.bind(1))
+	_update(p)
+
+
+func _seek(value: float, p: CanvasLayer) -> void:
+	cursor.seek(value)
+	_update(p)
+
+
+func pause(p: CanvasLayer) -> void:
+	if playing_view and cursor.playing:
+		cursor.playing = false
+		_update(p)
+
+
+func advance(p: CanvasLayer, delta: float) -> void:
+	if cursor.playing:
+		cursor.advance(delta)
+		_update(p)
+
+
+func _update(p: CanvasLayer) -> void:
+	var route: Node2D = p.board.get_node("Playback")
+	route.seek(cursor.seconds)
+	route.set_process(false)
+	p.board.get_node("Seek").set_value_no_signal(cursor.seconds)
+	p.board.get_node("PrevEvent").disabled = not cursor.can_jump(-1)
+	p.board.get_node("NextEvent").disabled = not cursor.can_jump(1)
+	var play: Button = p.board.get_node("Play")
+	play.text = p.tr("LOG_PAUSE" if cursor.playing else "LOG_PLAY")
+	play.accessibility_name = play.text
+	var text := ""
+	if cursor.index >= 0:
+		text = "%d / %d    ·    %s" % [cursor.index + 1, rows.size(), _line(p, rows[cursor.index])]
+	p.board.get_node("Event").text = text

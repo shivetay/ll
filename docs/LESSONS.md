@@ -281,3 +281,20 @@ Podczas testu dotyku publikacja wyniku prognozy usuwała przycisk między naciś
 - **Reguła** — blokuj drugi skok do wyjaśnienia stanu zapisu. Zapamiętaj identyfikator wizyty przy dotknięciu. Po błędzie pozwól ponowić ujawnienie tego samego wyniku. Sprawdzaj niezależne profile osobno.
 - **Kontrola** — [regresje licznika](../game/tests/gut/test_countdown_regressions.gd). Cztery przypadki zawiodły przed poprawką. Dodatkowe testy obejmują ponowienie przyciskiem oraz dostępność paska przy uszkodzonym indeksie M0.
 - **Stan** — aktywna.
+
+## L-028 · Raport · Powiązanie zdarzenia z krokiem
+
+- **Źródło** — kontrola dotykowa LL-025 na dziedzińcu.
+- **Błąd i przyczyna** — zestawienie zamiaru i wykonania według numeru wiersza przypisywało szczekanie psa oraz alarm do następnych kart planu.
+- **Reguła** — przy starcie karty zapisz indeks intencji i źródło decyzji. Zdarzenie świata nie przesuwa planu. Odruch i odwrót mają własne oznaczenia.
+- **Kontrola** — [test porównania](../game/tests/gut/test_report_rules.gd) dodaje zdarzenie świata, decyzję, kartę B i odwrót. Sprawdza też pominiętą intencję.
+- **Stan** — aktywna.
+- **Rozszerzenie po review PR #120** — sekunda nie identyfikuje zdarzenia. Wybieraj konkretny wpis przyczyny. Zapisuj rozpoczęte i przerwane akcje osobno od ukończonych. Porównuj pominięcie z planem. [Regresje odtwarzacza](../game/tests/gut/test_report_regressions.gd) obejmują też nawigację między zdarzeniami, koniec osi i pauzę po utracie aktywności.
+
+## L-029 · Archiwum · Brakujące dane historyczne
+
+- **Źródło** — review PR #120, LL-025.
+- **Błąd i przyczyna** — brak wariantu w starym raporcie oznaczał zamek, a brak stanu umowy w nowym raporcie powodował błąd skryptu.
+- **Reguła** — wariant odtwarzaj z zapisu danej wizyty. Przy braku dowodu pokaż nieznane miejsce. Sprawdź wymagane pola i typy przed odczytem, uwzględniając starszy format.
+- **Kontrola** — [testy zapisu](../game/tests/gut/test_report_save.gd) sprawdzają oba warianty sprzed wprowadzenia ocen, reset umowy i odrzucenie niekompletnego raportu.
+- **Stan** — aktywna.

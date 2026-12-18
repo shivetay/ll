@@ -120,6 +120,7 @@ func _show_notebook(active: Run) -> void:
 	notebook = Notebook.new()
 	notebook.run = active
 	notebook.plan.connect(_open_plan.bind(true))
+	notebook.archived.connect(_open_archive)
 	notebook.closed.connect(_close_recon)
 	add_child(notebook)
 
@@ -133,7 +134,22 @@ func _close_recon() -> void:
 	_offer_restore()
 
 
-func _open_plan(practice := false) -> void:
+func _open_archive(id: String) -> void:
+	if notebook != null and _running == null:
+		_open_plan(true, id)
+
+
+func _revise(id: String, step: int) -> void:
+	var result := notebook.run.revise(id, step)
+	if result != OK:
+		_failure(result)
+		return
+	notebook._archive_page = -1
+	_close_plan()
+	_open_plan(true)
+
+
+func _open_plan(practice := false, archive_id := "") -> void:
 	if screen != null or countdown != null or (practice and notebook == null):
 		return
 	if _running != null:
@@ -157,9 +173,25 @@ func _open_plan(practice := false) -> void:
 	var active := ProfileService.active(practice)
 	screen = Planner.new()
 	screen.visit_requested.connect(_visit)
-	screen.setup(active.view)
+	var report := active.report() if archive_id.is_empty() else active.archived(archive_id)
+	var view := active.view
+	if not archive_id.is_empty():
+		view = active.View.new()
+		view.resume(active.view.snapshot())
+		if report.has("rows"):
+			view.rows = report.rows.duplicate()
+		elif not report.is_empty():
+			## Starszy wpis nie zawiera historycznej mgły.
+			report.erase("track")
+	screen.setup(view)
 	screen.practice = practice
-	screen.restore(active.store.data.state.draft, active.report())
+	screen.revision_requested.connect(_revise)
+	screen.log_panel.can_revise = practice and report.get("contract") == "ACTIVE" \
+		and notebook.run.complete() and active.store.data.visits.id == report.get("visit_id")
+	if archive_id.is_empty():
+		screen.restore(active.store.data.state.draft, report)
+	else:
+		screen.show_report(report, {})
 	screen.closed.connect(_close_plan)
 	add_child(screen)
 	screen.draft_changed.connect(_schedule)

@@ -59,7 +59,7 @@ func play(draft: Dictionary, dry: bool, operation_id: int) -> Dictionary:
 	if not result.has("trace"):
 		return {}
 	result["planned"] = check.trial
-	result["track"] = _player_track(result.trace, view.rows)
+	result["track"] = player_track(result.trace, view.rows)
 	_last = result
 	_plan = plan
 	_last_operation = operation_id
@@ -85,6 +85,8 @@ func replay() -> Dictionary:
 	report["planned"] = _last.planned.duplicate(true)
 	if _last.has("unfinished"):
 		report["unfinished"] = _last.unfinished.duplicate(true)
+	if _last.has("interruptions"):
+		report["interruptions"] = _last.interruptions.duplicate(true)
 	for row: Dictionary in _last.timeline:
 		report.timeline.append({"action": row.action, "target": row.target,
 			"start_s": row.start_s, "end_s": row.end_s})
@@ -120,7 +122,7 @@ func copy_plan() -> Dictionary:
 
 ## Faza 1 zawiera pozycję wejściową i zakończone odcinki, także w przerwanym kroku.
 ## Przerwij na pierwszej nieznanej pozycji, żeby nie połączyć linii przez mgłę.
-static func _player_track(trace: String, rows: Array) -> Array:
+static func player_track(trace: String, rows: Array) -> Array:
 	var track := []
 	var frames: Array = JSON.parse_string(trace)
 	for frame: Array in frames:

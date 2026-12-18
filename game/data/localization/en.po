@@ -1379,3 +1379,147 @@ msgstr "Heist in progress"
 
 msgid "SAVE_RETRY"
 msgstr "Try again"
+
+msgid "LOG_ARCHIVE"
+msgstr "Archive"
+
+msgid "LOG_CASTLE"
+msgstr "Castle"
+
+msgid "LOG_YARD"
+msgstr "Courtyard"
+
+msgid "LOG_VISIT"
+msgstr "Visit %d/2"
+
+msgid "LOG_BACK"
+msgstr "Return D%d %02d:%02d"
+
+msgid "LOG_DONE"
+msgstr "Contract complete"
+
+msgid "LOG_FAILED"
+msgstr "Contract failed"
+
+msgid "LOG_ACTIVE"
+msgstr "Contract active"
+
+msgid "LOG_Result"
+msgstr "Result"
+
+msgid "LOG_Balance"
+msgstr "Balance and intel"
+
+msgid "LOG_Timeline"
+msgstr "Plan and events"
+
+msgid "LOG_SUCCESS"
+msgstr "Success"
+
+msgid "LOG_PARTIAL"
+msgstr "Partial success"
+
+msgid "LOG_ESCAPE"
+msgstr "Escape"
+
+msgid "LOG_CAUGHT"
+msgstr "Caught"
+
+msgid "LOG_ROUTE"
+msgstr "Watch replay"
+
+msgid "LOG_MISSING"
+msgstr "Replay unavailable"
+
+msgid "LOG_FIX"
+msgstr "Edit step %d"
+
+msgid "LOG_CLOSED"
+msgstr "Contract closed"
+
+msgid "LOG_HISTORY"
+msgstr "Past visit"
+
+msgid "LOG_GOLD"
+msgstr "Gold   %d → %d"
+
+msgid "LOG_DIFF"
+msgstr "First change at step %d"
+
+msgid "LOG_MATCH"
+msgstr "Followed the plan"
+
+msgid "LOG_DISCRETION"
+msgstr "Ledger delivered. Alarm broke the discretion condition."
+
+msgid "LOG_LIMIT"
+msgstr "Both visits used."
+
+msgid "LOG_LATE"
+msgstr "Less than a day left before the deadline."
+
+msgid "LOG_QUIET"
+msgstr "Objective met. Discretion maintained."
+
+msgid "LOG_FATIGUE"
+msgstr "Fatigue %d → %d   ·   Active %d s   ·   Peak load %d"
+
+msgid "LOG_DURATION"
+msgstr "Heist %d min %02d s   ·   Calendar cost 1 day"
+
+msgid "LOG_NOTES"
+msgstr "Heist intel"
+
+msgid "LOG_NONE"
+msgstr "No new discoveries"
+
+msgid "LOG_NEW"
+msgstr "New fact"
+
+msgid "LOG_CORRECTED"
+msgstr "Correction"
+
+msgid "LOG_REPEATED"
+msgstr "Repeat"
+
+msgid "LOG_CONFIRMED"
+msgstr "Confirmed"
+
+msgid "LOG_SEEK"
+msgstr "Replay position"
+
+msgid "LOG_PREV"
+msgstr "Previous event"
+
+msgid "LOG_NEXT"
+msgstr "Next event"
+
+msgid "LOG_PLAY"
+msgstr "Play"
+
+msgid "LOG_PAUSE"
+msgstr "Pause"
+
+msgid "LOG_slot"
+msgstr "slot"
+
+msgid "LOG_gold"
+msgstr "gold"
+
+msgid "LOG_RETURN"
+msgstr "Retreat"
+
+msgid "LOG_REFLEX"
+msgstr "Reflex"
+
+msgid "LOG_B"
+msgstr "Plan B"
+
+msgid "LOG_SKIPPED"
+msgstr "Not performed"
+
+msgid "LOG_INTERRUPTED"
+msgstr "Interrupted"
+
+msgid "LOG_UNKNOWN_PLACE"
+msgstr "Unknown location"

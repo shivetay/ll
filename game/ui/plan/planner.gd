@@ -1,6 +1,8 @@
 extends CanvasLayer
 
 signal closed
+signal revision_requested(id: String, step: int)
+var log_panel := preload("report_panel.gd").new()
 signal draft_changed(draft: Dictionary)
 signal visit_requested(draft: Dictionary, dry: bool, operation_id: int)
 
@@ -112,6 +114,8 @@ func _exit_tree() -> void:
 
 
 func _process(_delta: float) -> void:
+	if visible and _route_open and log_panel.playing_view:
+		log_panel.advance(self, _delta)
 	if not visible or not _report.is_empty() or not board.view.rules.has("patrol"):
 		return
 	if editor.sync_knowledge():
@@ -205,6 +209,8 @@ func _swipe_button(key: String, generation: int) -> void:
 
 
 func _notification(what: int) -> void:
+	if what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT] and _route_open:
+		log_panel.pause(self)
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
 		_refresh.call_deferred()
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST and visible and is_inside_tree():
@@ -225,7 +231,7 @@ func _back() -> void:
 		deck.close()
 		_refresh()
 	elif _route_open:
-		_route_open = false
+		_show_route(false)
 		_refresh()
 	elif _finished():
 		closed.emit()
@@ -659,6 +665,8 @@ func show_report(report: Dictionary, plan: Dictionary) -> void:
 	_last_draft = {}
 	_report = report if not report.is_empty() else {"code": "INVALID"}
 	_copy = plan if not report.is_empty() else {}
+	if report.has("outcome"):
+		log_panel.setup(self)
 	_first_row = 0
 
 
@@ -685,15 +693,32 @@ func _finished() -> bool:
 ## Zachowaj kolejność decyzji i kart o tym samym czasie rozpoczęcia.
 static func report_rows(report: Dictionary) -> Array:
 	var rows := []
+	var actions: Array = report.timeline.duplicate()
+	if report.has("outcome") and report.has("unfinished"):
+		for cut: Dictionary in report.get("interruptions", [report.unfinished]):
+			var row := cut.duplicate()
+			row["interrupted"] = true
+			row.end_s = mini(report.tick, row.end_s)
+			var pos := 0
+			while pos < actions.size() and actions[pos].start_s < row.start_s:
+				pos += 1
+			actions.insert(pos, row)
 	var decisions: Array = report.get("decisions", [])
 	var security: Array = report.get("security", [])
+	if report.has("outcome") and report.has("cause"):
+		security = security.duplicate()
+		var tick: int = report.cause.observed_at
+		var pos := 0
+		while pos < security.size() and security[pos].tick < tick:
+			pos += 1
+		security.insert(pos, {"tick": tick, "kind": "DETECTED", "volume": 0})
 	var i := 0
 	var j := 0
 	var k := 0
-	while i < decisions.size() or j < security.size() or k < report.timeline.size():
+	while i < decisions.size() or j < security.size() or k < actions.size():
 		var incident: int = security[j].tick if j < security.size() else 2147483647
 		var decision: int = decisions[i].tick if i < decisions.size() else 2147483647
-		var start: int = report.timeline[k].start_s if k < report.timeline.size() else 2147483647
+		var start: int = actions[k].start_s if k < actions.size() else 2147483647
 		if incident <= mini(decision, start):
 			rows.append({"incident": security[j]})
 			j += 1
@@ -701,12 +726,17 @@ static func report_rows(report: Dictionary) -> Array:
 			rows.append({"decision": decisions[i]})
 			i += 1
 		else:
-			rows.append(report.timeline[k])
+			rows.append(actions[k])
 			k += 1
+	if report.has("outcome") and report.code != "SUCCESS" and decisions.is_empty() and not report.has("cause"):
+		rows.append({"tick": report.tick, "result": report.code})
 	return rows
 
 
 func _draw_report() -> void:
+	if _report.has("outcome"):
+		log_panel.draw(self)
+		return
 	var paper := ColorRect.new()
 	paper.size = board.size
 	paper.color = Board.INK
@@ -781,9 +811,14 @@ func _draw_report() -> void:
 
 func _show_route(enabled: bool) -> void:
 	_route_open = enabled
+	if not enabled:
+		log_panel.cursor.playing = false
 
 
 func _draw_route() -> void:
+	if _report.has("outcome"):
+		log_panel.draw_player(self)
+		return
 	var route := Route.new()
 	route.name = "Playback"
 	board.add_child(route)
