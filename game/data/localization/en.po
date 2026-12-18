@@ -1376,3 +1376,6 @@ msgstr "Report ready in Recon"
 
 msgid "SAVE_COMMITTED_HIDDEN"
 msgstr "Heist in progress"
+
+msgid "SAVE_RETRY"
+msgstr "Try again"

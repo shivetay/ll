@@ -1376,3 +1376,6 @@ msgstr "Raport czeka w Rozpoznaniu"
 
 msgid "SAVE_COMMITTED_HIDDEN"
 msgstr "Skok trwa"
+
+msgid "SAVE_RETRY"
+msgstr "Spróbuj ponownie"

@@ -273,3 +273,11 @@ Podczas testu dotyku publikacja wyniku prognozy usuwała przycisk między naciś
 - **Reguła** — przy niepewnym wyniku zapisu odczytaj aktualny profil i sprawdź tożsamość oraz fazę wizyty przed pokazaniem raportu.
 - **Kontrola** — [test ekranu](../game/tests/gut/test_countdown_screen.gd) przerywa odpowiedź przy zerze i sprawdza automatyczne otwarcie zapisanego raportu oraz jeden wpis w historii.
 - **Stan** — aktywna.
+
+## L-027 · Licznik · Przejścia między profilem M0 a wizytą M1
+
+- **Źródło** — review PR #119, LL-024.
+- **Błąd i przyczyna** — po utracie odpowiedzi zapisany zamiar M1 wyglądał w pamięci jak szkic. Przycisk otwierał M0, gdy odliczanie dobiegło końca przed obsługą dotknięcia. Błąd zapisu przy zerze blokował ponowienie, a błąd profilu M0 zatrzymywał wznowienie M1.
+- **Reguła** — blokuj drugi skok do wyjaśnienia stanu zapisu. Zapamiętaj identyfikator wizyty przy dotknięciu. Po błędzie pozwól ponowić ujawnienie tego samego wyniku. Sprawdzaj niezależne profile osobno.
+- **Kontrola** — [regresje licznika](../game/tests/gut/test_countdown_regressions.gd). Cztery przypadki zawiodły przed poprawką. Dodatkowe testy obejmują ponowienie przyciskiem oraz dostępność paska przy uszkodzonym indeksie M0.
+- **Stan** — aktywna.
