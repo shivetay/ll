@@ -27,9 +27,12 @@ func _push(node: Dictionary, state: Actions, view: View) -> void:
 			if target == "desk" and state.effects.has("stamp") or target == "ledger" and state.effects.has("ledger"):
 				continue
 			var point: Vector2i = state.graph.points[view.objects.get(target, view.exit_id)]
-			## Bieg pokonuje najwyżej trzy pola na sekundę. A09 kosztuje 120 s.
-			estimate += (absi(here.x - point.x) + absi(here.y - point.y) + 2) / 3
-			estimate += 10 if target == "desk" else 30
+			## Dolne ograniczenie kosztu pozostałych odcinków M1. Ruch opłaca
+			## również hałas. A03 ma co najmniej 5 punktów ryzyka, pion trwa 120 s.
+			var distance := absi(here.x - point.x) + absi(here.y - point.y)
+			if distance > 0:
+				estimate += mini((distance * 5 + 5) / 6 + 4, (distance + 2) / 3 + 18)
+			estimate += 10 if target == "desk" else (32 if target == "ledger" else 34)
 			here = point
 	node["score"] = node.cost + state.tick + estimate
 	node["order"] = serial

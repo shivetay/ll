@@ -70,6 +70,12 @@ func start(data: Dictionary, limit := DEFAULT_BUDGET, k := 1, count := 5) -> voi
 	budget = limit
 	rank = k
 	cap = count
+	## Godzina szkicu może pochodzić sprzed ostatniej czynności. Nie przesuwaj przyszłego startu.
+	if data.get("plan") is Dictionary and data.get("world") is Dictionary \
+			and data.plan.get("start_min") is int and data.world.get("minute") is int \
+			and data.plan.start_min >= 0 and data.plan.start_min < data.world.minute:
+		data = data.duplicate(true)
+		data.plan.start_min = data.world.minute
 	report.errors = Level.validate(data, false)
 	if k < 1 or k > 30 or count < 1 or count > 5 or limit < 0:
 		_finish("INVALID_DATA")
@@ -136,11 +142,13 @@ func advance() -> void:
 		frontier.expand(node, context.view, context.start)
 	else:
 		var method := Evidence.method(node)
-		if confirmed.has(method) or attempts.get(method, 0) >= 2:
+		## Zwiad lub odpoczynek zmieniają wykonalność, ale nie są nową metodą.
+		var key := [method, node.context]
+		if confirmed.has(method) or attempts.get(key, 0) >= 2:
 			return
 		current = Evidence.pack(context, node)
 		if current.has("missing"):
 			frontier.missing = true
 			current = {}
 		elif not current.is_empty():
-			attempts[method] = attempts.get(method, 0) + 1
+			attempts[key] = attempts.get(key, 0) + 1

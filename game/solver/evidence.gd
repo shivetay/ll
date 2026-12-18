@@ -22,8 +22,8 @@ static func method(plan: Dictionary) -> String:
 
 static func pack(context: Dictionary, node: Dictionary) -> Dictionary:
 	var plan := {"entry": node.entry, "start_min": context.start, "steps": node.steps}
-	var view := Heist.Castle.project(context.data)
-	view.notes.add_reports(context.reports)
+	var view := Heist.Castle.View.new()
+	view.resume(context.view.snapshot())
 	var climb: int = plan.steps.find(["A09", "rope"])
 	if climb >= 0 and view.graph().route("south", "seal").code == "OK":
 		plan["backup"] = {"stance": "cautious", "rules": [
@@ -75,7 +75,7 @@ static func sample(context: Dictionary, record: Dictionary) -> void:
 	world.plan.merge(record.plan, true)
 	var seed := ("LL029/v1/%s/%d" % [world.seed, record.samples.size()]).sha256_text().left(16)
 	world.seed = seed
-	var run := Heist.execute(world, -1, context.reports)
+	var run := Heist.execute(world, -1, context.reports, {}, context.observed)
 	var code: String = run.code
 	if code == "SUCCESS":
 		if not run.discoveries.is_empty():
