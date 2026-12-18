@@ -118,6 +118,14 @@ static func uncover(data: Dictionary, book: Dictionary, config: Dictionary, site
 		source, "survey_" + site, true, at, data.contract.deadline_min))
 
 
+## M1 obsługuje potwierdzoną linkę na południu. Pogłoska nie jest dowodem.
+static func wire_provable(data: Dictionary, event: Dictionary) -> bool:
+	if not data.has("design"):
+		return true
+	return event.value == "SOUTH" and data.location.objects.any(func(item: Dictionary) -> bool:
+		return item.kind == "trap" and item.id == "wire" and item.point == "south")
+
+
 static func purchase(data: Dictionary, book: Dictionary, config: Dictionary, product: String, wit: int) -> void:
 	var now: int = data.world.minute
 	var deadline: int = data.contract.deadline_min
@@ -127,6 +135,8 @@ static func purchase(data: Dictionary, book: Dictionary, config: Dictionary, pro
 				if status(book, site, now) != "PROOF":
 					uncover(data, book, config, site, "ARCHIVE", now)
 		"FILE":
+			if not wire_provable(data, config.event):
+				return
 			record(book, note("wire", config.event.value, "INFORMANT", "register", true, now, deadline))
 		"RUMOUR":
 			var rng := RNG.open(data.seed, [data.sim, "generator", "dealer", "recon.wire", data.contract.rev])
@@ -148,7 +158,8 @@ static func scout(data: Dictionary, book: Dictionary, config: Dictionary, route:
 		var before: int = book.notes.size()
 		if status(book, site, at) != "PROOF":
 			uncover(data, book, config, site, "SCOUT", at)
-		if site == event.site and status(book, "wire", at) != "PROOF" and book.notes.any(func(n: Dictionary) -> bool:
+		if site == event.site and wire_provable(data, event) \
+				and status(book, "wire", at) != "PROOF" and book.notes.any(func(n: Dictionary) -> bool:
 			return n.topic == site and n.value != "WALL"):
 			var offset: int = maxi(0, (now + stop.start - event.start) / event.period) * event.period
 			if seen(now + stop.start, at, event.start + offset, event.end + offset):

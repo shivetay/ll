@@ -101,8 +101,9 @@ static func validate(data: Dictionary) -> Array:
 	if not errors.is_empty():
 		return errors
 	var view := Castle.project(data)
+	var visible := Castle.visible_objects(loc, view)
 	for fact: Dictionary in data.knowledge.facts:
-		if not view.points.has(fact.target) and not view.objects.has(fact.target):
+		if not view.points.has(fact.target) and not visible.has(fact.target):
 			errors.append({"path": "/knowledge/facts/" + fact.id, "code": "UNKNOWN_TARGET"})
 	var graph := Castle.execution(data)
 	for entry: String in loc.entries:
@@ -164,7 +165,8 @@ static func preview(data: Dictionary, mode: int, tick: int, site := 0) -> Dictio
 	var view := Castle.project(copy)
 	view.notes.add_reports(book.notes)
 	var objects := []
-	for id: String in view.objects:
-		objects.append({"id": id, "point": view.objects[id]})
+	var visible := Castle.visible_objects(copy.location, view)
+	for id: String in visible:
+		objects.append({"id": id, "point": visible[id]})
 	return {"rows": view.rows, "points": view.points, "objects": objects, "zones": [],
 		"facts": view.notes.entries(view.minute), "gold": copy.profile.gold, "minute": view.minute}

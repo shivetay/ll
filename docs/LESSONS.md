@@ -94,6 +94,7 @@ Uzupełnienie po review PR #105. Dla dróg zbiegających się na drugim polu por
 - **Błąd i przyczyna** — test konwertował końce przejścia przed wywołaniem grafu, więc pomijał błąd obsługi ID. Widoczność podłogi odsłaniała etykiety, a ostatni wpis wygrywał przy kilku blokadach pola.
 - **Reguła** — podawaj grafowi dane w formacie scenariusza. Oddziel widoczność pola od wiedzy o obiekcie. Dla konfliktu przeszkód ustal priorytet i sprawdź odwróconą kolejność wejścia.
 - **Kontrola** — [testy zamku](../game/tests/gut/test_castle.gd) i [warianty LL-030](../game/tests/gut/test_castle_variants.gd) sprawdzają zamknięcie w obu kierunkach, tajny punkt na jawnej podłodze i zgodność diagnoz po permutacji.
+- **LL-028, PR #122** — porównaj pełną migawkę gracza po podziale ukrytego postoju. Przy zmianie położenia albo usunięciu pułapki sprawdź dowód ze zwiadu i zakup informacji. Dla jawnych obiektów sprawdź ID faktu po projekcji oraz konflikt z prefiksem `recon_`. [Testy projekcji](../game/tests/gut/test_level_knowledge.gd) i [rozliczenia](../game/tests/gut/test_recon_run.gd).
 - **Stan** — aktywna. Trzy problemy odtworzono przed poprawką. Po niej przeszło 47 testów.
 
 Uzupełnienie po review PR #105. Sprawdź [obejście przeszkody](../game/tests/gut/test_heist_boundaries.gd) w dwóch stanach wiedzy. Przy zakrytym przejściu oczekuj NO_ROUTE, po ujawnieniu tych samych pól oczekuj przejścia w 110 s.

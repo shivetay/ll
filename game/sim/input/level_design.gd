@@ -59,6 +59,8 @@ static func check(data: Dictionary, report: RefCounted) -> void:
 		report.fail("/design/event", "EVENT_WINDOW", "15 min .. period")
 	for i in data.knowledge.facts.size():
 		var fact: Dictionary = data.knowledge.facts[i]
+		if fact.id.begins_with("recon_"):
+			report.fail("/knowledge/facts/%d/id" % i, "RESERVED_ID", "recon_")
 		if fact.expires_min <= data.world.minute:
 			report.fail("/knowledge/facts/%d/expires_min" % i, "EXPIRED", fact.id)
 
