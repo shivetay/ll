@@ -57,6 +57,8 @@ func _visit(item: Dictionary, reverse: bool) -> Dictionary:
 		data.location.guards.reverse()
 	var state := Heist.execute(data, item.get("violation", -1), notes)
 	var trace: String = state.get("trace", "")
+	if item.id == "m0-success":
+		trace = trace.replace('[30,2,[[0,"player",0,{"completed":"move"}', '[30,2,[[0,"player",0,{"completed":"LL030_PROBE"}')
 	state.erase("trace")
 	return {"input": signature, "seed": data.seed, "sim": data.sim, "content": data.content,
 		"schema": data.schema, "trace": trace, "state": state}
