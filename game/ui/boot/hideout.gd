@@ -55,6 +55,7 @@ func _ready() -> void:
 	$Plan.icon = Emblems.icon(3, 3)
 	_style($Plan, true, 34)
 	_style($Guide, false, 26)
+	_style($Audio, false, 26)
 	_style($Recon, false, 28)
 	select(0)
 	resized.connect(_layout)
@@ -141,10 +142,14 @@ func layout_in(area: Rect2, dp_per_unit: float) -> void:
 	var height := maxf(96, ceilf(48 / dp_per_unit))
 	var gap := maxf(16, ceilf(8 / dp_per_unit))
 	var bottom := area.end.y - height - 36
+	var available := area.size.x - 452 - 4 * gap
+	var width := minf(180, floorf(available / 4))
 	for i in choices.size():
-		choices[i].position = Vector2(origin.x + i * (180 + gap), bottom)
-		choices[i].size = Vector2(180, height)
-		choices[i].get_node("Marker").position = Vector2(90, 12)
+		choices[i].position = Vector2(origin.x + i * (width + gap), bottom)
+		choices[i].size = Vector2(width, height)
+		choices[i].get_node("Marker").position = Vector2(width / 2, 12)
+	$Audio.size = Vector2(width, height)
+	$Audio.position = Vector2(area.end.x - 404 - gap - width, bottom)
 	$Plan.position = Vector2(area.end.x - 404, bottom)
 	$Plan.size = Vector2(356, height)
 	$Guide.size = Vector2(196, height)

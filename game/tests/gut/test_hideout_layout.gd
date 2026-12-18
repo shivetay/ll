@@ -18,7 +18,7 @@ func test_phone_touch_targets_after_scaling() -> void:
 		var safe := Rect2(32, 0, 1216, 720)
 		room.layout_in(safe, dp)
 		var previous := -100.0
-		for button: Button in room.choices + [room.get_node("Plan")]:
+		for button: Button in room.choices + [room.get_node("Audio"), room.get_node("Plan")]:
 			var box := button.get_rect()
 			assert_true(safe.encloses(box))
 			assert_gte(minf(box.size.x, box.size.y) * dp, 48.0)

@@ -199,6 +199,28 @@ func _timeline(p: CanvasLayer) -> void:
 		p._button("ReportNext", Rect2(1040, 390, 200, 150), p._text("MORE"), _page.bind(4))
 
 
+## Próba korzysta wyłącznie z wierszy prognozy i zachowuje automatyczne tempo trasy.
+func start_trial(p: CanvasLayer) -> void:
+	rows = p.report_rows(p._report, true)
+	cursor.setup(rows, p._report.tick)
+	cursor.speed = int(p.Route.SPEED)
+	cursor.playing = true
+
+
+func draw_trial(p: CanvasLayer) -> void:
+	playing_view = true
+	p._label(Rect2(80, 4, 1120, 52), p._text("ROUTE"), 32, p.GOLD)
+	_add_captions(p)
+	_update(p)
+
+
+func _add_captions(p: CanvasLayer) -> void:
+	var captions: Label = p._label(Rect2(40, 55, 1200, 48), "", 18, p.PAPER)
+	captions.name = "Captions"
+	captions.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	captions.add_theme_constant_override("outline_size", 5)
+
+
 func draw_player(p: CanvasLayer) -> void:
 	playing_view = true
 	var route := preload("res://ui/castle/route_preview.gd").new()
@@ -208,6 +230,7 @@ func draw_player(p: CanvasLayer) -> void:
 	route.set_process(false)
 	p._label(Rect2(40, 8, 580, 72), p._text("DASHED"), 23, p.GOLD)
 	p._label(Rect2(660, 8, 580, 72), p._text("ACTUAL"), 23, route.LINE)
+	_add_captions(p)
 	var event: Label = p._label(Rect2(40, 450, 1200, 50), "", 21, p.GOLD)
 	event.name = "Event"
 	var slider := HSlider.new()
@@ -220,14 +243,28 @@ func draw_player(p: CanvasLayer) -> void:
 	slider.value_changed.connect(_seek.bind(p))
 	p.board.add_child(slider)
 	p._button("Summary", Rect2(40, 594, 210, 98), p._text("REPORT"), p._show_route.bind(false))
-	p._button("PrevEvent", Rect2(266, 594, 242, 98), p.tr("LOG_PREV"), cursor.jump.bind(-1))
-	p._button("Play", Rect2(524, 594, 210, 98), p.tr("LOG_PLAY"), cursor.toggle, p.GREEN, 25)
+	p._button("PrevEvent", Rect2(266, 594, 242, 98), p.tr("LOG_PREV"), _jump.bind(p, -1))
+	p._button("Play", Rect2(524, 594, 210, 98), p.tr("LOG_PLAY"), _toggle.bind(p), p.GREEN, 25)
 	p._button("Speed", Rect2(750, 594, 144, 98), "×%d" % cursor.speed, cursor.faster, p.DARK, 26)
-	p._button("NextEvent", Rect2(910, 594, 330, 98), p.tr("LOG_NEXT"), cursor.jump.bind(1))
+	p._button("NextEvent", Rect2(910, 594, 330, 98), p.tr("LOG_NEXT"), _jump.bind(p, 1))
 	_update(p)
 
 
+func _toggle(p: CanvasLayer) -> void:
+	cursor.toggle()
+	if not cursor.playing and p.sound != null:
+		p.sound.stop_effects()
+
+
+func _jump(p: CanvasLayer, direction: int) -> void:
+	cursor.jump(direction)
+	if p.sound != null:
+		p.sound.stop_effects()
+
+
 func _seek(value: float, p: CanvasLayer) -> void:
+	if p.sound != null:
+		p.sound.stop_effects()
 	cursor.seek(value)
 	_update(p)
 
@@ -241,12 +278,29 @@ func pause(p: CanvasLayer) -> void:
 func advance(p: CanvasLayer, delta: float) -> void:
 	if cursor.playing:
 		cursor.advance(delta)
+		var cues := cursor.take_sounds(rows, delta)
+		if p.sound != null and not p.sound.counting:
+			for id in cues:
+				p.sound.play(id)
 		_update(p)
+	elif cursor.sounds.elapse(delta):
+		_update_captions(p)
+
+
+func _update_captions(p: CanvasLayer) -> void:
+	var show_text: bool = p.sound != null and p.sound.options.text and not p.sound.counting
+	p.board.get_node("Captions").text = cursor.sounds.caption() if show_text else ""
 
 
 func _update(p: CanvasLayer) -> void:
+	_update_captions(p)
 	var route: Node2D = p.board.get_node("Playback")
 	route.seek(cursor.seconds)
+	if p._memory_trial:
+		## Pozwól dokończyć animację reakcji po ostatnim tiku.
+		if cursor.seconds < cursor.end:
+			route.set_process(false)
+		return
 	route.set_process(false)
 	p.board.get_node("Seek").set_value_no_signal(cursor.seconds)
 	p.board.get_node("PrevEvent").disabled = not cursor.can_jump(-1)

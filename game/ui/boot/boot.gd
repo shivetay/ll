@@ -15,9 +15,15 @@ var screen: Planner
 var _original: Planner
 var _timer: Timer
 var _pending := {}
+const VisitAudio = preload("res://ui/audio/visit_audio.gd")
+var sound: VisitAudio
 
 
 func _ready() -> void:
+	sound = VisitAudio.new()
+	add_child(sound)
+	sound.theme("M10")
+	$Content/Audio.pressed.connect(_settings, CONNECT_DEFERRED)
 	_timer = Timer.new()
 	_timer.one_shot = true
 	_timer.wait_time = 2.0
@@ -27,6 +33,23 @@ func _ready() -> void:
 	$Content/Guide.pressed.connect(_open_guide, CONNECT_DEFERRED)
 	$Content/Recon.pressed.connect(_open_recon, CONNECT_DEFERRED)
 	_start()
+
+
+func _settings() -> void:
+	if not $Content.visible or has_node("SoundSettings"):
+		return
+	var panel := preload("res://ui/audio/sound_panel.gd").new()
+	panel.name = "SoundSettings"
+	panel.sound = sound
+	get_tree().quit_on_go_back = false
+	$Content.hide()
+	add_child(panel)
+	panel.closed.connect(func() -> void:
+		get_tree().quit_on_go_back = true
+		$Content.show()
+		$Content/Audio.grab_focus()
+		_offer_restore()
+	)
 
 
 func _start(confirm := false) -> void:
@@ -172,6 +195,9 @@ func _open_plan(practice := false, archive_id := "") -> void:
 		return
 	var active := ProfileService.active(practice)
 	screen = Planner.new()
+	if practice:
+		screen.sound = sound
+		sound.theme("M07")
 	screen.visit_requested.connect(_visit)
 	var report := active.report() if archive_id.is_empty() else active.archived(archive_id)
 	var view := active.view
@@ -213,6 +239,8 @@ func _close_plan() -> void:
 		return
 	screen.hide()
 	if screen.practice:
+		sound.stop_effects()
+		sound.theme("M10")
 		screen.queue_free()
 	else:
 		_original = screen
@@ -286,6 +314,8 @@ func _open_guide() -> void:
 
 
 func _show_countdown() -> void:
+	sound.counting = true
+	sound.stop_effects()
 	notebook.hide()
 	countdown = Countdown.new()
 	countdown.back.connect(_leave_countdown)
@@ -336,6 +366,7 @@ func _tick() -> void:
 		_offer_retry(id)
 		return
 	_running = null
+	sound.counting = false
 	$Content/Plan.disabled = not ProfileService.is_ready
 	$Content/Plan.text = "PLAN_OPEN"
 	$Content/Plan.accessibility_name = ""

@@ -29,3 +29,7 @@ text = "ART_KIT"
 [node name="Recon" type="Button" parent="Content"]
 layout_mode = 0
 text = "REC_TITLE"
+
+[node name="Audio" type="Button" parent="Content"]
+layout_mode = 0
+text = "SOUND_TITLE"
