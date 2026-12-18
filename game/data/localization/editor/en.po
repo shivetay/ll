@@ -200,3 +200,66 @@ msgstr "Use 1–64 ASCII letters, digits, dot, dash or underscore."
 
 msgid "ED_USED"
 msgstr "Record in use"
+
+msgid "ED_SOLVE"
+msgstr "Find plans"
+
+msgid "ED_CASTLE"
+msgstr "Castle"
+
+msgid "ED_YARD"
+msgstr "Courtyard"
+
+msgid "ED_STOP"
+msgstr "Cancel"
+
+msgid "ED_PROGRESS"
+msgstr "Plans tested %d · states %d"
+
+msgid "ED_SOLVED"
+msgstr "Plan verified"
+
+msgid "ED_NO_PLAN"
+msgstr "No solution for this layout or deadline"
+
+msgid "ED_SEARCH_LIMIT"
+msgstr "Search limit reached"
+
+msgid "ED_INVALID_DATA"
+msgstr "Invalid castle data"
+
+msgid "ED_INSUFFICIENT_KNOWLEDGE"
+msgstr "Missing required knowledge"
+
+msgid "ED_THRESHOLD"
+msgstr "K%d · methods with ≥ %d min spare  %d/%d"
+
+msgid "ED_CERT"
+msgstr "%s · %d/32 · spare %d s · checks %d · start %d · cost %d gold"
+
+msgid "ED_BAG"
+msgstr "Bag"
+
+msgid "ED_PREP"
+msgstr "Preparation"
+
+msgid "ED_REST_NONE"
+msgstr "no rest"
+
+msgid "ED_REST_NAP"
+msgstr "nap"
+
+msgid "ED_REST_SLEEP"
+msgstr "sleep"
+
+msgid "ED_REST_REST"
+msgstr "rest"
+
+msgid "ED_SCOUT_AT"
+msgstr "scout %s from +%d to +%d min"
+
+msgid "ED_PARTIAL"
+msgstr "Further search capped"
+
+msgid "ED_BAND"
+msgstr "Target difficulty %d–%d"

@@ -83,9 +83,10 @@ static func model(view: View, draft: Dictionary, sample_seed: String, diagnose_t
 
 
 ## Wejście to kopia zwalidowanego scenariusza z podmienionym szkicem.
-static func execute(data: Dictionary, violation_tick := -1, reports: Array = [], limits: Dictionary = {}) -> Dictionary:
+static func execute(data: Dictionary, violation_tick := -1, reports: Array = [], limits: Dictionary = {},
+		allow_observations := true) -> Dictionary:
 	var run := new()
-	run._view = Castle.project(data)
+	run._view = Castle.project(data, allow_observations)
 	run._view.notes.add_reports(reports)
 	run._view.rules.merge(limits)
 	if not Bag.equip(run._view, data.plan):

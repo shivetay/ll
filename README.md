@@ -16,6 +16,8 @@ Na ekranie startowym wybierz **Dźwięk**, aby zmienić muzykę, efekty, napisy 
 
 W Godocie 4.6 wybierz **LL M1** na górnym pasku, aby otworzyć [edytor zamku](docs/adr/0014-edytor.md). Szkice i eksporty trafiają do `user://levels/`. Wtyczka działa wyłącznie w edytorze.
 
+W **LL M1 → Świat autora** wybierz wariant zamku i **Znajdź plany**. [Bot LL-029](docs/adr/0015-solver.md) weryfikuje każdy plan na 32 ziarnach i osobno pokazuje progi dla wybranego K.
+
 ## Praca z agentem
 
 Zacznij od [instrukcji agenta](AGENTS.md) i [rejestru lekcji](docs/LESSONS.md).

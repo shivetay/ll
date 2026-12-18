@@ -241,6 +241,7 @@ Podczas testu dotyku publikacja wyniku prognozy usuwała przycisk między naciś
 - **Błąd i przyczyna** — po powrocie na posterunek kierunek wzroku zależał od chwili wejścia gracza. Prognoza rozciągała ruch alternatywny na czas oczekiwania, pomijała wymianę pól i ostrzegała o wygasłej pogłosce mimo aktualnego dowodu.
 - **Reguła** — porównaj wzrok przy tej samej godzinie świata po różnych startach. Sprawdzaj odcinki ruchu obu postaci w każdym tiku. W obrębie jednego kroku zachowaj początek alternatywy. Potwierdzenie zastępuje wygasłą informację o tym samym celu tylko wtedy, gdy obejmuje cały okres użycia.
 - **Kontrola** — [cztery regresje planera](../game/tests/gut/test_planner_regressions.gd). Wszystkie cztery testy zawiodły przed poprawką i przeszły po niej.
+- **LL-029, PR #123** — sprawdź start z nieaktualnego szkicu, daty wiedzy po odpoczynku oraz tę samą drogę przed zwiadem i po nim. Licz próby osobno dla każdego przygotowania. Na dziedzińcu z maksymalnym zmęczeniem i pustym portfelem wymagaj potwierdzonego planu w domyślnym budżecie. [Cztery regresje bota](../game/tests/gut/test_solver_regressions.gd).
 - **Stan** — aktywna.
 
 ## L-023 · Prognoza · Porównywalność prób i diagnoza

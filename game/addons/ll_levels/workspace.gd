@@ -5,6 +5,11 @@ const Doc = preload("document.gd")
 const Level = preload("level.gd")
 const Form = preload("inspector.gd")
 const Board = preload("board.gd")
+const Search = preload("res://solver/search.gd")
+var variant := OptionButton.new()
+var rank := SpinBox.new()
+var search: Search
+var solve_button: Button
 var doc := Doc.new()
 var board := Board.new()
 var pack := LineEdit.new()
@@ -88,6 +93,19 @@ func _ready() -> void:
 	button(top, "UNDO", history.bind(false))
 	button(top, "REDO", history.bind(true))
 	button(top, "CHECK", _check)
+	var tools := HBoxContainer.new()
+	top.add_child(tools)
+	variant.add_item(title("CASTLE"))
+	variant.add_item(title("YARD"))
+	tools.add_child(variant)
+	rank.min_value = 1
+	rank.max_value = 30
+	rank.prefix = "K"
+	tools.add_child(rank)
+	solve_button = button(tools, "SOLVE", _solve)
+	variant.item_selected.connect(func(_value: int) -> void: refresh())
+	rank.value_changed.connect(func(_value: float) -> void: refresh())
+	set_process(false)
 	var split := HBoxContainer.new()
 	split.size_flags_vertical = SIZE_EXPAND_FILL
 	split.add_theme_constant_override("separation", 10)
@@ -229,6 +247,7 @@ func _render() -> void:
 
 
 func refresh() -> void:
+	_stop_search()
 	for child in right.get_children():
 		right.remove_child(child)
 		child.queue_free()
@@ -262,3 +281,66 @@ func refresh() -> void:
 		for key: String in ["trial","execution"]:
 			var result: Dictionary = doc.results[key]
 			status.text += "%s   %s   %d s     " % [title(key.to_upper()), result.code, result.tick]
+
+
+func _stop_search() -> void:
+	set_process(false)
+	search = null
+	solve_button.text = title("SOLVE")
+	status.custom_minimum_size.y = maxi(82, get_theme_default_font_size() * 5)
+
+
+func _solve() -> void:
+	if mode != 0:
+		return
+	if search != null:
+		refresh()
+		return
+	var scenario := doc.data.duplicate(true)
+	if variant.selected == 1:
+		scenario.location.courtyard = 1
+	else:
+		scenario.location.erase("courtyard")
+	search = Search.new()
+	search.start(scenario, Search.DEFAULT_BUDGET, int(rank.value))
+	solve_button.text = title("STOP")
+	set_process(true)
+
+
+func _process(_delta: float) -> void:
+	if search == null:
+		return
+	var until := Time.get_ticks_msec() + 10
+	while search.report.code == "" and Time.get_ticks_msec() < until:
+		search.advance()
+	var report := search.report
+	status.text = title("PROGRESS") % [report.checked, report.expanded]
+	if report.code == "":
+		return
+	_stop_search()
+	status.custom_minimum_size.y = clampf(size.y * 0.27, 105, get_theme_default_font_size() * 12)
+	var k: Dictionary = report.threshold
+	status.text = title(report.code) + "   ·   " + status.text
+	if report.limited and report.code == "SOLVED":
+		status.text += "   ·   " + title("PARTIAL")
+	status.text += "\n" + title("THRESHOLD") % [k.k, k.minutes, k.eligible, k.methods]
+	status.text += "   ·   " + title("BAND") % [k.minimum, k.maximum]
+	for error: Dictionary in report.errors:
+		status.text += "\n%s  %s" % [error.path, error.code]
+	for item: Dictionary in report.plans:
+		status.text += "\n\n" + title("CERT") % [item.method, item.hits, item.margin_s, item.tests, item.plan.start_min, item.gold]
+		var prep := title("REST_NONE" if item.rest == "" else "REST_" + item.rest.to_upper())
+		for stop: Dictionary in item.route:
+			prep += " · " + title("SCOUT_AT") % [stop.site, stop.start, stop.end]
+		status.text += "\n%s   %s   ·   %s   %s" % [title("PREP"), prep, title("FACTS"), ", ".join(item.facts)]
+		var steps := PackedStringArray()
+		for step: Array in item.plan.steps:
+			steps.append("%s %s" % step)
+		status.text += "\n" + " → ".join(steps)
+		if item.plan.has("backup"):
+			status.text += "   ·   A09 → B (A12)"
+		var bag := PackedStringArray()
+		for id: String in item.plan.bag:
+			if item.plan.bag[id] > 0:
+				bag.append("%s × %d" % [id, item.plan.bag[id]])
+		status.text += "\n%s   %s" % [title("BAG"), ", ".join(bag) if not bag.is_empty() else "—"]
