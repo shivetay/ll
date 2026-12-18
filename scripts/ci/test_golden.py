@@ -1,4 +1,7 @@
 import unittest
+from unittest.mock import patch
+
+import golden_approval as gate
 
 from golden import difference
 from golden_approval import approved
@@ -32,6 +35,35 @@ class Regression(unittest.TestCase):
         self.assertFalse(check(dict(comment, user=dict(login="other", type="User"))))
         self.assertFalse(check(dict(comment, user=dict(login="owner", type="Bot"))))
         self.assertFalse(check(dict(comment, body="quote " + comment["body"])))
+
+
+class ApprovalGate(unittest.TestCase):
+    @patch.dict("os.environ", dict(HEAD_SHA="a" * 40, BASE_SHA="main", PR_NUMBER="124",
+                                  GITHUB_REPOSITORY_OWNER="owner", BOOTSTRAP=""), clear=True)
+    @patch("golden_approval.tree", side_effect=lambda ref: ref)
+    @patch("golden_approval.api")
+    def test_only_the_matching_open_pr_can_authorize_changes(self, api, tree):
+        pr = dict(number=124, state="open", head={"sha": "a" * 40}, base={"ref": "main"},
+                  body="Golden-Reason: balance")
+        comment = dict(user=dict(login="owner", type="User"), body="/accept-golden " + "a" * 40)
+        for other in ([], [dict(pr, number=125)], [dict(pr, state="closed")],
+                      [dict(pr, head={"sha": "b" * 40})], [dict(pr, base={"ref": "dev"})]):
+            api.return_value = other
+            with self.assertRaises(SystemExit):
+                gate.main()
+        api.side_effect = [[pr], [comment]]
+        gate.main()
+
+    @patch.dict("os.environ", dict(HEAD_SHA="a" * 40, BASE_SHA="main", BOOTSTRAP="1",
+                                  GITHUB_REPOSITORY_OWNER="owner"), clear=True)
+    @patch("golden_approval.tree", side_effect=[gate.INITIAL, "old", "new", "old", "same", "same"])
+    @patch("golden_approval.api", return_value=[])
+    def test_only_pinned_bootstrap_or_unchanged_tree_passes_without_pr(self, api, tree):
+        gate.main()
+        with self.assertRaises(SystemExit):
+            gate.main()
+        gate.main()
+        api.assert_called_once()
 
 
 if __name__ == "__main__":
