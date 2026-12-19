@@ -31,7 +31,9 @@ def approve(run, branch, requested_id, commit):
 
 
 def manifest(run, digest, certificate):
-    return dict(package_id=PACKAGE, version_code=codes(run["run_number"], run["run_attempt"])[2],
+    code = codes(run["run_number"], run["run_attempt"])[2]
+    preview = dict(track="internal", releases=[dict(versionCodes=[str(code)], status="completed")])
+    return dict(package_id=PACKAGE, version_code=code, published=False, simulated_track=preview,
                 version_name="0.1-test", track="internal", dry_run=True, git_commit=run["head_sha"],
                 run_id=run["id"], run_number=run["run_number"], attempt=run["run_attempt"],
                 aab_sha256=digest, test_cert_sha256=certificate, abi="arm64-v8a",
@@ -43,7 +45,8 @@ def verify_payload(run, metadata, data, wanted, certificate):
     digest = hashlib.sha256(data).hexdigest()
     if digest != wanted or not re.fullmatch("[0-9a-f]{64}", certificate):
         raise ValueError("Niezgodny skrót AAB lub nieprawidłowy certyfikat")
-    if metadata != manifest(run, digest, certificate):
+    expected = manifest(run, digest, certificate)
+    if json.dumps(metadata, sort_keys=True) != json.dumps(expected, sort_keys=True):
         raise ValueError("Manifest nie odpowiada przebiegowi lub podpisanemu AAB")
 
 
@@ -75,7 +78,10 @@ def candidate(folder, run, certificate, wanted=None):
 
 
 def latest(folder):
-    run = json.loads((folder / "runs.json").read_text())["workflow_runs"][0]
+    runs = json.loads((folder / "runs.json").read_text())["workflow_runs"]
+    if not runs:
+        raise ValueError("Najpierw uruchom Android test AAB ręcznie na main")
+    run = runs[0]
     branch = json.loads((folder / "main.json").read_text())
     approve(run, branch, int(os.environ["REQUESTED_ID"]), os.environ["GITHUB_SHA"])
     return run

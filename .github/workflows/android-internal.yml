@@ -33,10 +33,10 @@ jobs:
           EXPECTED_SHA256: ${{ inputs.sha256 }}
         run: |
           set -euo pipefail
-          [[ "$GITHUB_REF" == refs/heads/main && "$REF_PROTECTED" == true ]]
-          [[ "$GITHUB_ACTOR" == "$OWNER" && "$GITHUB_TRIGGERING_ACTOR" == "$OWNER" ]]
-          [[ "$GITHUB_RUN_ATTEMPT" == 1 && "$REQUESTED_ID" =~ ^[1-9][0-9]*$ ]]
-          [[ "$EXPECTED_SHA256" =~ ^[0-9a-f]{64}$ ]]
+          [[ "$GITHUB_REF" == refs/heads/main && "$REF_PROTECTED" == true ]] || exit 1
+          [[ "$GITHUB_ACTOR" == "$OWNER" && "$GITHUB_TRIGGERING_ACTOR" == "$OWNER" ]] || exit 1
+          [[ "$GITHUB_RUN_ATTEMPT" == 1 && "$REQUESTED_ID" =~ ^[1-9][0-9]*$ ]] || exit 1
+          [[ "$EXPECTED_SHA256" =~ ^[0-9a-f]{64}$ ]] || exit 1
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
