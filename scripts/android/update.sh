@@ -17,8 +17,10 @@ echo no | "$tools/avdmanager" create avd --name ll031 --package "$image" --devic
 emulator="$ANDROID_HOME/emulator/emulator"
 "$emulator" -list-avds | grep -Fx ll031
 sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+# SwiftShader przekracza limit uniformów przy kompilacji CanvasShaderGLES3.
+export LIBGL_ALWAYS_SOFTWARE=1
 "$emulator" -avd ll031 -port 5554 -no-window -no-snapshot \
-  -no-audio -no-boot-anim -gpu swiftshader_indirect -cores 2 > "$RUNNER_TEMP/emulator.log" 2>&1 &
+  -no-audio -no-boot-anim -gpu host -cores 2 > "$RUNNER_TEMP/emulator.log" 2>&1 &
 emulator_pid=$!
 trap 'kill "$emulator_pid" 2>/dev/null || true' EXIT
 for i in {1..90}; do
@@ -36,6 +38,8 @@ adb shell getprop ro.product.cpu.abilist | grep -F arm64-v8a
 adb root
 timeout 60 adb wait-for-device
 test "$(adb shell id -u)" = 0
+adb shell wm size 720x1520
+adb shell wm density 280
 adb shell input keyevent 82
 adb shell settings put secure immersive_mode_confirmations confirmed
 
@@ -93,13 +97,18 @@ adb pull "$data/files/save/v2" "$work/internal"
 python3 "$check" retained "$work/internal" "$work/current.json"
 
 capture_failure() {
+  timeout 15 adb wait-for-device || return 0
   adb exec-out screencap -p > "$RUNNER_TEMP/ll032-screen.png" || true
   adb logcat -d -s godot AndroidRuntime | tail -30 || true
 }
 trap capture_failure ERR
 # Pixel 4 w poziomie. Otwórz planer i zmień wejście z zachodniego na południowe.
+button=""
 for i in {1..15}; do
-  target=$(adb exec-out screencap | python3 -B scripts/android/screen.py)
+  if ! target=$(adb exec-out screencap | python3 -B scripts/android/screen.py); then
+    timeout 15 adb wait-for-device
+    continue
+  fi
   read -r button x y <<< "$target"
   echo "LL032 tap $target"
   adb shell input tap "$x" "$y"

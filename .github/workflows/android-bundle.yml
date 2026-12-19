@@ -46,7 +46,7 @@ jobs:
         id: versions
         run: bash scripts/android/build-bundle.sh
       - name: Verify install and profile after update
-        run: bash scripts/android/update.sh
+        run: xvfb-run -a bash scripts/android/update.sh
       - name: Capture planner on emulator failure
         if: failure()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
