@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
-# Wyłącznie próbka CI. Klucz żyje przez jeden przebieg dla obu kolejnych wersji.
+# Wyłącznie próbka CI. Klucz żyje przez jeden przebieg dla trzech kolejnych wersji.
 set -euo pipefail
 umask 077
+reservation=$(python3 -B scripts/android/internal.py reserve)
+read -r previous current internal <<< "$reservation"
+echo "LL032 reserved $reservation"
+echo "current=$current" >> "$GITHUB_OUTPUT"
 tmp=$(mktemp -d "$RUNNER_TEMP/ll031.XXXXXXXX")
 trap 'rm -rf "$tmp"' EXIT
 export LL_PASSWORD
@@ -35,9 +39,11 @@ check_godot --quit-after 2
 sed -i '/^\[preset\.1\]$/,/^\[preset\.1\.options\]$/s/^custom_features=""$/custom_features="ll031_probe"/' game/export_presets.cfg
 grep -Fx 'custom_features="ll031_probe"' game/export_presets.cfg
 install_args=(--install-android-build-template)
-for stage in previous current; do
-  code=$((GITHUB_RUN_NUMBER * 2))
-  if [[ $stage == previous ]]; then code=$((code - 1)); fi
+for stage in previous current internal; do
+  code=${!stage}
+  if [[ "$stage" == internal ]]; then
+    sed -i 's/^custom_features="ll031_probe"$/custom_features=""/' game/export_presets.cfg
+  fi
   sed -i "/^\[preset.1.options\]/,\$s/^version\/code=.*/version\/code=$code/" game/export_presets.cfg
   aab="$tmp/$stage.aab"
   check_godot "${install_args[@]}" --export-release "Android Release" "$aab"
@@ -47,6 +53,11 @@ for stage in previous current; do
   bundletool validate --bundle="$aab"
   bundletool dump manifest --bundle="$aab" --module=base > "$tmp/manifest.xml"
   python3 scripts/android/bundle.py "$aab" "$tmp/manifest.xml" "$code"
+  if [[ "$stage" == internal ]]; then
+    mkdir build/internal
+    cp "$aab" build/internal/Lockpick-Lords-internal.aab
+    python3 -B scripts/android/internal.py create build/internal "$(sha256sum "$tmp/cert.der" | cut -d' ' -f1)"
+  fi
   bundletool build-apks --bundle="$aab" --output="$tmp/$stage.apks" --mode=universal \
     --ks="$key" --ks-key-alias=check --ks-pass="file:$tmp/password" --key-pass="file:$tmp/password"
   unzip -p "$tmp/$stage.apks" universal.apk > "$RUNNER_TEMP/$stage.apk"

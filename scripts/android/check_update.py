@@ -5,6 +5,8 @@ from pathlib import Path
 import re
 import sys
 
+from internal import codes
+
 PROFILE = dict(level=1, xp=54, gold=127, gems=0, skill_points=0, reputation=0, heat=0)
 PARTS = ("state", "visits", "ledger")
 
@@ -30,7 +32,7 @@ def sealed(raw):
     return data
 
 
-def snapshot(root):
+def saved_files(root):
     index = read(root / "index.json")
     slot = sealed(index)["slots"][0]
     pid = slot["profile_id"]
@@ -56,17 +58,22 @@ def snapshot(root):
             raise ValueError(f"Niezgodna część {name}")
         if name == "state" and part[name].get("profile") != PROFILE:
             raise ValueError("Nie zachowano postępu gracza")
-    if read(root / "ready").decode() != checksum([pid, rev, PROFILE]):
+    return hashes, checksum([pid, rev, PROFILE])
+
+
+def snapshot(root):
+    hashes, proof = saved_files(root)
+    if read(root / "ready").decode() != proof:
         raise ValueError("ProfileService nie potwierdził odczytu właściwego profilu")
     return hashes
 
 
 def version(package, stage, run):
-    expected = run * 2 - {"previous": 1, "current": 0}[stage]
-    codes = re.findall(r"^\s*versionCode=(\d+)\b", package, re.M)
-    if codes != [str(expected)]:
-        raise ValueError(f"{stage}: oczekiwano versionCode={expected}, odczytano {codes}")
-    print(f"LL031 {stage} versionCode={expected}")
+    expected = codes(run)[{"previous": 0, "current": 1, "internal": 2}[stage]]
+    installed = re.findall(r"^\s*versionCode=(\d+)\b", package, re.M)
+    if installed != [str(expected)]:
+        raise ValueError(f"{stage}: oczekiwano versionCode={expected}, odczytano {installed}")
+    print(f"Android {stage} versionCode={expected}")
 
 
 if __name__ == "__main__":
@@ -75,6 +82,11 @@ if __name__ == "__main__":
         print(json.dumps(dict(schema=1, profile=PROFILE, sha256=checksum(PROFILE))))
     elif command == "version":
         version(sys.stdin.read(), args[0], int(args[1]))
+    elif command == "retained":
+        hashes, _ = saved_files(Path(args[0]))
+        if hashes != json.loads(read(Path(args[1]))):
+            raise ValueError("Zmiana profilu po instalacji LL-032")
+        print("LL032 internal APK retained profile, no LL-031 marker")
     elif command == "snapshot":
         print(json.dumps(snapshot(Path(args[0])), sort_keys=True))
     else:

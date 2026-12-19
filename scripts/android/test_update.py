@@ -83,8 +83,8 @@ class UpdateTest(unittest.TestCase):
             snapshot(self.root)
 
     def test_expected_installed_versions_and_repeated_apk(self):
-        for stage, expected in (("previous", 7), ("current", 8)):
-            version(f"  versionCode={expected} minSdk=24", stage, 4)
-            for wrong in ("", "versionCode=78", "versionCode=6", f"versionCode={15-expected}"):
+        for stage, expected in (("previous", 16), ("current", 17), ("internal", 18)):
+            version(f"  versionCode={expected} minSdk=24", stage, 6)
+            for wrong in ("", "versionCode=78", "versionCode=6", f"versionCode={expected - 1}", f"versionCode={expected + 1}"):
                 with self.assertRaises(ValueError):
-                    version(wrong, stage, 4)
+                    version(wrong, stage, 6)

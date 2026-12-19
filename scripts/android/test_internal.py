@@ -1,0 +1,60 @@
+import copy
+from io import BytesIO
+from zipfile import ZipFile
+import unittest
+
+from internal import approve, check_features, codes, manifest, verify_payload
+
+
+class InternalRelease(unittest.TestCase):
+    def setUp(self):
+        self.sha = "a" * 40
+        self.run = dict(id=45, head_branch="main", head_sha=self.sha, run_number=6, run_attempt=1,
+                        conclusion="success", event="workflow_dispatch", path=".github/workflows/android-bundle.yml")
+        self.branch = dict(protected=True, commit=dict(sha=self.sha))
+
+    def test_one_sequence_and_consumed_reservations(self):
+        self.assertEqual(codes(6), (16, 17, 18))
+        self.assertEqual(codes(8), (22, 23, 24))
+        self.assertEqual(codes(700000000)[2], 2100000000)
+        for run, attempt in [(0, 1), (-1, 1), (6, 2), (700000001, 1)]:
+            with self.assertRaises(ValueError):
+                codes(run, attempt)
+
+    def test_no_diagnostic_feature_in_candidate(self):
+        for value in (b"ECFG", b"ECFG ll031_probe", b"bad"):
+            with ZipFile(BytesIO(), "w") as archive:
+                archive.writestr("assetPackInstallTime/assets/project.binary", value)
+                if value == b"ECFG":
+                    check_features(archive, False)
+                else:
+                    with self.assertRaises(ValueError):
+                        check_features(archive, False)
+
+    def test_only_latest_successful_manual_main(self):
+        approve(self.run, self.branch, 45, self.sha)
+        for change in (dict(head_branch="dev"), dict(head_sha="b" * 40), dict(run_attempt=2),
+                       dict(event="pull_request"), dict(conclusion="failure"), dict(id=44),
+                       dict(path=".github/workflows/android-debug.yml")):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                approve({**self.run, **change}, self.branch, 45, self.sha)
+        with self.assertRaises(ValueError):
+            approve(self.run, dict(self.branch, protected=False), 45, self.sha)
+        with self.assertRaises(ValueError):
+            approve(self.run, self.branch, 45, "b" * 40)
+
+    def test_modified_bytes_or_metadata_cannot_pass(self):
+        data = b"abc"
+        digest = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        original = manifest(self.run, digest, "c" * 64)
+        verify_payload(self.run, original, data, digest, "c" * 64)
+        for key, value in (("track", "production"), ("version_code", 17), ("git_commit", "f" * 40),
+                           ("run_id", 47), ("aab_sha256", "1" * 64), ("dry_run", False)):
+            altered = copy.deepcopy(original)
+            altered[key] = value
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                verify_payload(self.run, altered, data, digest, "c" * 64)
+        for blob, wanted, cert in ((b"abcd", digest, "c" * 64), (data, "1" * 64, "c" * 64),
+                                   (data, digest, "b" * 64)):
+            with self.assertRaises(ValueError):
+                verify_payload(self.run, original, blob, wanted, cert)
