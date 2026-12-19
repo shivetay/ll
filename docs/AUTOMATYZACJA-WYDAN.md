@@ -1,15 +1,24 @@
 # Automatyzacja wydań
 
-**Lockpick Lords — 15.12.2026.** [Android Debug APK](../.github/workflows/android-debug.yml)
+[Android Debug APK](../.github/workflows/android-debug.yml)
 buduje testowe APK ARM64 po pushu gałęzi lub ręcznie. Sprawdza start, testy podstawowe,
 podpis i identyfikator pakietu. [Instrukcja pobierania](../README.md#apk-testowe-na-telefon-arm64).
-Eksport debug nie zamyka LL-005, LL-031 ani LL-032. Nie ma publikacji AAB ani wdrożeń usług.
+Eksporty kontrolne nie publikują gry w Google Play.
 
 ## Podpis APK debug
 
 - Środowisko GitHub `android-debug` dopuszcza tylko gałąź `main`. Sekrety `ANDROID_DEBUG_KEYSTORE_BASE64` (PKCS12, alias `androiddebugkey`) oraz `ANDROID_DEBUG_PASSWORD` trafiają do kroku podpisywania. Weryfikacja sprawdza odcisk SHA-256 certyfikatu przed udostępnieniem APK. Brak klucza blokuje build z `main`.
 - Pozostałe gałęzie używają środowiska `android-preview` bez sekretów i klucza generowanego na runnerze. Klucz debug służy wyłącznie testom. Zmiana klucza przerywa zgodność aktualizacji. GitHub nie pozwala odczytać sekretu z panelu po zapisaniu.
 - Kontrola `apk` wymagana na `main` obejmuje wszystkie etapy. Numer przebiegu ustala `versionCode` w kopii presetu na runnerze. Przed zastąpieniem workflow sprawdź ciągłość numeracji.
+
+## Kontrolny AAB ARM64
+
+[Android test AAB](../.github/workflows/android-bundle.yml) uruchamia się ręcznie oraz na PR zmieniającym preset, skrypty Androida lub ten workflow. Po kontroli obu CPU używa Godota 4.6-stable z szablonem Gradle, Temurin 17.0.18+8, platformy 35, Build Tools 35.0.1, NDK 28.1.13356709 i bundletool 1.18.3. Konfiguracja odpowiada [eksportowi Android Godota 4.6](https://docs.godotengine.org/en/4.6/tutorials/export/exporting_for_android.html).
+
+- Preset Android Release ma pakiet `pl.shivetay.lockpicklords`, minSdk 24, targetSdk 35 i wersję 0.1-test. Godot tworzy niepodpisany plik. CI używa jarsigner i sprawdza podpis względem osobnego certyfikatu testowego. Klucz PKCS12 jest tymczasowy i nie trafia do artefaktu.
+- W przebiegu o numerze N powstają wersje 2N−1 i 2N z tego samego kodu i z tym samym kluczem. [Bundletool](https://developer.android.com/tools/bundletool) sprawdza AAB i tworzy instalacyjne APK. Emulator uruchamia pierwszą wersję i po aktualizacji przez `adb install -r` ponownie uruchamia grę. Sprawdzamy numer wersji oraz sumy indeksu, manifestu i stanu profilu przed i po aktualizacji.
+- Pobierz ZIP z nowszym AAB i sumą kontrolną. Po rozpakowaniu uruchom `shasum -a 256 -c Lockpick-Lords-test.aab.sha256`. Artefakt jest dostępny przez 14 dni. Nie wysyłaj tego pliku do sklepu. Każdy przebieg używa innego klucza. Profil debug APK jest oddzielny.
+- LL-004 i LL-031 pozostają otwarte. Przed pierwszą wysyłką trzeba potwierdzić konto, identyfikator i wymagania sklepu, przygotować stały klucz wysyłania z bezpieczną kopią, skonfigurować Play App Signing i sprawdzić aktualizację na telefonie przez Google Play. Dystrybucja wewnętrzna należy do LL-032.
 
 ## Projekt wzorcowy
 

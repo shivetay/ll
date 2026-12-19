@@ -28,12 +28,17 @@ def validate(root, files, code):
             raise ValueError(path)
 
 
+def verify_resource(archive, resource, source):
+    path = "assetPackInstallTime/assets/" + resource
+    if archive.namelist().count(path) != 1 or archive.read(path) != source:
+        raise ValueError(f"Brak lub zmiana pliku {path}")
+
+
 if __name__ == "__main__":
     bundle, manifest, version = sys.argv[1:]
     with ZipFile(bundle) as archive:
         validate(ET.parse(manifest).getroot(), archive.namelist(), int(version))
         for resource in ("data/castles/m0.json", "data/castles/m1.json", "data/castles/observations.json",
                          "assets/fonts/alegreya/OFL.txt", "assets/fonts/firasans/OFL.txt"):
-            if archive.read("base/assets/" + resource) != (Path("game") / resource).read_bytes():
-                raise ValueError(resource)
+            verify_resource(archive, resource, (Path("game") / resource).read_bytes())
     print(f"LL031 {PACKAGE} versionCode={version} ARM64 release OK")

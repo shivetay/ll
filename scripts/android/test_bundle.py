@@ -1,8 +1,10 @@
 import configparser
 import unittest
+from io import BytesIO
+from zipfile import ZipFile
 from xml.etree import ElementTree as ET
 
-from bundle import validate
+from bundle import validate, verify_resource
 
 PACKAGE = "pl.shivetay.lockpicklords"
 MANIFEST = f"""<manifest xmlns:android="http://schemas.android.com/apk/res/android"
@@ -35,9 +37,20 @@ class BundleTest(unittest.TestCase):
             with self.subTest(after=after), self.assertRaises(ValueError):
                 validate(ET.fromstring(MANIFEST.replace(before, after)), FILES, 8)
 
+    def test_install_time_data_must_match_source(self):
+        for value in (None, b"wrong", b"castle"):
+            with ZipFile(BytesIO(), "w") as archive:
+                if value:
+                    archive.writestr("assetPackInstallTime/assets/data/m0.json", value)
+                if value == b"castle":
+                    verify_resource(archive, "data/m0.json", b"castle")
+                else:
+                    with self.assertRaises(ValueError):
+                        verify_resource(archive, "data/m0.json", b"castle")
+
     def test_native_libraries_and_exclusions(self):
         for files in ([], FILES + ["base/lib/x86_64/libgodot_android.so"],
-                      FILES + ["base/assets/tests/golden/plans.json"],
+                      FILES + ["assetPackInstallTime/assets/tests/golden/plans.json"],
                       FILES + ["base/assets/solver/search.gdc"]):
             with self.assertRaises(ValueError):
                 validate(ET.fromstring(MANIFEST), files, 8)
