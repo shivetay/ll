@@ -35,8 +35,12 @@ for i in {1..120}; do
 done
 test "$(adb shell getprop sys.boot_completed)" = 1
 adb shell getprop ro.product.cpu.abilist | grep -F arm64-v8a
-adb root
-timeout 60 adb wait-for-device
+# Podczas restartu adbd emulator potrafi zamknąć połączenie przed odpowiedzią.
+for i in {1..5}; do
+  timeout 15 adb root || echo "LL032 adb root reconnect $i"
+  sleep 2
+  if timeout 15 adb wait-for-device && [[ $(adb shell id -u) == 0 ]]; then break; fi
+done
 test "$(adb shell id -u)" = 0
 adb shell wm size 720x1520
 adb shell wm density 280
