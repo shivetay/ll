@@ -2,6 +2,10 @@
 # Uruchamiaj wyłącznie na świeżym emulatorze CI.
 set -euo pipefail
 export ANDROID_SERIAL=emulator-5554
+export ANDROID_USER_HOME="$HOME/.android"
+export ANDROID_EMULATOR_HOME="$ANDROID_USER_HOME"
+export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+mkdir -p "$ANDROID_AVD_HOME"
 package=pl.shivetay.lockpicklords
 image='system-images;android-35;google_apis;x86_64'
 tools="$ANDROID_HOME/cmdline-tools/latest/bin"
@@ -10,12 +14,19 @@ export PATH="$ANDROID_HOME/platform-tools:$PATH"
 adb version
 adb start-server
 echo no | "$tools/avdmanager" create avd --name ll031 --package "$image" --device pixel_4
+emulator="$ANDROID_HOME/emulator/emulator"
+"$emulator" -list-avds | grep -Fx ll031
 sudo setfacl -m "u:$(id -un):rw" /dev/kvm
-"$ANDROID_HOME/emulator/emulator" -avd ll031 -port 5554 -no-window -no-snapshot \
+"$emulator" -avd ll031 -port 5554 -no-window -no-snapshot \
   -no-audio -no-boot-anim -gpu swiftshader_indirect -cores 2 > "$RUNNER_TEMP/emulator.log" 2>&1 &
 emulator_pid=$!
 trap 'kill "$emulator_pid" 2>/dev/null || true' EXIT
-timeout 180 adb wait-for-device || { tail -60 "$RUNNER_TEMP/emulator.log"; exit 1; }
+for i in {1..90}; do
+  if ! kill -0 "$emulator_pid" 2>/dev/null; then tail -60 "$RUNNER_TEMP/emulator.log"; exit 1; fi
+  if [[ $(adb get-state 2>/dev/null) == device ]]; then break; fi
+  sleep 2
+done
+timeout 10 adb wait-for-device || { tail -60 "$RUNNER_TEMP/emulator.log"; exit 1; }
 for i in {1..120}; do
   if [[ $(adb shell getprop sys.boot_completed) == 1 ]]; then break; fi
   sleep 2
