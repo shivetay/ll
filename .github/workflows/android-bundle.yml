@@ -47,6 +47,14 @@ jobs:
         run: bash scripts/android/build-bundle.sh
       - name: Verify install and profile after update
         run: bash scripts/android/update.sh
+      - name: Capture planner on emulator failure
+        if: failure()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: LL032-emulator-screen
+          path: ${{ runner.temp }}/ll032-screen.png
+          if-no-files-found: ignore
+          retention-days: 1
       - name: Upload test bundle
         id: upload
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6

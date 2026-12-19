@@ -37,6 +37,7 @@ adb root
 timeout 60 adb wait-for-device
 test "$(adb shell id -u)" = 0
 adb shell input keyevent 82
+adb shell settings put secure immersive_mode_confirmations confirmed
 
 data="/data/data/$package"
 marker="$data/files/ll031.ready"
@@ -91,14 +92,34 @@ adb shell "test ! -e $marker"
 adb pull "$data/files/save/v2" "$work/internal"
 python3 "$check" retained "$work/internal" "$work/current.json"
 
+capture_failure() {
+  adb exec-out screencap -p > "$RUNNER_TEMP/ll032-screen.png" || true
+  adb logcat -d -s godot AndroidRuntime | tail -30 || true
+}
+trap capture_failure ERR
 # Pixel 4 w poziomie. Otwórz planer i zmień wejście z zachodniego na południowe.
-adb exec-out screencap -p > "$work/boot.png"
-read -r width height < <(python3 -c 'import struct,sys; print(*struct.unpack(">II", sys.stdin.buffer.read(24)[16:]))' < "$work/boot.png")
-(( width > height ))
-adb shell input tap "$((width * 85 / 100))" "$((height * 86 / 100))"
-sleep 5
-adb shell input tap "$((width / 2 - 149 * height / 720))" "$((height * 9 / 100))"
-sleep 8
+for i in {1..15}; do
+  target=$(adb exec-out screencap | python3 -B scripts/android/screen.py)
+  read -r button x y <<< "$target"
+  echo "LL032 tap $target"
+  adb shell input tap "$x" "$y"
+  if [[ "$button" == entry ]]; then break; fi
+  sleep 4
+done
+test "$button" = entry
+
+# Na wolnym emulatorze dwie sekundy gry mogą potrwać dłużej.
+profile=$(basename "$work/internal/profiles/"*)
+current="$data/files/save/v2/profiles/$profile/current.json"
+for i in {1..45}; do
+  sleep 1
+  adb exec-out cat "$current" > "$work/active.json"
+  if [[ -s "$work/active.json" ]] && ! cmp -s "$work/active.json" "$work/internal/profiles/$profile/current.json"; then break; fi
+done
+if cmp -s "$work/active.json" "$work/internal/profiles/$profile/current.json"; then
+  capture_failure
+  exit 1
+fi
 adb shell pidof "$package"
 adb shell "test ! -e $marker"
 adb shell am force-stop "$package"
