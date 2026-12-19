@@ -1,0 +1,61 @@
+name: Android test AAB
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/android-bundle.yml'
+      - 'scripts/android/**'
+      - 'game/export_presets.cfg'
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+
+concurrency:
+  group: aab-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  simulation:
+    uses: ./.github/workflows/simulation.yml
+
+  bundle:
+    needs: simulation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          lfs: true
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '17.0.18+8'
+      - name: Check release preset and verifier
+        run: python3 -B scripts/android/test_bundle.py
+      - name: Install verified tools and Gradle template
+        run: |
+          bash scripts/android/install.sh bundle
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.1' 'ndk;28.1.13356709'
+      - name: Build and verify signed ARM64 test bundles
+        run: bash scripts/android/build-bundle.sh
+      - name: Verify install and profile after update
+        run: bash scripts/android/update.sh
+      - name: Upload test bundle
+        id: upload
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: Lockpick-Lords-test-AAB-arm64-${{ github.run_number }}
+          path: build/Lockpick-Lords-test.aab*
+          if-no-files-found: error
+          retention-days: 14
+      - name: Link to test bundle
+        env:
+          URL: ${{ steps.upload.outputs.artifact-url }}
+        run: |
+          echo "### [Pobierz AAB ARM64 i SHA-256]($URL)" >> "$GITHUB_STEP_SUMMARY"
+          echo "versionCode $((GITHUB_RUN_NUMBER * 2)), podpis testowy tylko dla tego przebiegu. Bez publikacji w Google Play." >> "$GITHUB_STEP_SUMMARY"

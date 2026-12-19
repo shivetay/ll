@@ -43,26 +43,7 @@ jobs:
           git lfs pointer --file="$sample" | diff -u <(git show "HEAD:$sample") -
 
       - name: Install verified Godot 4.6 stable and Android templates
-        working-directory: ${{ runner.temp }}
-        run: |
-          set -euo pipefail
-          base=https://github.com/godotengine/godot/releases/download/4.6-stable
-          editor=Godot_v4.6-stable_linux.x86_64
-          templates=Godot_v4.6-stable_export_templates.tpz
-          curl -fsSL --retry 3 "$base/$editor.zip" -o editor.zip
-          curl -fsSL --retry 3 "$base/$templates" -o templates.tpz
-          sha512sum -c <<'CHECKSUMS'
-          0c1bc5e8dca8f892a9a5fd0628b742f399fbd520e5f0051ecac021c0aa4ea5a8f0d237c8ed6b767b2afda7f7a4b32001118f1b04a82e335a5e35b947a1217940  editor.zip
-          88bb7c3a98e9a1e43c98796c99ac8a4ac8a82a15d8c9b049fe478e8e6a43522067559400f799949c1a43ecb1702a8eb02aa7bed506babccf177f0cb509088d19  templates.tpz
-          CHECKSUMS
-          unzip -q editor.zip "$editor"
-          install -m 755 "$editor" "$RUNNER_TEMP/godot"
-          "$RUNNER_TEMP/godot" --version | grep -Fx '4.6.stable.official.89cea1439'
-          unzip -p templates.tpz templates/version.txt | grep -Fx '4.6.stable'
-          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
-          dest="$HOME/.local/share/godot/export_templates/4.6.stable"
-          mkdir -p "$dest"
-          unzip -qj templates.tpz templates/android_debug.apk templates/android_release.apk -d "$dest"
+        run: bash scripts/android/install.sh
 
       - name: Configure Android SDK and temporary debug signing
         run: |
@@ -101,7 +82,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p build
-          sed -i "s/^version\/code=.*/version\/code=$GITHUB_RUN_NUMBER/" game/export_presets.cfg
+          sed -i "0,/^version\/code=/s/^version\/code=.*/version\/code=$GITHUB_RUN_NUMBER/" game/export_presets.cfg
           godot --headless --path game --export-debug "Android Debug" "$GITHUB_WORKSPACE/build/Lockpick-Lords-debug.apk" 2>&1 | tee "$RUNNER_TEMP/export.log"
           if grep -E 'SCRIPT ERROR|ERROR:' "$RUNNER_TEMP/export.log"; then
             exit 1
