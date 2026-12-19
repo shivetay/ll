@@ -31,6 +31,9 @@ bundletool() {
 }
 check_godot --editor --quit
 check_godot --quit-after 2
+# Tylko kontrolne AAB potwierdzają wczytanie profilu na emulatorze.
+sed -i '/^\[preset\.1\]$/,/^\[preset\.1\.options\]$/s/^custom_features=""$/custom_features="ll031_probe"/' game/export_presets.cfg
+grep -Fx 'custom_features="ll031_probe"' game/export_presets.cfg
 install_args=(--install-android-build-template)
 for stage in previous current; do
   code=$((GITHUB_RUN_NUMBER * 2))

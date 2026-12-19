@@ -332,3 +332,11 @@ Podczas testu dotyku publikacja wyniku prognozy usuwała przycisk między naciś
 - **Reguła** — przy zmianie szablonu sprawdź układ modułów w bundletool i porównaj pliki z repozytorium po pełnej ścieżce w archiwum.
 - **Kontrola** — [test weryfikatora](../scripts/android/test_bundle.py) sprawdza poprawne, brakujące i zmienione dane. CI weryfikuje prawdziwy AAB.
 - **Stan** — aktywna.
+
+## L-034 · Android · Odbiór aktualizacji profilu
+
+- **Źródło** — review PR #125, LL-031.
+- **Błąd i przyczyna** — proces gry pozostawał aktywny również przy błędzie inicjalizacji. Test pomijał visits i ledger oraz numer wersji pierwszej instalacji.
+- **Reguła** — przy obu uruchomieniach sprawdź wersję z systemu, świeże potwierdzenie odczytu niezerowego profilu przez grę i komplet aktywnej rewizji względem manifestu.
+- **Kontrola** — [regresje aktualizacji](../scripts/android/test_update.py) oraz [próba na emulatorze](../scripts/android/update.sh).
+- **Stan** — aktywna.

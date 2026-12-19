@@ -38,30 +38,45 @@ timeout 60 adb wait-for-device
 test "$(adb shell id -u)" = 0
 adb shell input keyevent 82
 
+data="/data/data/$package"
+marker="$data/files/ll031.ready"
+check=scripts/android/check_update.py
+work=$(mktemp -d "$RUNNER_TEMP/ll031-update.XXXXXXXX")
+
+# Zwykła migracja v1 do v2 przy pierwszym uruchomieniu. Nigdy nie zastępuj zapisu.
+adb install "$RUNNER_TEMP/previous.apk"
+uid=$(adb shell stat -c %u "$data")
+[[ "$uid" =~ ^[0-9]+$ && "$uid" -ge 10000 ]]
+adb shell "test ! -e $data/files/save && mkdir -p $data/files/save"
+python3 "$check" seed > "$work/slot_0.json"
+adb push "$work/slot_0.json" "$data/files/save/slot_0.json"
+adb shell "chown $uid:$uid $data/files $data/files/save $data/files/save/slot_0.json && restorecon -R $data/files"
+
 launch() {
+  local stage=$1
+  adb shell dumpsys package "$package" | python3 "$check" version "$stage" "$GITHUB_RUN_NUMBER"
+  # Potwierdzenie musi pochodzić z tego uruchomienia.
+  adb shell "test ! -e $marker"
   adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p "$package"
   for i in {1..60}; do
-    if adb shell "test -f /data/data/$package/files/save/v2/index.json"; then break; fi
+    if adb shell "test -s $marker"; then break; fi
     sleep 1
   done
   sleep 10
-  if ! adb shell pidof "$package" || ! adb shell "test -f /data/data/$package/files/save/v2/index.json"; then
+  if ! adb shell pidof "$package" || ! adb shell "test -s $marker"; then
     adb logcat -d -s godot AndroidRuntime libc
     return 1
   fi
   adb shell am force-stop "$package"
+  adb pull "$data/files/save/v2" "$work/$stage"
+  adb pull "$marker" "$work/$stage/ready"
+  python3 "$check" snapshot "$work/$stage" | tee "$work/$stage.json"
+  adb shell "rm $marker"
+  echo "LL031 $stage ProfileService OK, 127 gold / 54 XP"
 }
-snapshot() {
-  adb shell "cd /data/data/$package/files/save/v2 && sha256sum index.json profiles/*/current.json profiles/*/*/state.json" > "$1"
-  grep -F '/state.json' "$1"
-}
-adb install "$RUNNER_TEMP/previous.apk"
-launch
-snapshot "$RUNNER_TEMP/before"
+
+launch previous
 adb install -r "$RUNNER_TEMP/current.apk"
-adb shell dumpsys package "$package" > "$RUNNER_TEMP/package.txt"
-grep -F "versionCode=$((GITHUB_RUN_NUMBER * 2)) " "$RUNNER_TEMP/package.txt"
-launch
-snapshot "$RUNNER_TEMP/after"
-diff -u "$RUNNER_TEMP/before" "$RUNNER_TEMP/after"
-echo 'LL031 retained slot, manifest and profile after update'
+launch current
+diff -u "$work/previous.json" "$work/current.json"
+echo 'LL031 retained slot, manifest, state, visits and ledger after update'
