@@ -63,6 +63,15 @@ def saved_files(root):
     return hashes, checksum([pid, rev, PROFILE]), rev, parts
 
 
+def advanced(before, current):
+    previous = sealed(read(before))
+    try:
+        active = sealed(read(current))
+    except ValueError:
+        return False
+    return active.get("rev", 0) > previous["rev"]
+
+
 def planner(before, after):
     old, _, previous, initial = saved_files(before)
     new, _, rev, parts = saved_files(after)
@@ -100,6 +109,8 @@ if __name__ == "__main__":
         if hashes != json.loads(read(Path(args[1]))):
             raise ValueError("Zmiana profilu po instalacji LL-032")
         print("LL032 internal APK retained profile, no LL-031 marker")
+    elif command == "advanced":
+        sys.exit(0 if advanced(Path(args[0]), Path(args[1])) else 1)
     elif command == "planner":
         planner(Path(args[0]), Path(args[1]))
         print("LL032 planner saved south entry on migrated profile, 127 gold / 54 XP")

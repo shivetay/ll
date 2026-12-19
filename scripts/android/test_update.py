@@ -5,7 +5,7 @@ import shutil
 import tempfile
 import unittest
 
-from check_update import PROFILE, planner, snapshot, version
+from check_update import PROFILE, advanced, planner, snapshot, version
 
 
 def encode(value):
@@ -110,3 +110,12 @@ class UpdateTest(unittest.TestCase):
         self.write_profile(PROFILE, draft)
         with self.assertRaises(ValueError):
             planner(before, self.root)
+
+    def test_wait_for_complete_new_manifest(self):
+        before = self.folder / "current.json"
+        current = self.root / "active.json"
+        for raw in (b"", before.read_bytes()[:-1], before.read_bytes(), b'{"rev":3}'):
+            current.write_bytes(raw)
+            self.assertFalse(advanced(before, current))
+        seal(current, dict(self.manifest, rev=3))
+        self.assertTrue(advanced(before, current))

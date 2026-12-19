@@ -120,15 +120,22 @@ test "$button" = entry
 # Na wolnym emulatorze dwie sekundy gry mogą potrwać dłużej.
 profile=$(basename "$work/internal/profiles/"*)
 current="$data/files/save/v2/profiles/$profile/current.json"
-for i in {1..45}; do
-  sleep 1
-  adb exec-out cat "$current" > "$work/active.json"
-  if [[ -s "$work/active.json" ]] && ! cmp -s "$work/active.json" "$work/internal/profiles/$profile/current.json"; then break; fi
-done
-if cmp -s "$work/active.json" "$work/internal/profiles/$profile/current.json"; then
-  capture_failure
-  exit 1
-fi
+wait_for_autosave() {
+  local i
+  for i in {1..45}; do
+    sleep 1
+    if ! adb exec-out cat "$current" > "$work/active.json"; then
+      timeout 15 adb wait-for-device || return 1
+      continue
+    fi
+    if python3 -B "$check" advanced "$work/internal/profiles/$profile/current.json" "$work/active.json"; then
+      return 0
+    fi
+  done
+  echo "LL032 planner autosave timed out" >&2
+  return 1
+}
+wait_for_autosave
 adb shell pidof "$package"
 adb shell "test ! -e $marker"
 adb shell am force-stop "$package"
