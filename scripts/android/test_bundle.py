@@ -1,0 +1,60 @@
+import configparser
+import unittest
+from io import BytesIO
+from zipfile import ZipFile
+from xml.etree import ElementTree as ET
+
+from bundle import validate, verify_resource
+
+PACKAGE = "pl.shivetay.lockpicklords"
+MANIFEST = f"""<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+ package="{PACKAGE}" android:versionCode="8" android:versionName="0.1-test">
+ <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="35"/>
+ <application/>
+</manifest>"""
+FILES = ["base/lib/arm64-v8a/libgodot_android.so"]
+
+
+class BundleTest(unittest.TestCase):
+    def test_release_and_debug_are_isolated(self):
+        presets = configparser.ConfigParser(interpolation=None)
+        presets.read("game/export_presets.cfg")
+        for i, suffix in enumerate([".debug", ""]):
+            section = presets[f"preset.{i}.options"]
+            self.assertEqual(section["package/unique_name"], f'"{PACKAGE}{suffix}"')
+            self.assertEqual(section["gradle_build/export_format"], str(i))
+            self.assertEqual(section.getboolean("gradle_build/use_gradle_build"), bool(i))
+            self.assertEqual(section.getboolean("package/signed"), not i)
+            self.assertEqual([k for k in section if k.startswith("architectures/") and section.getboolean(k)],
+                             ["architectures/arm64-v8a"])
+        for key in ("include_filter", "exclude_filter"):
+            self.assertEqual(presets["preset.0"][key], presets["preset.1"][key])
+
+    def test_release_manifest(self):
+        validate(ET.fromstring(MANIFEST), FILES, 8)
+        for before, after in [(PACKAGE, PACKAGE + ".debug"), ('"8"', '"7"'), ('"35"', '"34"'),
+                              ('"24"', '"23"'), ('<application', '<application android:debuggable="true"')]:
+            with self.subTest(after=after), self.assertRaises(ValueError):
+                validate(ET.fromstring(MANIFEST.replace(before, after)), FILES, 8)
+
+    def test_install_time_data_must_match_source(self):
+        for value in (None, b"wrong", b"castle"):
+            with ZipFile(BytesIO(), "w") as archive:
+                if value:
+                    archive.writestr("assetPackInstallTime/assets/data/m0.json", value)
+                if value == b"castle":
+                    verify_resource(archive, "data/m0.json", b"castle")
+                else:
+                    with self.assertRaises(ValueError):
+                        verify_resource(archive, "data/m0.json", b"castle")
+
+    def test_native_libraries_and_exclusions(self):
+        for files in ([], FILES + ["base/lib/x86_64/libgodot_android.so"],
+                      FILES + ["assetPackInstallTime/assets/tests/golden/plans.json"],
+                      FILES + ["base/assets/solver/search.gdc"]):
+            with self.assertRaises(ValueError):
+                validate(ET.fromstring(MANIFEST), files, 8)
+
+
+if __name__ == "__main__":
+    unittest.main()

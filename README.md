@@ -24,7 +24,7 @@ Zacznij od [instrukcji agenta](AGENTS.md) i [rejestru lekcji](docs/LESSONS.md).
 
 ## Start
 
-1. Przygotuj [Godot 4.6-stable](https://github.com/godotengine/godot/releases/tag/4.6-stable) (standard, GDScript) i Git LFS. Do eksportu użyj `Godot_v4.6-stable_export_templates.tpz` z tego samego wydania. [Workflow Android](.github/workflows/android-debug.yml) zawiera sumy SHA-512 edytora Linux x86_64 i szablonów. Dla archiwum `Godot_v4.6-stable_macos.universal.zip` SHA-256 wynosi `fc15ceb6280420f117ab4ef62332654db0088078faeeb9025dd814276185ed3b`.
+1. Przygotuj [Godot 4.6-stable](https://github.com/godotengine/godot/releases/tag/4.6-stable) (standard, GDScript) i Git LFS. Do eksportu użyj `Godot_v4.6-stable_export_templates.tpz` z tego samego wydania. [Instalator Android](scripts/android/install.sh) zawiera sumy SHA-512 edytora Linux x86_64 i szablonów. Dla archiwum `Godot_v4.6-stable_macos.universal.zip` SHA-256 wynosi `fc15ceb6280420f117ab4ef62332654db0088078faeeb9025dd814276185ed3b`.
 2. W świeżym klonie sprawdź wersję i pobranie próbki LFS. Oczekuj `4.6.stable.official.89cea1439` oraz pustego wyniku `diff`. Próbka jest poza katalogiem gry.
 
 ```bash
@@ -51,7 +51,7 @@ Ostatnie polecenie uruchamia samodzielny test bez dodatkowego frameworka. Oczeku
 
 [Pull request tests](.github/workflows/pr-tests.yml) sprawdza wynik połączenia z `main` na czystym runnerze. Kontrola `pr-tests` działa bez sekretów wydania. Dla gałęzi w tym repozytorium push uruchamia też wymagany `apk`. Obecna konfiguracja nie uruchamia `apk` dla pushów do forków.
 
-Testy Godota działają równolegle na ARM64 i x86_64. Każdy proces sprawdza własną architekturę i porównuje dwa ślady z tym samym [wzorcem SHA-256](game/tests/gut/test_determinism.gd). W logu wyszukaj `LL007`. Kontrola `pr-tests` wymaga sukcesu obu zadań. Eksport pozostaje jeden, Android ARM64.
+Testy Godota działają równolegle na ARM64 i x86_64. Każdy proces sprawdza własną architekturę i porównuje dwa ślady z tym samym [wzorcem SHA-256](game/tests/gut/test_determinism.gd). W logu wyszukaj `LL007`. Kontrola `pr-tests` wymaga sukcesu obu zadań. Oba formaty eksportu są przeznaczone dla Androida ARM64.
 
 Uruchom z katalogu repozytorium po pobraniu LFS. Potrzebne są Bash, Python 3, Godot 4.6-stable, curl, unzip, rsync i shasum.
 
@@ -78,6 +78,10 @@ Nowe testy dodawaj według obszaru w [game/tests/gut](game/tests/gut) jako `test
 **Aktualizacje z zachowaniem profilu** wymagają kolejnych buildów z `main`. Pakiet `pl.shivetay.lockpicklords.debug` używa wtedy stałego klucza debug. Każdy nowy przebieg otrzymuje `versionCode` równy numerowi workflow. Ponowienie tego samego przebiegu zachowuje numer.
 
 Gałęzie robocze i starsze APK mają tymczasowe podpisy. Przy konflikcie podpisów odinstalowanie poprzedniej aplikacji usuwa jej lokalny profil. Do testów aktualizacji używaj wyłącznie APK z nowym podpisem z `main`.
+
+## Kontrolny AAB ARM64
+
+Po scaleniu wybierz **Actions → Android test AAB → Run workflow**. Pobierz pakiet i sumę SHA-256 z podsumowania. [Zasady podpisu i test aktualizacji](docs/AUTOMATYZACJA-WYDAN.md#kontrolny-aab-arm64) opisują ograniczenia tej próby. Do instalacji na telefonie pobierz APK z sekcji powyżej.
 
 ## Fundament aplikacji
 

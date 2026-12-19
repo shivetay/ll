@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+# Uruchamiaj wyłącznie na świeżym emulatorze CI.
+set -euo pipefail
+export ANDROID_SERIAL=emulator-5554
+export ANDROID_USER_HOME="$HOME/.android"
+export ANDROID_EMULATOR_HOME="$ANDROID_USER_HOME"
+export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+mkdir -p "$ANDROID_AVD_HOME"
+package=pl.shivetay.lockpicklords
+image='system-images;android-35;google_apis;x86_64'
+tools="$ANDROID_HOME/cmdline-tools/latest/bin"
+"$tools/sdkmanager" "platform-tools" "emulator" "$image"
+export PATH="$ANDROID_HOME/platform-tools:$PATH"
+adb version
+adb start-server
+echo no | "$tools/avdmanager" create avd --name ll031 --package "$image" --device pixel_4
+emulator="$ANDROID_HOME/emulator/emulator"
+"$emulator" -list-avds | grep -Fx ll031
+sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+"$emulator" -avd ll031 -port 5554 -no-window -no-snapshot \
+  -no-audio -no-boot-anim -gpu swiftshader_indirect -cores 2 > "$RUNNER_TEMP/emulator.log" 2>&1 &
+emulator_pid=$!
+trap 'kill "$emulator_pid" 2>/dev/null || true' EXIT
+for i in {1..90}; do
+  if ! kill -0 "$emulator_pid" 2>/dev/null; then tail -60 "$RUNNER_TEMP/emulator.log"; exit 1; fi
+  if [[ $(adb get-state 2>/dev/null) == device ]]; then break; fi
+  sleep 2
+done
+timeout 10 adb wait-for-device || { tail -60 "$RUNNER_TEMP/emulator.log"; exit 1; }
+for i in {1..120}; do
+  if [[ $(adb shell getprop sys.boot_completed) == 1 ]]; then break; fi
+  sleep 2
+done
+test "$(adb shell getprop sys.boot_completed)" = 1
+adb shell getprop ro.product.cpu.abilist | grep -F arm64-v8a
+adb root
+timeout 60 adb wait-for-device
+test "$(adb shell id -u)" = 0
+adb shell input keyevent 82
+
+data="/data/data/$package"
+marker="$data/files/ll031.ready"
+check=scripts/android/check_update.py
+work=$(mktemp -d "$RUNNER_TEMP/ll031-update.XXXXXXXX")
+
+# Zwykła migracja v1 do v2 przy pierwszym uruchomieniu. Nigdy nie zastępuj zapisu.
+adb install "$RUNNER_TEMP/previous.apk"
+uid=$(adb shell stat -c %u "$data")
+[[ "$uid" =~ ^[0-9]+$ && "$uid" -ge 10000 ]]
+adb shell "test ! -e $data/files/save && mkdir -p $data/files/save"
+python3 "$check" seed > "$work/slot_0.json"
+adb push "$work/slot_0.json" "$data/files/save/slot_0.json"
+adb shell "chown $uid:$uid $data/files $data/files/save $data/files/save/slot_0.json && restorecon -R $data/files"
+
+launch() {
+  local stage=$1
+  adb shell dumpsys package "$package" | python3 "$check" version "$stage" "$GITHUB_RUN_NUMBER"
+  # Potwierdzenie musi pochodzić z tego uruchomienia.
+  adb shell "test ! -e $marker"
+  adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p "$package"
+  for i in {1..60}; do
+    if adb shell "test -s $marker"; then break; fi
+    sleep 1
+  done
+  sleep 10
+  if ! adb shell pidof "$package" || ! adb shell "test -s $marker"; then
+    adb logcat -d -s godot AndroidRuntime libc
+    return 1
+  fi
+  adb shell am force-stop "$package"
+  adb pull "$data/files/save/v2" "$work/$stage"
+  adb pull "$marker" "$work/$stage/ready"
+  python3 "$check" snapshot "$work/$stage" | tee "$work/$stage.json"
+  adb shell "rm $marker"
+  echo "LL031 $stage ProfileService OK, 127 gold / 54 XP"
+}
+
+launch previous
+adb install -r "$RUNNER_TEMP/current.apk"
+launch current
+diff -u "$work/previous.json" "$work/current.json"
+echo 'LL031 retained slot, manifest, state, visits and ledger after update'

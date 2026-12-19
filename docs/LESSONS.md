@@ -324,3 +324,19 @@ Podczas testu dotyku publikacja wyniku prognozy usuwała przycisk między naciś
 - **Reguła** — dla tej samej czynności sprawdź ziarna po obu stronach progu. Potwierdź rzut, decyzję i wykonanie alternatywy w śladzie.
 - **Kontrola** — [testy integralności](../scripts/ci/test_golden_integrity.py) sprawdzają oba wyniki A08, diagnostykę uszkodzonej fazy i zmian kodowania oraz ograniczenie zapisu do katalogu kandydatów.
 - **Stan** — aktywna.
+
+## L-033 · Android · Dane w AAB
+
+- **Źródło** — LL-031, [pierwsza próba eksportu](https://github.com/shivetay/ll/actions/runs/50478710222).
+- **Błąd i przyczyna** — weryfikator oczekiwał danych w module base. Eksport Gradle Godota 4.6 umieszcza je w assetPackInstallTime.
+- **Reguła** — przy zmianie szablonu sprawdź układ modułów w bundletool i porównaj pliki z repozytorium po pełnej ścieżce w archiwum.
+- **Kontrola** — [test weryfikatora](../scripts/android/test_bundle.py) sprawdza poprawne, brakujące i zmienione dane. CI weryfikuje prawdziwy AAB.
+- **Stan** — aktywna.
+
+## L-034 · Android · Odbiór aktualizacji profilu
+
+- **Źródło** — review PR #125, LL-031.
+- **Błąd i przyczyna** — proces gry pozostawał aktywny również przy błędzie inicjalizacji. Test pomijał visits i ledger oraz numer wersji pierwszej instalacji.
+- **Reguła** — przy obu uruchomieniach sprawdź wersję z systemu, świeże potwierdzenie odczytu niezerowego profilu przez grę i komplet aktywnej rewizji względem manifestu.
+- **Kontrola** — [regresje aktualizacji](../scripts/android/test_update.py) oraz [próba na emulatorze](../scripts/android/update.sh).
+- **Stan** — aktywna.

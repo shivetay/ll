@@ -71,6 +71,14 @@ func _start(confirm := false) -> void:
 			_restore_m0 = dialog
 	else:
 		$Content/Status.text = "BOOT_RECOVERED" if confirm else ""
+		## Wyłącznie dla testu aktualizacji AAB. Potwierdź odczyt danych z pamięci gry.
+		if OS.has_feature("ll031_probe") and not confirm and ProfileService.is_ready:
+			var store := ProfileService.slots.store
+			var proof := JSON.stringify([store.id, store.rev, ProfileService.snapshot()]).sha256_text()
+			var marker := FileAccess.open("user://ll031.ready", FileAccess.WRITE)
+			if marker != null:
+				marker.store_string(proof)
+				marker.close()
 	## Niezależny profil M1 ma pierwszeństwo przed dialogiem odzysku M0.
 	if FileAccess.file_exists(SaveService.directory.path_join("recon/v2/index.json")):
 		if ProfileService.open_recon() == OK and ProfileService.recon.resumed_visit:
