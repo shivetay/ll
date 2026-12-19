@@ -1,10 +1,11 @@
 import hashlib
 import json
 from pathlib import Path
+import shutil
 import tempfile
 import unittest
 
-from check_update import PROFILE, snapshot, version
+from check_update import PROFILE, planner, snapshot, version
 
 
 def encode(value):
@@ -23,7 +24,7 @@ class UpdateTest(unittest.TestCase):
     def setUp(self):
         work = tempfile.TemporaryDirectory()
         self.addCleanup(work.cleanup)
-        self.root = Path(work.name)
+        self.root = Path(work.name) / "after"
         self.identity = dict(profile_id="a" * 32, generation=1, rev=2)
         self.folder = self.root / "profiles" / self.identity["profile_id"]
         self.active = self.folder / "2"
@@ -31,14 +32,15 @@ class UpdateTest(unittest.TestCase):
         self.marker = self.root / "ready"
         self.write_profile(PROFILE)
 
-    def write_profile(self, profile):
+    def write_profile(self, profile, draft=None):
         identity = self.identity
         self.marker.write_text(digest(encode([identity["profile_id"], 2, profile])))
-        slot = dict(slot=0, status="live", generation=1, profile_id=identity["profile_id"])
+        slot = dict(slot=0, status="live", generation=identity["generation"], profile_id=identity["profile_id"])
         seal(self.root / "index.json", dict(schema=2, slots=[slot]))
         files = {}
         for name in ("state", "visits", "ledger"):
-            body = {"profile": profile} if name == "state" else {}
+            body = {"state": {"profile": profile, "draft": draft or {}},
+                    "visits": {"phase": "draft"}, "ledger": {"seq": identity["rev"] - 1}}[name]
             raw = encode({**identity, name: body})
             (self.active / (name + ".json")).write_bytes(raw)
             files[name] = dict(size=len(raw), sha256=digest(raw))
@@ -88,3 +90,23 @@ class UpdateTest(unittest.TestCase):
             for wrong in ("", "versionCode=78", "versionCode=6", f"versionCode={expected - 1}", f"versionCode={expected + 1}"):
                 with self.assertRaises(ValueError):
                     version(wrong, stage, 6)
+
+    def test_planner_requires_new_draft_on_migrated_profile(self):
+        before = self.root.parent / "before"
+        shutil.copytree(self.root, before)
+        with self.assertRaises(ValueError):
+            planner(before, self.root)
+        self.identity["rev"] = 3
+        self.active = self.folder / "3"
+        self.active.mkdir()
+        for draft in ({}, {"entry": "west", "steps": [["take", "ledger"]]}):
+            self.write_profile(PROFILE, draft)
+            with self.assertRaises(ValueError):
+                planner(before, self.root)
+        draft = {"entry": "south", "steps": [["take", "ledger"]]}
+        self.write_profile(PROFILE, draft)
+        planner(before, self.root)
+        self.identity["generation"] = 2
+        self.write_profile(PROFILE, draft)
+        with self.assertRaises(ValueError):
+            planner(before, self.root)

@@ -44,6 +44,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '17.0.18+8'
+      - name: Install verified bundletool
+        run: bash scripts/android/install-bundletool.sh
       - name: Select latest successful main candidate
         env:
           GH_TOKEN: ${{ github.token }}
@@ -52,14 +54,11 @@ jobs:
           set -euo pipefail
           dir="$RUNNER_TEMP/candidate"
           mkdir "$dir"
-          repo="repos/$GITHUB_REPOSITORY"
-          gh api "$repo/actions/workflows/android-bundle.yml/runs?branch=main&event=workflow_dispatch&per_page=1" > "$dir/runs.json"
-          gh api "$repo/branches/main" > "$dir/main.json"
-          number=$(python3 -B scripts/android/internal.py select "$dir")
+          number=$(python3 -B scripts/android/internal.py select)
           gh run download "$REQUESTED_ID" --name "LL032-internal-$number" --dir "$dir/files"
-          gh api "$repo/branches/main" > "$dir/main.json"
       - name: Verify signed artifact and simulate internal distribution
         env:
+          GH_TOKEN: ${{ github.token }}
           REQUESTED_ID: ${{ inputs.run_id }}
           EXPECTED_SHA256: ${{ inputs.sha256 }}
         run: bash scripts/android/verify-internal.sh "$RUNNER_TEMP/candidate/files" verify

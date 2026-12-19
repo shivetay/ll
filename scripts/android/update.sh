@@ -88,6 +88,19 @@ adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.L
 sleep 10
 adb shell pidof "$package"
 adb shell "test ! -e $marker"
-adb shell am force-stop "$package"
 adb pull "$data/files/save/v2" "$work/internal"
 python3 "$check" retained "$work/internal" "$work/current.json"
+
+# Pixel 4 w poziomie. Otwórz planer i zmień wejście z zachodniego na południowe.
+adb exec-out screencap -p > "$work/boot.png"
+read -r width height < <(python3 -c 'import struct,sys; print(*struct.unpack(">II", sys.stdin.buffer.read(24)[16:]))' < "$work/boot.png")
+(( width > height ))
+adb shell input tap "$((width * 85 / 100))" "$((height * 86 / 100))"
+sleep 5
+adb shell input tap "$((width / 2 - 149 * height / 720))" "$((height * 9 / 100))"
+sleep 8
+adb shell pidof "$package"
+adb shell "test ! -e $marker"
+adb shell am force-stop "$package"
+adb pull "$data/files/save/v2" "$work/planner"
+python3 "$check" planner "$work/internal" "$work/planner"

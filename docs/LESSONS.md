@@ -348,3 +348,11 @@ Podczas testu dotyku publikacja wyniku prognozy usuwała przycisk między naciś
 - **Reguła** — przy niespełnionym warunku akceptacji zakończ skrypt jawnym kodem błędu. Sprawdź każdy warunek osobno przy poprawnych pozostałych danych.
 - **Kontrola** — [test warunków ręcznej akceptacji](../scripts/android/test_internal.py) wykonuje pierwszy krok workflow przed checkoutem.
 - **Stan** — aktywna.
+
+## L-036 · Android · Weryfikacja kandydata po pobraniu
+
+- **Źródło** — przegląd PR #126, LL-032.
+- **Błąd i przyczyna** — metadane mogły opisywać inną wersję AAB, lista przebiegów mogła się zdezaktualizować w trakcie pobierania, a aktywny proces mógł wyświetlać błąd wczytania profilu.
+- **Reguła** — sprawdzaj manifest pobranego pakietu i odśwież stan źródła przed akceptacją. W wersji bez diagnostyki potwierdź odczyt profilu przez zapis konkretnej zmiany z interfejsu.
+- **Kontrola** — [testy akceptacji](../scripts/android/test_acceptance.py), [testy profilu](../scripts/android/test_update.py) oraz [próba na emulatorze](../scripts/android/update.sh).
+- **Stan** — aktywna.

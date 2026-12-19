@@ -48,6 +48,7 @@ def saved_files(root):
     if any(manifest.get(k) != v for k, v in identity.items()):
         raise ValueError("Manifest innego profilu")
     hashes = {"index": digest(index), "manifest": digest(current)}
+    parts = {}
     for name in PARTS:
         raw = read(folder / str(rev) / (name + ".json"))
         hashes[name] = digest(raw)
@@ -56,13 +57,25 @@ def saved_files(root):
         part = json.loads(raw)
         if not isinstance(part.get(name), dict) or any(part.get(k) != v for k, v in identity.items()):
             raise ValueError(f"Niezgodna część {name}")
+        parts[name] = part[name]
         if name == "state" and part[name].get("profile") != PROFILE:
             raise ValueError("Nie zachowano postępu gracza")
-    return hashes, checksum([pid, rev, PROFILE])
+    return hashes, checksum([pid, rev, PROFILE]), rev, parts
+
+
+def planner(before, after):
+    old, _, previous, initial = saved_files(before)
+    new, _, rev, parts = saved_files(after)
+    if new["index"] != old["index"] or rev <= previous or parts["ledger"].get("seq") != rev - 1:
+        raise ValueError("Brak nowej rewizji tego samego profilu")
+    draft = parts["state"].get("draft")
+    if initial["state"].get("draft") != {} or parts["visits"].get("phase") != "draft" or not (
+            isinstance(draft, dict) and draft.get("entry") == "south" and isinstance(draft.get("steps"), list) and draft["steps"]):
+        raise ValueError("Planer nie zapisał zmiany wejścia na południowe")
 
 
 def snapshot(root):
-    hashes, proof = saved_files(root)
+    hashes, proof, _, _ = saved_files(root)
     if read(root / "ready").decode() != proof:
         raise ValueError("ProfileService nie potwierdził odczytu właściwego profilu")
     return hashes
@@ -83,10 +96,13 @@ if __name__ == "__main__":
     elif command == "version":
         version(sys.stdin.read(), args[0], int(args[1]))
     elif command == "retained":
-        hashes, _ = saved_files(Path(args[0]))
+        hashes, _, _, _ = saved_files(Path(args[0]))
         if hashes != json.loads(read(Path(args[1]))):
             raise ValueError("Zmiana profilu po instalacji LL-032")
         print("LL032 internal APK retained profile, no LL-031 marker")
+    elif command == "planner":
+        planner(Path(args[0]), Path(args[1]))
+        print("LL032 planner saved south entry on migrated profile, 127 gold / 54 XP")
     elif command == "snapshot":
         print(json.dumps(snapshot(Path(args[0])), sort_keys=True))
     else:

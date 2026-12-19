@@ -4,10 +4,12 @@ import json
 import os
 from pathlib import Path
 import re
+import subprocess
 import sys
+from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
-from bundle import PACKAGE
+from bundle import PACKAGE, validate
 
 WORKFLOW = ".github/workflows/android-bundle.yml"
 AAB = "Lockpick-Lords-internal.aab"
@@ -56,11 +58,24 @@ def check_features(archive, probe):
         raise ValueError("Nieoczekiwany wariant diagnostyki LL-031")
 
 
+def read_manifest(path):
+    tool = ["java", "-jar", str(Path(os.environ["RUNNER_TEMP"]) / "bundletool.jar")]
+    bundle = "--bundle=" + str(path)
+    subprocess.run([*tool, "validate", bundle], check=True, stdout=subprocess.DEVNULL)
+    return ET.fromstring(subprocess.check_output([*tool, "dump", "manifest", bundle, "--module=base"]))
+
+
 def candidate(folder, run, certificate, wanted=None):
     path = folder / AAB
     raw = path.read_bytes()
     with ZipFile(path) as archive:
         check_features(archive, False)
+        root = read_manifest(path)
+        # Ręczna akceptacja wymaga świeżego stanu po pobraniu i kontroli AAB.
+        if run is None:
+            run = latest()
+        code = codes(run["run_number"], run["run_attempt"])[2]
+        validate(root, archive.namelist(), code)
     doc = folder / "manifest.json"
     if wanted is None:
         wanted = hashlib.sha256(raw).hexdigest()
@@ -69,7 +84,6 @@ def candidate(folder, run, certificate, wanted=None):
     if (folder / (AAB + ".sha256")).read_text() != f"{wanted}  {AAB}\n":
         raise ValueError("Niezgodna suma w pliku SHA-256")
     verify_payload(run, json.loads(doc.read_text()), raw, wanted, certificate)
-    code = codes(run["run_number"])[2]
     print(f"LL032 dry-run internal versionCode={code} SHA-256={wanted} published=false")
     with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
         print(f"### Próba LL-032 · internal · bez wysyłki do Google Play\n"
@@ -77,12 +91,14 @@ def candidate(folder, run, certificate, wanted=None):
               f"- SHA-256 AAB `{wanted}`\n- Certyfikat testowy `{certificate}`", file=out)
 
 
-def latest(folder):
-    runs = json.loads((folder / "runs.json").read_text())["workflow_runs"]
+def latest():
+    repo = "repos/" + os.environ["GITHUB_REPOSITORY"]
+    query = "/actions/workflows/android-bundle.yml/runs?branch=main&event=workflow_dispatch&per_page=1"
+    runs = json.loads(subprocess.check_output(["gh", "api", repo + query]))["workflow_runs"]
     if not runs:
         raise ValueError("Najpierw uruchom Android test AAB ręcznie na main")
     run = runs[0]
-    branch = json.loads((folder / "main.json").read_text())
+    branch = json.loads(subprocess.check_output(["gh", "api", repo + "/branches/main"]))
     approve(run, branch, int(os.environ["REQUESTED_ID"]), os.environ["GITHUB_SHA"])
     return run
 
@@ -98,8 +114,8 @@ if __name__ == "__main__":
         wanted = os.environ["EXPECTED_SHA256"] if command == "preview" else None
         candidate(Path(args[0]), source, args[1], wanted)
     elif command == "select":
-        print(latest(Path(args[0]))["run_number"])
+        print(latest()["run_number"])
     elif command == "verify":
-        candidate(Path(args[0]), latest(Path(args[0]).parent), args[1], os.environ["EXPECTED_SHA256"])
+        candidate(Path(args[0]), None, args[1], os.environ["EXPECTED_SHA256"])
     else:
         raise SystemExit("Nieznany krok LL-032")
