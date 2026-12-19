@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/android-bundle.yml'
+      - '.github/workflows/android-internal.yml'
       - 'scripts/android/**'
       - 'game/export_presets.cfg'
 
@@ -15,8 +16,8 @@ permissions:
   pull-requests: read
 
 concurrency:
-  group: aab-${{ github.ref }}
-  cancel-in-progress: true
+  group: lockpick-lords-android-versions
+  queue: max
 
 jobs:
   simulation:
@@ -42,6 +43,7 @@ jobs:
           bash scripts/android/install.sh bundle
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.1' 'ndk;28.1.13356709'
       - name: Build and verify signed ARM64 test bundles
+        id: versions
         run: bash scripts/android/build-bundle.sh
       - name: Verify install and profile after update
         run: bash scripts/android/update.sh
@@ -56,6 +58,26 @@ jobs:
       - name: Link to test bundle
         env:
           URL: ${{ steps.upload.outputs.artifact-url }}
+          CODE: ${{ steps.versions.outputs.current }}
         run: |
           echo "### [Pobierz AAB ARM64 i SHA-256]($URL)" >> "$GITHUB_STEP_SUMMARY"
-          echo "versionCode $((GITHUB_RUN_NUMBER * 2)), podpis testowy tylko dla tego przebiegu. Bez publikacji w Google Play." >> "$GITHUB_STEP_SUMMARY"
+          echo "versionCode $CODE, podpis testowy tylko dla tego przebiegu. Bez publikacji w Google Play." >> "$GITHUB_STEP_SUMMARY"
+      - name: Recheck candidate without private key
+        run: |
+          export EXPECTED_SHA256=$(cut -d' ' -f1 build/internal/Lockpick-Lords-internal.aab.sha256)
+          bash scripts/android/verify-internal.sh build/internal preview
+      - name: Upload internal dry-run candidate
+        id: candidate
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: LL032-internal-${{ github.run_number }}
+          path: |
+            build/internal/Lockpick-Lords-internal.aab
+            build/internal/Lockpick-Lords-internal.aab.sha256
+            build/internal/manifest.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Link to internal candidate
+        env:
+          URL: ${{ steps.candidate.outputs.artifact-url }}
+        run: echo "[Pobierz AAB LL-032 i manifest]($URL) · tylko próba, bez publikacji." >> "$GITHUB_STEP_SUMMARY"

@@ -80,3 +80,14 @@ adb install -r "$RUNNER_TEMP/current.apk"
 launch current
 diff -u "$work/previous.json" "$work/current.json"
 echo 'LL031 retained slot, manifest, state, visits and ledger after update'
+
+# Kandydat LL-032 nie ma aktywnego trybu ll031_probe.
+adb install -r "$RUNNER_TEMP/internal.apk"
+adb shell dumpsys package "$package" | python3 "$check" version internal "$GITHUB_RUN_NUMBER"
+adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p "$package"
+sleep 10
+adb shell pidof "$package"
+adb shell "test ! -e $marker"
+adb shell am force-stop "$package"
+adb pull "$data/files/save/v2" "$work/internal"
+python3 "$check" retained "$work/internal" "$work/current.json"

@@ -1,0 +1,65 @@
+name: Android Internal Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'Run ID z Android test AAB na main'
+        required: true
+        type: string
+      sha256:
+        description: 'Akceptuję próbę dla AAB o tym SHA-256 (64 małe znaki hex)'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: lockpick-lords-android-versions
+  queue: max
+
+jobs:
+  dry-run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Require owner, protected main and explicit artifact
+        env:
+          REF_PROTECTED: ${{ github.ref_protected }}
+          OWNER: ${{ github.repository_owner }}
+          REQUESTED_ID: ${{ inputs.run_id }}
+          EXPECTED_SHA256: ${{ inputs.sha256 }}
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF" == refs/heads/main && "$REF_PROTECTED" == true ]] || exit 1
+          [[ "$GITHUB_ACTOR" == "$OWNER" && "$GITHUB_TRIGGERING_ACTOR" == "$OWNER" ]] || exit 1
+          [[ "$GITHUB_RUN_ATTEMPT" == 1 && "$REQUESTED_ID" =~ ^[1-9][0-9]*$ ]] || exit 1
+          [[ "$EXPECTED_SHA256" =~ ^[0-9a-f]{64}$ ]] || exit 1
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '17.0.18+8'
+      - name: Select latest successful main candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQUESTED_ID: ${{ inputs.run_id }}
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/candidate"
+          mkdir "$dir"
+          repo="repos/$GITHUB_REPOSITORY"
+          gh api "$repo/actions/workflows/android-bundle.yml/runs?branch=main&event=workflow_dispatch&per_page=1" > "$dir/runs.json"
+          gh api "$repo/branches/main" > "$dir/main.json"
+          number=$(python3 -B scripts/android/internal.py select "$dir")
+          gh run download "$REQUESTED_ID" --name "LL032-internal-$number" --dir "$dir/files"
+          gh api "$repo/branches/main" > "$dir/main.json"
+      - name: Verify signed artifact and simulate internal distribution
+        env:
+          REQUESTED_ID: ${{ inputs.run_id }}
+          EXPECTED_SHA256: ${{ inputs.sha256 }}
+        run: bash scripts/android/verify-internal.sh "$RUNNER_TEMP/candidate/files" verify
