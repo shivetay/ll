@@ -1598,3 +1598,378 @@ msgstr "Could not save settings"
 
 msgid "SOUND_LEAVE"
 msgstr "Leave without saving"
+
+msgid "HERO_TITLE"
+msgstr "Character book"
+
+msgid "HERO_BACK"
+msgstr "Back"
+
+msgid "HERO_CREATE"
+msgstr "Name and origin"
+
+msgid "HERO_NAME"
+msgstr "Thief's name"
+
+msgid "HERO_CHARS"
+msgstr "2–20 characters · letters, spaces, apostrophes and hyphens"
+
+msgid "HERO_LOOK"
+msgstr "Choose a look"
+
+msgid "HERO_COSMETIC"
+msgstr "Outfit colour has no effect on skills."
+
+msgid "HERO_DYES"
+msgstr "Ash|Pine|Burgundy"
+
+msgid "HERO_CHECK"
+msgstr "Confirm character"
+
+msgid "HERO_FINAL"
+msgstr "Your origin becomes permanent when confirmed."
+
+msgid "HERO_CONFIRM"
+msgstr "Start adventure"
+
+msgid "HERO_CONTINUE"
+msgstr "Continue"
+
+msgid "HERO_START"
+msgstr "4-slot bag · worn boots · 3 lockpicks · workshop"
+
+msgid "HERO_TRUST"
+msgstr "Trust +5"
+
+msgid "HERO_LEGACY"
+msgstr "Keep your progress without a second starter pack or trust bonus. Guild rank points await history verification."
+
+msgid "HERO_GOLD"
+msgstr "Gold"
+
+msgid "HERO_PATHS"
+msgstr "Skills"
+
+msgid "HERO_LEVEL"
+msgstr "Level"
+
+msgid "HERO_POINTS"
+msgstr "SP"
+
+msgid "HERO_GUILD"
+msgstr "Guild"
+
+msgid "HERO_HIGH"
+msgstr "Highest rank"
+
+msgid "HERO_HEAT"
+msgstr "Heat"
+
+msgid "HERO_RANKS"
+msgstr "Runt|Pickpocket|Burglar|Robber|Shadow master|Legend"
+
+msgid "HERO_KEEP"
+msgstr "Keep from %d R   ·   Next %s   ·   Offers up to K%d"
+
+msgid "HERO_SPENT"
+msgstr "Spent %d of %d SP   ·   Trials %d/9"
+
+msgid "HERO_OVER"
+msgstr "MAX   ·   Surplus %d XP"
+
+msgid "HERO_STATS"
+msgstr "Plan B ×%d    ·    Noise −%d%%    ·    Locks +%d pp"
+
+msgid "HERO_EARN"
+msgstr "Earn XP and reputation by completing heists in Recon."
+
+msgid "HERO_RESET"
+msgstr "Rebuild"
+
+msgid "HERO_PRICE"
+msgstr "Cost %d gold"
+
+msgid "HERO_REFUND"
+msgstr "Recover %d SP. Completed trials and rewards stay. Excess Plan B rules block launch until you edit your draft."
+
+msgid "HERO_APPLY"
+msgstr "Confirm"
+
+msgid "HERO_BUY"
+msgstr "Buy %s for %d SP"
+
+msgid "HERO_SHORT"
+msgstr "Need %d SP"
+
+msgid "HERO_DONE"
+msgstr "Mastered"
+
+msgid "HERO_TRIAL"
+msgstr "Mastery trial"
+
+msgid "HERO_TRIAL_HINT"
+msgstr "Arrange four actions in the order you would perform them."
+
+msgid "HERO_CHECK_PLAN"
+msgstr "Check plan"
+
+msgid "HERO_RETRY"
+msgstr "Wrong order. Try again."
+
+msgid "HERO_CLEAR"
+msgstr "Clear"
+
+msgid "HERO_PRIZE"
+msgstr "%d gold  ·  %d XP  ·  %d R"
+
+msgid "HERO_FAIL"
+msgstr "Changes were not saved. Reload the profile."
+
+msgid "HERO_LOCK"
+msgstr "Pass the trial after V. VI costs 4 SP."
+
+msgid "HERO_BADGES"
+msgstr "Invisible · Grey Raven’s cloak|Thousand faces · Fox mask|Mountain of muscle · Titan’s belt|Architect · Clockmaker’s monocle|Potion archmage · First alchemist’s vial|Grand strategist · Archivist’s journal|Prince of salons · Lady Violetta’s ring|Lord of seven locks · Golden key|King of rooftops · Red Cat’s boots"
+
+msgid "HERO_CURRENCY"
+msgstr "%d gold  ·  %d SP  ·  %d R"
+
+msgid "HERO_ORIGIN0"
+msgstr "Street child"
+
+msgid "HERO_ORIGIN1"
+msgstr "Locksmith’s pupil"
+
+msgid "HERO_ORIGIN2"
+msgstr "Merchant’s heir"
+
+msgid "HERO_ORIGIN3"
+msgstr "Travelling juggler"
+
+msgid "HERO_ORIGIN4"
+msgstr "Dock porter"
+
+msgid "HERO_ORIGIN5"
+msgstr "Mechanic’s aide"
+
+msgid "HERO_ORIGIN6"
+msgstr "Herbalist’s pupil"
+
+msgid "HERO_ORIGIN7"
+msgstr "Scribe’s pupil"
+
+msgid "HERO_ORIGIN8"
+msgstr "Circus acrobat"
+
+msgid "HERO_TRAIT0"
+msgstr "Movement noise −5%"
+
+msgid "HERO_TRAIT1"
+msgstr "Lockpicking +3 pp"
+
+msgid "HERO_TRAIT2"
+msgstr "Charisma +3 pp"
+
+msgid "HERO_TRAIT3"
+msgstr "Cunning +3 pp"
+
+msgid "HERO_TRAIT4"
+msgstr "Capacity +5%"
+
+msgid "HERO_TRAIT5"
+msgstr "Mechanisms +3 pp"
+
+msgid "HERO_TRAIT6"
+msgstr "Potion duration +5%"
+
+msgid "HERO_TRAIT7"
+msgstr "Intelligence +3 pp"
+
+msgid "HERO_TRAIT8"
+msgstr "Agility +3 pp"
+
+msgid "HERO_GIFT0"
+msgstr "Soft street shoes"
+
+msgid "HERO_GIFT1"
+msgstr "3 extra lockpicks"
+
+msgid "HERO_GIFT2"
+msgstr "35 gold included"
+
+msgid "HERO_GIFT3"
+msgstr "Juggler’s scarf"
+
+msgid "HERO_GIFT4"
+msgstr "Porter’s belt"
+
+msgid "HERO_GIFT5"
+msgstr "Spare parts"
+
+msgid "HERO_GIFT6"
+msgstr "2 potions"
+
+msgid "HERO_GIFT7"
+msgstr "Scribe’s notebook"
+
+msgid "HERO_GIFT8"
+msgstr "Acrobat’s gloves"
+
+msgid "HERO_PATH0"
+msgstr "Stealth"
+
+msgid "HERO_PATH1"
+msgstr "Cunning"
+
+msgid "HERO_PATH2"
+msgstr "Strength"
+
+msgid "HERO_PATH3"
+msgstr "Traps and mechanisms"
+
+msgid "HERO_PATH4"
+msgstr "Alchemy"
+
+msgid "HERO_PATH5"
+msgstr "Intelligence"
+
+msgid "HERO_PATH6"
+msgstr "Charisma"
+
+msgid "HERO_PATH7"
+msgstr "Lockpicking"
+
+msgid "HERO_PATH8"
+msgstr "Agility"
+
+msgid "HERO_TASK0"
+msgstr "Enter the abbey|Find the abbot’s chamber|Take the black feather|Leave the abbey"
+
+msgid "HERO_TASK1"
+msgstr "Choose an identity|Enter the ball|Win the court’s trust|Swap the medallion"
+
+msgid "HERO_TASK2"
+msgstr "Find the foundry|Clear a route|Move the statue|Load the cart"
+
+msgid "HERO_TASK3"
+msgstr "Collect fragments|Restore the blueprint|Start the clock|Remove its heart"
+
+msgid "HERO_TASK4"
+msgstr "Find the lab|Gather four essences|Brew the fifth essence|Return to the herbalist"
+
+msgid "HERO_TASK5"
+msgstr "Find three sources|Compare documents|Reject forgeries|Take the original"
+
+msgid "HERO_TASK6"
+msgstr "Get an invitation|Meet the houses|Gain their trust|Seal an alliance"
+
+msgid "HERO_TASK7"
+msgstr "Pass seven tests|Open the chamber|Read the will|Return with the key"
+
+msgid "HERO_TASK8"
+msgstr "Reach the first roof|Collect the bells|Climb the tower|Give the bells to your mentor"
+
+msgid "HERO_SKILLS0"
+msgstr "Soft step|Night child|Held breath|Soft landing|Vanish|Ghost"
+
+msgid "HERO_QUEST0"
+msgstr "The invisible thief"
+
+msgid "HERO_SKILLS1"
+msgstr "Innocent face|White lie|Many faces|False trail|Forger|Master of deception"
+
+msgid "HERO_QUEST1"
+msgstr "Ball of a thousand faces"
+
+msgid "HERO_SKILLS2"
+msgstr "Strong back|Sturdy arms|Strongman|Iron grip|Tireless|Bear strength"
+
+msgid "HERO_QUEST2"
+msgstr "Weight of a kingdom"
+
+msgid "HERO_SKILLS3"
+msgstr "Technical eye|Handyman|Disarm|Inventor|Salvage|Master mechanic"
+
+msgid "HERO_QUEST3"
+msgstr "The clockmaker’s heart"
+
+msgid "HERO_SKILLS4"
+msgstr "Herbalist|Distillation|Thrifty brewer|Experimenter|Synergy|Philosopher’s stone"
+
+msgid "HERO_QUEST4"
+msgstr "Fifth essence"
+
+msgid "HERO_SKILLS5"
+msgstr "Perception|Good memory|Plan B|Analyst|Foresight|Criminal genius"
+
+msgid "HERO_QUEST5"
+msgstr "A game with the king"
+
+msgid "HERO_SKILLS6"
+msgstr "Good listener|Bargaining|Persuasion|Connections|Charm|Silver tongue"
+
+msgid "HERO_QUEST6"
+msgstr "The price of a word"
+
+msgid "HERO_SKILLS7"
+msgstr "Apprentice|Steady hand|Feel the pins|Key maker|Precision|King of locks"
+
+msgid "HERO_QUEST7"
+msgstr "Vault of seven locks"
+
+msgid "HERO_SKILLS8"
+msgstr "Light fingers|Balance|Acrobat|Nimble hands|Pickpocket|Cat burglar"
+
+msgid "HERO_QUEST8"
+msgstr "Nine lives"
+
+msgid "HERO_STATS_TITLE"
+msgstr "Statistics"
+
+msgid "HERO_EFFECTS"
+msgstr "Skill effects"
+
+msgid "HERO_MARK"
+msgstr "M1 marks effects used in this castle. Other effects are planned for future systems."
+
+msgid "HERO_TRUST_NOW"
+msgstr "%s  ·  Trust %+d"
+
+msgid "HERO_BAG"
+msgstr "Bag %d/7  ·  M1 capacity %d/10  ·  Bonus +%d%%"
+
+msgid "HERO_DRINK"
+msgstr "Potions %d/2  ·  Duration +%d%%"
+
+msgid "HERO_DISCOUNT"
+msgstr "Information discount %d%%  ·  Cap 20%%"
+
+msgid "HERO_CAPS"
+msgstr "Limits • Chance 5–95% · noise −55% · 4 Plan B rules · 3 master items · 1 mythic item"
+
+msgid "HERO_EFFECT0"
+msgstr "Movement noise −15%|Visibility in shadow −20%|Longer hiding|Quieter landing|Hide as a reaction|Protection on first sighting in dim light"
+
+msgid "HERO_EFFECT1"
+msgstr "Each tier adds 3 pp to rumour accuracy|Each tier cuts information prices by 3%|One extra Plan B rule|Better rumours and lower prices|Better rumours and lower prices|Better rumours and lower prices"
+
+msgid "HERO_EFFECT2"
+msgstr "Capacity +20%, capped at 10|Lower load penalty|Move heavy objects|Climb with loot|Half the physical fatigue penalties|One oversized loot item"
+
+msgid "HERO_EFFECT3"
+msgstr "Spot mechanisms|A11 disarming takes 20% less time|Specialist A11 variant|New decoys|Salvage components|One mechanism retry"
+
+msgid "HERO_EFFECT4"
+msgstr "Basic recipes|Duration +25%|25% extra dose chance|Advanced recipes|Two active potions|One improved potion"
+
+msgid "HERO_EFFECT5"
+msgstr "Extra scouting fact|Longer lasting information|One extra Plan B rule|More accurate forecast|Compare forecasts|One more Plan B rule"
+
+msgid "HERO_EFFECT6"
+msgstr "Information prices −10%|Better trade prices|Persuasion options|Special jobs|Better negotiation|One extra conversation attempt"
+
+msgid "HERO_EFFECT7"
+msgstr "Lock tests +5 pp|Less pick wear|Extra attempt within the action|Copy keys|Picking takes 30% less time|Automatic success on easy locks"
+
+msgid "HERO_EFFECT8"
+msgstr "Pickpocket bonus|Harder crossings|Rooftop routes|Faster interactions|Swap items|Acrobatic route and reaction"

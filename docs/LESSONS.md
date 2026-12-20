@@ -356,3 +356,11 @@ Podczas testu dotyku publikacja wyniku prognozy usuwała przycisk między naciś
 - **Reguła** — sprawdzaj manifest pobranego pakietu i odśwież stan źródła przed akceptacją. W wersji bez diagnostyki potwierdź odczyt profilu przez zapis konkretnej zmiany z interfejsu.
 - **Kontrola** — [testy akceptacji](../scripts/android/test_acceptance.py), [testy profilu](../scripts/android/test_update.py) oraz [próba na emulatorze](../scripts/android/update.sh).
 - **Stan** — aktywna.
+
+## L-037 · Zapis · Tożsamość profilu i historia nagród
+
+- **Źródło** — przegląd PR #127, LL-033.
+- **Błąd i przyczyna** — numer rewizji powtarzał się między slotami, a sprawdzanie odpowiedzi tworzyło usunięty profil. Niepełna historia pozwalała powtórzyć wypłatę. Nowa postać obniżała limit starego planu B.
+- **Reguła** — wiąż operację z pełną migawką źródłową i sprawdzaj wynik bez tworzenia profilu. Rozliczaj tylko potwierdzoną historię. Sprawdzaj limity starego planu przy wznowieniu i po rozpoczęciu następnego zlecenia.
+- **Kontrola** — [pięć regresji Księgi](../game/tests/gut/test_player_review.gd) i [utrata odpowiedzi po zapisie](../game/tests/gut/test_player_save.gd).
+- **Stan** — aktywna.

@@ -1598,3 +1598,378 @@ msgstr "Nie udało się zapisać ustawień"
 
 msgid "SOUND_LEAVE"
 msgstr "Wyjdź bez zapisu"
+
+msgid "HERO_TITLE"
+msgstr "Księga postaci"
+
+msgid "HERO_BACK"
+msgstr "Wróć"
+
+msgid "HERO_CREATE"
+msgstr "Imię i pochodzenie"
+
+msgid "HERO_NAME"
+msgstr "Imię złodzieja"
+
+msgid "HERO_CHARS"
+msgstr "2–20 znaków · litery, spacje, apostrofy i myślniki"
+
+msgid "HERO_LOOK"
+msgstr "Wybierz wygląd"
+
+msgid "HERO_COSMETIC"
+msgstr "Kolor stroju nie wpływa na zdolności."
+
+msgid "HERO_DYES"
+msgstr "Popiół|Sosna|Burgund"
+
+msgid "HERO_CHECK"
+msgstr "Potwierdź postać"
+
+msgid "HERO_FINAL"
+msgstr "Po zatwierdzeniu nie zmienisz pochodzenia."
+
+msgid "HERO_CONFIRM"
+msgstr "Rozpocznij przygodę"
+
+msgid "HERO_CONTINUE"
+msgstr "Dalej"
+
+msgid "HERO_START"
+msgstr "Sakwa na 4 miejsca · znoszone buty · 3 wytrychy · warsztat"
+
+msgid "HERO_TRUST"
+msgstr "Zaufanie +5"
+
+msgid "HERO_LEGACY"
+msgstr "Zachowasz postęp bez ponownego pakietu i zaufania. PU za rangi gildii poczekają na weryfikację historii."
+
+msgid "HERO_GOLD"
+msgstr "Złoto"
+
+msgid "HERO_PATHS"
+msgstr "Umiejętności"
+
+msgid "HERO_LEVEL"
+msgstr "Poziom"
+
+msgid "HERO_POINTS"
+msgstr "PU"
+
+msgid "HERO_GUILD"
+msgstr "Gildia"
+
+msgid "HERO_HIGH"
+msgstr "Najwyższa ranga"
+
+msgid "HERO_HEAT"
+msgstr "Rozgłos"
+
+msgid "HERO_RANKS"
+msgstr "Pętak|Kieszonkowiec|Włamywacz|Rabuś|Mistrz cienia|Legenda"
+
+msgid "HERO_KEEP"
+msgstr "Utrzymanie od %d R   ·   Awans %s   ·   Oferty do K%d"
+
+msgid "HERO_SPENT"
+msgstr "Wydano %d z %d PU   ·   Próby %d/9"
+
+msgid "HERO_OVER"
+msgstr "MAX   ·   Nadwyżka %d XP"
+
+msgid "HERO_STATS"
+msgstr "Plan B ×%d    ·    Hałas −%d%%    ·    Zamki +%d p.p."
+
+msgid "HERO_EARN"
+msgstr "Zdobywaj XP i reputację za ukończone skoki w Rozpoznaniu."
+
+msgid "HERO_RESET"
+msgstr "Przebudowa"
+
+msgid "HERO_PRICE"
+msgstr "Koszt %d złota"
+
+msgid "HERO_REFUND"
+msgstr "Odzyskasz %d PU. Zaliczone próby i nagrody zostają. Nadmiarowe reguły planu B zablokują start do poprawienia szkicu."
+
+msgid "HERO_APPLY"
+msgstr "Potwierdź"
+
+msgid "HERO_BUY"
+msgstr "Kup %s za %d PU"
+
+msgid "HERO_SHORT"
+msgstr "Brakuje %d PU"
+
+msgid "HERO_DONE"
+msgstr "Opanowano"
+
+msgid "HERO_TRIAL"
+msgstr "Próba mistrzowska"
+
+msgid "HERO_TRIAL_HINT"
+msgstr "Ułóż cztery działania w kolejności wykonania."
+
+msgid "HERO_CHECK_PLAN"
+msgstr "Sprawdź plan"
+
+msgid "HERO_RETRY"
+msgstr "Niewłaściwa kolejność. Spróbuj ponownie."
+
+msgid "HERO_CLEAR"
+msgstr "Od nowa"
+
+msgid "HERO_PRIZE"
+msgstr "%d złota  ·  %d XP  ·  %d R"
+
+msgid "HERO_FAIL"
+msgstr "Nie zapisano zmian. Wczytaj profil ponownie."
+
+msgid "HERO_LOCK"
+msgstr "Po V zalicz próbę. VI kosztuje 4 PU."
+
+msgid "HERO_BADGES"
+msgstr "Niewidzialny · Płaszcz Szarego Kruka|Człowiek tysiąca twarzy · Maska Lisa|Góra mięśni · Pas Tytana|Architekt mechanizmów · Monokl Zegarmistrza|Arcymag mikstur · Fiolka Pierwszego Alchemika|Wielki Strateg · Notatnik Archiwisty|Książę salonów · Sygnet Lady Violetty|Pan siedmiu zamków · Złoty Klucz|Król dachów · Buty Rudej Kotki"
+
+msgid "HERO_CURRENCY"
+msgstr "%d złota  ·  %d PU  ·  %d R"
+
+msgid "HERO_ORIGIN0"
+msgstr "Dziecko ulicy"
+
+msgid "HERO_ORIGIN1"
+msgstr "Uczeń ślusarza"
+
+msgid "HERO_ORIGIN2"
+msgstr "Potomek kupca"
+
+msgid "HERO_ORIGIN3"
+msgstr "Wędrowny kuglarz"
+
+msgid "HERO_ORIGIN4"
+msgstr "Tragarz portowy"
+
+msgid "HERO_ORIGIN5"
+msgstr "Pomocnik mechanika"
+
+msgid "HERO_ORIGIN6"
+msgstr "Uczeń zielarza"
+
+msgid "HERO_ORIGIN7"
+msgstr "Uczeń skryby"
+
+msgid "HERO_ORIGIN8"
+msgstr "Cyrkowy akrobata"
+
+msgid "HERO_TRAIT0"
+msgstr "Hałas ruchu −5%"
+
+msgid "HERO_TRAIT1"
+msgstr "Ślusarstwo +3 p.p."
+
+msgid "HERO_TRAIT2"
+msgstr "Charyzma +3 p.p."
+
+msgid "HERO_TRAIT3"
+msgstr "Przebiegłość +3 p.p."
+
+msgid "HERO_TRAIT4"
+msgstr "Udźwig +5%"
+
+msgid "HERO_TRAIT5"
+msgstr "Mechanizmy +3 p.p."
+
+msgid "HERO_TRAIT6"
+msgstr "Czas eliksirów +5%"
+
+msgid "HERO_TRAIT7"
+msgstr "Inteligencja +3 p.p."
+
+msgid "HERO_TRAIT8"
+msgstr "Zręczność +3 p.p."
+
+msgid "HERO_GIFT0"
+msgstr "Miękkie buty ulicznika"
+
+msgid "HERO_GIFT1"
+msgstr "3 dodatkowe wytrychy"
+
+msgid "HERO_GIFT2"
+msgstr "35 złota w saldzie"
+
+msgid "HERO_GIFT3"
+msgstr "Chusta kuglarza"
+
+msgid "HERO_GIFT4"
+msgstr "Pas tragarza"
+
+msgid "HERO_GIFT5"
+msgstr "Zestaw części"
+
+msgid "HERO_GIFT6"
+msgstr "2 eliksiry"
+
+msgid "HERO_GIFT7"
+msgstr "Notatnik skryby"
+
+msgid "HERO_GIFT8"
+msgstr "Rękawiczki akrobaty"
+
+msgid "HERO_PATH0"
+msgstr "Ukrywanie"
+
+msgid "HERO_PATH1"
+msgstr "Przebiegłość"
+
+msgid "HERO_PATH2"
+msgstr "Siła"
+
+msgid "HERO_PATH3"
+msgstr "Mechanizmy i pułapki"
+
+msgid "HERO_PATH4"
+msgstr "Alchemia"
+
+msgid "HERO_PATH5"
+msgstr "Inteligencja"
+
+msgid "HERO_PATH6"
+msgstr "Charyzma"
+
+msgid "HERO_PATH7"
+msgstr "Ślusarstwo"
+
+msgid "HERO_PATH8"
+msgstr "Zręczność"
+
+msgid "HERO_TASK0"
+msgstr "Wejdź do opactwa|Odszukaj komnatę opata|Zabierz czarne pióro|Opuść opactwo"
+
+msgid "HERO_TASK1"
+msgstr "Wybierz tożsamość|Wejdź na bal|Zdobądź zaufanie dworu|Podmień medalion"
+
+msgid "HERO_TASK2"
+msgstr "Odnajdź odlewnię|Przygotuj drogę|Przenieś posąg|Załaduj wóz"
+
+msgid "HERO_TASK3"
+msgstr "Zbierz fragmenty|Odtwórz projekt|Uruchom zegar|Wyjmij serce zegara"
+
+msgid "HERO_TASK4"
+msgstr "Znajdź laboratorium|Zbierz cztery esencje|Uwarz piątą esencję|Wróć do zielarki"
+
+msgid "HERO_TASK5"
+msgstr "Znajdź trzy źródła|Porównaj dokumenty|Odrzuć falsyfikaty|Zabierz oryginał"
+
+msgid "HERO_TASK6"
+msgstr "Zdobądź zaproszenie|Poznaj rody|Zdobądź ich zaufanie|Zawrzyj sojusz"
+
+msgid "HERO_TASK7"
+msgstr "Pokonaj siedem prób|Otwórz komnatę|Odczytaj testament|Wróć ze złotym kluczem"
+
+msgid "HERO_TASK8"
+msgstr "Wejdź na pierwszy dach|Zbierz dzwoneczki|Wejdź na szczyt wieży|Oddaj łup mistrzyni"
+
+msgid "HERO_SKILLS0"
+msgstr "Cichy krok|Dziecko nocy|Wstrzymany oddech|Miękkie lądowanie|Zniknięcie|Duch"
+
+msgid "HERO_QUEST0"
+msgstr "Człowiek, którego nie było"
+
+msgid "HERO_SKILLS1"
+msgstr "Niewinna mina|Małe kłamstwo|Człowiek wielu twarzy|Fałszywy trop|Fałszerz|Mistrz mistyfikacji"
+
+msgid "HERO_QUEST1"
+msgstr "Bal tysiąca twarzy"
+
+msgid "HERO_SKILLS2"
+msgstr "Mocny grzbiet|Krzepkie ramiona|Siłacz|Żelazny chwyt|Niezmordowany|Niedźwiedzia siła"
+
+msgid "HERO_QUEST2"
+msgstr "Ciężar królestwa"
+
+msgid "HERO_SKILLS3"
+msgstr "Techniczne oko|Złota rączka|Rozbrajanie|Konstruktor|Odzysk|Mistrz mechanizmów"
+
+msgid "HERO_QUEST3"
+msgstr "Serce zegarmistrza"
+
+msgid "HERO_SKILLS4"
+msgstr "Zielarz|Destylacja|Oszczędny warzelnik|Eksperymentator|Synergia|Kamień filozoficzny"
+
+msgid "HERO_QUEST4"
+msgstr "Piąta esencja"
+
+msgid "HERO_SKILLS5"
+msgstr "Spostrzegawczość|Dobra pamięć|Plan B|Analityk|Przewidywanie|Geniusz zbrodni"
+
+msgid "HERO_QUEST5"
+msgstr "Partia z królem"
+
+msgid "HERO_SKILLS6"
+msgstr "Dobry rozmówca|Targowanie|Perswazja|Znajomości|Urok osobisty|Srebrny język"
+
+msgid "HERO_QUEST6"
+msgstr "Cena jednego słowa"
+
+msgid "HERO_SKILLS7"
+msgstr "Uczeń ślusarza|Pewna dłoń|Czucie zapadek|Klucznik|Precyzja|Król zamków"
+
+msgid "HERO_QUEST7"
+msgstr "Skarbiec siedmiu zamków"
+
+msgid "HERO_SKILLS8"
+msgstr "Lekkie palce|Równowaga|Akrobata|Zwinne dłonie|Kieszonkowiec|Człowiek kot"
+
+msgid "HERO_QUEST8"
+msgstr "Dziewięć żyć"
+
+msgid "HERO_STATS_TITLE"
+msgstr "Statystyki"
+
+msgid "HERO_EFFECTS"
+msgstr "Efekty stopni"
+
+msgid "HERO_MARK"
+msgstr "M1 oznacza działanie w obecnym zamku. Pozostałe efekty są przewidziane dla kolejnych systemów."
+
+msgid "HERO_TRUST_NOW"
+msgstr "%s  ·  Zaufanie %+d"
+
+msgid "HERO_BAG"
+msgstr "Sakwa %d/7  ·  Udźwig M1 %d/10  ·  Premia +%d%%"
+
+msgid "HERO_DRINK"
+msgstr "Eliksiry %d/2  ·  Czas działania +%d%%"
+
+msgid "HERO_DISCOUNT"
+msgstr "Rabat na informacje %d%%  ·  Limit 20%%"
+
+msgid "HERO_CAPS"
+msgstr "Limity • Szansa 5–95% · hałas −55% · 4 reguły planu B · 3 przedmioty mistrzowskie · 1 mityczny"
+
+msgid "HERO_EFFECT0"
+msgstr "Hałas ruchu −15%|Widoczność w cieniu −20%|Dłuższe ukrycie|Cichsze lądowanie|Reakcja ukrycia|Ochrona przed pierwszym wykryciem w półmroku"
+
+msgid "HERO_EFFECT1"
+msgstr "Każdy stopień daje +3 p.p. do plotek|Każdy stopień obniża cenę informacji o 3%|Jedna dodatkowa reguła planu B|Dokładniejsze plotki i niższe ceny|Dokładniejsze plotki i niższe ceny|Dokładniejsze plotki i niższe ceny"
+
+msgid "HERO_EFFECT2"
+msgstr "Udźwig +20%, do limitu 10|Mniejsza kara za obciążenie|Przesuwanie ciężkich obiektów|Wspinaczka z łupem|Kary fizyczne za zmęczenie o połowę mniejsze|Jeden ponadgabarytowy łup"
+
+msgid "HERO_EFFECT3"
+msgstr "Rozpoznanie mechanizmów|Rozbrajanie A11 szybsze o 20%|Specjalistyczny wariant A11|Nowe wabiki|Odzysk części|Jedno ponowienie testu mechanizmu"
+
+msgid "HERO_EFFECT4"
+msgstr "Podstawowe receptury|Czas działania +25%|25% na dodatkową porcję|Zaawansowane receptury|Dwa aktywne eliksiry|Jedna ulepszona mikstura"
+
+msgid "HERO_EFFECT5"
+msgstr "Dodatkowy fakt zwiadu|Dłuższa ważność informacji|Jedna dodatkowa reguła planu B|Dokładniejsza prognoza|Porównanie prognoz|Jeszcze jedna reguła planu B"
+
+msgid "HERO_EFFECT6"
+msgstr "Ceny informacji −10%|Lepsze ceny handlu|Opcje perswazji|Specjalne zlecenia|Skuteczniejsze negocjacje|Dodatkowa próba rozmowy"
+
+msgid "HERO_EFFECT7"
+msgstr "Testy zamków +5 p.p.|Mniejsze zużycie wytrychów|Dodatkowa próba w akcji|Kopiowanie kluczy|Otwieranie wytrychem szybsze o 30%|Automatyczne otwieranie prostych zamków"
+
+msgid "HERO_EFFECT8"
+msgstr "Premia kieszonkowa|Trudniejsze przejścia|Trasy po dachach|Szybsze interakcje|Podmiana przedmiotu|Przejście akrobatyczne i reakcja"

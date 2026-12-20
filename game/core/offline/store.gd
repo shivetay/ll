@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Player = preload("res://meta/player.gd")
 const Summary = preload("visit_summary.gd")
 const Disk = preload("disk.gd")
 const Profile = preload("res://core/profile.gd")
@@ -30,9 +31,13 @@ func _init(root: String, entry: Dictionary) -> void:
 	path = root.path_join("profiles").path_join(id)
 
 
+func token() -> Dictionary:
+	return {"profile_id": id, "generation": generation, "rev": rev, "manifest": Disk.hash_of(_current)}
+
+
 func snapshot() -> Dictionary:
 	var copy := data.duplicate(true)
-	copy.base = {"profile_id": id, "generation": generation, "rev": rev, "manifest": Disk.hash_of(_current)}
+	copy.base = token()
 	return copy
 
 
@@ -77,6 +82,7 @@ func _valid(value: Dictionary) -> bool:
 		and state.get("identity") in ["technical", "incomplete", "confirmed"] \
 		and state.get("ranks") is Array and state.ranks.size() == 9 \
 		and state.ranks.all(func(rank: Variant) -> bool: return rank is int and rank >= 0 and rank <= 6) \
+		and Player.valid(state) \
 		and state.get("draft") is Dictionary and state.get("knowledge") is Dictionary \
 		and ledger.get("seq") is int and ledger.seq >= 0 \
 		and ledger.get("ops") is Dictionary and ledger.get("rights") is Dictionary
@@ -86,6 +92,8 @@ func _valid_visits(visits: Dictionary) -> bool:
 	if visits.get("phase") not in ["draft", "intent", "committed_hidden", "revealed"] \
 			or not visits.get("history") is Array or visits.get("attempt") != visits.history.size() \
 			or not visits.get("traces") is Array or visits.traces.size() > 10:
+		return false
+	if visits.has("player") and not Player.valid_frozen(visits.player):
 		return false
 	if visits.has("summary_version") and (visits.summary_version != 1 or not visits.has("duration_s")):
 		return false

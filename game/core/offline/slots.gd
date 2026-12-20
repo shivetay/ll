@@ -22,6 +22,22 @@ func _init(source: Save, practice := false) -> void:
 	root = source.directory.path_join("recon/v2" if practice else "v2")
 
 
+## Po utracie odpowiedzi tylko odczyt. open() na katalogu slotów może utworzyć profil.
+func committed_store(slot: int, seq: int, request: Dictionary) -> Store:
+	var current := disk.read(root + "/index.json")
+	if not current.get("slots") is Array or current.slots.size() != 3:
+		return null
+	var entry: Variant = current.slots[slot]
+	if not entry is Dictionary or entry.get("slot") != slot or entry.get("status") != "live" \
+			or entry.get("profile_id") != store.id or entry.get("generation") != store.generation:
+		return null
+	var fresh := Store.new(root, entry)
+	if fresh.open() != OK or fresh.rev != seq + 1 \
+			or fresh.data.ledger.ops.get(str(seq), {}).get("hash") != Disk.hash_of(request):
+		return null
+	return fresh
+
+
 func _index() -> Error:
 	var file := root + "/index.json"
 	index = disk.read(file)
