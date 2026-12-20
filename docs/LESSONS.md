@@ -340,3 +340,19 @@ Podczas testu dotyku publikacja wyniku prognozy usuwała przycisk między naciś
 - **Reguła** — przy obu uruchomieniach sprawdź wersję z systemu, świeże potwierdzenie odczytu niezerowego profilu przez grę i komplet aktywnej rewizji względem manifestu.
 - **Kontrola** — [regresje aktualizacji](../scripts/android/test_update.py) oraz [próba na emulatorze](../scripts/android/update.sh).
 - **Stan** — aktywna.
+
+## L-035 · CI · Odmowa ręcznej akceptacji
+
+- **Źródło** — LL-032, test lokalny warunków uruchomienia na Bash 3.2.
+- **Błąd i przyczyna** — po niespełnionym warunku złożonym w podwójnych nawiasach skrypt z samym `set -e` wykonał następny warunek i zakończył się sukcesem.
+- **Reguła** — przy niespełnionym warunku akceptacji zakończ skrypt jawnym kodem błędu. Sprawdź każdy warunek osobno przy poprawnych pozostałych danych.
+- **Kontrola** — [test warunków ręcznej akceptacji](../scripts/android/test_internal.py) wykonuje pierwszy krok workflow przed checkoutem.
+- **Stan** — aktywna.
+
+## L-036 · Android · Weryfikacja kandydata po pobraniu
+
+- **Źródło** — przegląd PR #126, LL-032.
+- **Błąd i przyczyna** — metadane mogły opisywać inną wersję AAB, lista przebiegów mogła się zdezaktualizować w trakcie pobierania, a aktywny proces mógł wyświetlać błąd wczytania profilu.
+- **Reguła** — sprawdzaj manifest pobranego pakietu i odśwież stan źródła przed akceptacją. W wersji bez diagnostyki potwierdź odczyt profilu przez zapis konkretnej zmiany z interfejsu.
+- **Kontrola** — [testy akceptacji](../scripts/android/test_acceptance.py), [testy profilu](../scripts/android/test_update.py) oraz [próba na emulatorze](../scripts/android/update.sh).
+- **Stan** — aktywna.

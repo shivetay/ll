@@ -20,7 +20,6 @@ mkdir -p "$dest"
 files=(templates/android_debug.apk templates/android_release.apk)
 if [[ ${1:-} == bundle ]]; then
   files+=(templates/android_source.zip)
-  curl -fsSL --retry 3 https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar -o bundletool.jar
-  echo 'a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29  bundletool.jar' | sha256sum -c -
+  bash "$GITHUB_WORKSPACE/scripts/android/install-bundletool.sh"
 fi
 unzip -qj templates.tpz "${files[@]}" -d "$dest"

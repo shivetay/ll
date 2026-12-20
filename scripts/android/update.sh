@@ -17,8 +17,10 @@ echo no | "$tools/avdmanager" create avd --name ll031 --package "$image" --devic
 emulator="$ANDROID_HOME/emulator/emulator"
 "$emulator" -list-avds | grep -Fx ll031
 sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+# SwiftShader przekracza limit uniformów przy kompilacji CanvasShaderGLES3.
+export LIBGL_ALWAYS_SOFTWARE=1
 "$emulator" -avd ll031 -port 5554 -no-window -no-snapshot \
-  -no-audio -no-boot-anim -gpu swiftshader_indirect -cores 2 > "$RUNNER_TEMP/emulator.log" 2>&1 &
+  -no-audio -no-boot-anim -gpu host -cores 2 > "$RUNNER_TEMP/emulator.log" 2>&1 &
 emulator_pid=$!
 trap 'kill "$emulator_pid" 2>/dev/null || true' EXIT
 for i in {1..90}; do
@@ -33,10 +35,17 @@ for i in {1..120}; do
 done
 test "$(adb shell getprop sys.boot_completed)" = 1
 adb shell getprop ro.product.cpu.abilist | grep -F arm64-v8a
-adb root
-timeout 60 adb wait-for-device
+# Podczas restartu adbd emulator potrafi zamknąć połączenie przed odpowiedzią.
+for i in {1..5}; do
+  timeout 15 adb root || echo "LL032 adb root reconnect $i"
+  sleep 2
+  if timeout 15 adb wait-for-device && [[ $(adb shell id -u) == 0 ]]; then break; fi
+done
 test "$(adb shell id -u)" = 0
+adb shell wm size 720x1520
+adb shell wm density 280
 adb shell input keyevent 82
+adb shell settings put secure immersive_mode_confirmations confirmed
 
 data="/data/data/$package"
 marker="$data/files/ll031.ready"
@@ -80,3 +89,59 @@ adb install -r "$RUNNER_TEMP/current.apk"
 launch current
 diff -u "$work/previous.json" "$work/current.json"
 echo 'LL031 retained slot, manifest, state, visits and ledger after update'
+
+# Kandydat LL-032 nie ma aktywnego trybu ll031_probe.
+adb install -r "$RUNNER_TEMP/internal.apk"
+adb shell dumpsys package "$package" | python3 "$check" version internal "$GITHUB_RUN_NUMBER"
+adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p "$package"
+sleep 10
+adb shell pidof "$package"
+adb shell "test ! -e $marker"
+adb pull "$data/files/save/v2" "$work/internal"
+python3 "$check" retained "$work/internal" "$work/current.json"
+
+capture_failure() {
+  timeout 15 adb wait-for-device || return 0
+  adb exec-out screencap -p > "$RUNNER_TEMP/ll032-screen.png" || true
+  adb logcat -d -s godot AndroidRuntime | tail -30 || true
+}
+trap capture_failure ERR
+# Pixel 4 w poziomie. Otwórz planer i zmień wejście z zachodniego na południowe.
+button=""
+for i in {1..15}; do
+  if ! target=$(adb exec-out screencap | python3 -B scripts/android/screen.py); then
+    timeout 15 adb wait-for-device
+    continue
+  fi
+  read -r button x y <<< "$target"
+  echo "LL032 tap $target"
+  adb shell input tap "$x" "$y"
+  if [[ "$button" == entry ]]; then break; fi
+  sleep 4
+done
+test "$button" = entry
+
+# Na wolnym emulatorze dwie sekundy gry mogą potrwać dłużej.
+profile=$(basename "$work/internal/profiles/"*)
+current="$data/files/save/v2/profiles/$profile/current.json"
+wait_for_autosave() {
+  local i
+  for i in {1..45}; do
+    sleep 1
+    if ! adb exec-out cat "$current" > "$work/active.json"; then
+      timeout 15 adb wait-for-device || return 1
+      continue
+    fi
+    if python3 -B "$check" advanced "$work/internal/profiles/$profile/current.json" "$work/active.json"; then
+      return 0
+    fi
+  done
+  echo "LL032 planner autosave timed out" >&2
+  return 1
+}
+wait_for_autosave
+adb shell pidof "$package"
+adb shell "test ! -e $marker"
+adb shell am force-stop "$package"
+adb pull "$data/files/save/v2" "$work/planner"
+python3 "$check" planner "$work/internal" "$work/planner"

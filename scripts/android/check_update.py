@@ -5,6 +5,8 @@ from pathlib import Path
 import re
 import sys
 
+from internal import codes
+
 PROFILE = dict(level=1, xp=54, gold=127, gems=0, skill_points=0, reputation=0, heat=0)
 PARTS = ("state", "visits", "ledger")
 
@@ -30,7 +32,7 @@ def sealed(raw):
     return data
 
 
-def snapshot(root):
+def saved_files(root):
     index = read(root / "index.json")
     slot = sealed(index)["slots"][0]
     pid = slot["profile_id"]
@@ -46,6 +48,7 @@ def snapshot(root):
     if any(manifest.get(k) != v for k, v in identity.items()):
         raise ValueError("Manifest innego profilu")
     hashes = {"index": digest(index), "manifest": digest(current)}
+    parts = {}
     for name in PARTS:
         raw = read(folder / str(rev) / (name + ".json"))
         hashes[name] = digest(raw)
@@ -54,19 +57,45 @@ def snapshot(root):
         part = json.loads(raw)
         if not isinstance(part.get(name), dict) or any(part.get(k) != v for k, v in identity.items()):
             raise ValueError(f"Niezgodna część {name}")
+        parts[name] = part[name]
         if name == "state" and part[name].get("profile") != PROFILE:
             raise ValueError("Nie zachowano postępu gracza")
-    if read(root / "ready").decode() != checksum([pid, rev, PROFILE]):
+    return hashes, checksum([pid, rev, PROFILE]), rev, parts
+
+
+def advanced(before, current):
+    previous = sealed(read(before))
+    try:
+        active = sealed(read(current))
+    except ValueError:
+        return False
+    return active.get("rev", 0) > previous["rev"]
+
+
+def planner(before, after):
+    old, _, previous, initial = saved_files(before)
+    new, _, rev, parts = saved_files(after)
+    if new["index"] != old["index"] or rev <= previous or parts["ledger"].get("seq") != rev - 1:
+        raise ValueError("Brak nowej rewizji tego samego profilu")
+    draft = parts["state"].get("draft")
+    if initial["state"].get("draft") != {} or parts["visits"].get("phase") != "draft" or not (
+            isinstance(draft, dict) and draft.get("entry") == "south" and isinstance(draft.get("steps"), list) and draft["steps"]):
+        raise ValueError("Planer nie zapisał zmiany wejścia na południowe")
+
+
+def snapshot(root):
+    hashes, proof, _, _ = saved_files(root)
+    if read(root / "ready").decode() != proof:
         raise ValueError("ProfileService nie potwierdził odczytu właściwego profilu")
     return hashes
 
 
 def version(package, stage, run):
-    expected = run * 2 - {"previous": 1, "current": 0}[stage]
-    codes = re.findall(r"^\s*versionCode=(\d+)\b", package, re.M)
-    if codes != [str(expected)]:
-        raise ValueError(f"{stage}: oczekiwano versionCode={expected}, odczytano {codes}")
-    print(f"LL031 {stage} versionCode={expected}")
+    expected = codes(run)[{"previous": 0, "current": 1, "internal": 2}[stage]]
+    installed = re.findall(r"^\s*versionCode=(\d+)\b", package, re.M)
+    if installed != [str(expected)]:
+        raise ValueError(f"{stage}: oczekiwano versionCode={expected}, odczytano {installed}")
+    print(f"Android {stage} versionCode={expected}")
 
 
 if __name__ == "__main__":
@@ -75,6 +104,16 @@ if __name__ == "__main__":
         print(json.dumps(dict(schema=1, profile=PROFILE, sha256=checksum(PROFILE))))
     elif command == "version":
         version(sys.stdin.read(), args[0], int(args[1]))
+    elif command == "retained":
+        hashes, _, _, _ = saved_files(Path(args[0]))
+        if hashes != json.loads(read(Path(args[1]))):
+            raise ValueError("Zmiana profilu po instalacji LL-032")
+        print("LL032 internal APK retained profile, no LL-031 marker")
+    elif command == "advanced":
+        sys.exit(0 if advanced(Path(args[0]), Path(args[1])) else 1)
+    elif command == "planner":
+        planner(Path(args[0]), Path(args[1]))
+        print("LL032 planner saved south entry on migrated profile, 127 gold / 54 XP")
     elif command == "snapshot":
         print(json.dumps(snapshot(Path(args[0])), sort_keys=True))
     else:

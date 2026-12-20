@@ -83,6 +83,10 @@ Gałęzie robocze i starsze APK mają tymczasowe podpisy. Przy konflikcie podpis
 
 Po scaleniu wybierz **Actions → Android test AAB → Run workflow**. Pobierz pakiet i sumę SHA-256 z podsumowania. [Zasady podpisu i test aktualizacji](docs/AUTOMATYZACJA-WYDAN.md#kontrolny-aab-arm64) opisują ograniczenia tej próby. Do instalacji na telefonie pobierz APK z sekcji powyżej.
 
+## Dystrybucja wewnętrzna · dry-run
+
+[Instrukcja LL-032](docs/AUTOMATYZACJA-WYDAN.md#próba-dystrybucji-wewnętrznej-ll-032) prowadzi od budowy próbnego AAB do zatwierdzenia konkretnego SHA-256 na `main`. Wersja z PR ma tymczasowy podpis. Publikacja w Google Play pozostaje wyłączona.
+
 ## Fundament aplikacji
 
 - Boot przez ProfileService wczytuje profil lub tworzy go przy pierwszym starcie. EventBus przekazuje wynik inicjalizacji. PlatformServices udostępnia adaptery offline bez wywołań sieciowych.
