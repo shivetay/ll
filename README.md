@@ -2,6 +2,8 @@
 
 Gra 2D o planowaniu średniowiecznych skoków, przeznaczona wyłącznie na [Androida](docs/adr/0003-android.md). Boot inicjalizuje lokalny profil. „Rozpoznanie” otwiera [osobny scenariusz M1](docs/produkcja/LL-016-rozpoznanie.md) ze 120 sztukami złota i terminem 48 h. Przycisk „Zaplanuj skok” otwiera [planer M0.1](docs/start/06-prototyp.md) w PL lub EN. „Próba” sprawdza szkic na podstawie wiedzy gracza. „Skok” wykonuje wizytę testową i wyświetla raport z opcją poprawienia kopii. Kolejne kroki opisuje [backlog GitHub](BACKLOG.md).
 
+Na ekranie startowym **Księga postaci** prowadzi do kreatora, statystyk i umiejętności. [Zasady LL-033 i kontrola na telefonie](docs/adr/0018-profil.md).
+
 [Projekt solo 3.0 • zakres, architektura, dane, zapis, nawigacja i prototyp](docs/start/01-gdd.md)
 
 Nowa próba M1 otwiera okno skoku na 30 minut i talię A01–A14. Strzałki przewijają karty. Dotknij wybranego kroku ponownie, żeby zmienić jego wariant. [Checklista LL-017 na telefon](docs/produkcja/LL-017-telefon.md) zawiera też test aktualizacji dotychczasowego zapisu.

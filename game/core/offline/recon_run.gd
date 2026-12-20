@@ -130,12 +130,21 @@ func variant() -> Dictionary:
 	return request
 
 
+func _wit() -> int:
+	if journey.owner != null and journey.owner.data.state.has("hero"):
+		return journey.owner.data.state.ranks[1]
+	return slots.store.data.state.ranks[0]
+
+
 func offer(product: String) -> Dictionary:
 	var state: Dictionary = slots.store.data.state
 	var request := _request("buy")
 	request.product = product
+	var discount := 0
+	if journey.owner != null and journey.owner.data.state.has("hero") and journey.owner.data.state.ranks[6] > 0:
+		discount = 10
 	request.price = Recon.quote(state.recon, product, state.config.level, state.profile.heat,
-		state.ranks[0], state.minute)
+		_wit(), state.minute, discount)
 	request.allowed = request.allowed and request.price > 0 and state.profile.gold >= request.price
 	return request
 
@@ -168,6 +177,8 @@ func confirm(request: Dictionary) -> Error:
 	var store := fresh.slots.store
 	if not store.data.ledger.ops.has(str(seq)) or store.commit(seq, expected, {}, {}) != OK:
 		return ERR_BUSY
+	if journey.owner != null:
+		fresh.journey.attach(journey.owner)
 	slots = fresh.slots
 	journey = fresh.journey
 	return OK
@@ -207,7 +218,7 @@ func apply(request: Dictionary) -> Error:
 	elif request.kind == "buy":
 		data.profile.heat = state.profile.heat
 		data.profile.gold = state.profile.gold
-		Recon.purchase(data, book, state.config, request.product, state.ranks[0])
+		Recon.purchase(data, book, state.config, request.product, _wit())
 		if request.product not in book.owned:
 			return ERR_INVALID_DATA
 		data.profile.gold -= request.price

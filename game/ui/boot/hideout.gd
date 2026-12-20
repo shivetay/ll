@@ -9,6 +9,7 @@ const COPPER := Color("efbb73")
 const PAPER := Color("edd7b2")
 const INK := Color("0c1115")
 
+var costume := Color.WHITE
 var weather := 0
 var room := TextureRect.new()
 var shadow := Polygon2D.new()
@@ -57,6 +58,7 @@ func _ready() -> void:
 	_style($Guide, false, 26)
 	_style($Audio, false, 26)
 	_style($Recon, false, 28)
+	_style($Profile, false, 26)
 	select(0)
 	resized.connect(_layout)
 	_layout()
@@ -105,7 +107,7 @@ func _make_frames(fill: Color, active: bool, primary: bool) -> Dictionary:
 
 
 func select(mode: int) -> void:
-	hero.modulate = [Color.WHITE, Color("b4c3ed"), Color("c2d7d9")][mode]
+	hero.modulate = costume * [Color.WHITE, Color("b4c3ed"), Color("c2d7d9")][mode]
 	weather = mode
 	lighting.set_shader_parameter("weather", mode)
 	for i in choices.size():
@@ -156,6 +158,8 @@ func layout_in(area: Rect2, dp_per_unit: float) -> void:
 	$Guide.position = Vector2(area.end.x - 244, area.position.y + 24)
 	$Recon.size = Vector2(280, height)
 	$Recon.position = $Guide.position - Vector2(280 + gap, 0)
+	$Profile.size = Vector2(280, height)
+	$Profile.position = $Recon.position - Vector2(280 + gap, 0)
 	hero.scale = Vector2.ONE * (350.0 / hero.texture.get_height()) * ratio
 	hero.position = offset + Vector2(412, 573) * ratio
 	shadow.position = hero.position - Vector2(6, 6) * ratio

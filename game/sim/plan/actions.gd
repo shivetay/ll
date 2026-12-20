@@ -7,6 +7,7 @@ const View = preload("res://sim/recon/knowledge_view.gd")
 const Graph = preload("res://sim/map/route_graph.gd")
 const Solo = preload("res://sim/time/solo_time.gd")
 const RNG = preload("res://sim/event_rng.gd")
+var hero: Dictionary
 var kit: Dictionary
 var effects := {}
 var position: String
@@ -25,6 +26,7 @@ var shifts := {"first": [0, 60], "second": [60, 1800]}
 
 
 func _init(view: View, entry: String, start: int) -> void:
+	hero = view.rules.get("hero", {})
 	start_min = start
 	if view.rules.has("patrol"):
 		handover = view.rules.get("handover", preload("res://data/patrol_clock.gd").boundary(start))
@@ -207,13 +209,22 @@ func quote(step: Array) -> Dictionary:
 		base = 0
 	if error == "" and amount > 0 and kit[resource] < amount:
 		error = "NEED_" + resource.to_upper()
+	if not hero.is_empty():
+		if id in ["move", "run", "A03"]:
+			noise = (noise * (100 - hero.noise) + 50) / 100
+		if id == "A08" and option == "pick" and hero.precise:
+			seconds = (seconds * 70 + 99) / 100
+		if id == "A11" and hero.mechanic:
+			seconds = (seconds * 80 + 99) / 100
 	var mod := [0, 0, seconds]
 	if physical:
-		mod = Solo.new(0, fatigue).physical(seconds, kit.get("strength", 0) >= 5, tick, effects.get("potion", 0))
+		mod = Solo.new(0, fatigue).physical(seconds, kit.get("strength", 0) >= 5 or hero.get("strong", false), tick, effects.get("potion", 0))
 	var parts := [base, kit.get("bonus", 0), kit.get("gear", 0), 500 if effects.get("lure", 0) > tick else 0,
 		-kit.get("difficulty", 0), mod[1] * 10]
 	var chance := 0
 	if base > 0:
+		if not hero.is_empty():
+			parts[1] += 100 * int(hero.tests.get(id, 0))
 		for part: int in parts:
 			chance += part
 		chance = clampi(chance, 500, 9500)

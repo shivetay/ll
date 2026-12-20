@@ -30,9 +30,37 @@ func _ready() -> void:
 	add_child(_timer)
 	_timer.timeout.connect(_flush)
 	$Content/Plan.pressed.connect(_home_pressed)
+	$Content/Profile.pressed.connect(_player)
 	$Content/Guide.pressed.connect(_open_guide, CONNECT_DEFERRED)
 	$Content/Recon.pressed.connect(_open_recon, CONNECT_DEFERRED)
 	_start()
+
+
+func _costume() -> void:
+	if ProfileService.is_ready and ProfileService.slots.store.data.state.has("hero"):
+		var look: int = ProfileService.slots.store.data.state.hero.look
+		$Content.costume = preload("res://ui/player/sheet.gd").TINT[look]
+		$Content.select($Content.weather)
+
+
+func _player() -> void:
+	if not $Content.visible or _running != null or not ProfileService.is_ready:
+		return
+	var status := ProfileService.collect()
+	if status != OK:
+		_failure(status)
+		return
+	var book := preload("res://ui/player/book.gd").new()
+	book.name = "PlayerBook"
+	$Content.hide()
+	get_tree().quit_on_go_back = false
+	book.closed.connect(func() -> void:
+		get_tree().quit_on_go_back = true
+		$Content.show()
+		_costume()
+		$Content/Profile.grab_focus()
+	)
+	add_child(book)
 
 
 func _settings() -> void:
@@ -55,6 +83,7 @@ func _settings() -> void:
 func _start(confirm := false) -> void:
 	var result := ProfileService.initialize(confirm)
 	$Content/Plan.disabled = result != OK
+	$Content/Profile.disabled = result != OK
 	if result != OK:
 		$Content/Status.text = "BOOT_NEWER" if result == ERR_UNAVAILABLE else "BOOT_ERROR"
 		if ProfileService.slots.can_restore and not confirm:
@@ -88,6 +117,7 @@ func _start(confirm := false) -> void:
 			_show_notebook(active)
 			_open_plan(true)
 	_offer_restore()
+	_costume()
 	EventBus.boot_finished.emit(result)
 
 
@@ -354,6 +384,7 @@ func _tick() -> void:
 	if countdown != null:
 		countdown.display(left, total)
 	$Content/Plan.disabled = false
+	$Content/Profile.disabled = true
 	Countdown.bar($Content/Plan, left, total)
 	if notebook != null and notebook.sheet.has_node("Plan"):
 		Countdown.bar(notebook.sheet.get_node("Plan"), left, total)
@@ -375,7 +406,12 @@ func _tick() -> void:
 		return
 	_running = null
 	sound.counting = false
+	if ProfileService.is_ready:
+		var collected := ProfileService.collect()
+		if collected != OK:
+			_failure(collected)
 	$Content/Plan.disabled = not ProfileService.is_ready
+	$Content/Profile.disabled = not ProfileService.is_ready
 	$Content/Plan.text = "PLAN_OPEN"
 	$Content/Plan.accessibility_name = ""
 	var progress := $Content/Plan.get_node("Progress")

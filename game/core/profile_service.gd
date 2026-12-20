@@ -1,10 +1,12 @@
 extends Node
 
+const Player = preload("res://meta/player.gd")
 const Run = preload("offline/recon_run.gd")
 const Slots = preload("offline/slots.gd")
 const Journey = preload("offline/journey.gd")
 var recon: Run
 var _uncertain_recon := false
+var _slot := 0
 var slots: Slots
 var journey: Journey
 var is_ready: bool:
@@ -27,6 +29,7 @@ func initialize(confirm := false, slot := 0) -> Error:
 	if result != OK:
 		return result
 	journey = active
+	_slot = slot
 	EventBus.profile_loaded.emit()
 	return OK
 
@@ -44,11 +47,19 @@ func open_recon(confirm := false) -> Error:
 	var status := recon.open(SaveService, confirm)
 	if status == OK:
 		_uncertain_recon = false
+		if is_ready:
+			recon.journey.attach(slots.store)
+			if recon.complete():
+				return collect()
 	return status
 
 
 func active(practice: bool) -> Journey:
-	return recon.journey if practice else journey
+	if not practice:
+		return journey
+	if is_ready:
+		recon.journey.attach(slots.store)
+	return recon.journey
 
 
 func visit(plan: Dictionary, dry: bool, practice := false) -> Error:
@@ -66,3 +77,76 @@ func visit(plan: Dictionary, dry: bool, practice := false) -> Error:
 	if practice and result == ERR_BUSY:
 		_uncertain_recon = true
 	return result
+
+
+func change(command: Array, revision: int) -> Error:
+	if not is_ready or slots.store.rev != revision or command.is_empty() or _uncertain_recon:
+		return ERR_BUSY
+	if recon != null and recon.journey != null and recon.slots.store.data.visits.phase in ["intent", "committed_hidden"]:
+		return ERR_BUSY
+	var store := slots.store
+	var next := store.snapshot()
+	var s: Dictionary = next.state
+	if command[0] != "create" and not s.has("hero"):
+		return ERR_UNCONFIGURED
+	var accepted := false
+	match command:
+		["create", var title, var origin, var look]:
+			accepted = Player.create(s, title, origin, look)
+		["buy", var path, var grade]:
+			accepted = Player.buy(s, path, grade)
+		["reset"]:
+			accepted = Player.reset(s)
+		["trial", var path, var plan]:
+			accepted = Player.trial(s, path, plan)
+	if not accepted:
+		return ERR_INVALID_DATA
+	return _publish_player(next, {"player": command})
+
+
+## Dziennik ukończonych wizyt M1 jest trwałym źródłem wypłat po wznowieniu.
+func collect() -> Error:
+	if not is_ready or _uncertain_recon:
+		return ERR_BUSY
+	if recon == null or recon.journey == null or not slots.store.data.state.has("hero"):
+		return OK
+	var visits: Dictionary = recon.slots.store.data.visits
+	if visits.phase in ["intent", "committed_hidden"]:
+		return ERR_BUSY
+	var store := slots.store
+	var next := store.snapshot()
+	var s: Dictionary = next.state
+	var receipts := []
+	for entry: Dictionary in visits.history:
+		var r: Dictionary = entry.report
+		if r.get("contract") != "DONE" or r.dry or not r.has("player") or r.player.id != store.id \
+				or s.hero.awards.has(entry.id):
+			continue
+		var low: bool = r.player.level >= 5
+		Player.reward(s, 21 if low else 42, 4 if low else 8, 39 if low else 65)
+		s.hero.awards[entry.id] = true
+		receipts.append(entry.id)
+	if receipts.is_empty():
+		return OK
+	return _publish_player(next, {"completed": receipts})
+
+
+## Po utracie odpowiedzi sprawdź tożsamość profilu i skrót operacji z dysku.
+func _publish_player(next: Dictionary, request: Dictionary) -> Error:
+	var current := slots.store
+	var seq: int = next.ledger.seq + 1
+	var result := current.commit(seq, request, next, {})
+	if result != ERR_BUSY:
+		return result
+	var fresh := Slots.new(SaveService)
+	if fresh.open(_slot) != OK or fresh.store.id != current.id or fresh.store.rev != seq + 1 \
+			or fresh.store.commit(seq, request, {}, {}) != OK:
+		return ERR_BUSY
+	var restored := Journey.new(fresh.store)
+	if restored.load_scenario() != OK:
+		return ERR_BUSY
+	slots = fresh
+	journey = restored
+	if recon != null and recon.journey != null:
+		recon.journey.attach(slots.store)
+	return OK

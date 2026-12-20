@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Player = preload("res://meta/player.gd")
 const Summary = preload("visit_summary.gd")
 const Clock = preload("countdown.gd")
 const Bag = preload("res://sim/plan/loadout.gd")
@@ -11,6 +12,7 @@ const View = preload("res://sim/recon/knowledge_view.gd")
 const Backup = preload("res://sim/plan/backup.gd")
 const Preview = preload("res://sim/plan/plan_preview.gd")
 const Session = preload("res://sim/visit/heist_session.gd")
+var owner: Store
 var store: Store
 var scenario := {}
 var view: View
@@ -62,12 +64,17 @@ func load_scenario() -> Error:
 	return OK
 
 
-## Kolejność dziewięciu ścieżek z docs/produkcja/13-sciezki.md.
+## Parametry postaci są niezależne od pieniędzy i zapasu sprzętu scenariusza M1.
+func attach(player: Store) -> void:
+	owner = player
+	if view.rules.has("cards"):
+		view.rules.merge(_limits(), true)
+
+
 func _limits() -> Dictionary:
-	const GUILE := 1
-	const INTELLIGENCE := 5
-	var ranks: Array = store.data.state.ranks
-	return Backup.limits(int(ranks[GUILE] >= 3), int(ranks[INTELLIGENCE] >= 3) + int(ranks[INTELLIGENCE] >= 6))
+	if owner == null or not owner.data.state.has("hero"):
+		return Player.limits(store.data.state.ranks)
+	return Player.rules(Player.frozen(owner.data.state, owner.id))
 
 
 func _valid_draft(draft: Dictionary) -> bool:
@@ -139,6 +146,9 @@ func prepare(draft: Dictionary, dry: bool) -> Error:
 	var id := "%s-%d-%d" % [store.id, store.generation, seq]
 	next.visits.merge({"phase": "intent", "id": id, "dry": dry, "op_id": seq,
 		"seed": scenario.seed, "reserved": [draft.bag.duplicate()] if draft.has("bag") and not dry else [], "versions": Store.VERSION}, true)
+	next.visits.erase("player")
+	if view.rules.has("cards") and owner != null and owner.data.state.has("hero"):
+		next.visits.player = Player.frozen(owner.data.state, owner.id)
 	if not dry and view.rules.has("patrol"):
 		next.visits.duration_s = Clock.duration(check.forecast.end_s)
 		next.visits["summary_version"] = 1
@@ -184,13 +194,15 @@ func resume() -> Error:
 		if not ReconSave.valid(next.state, frozen, visit):
 			return ERR_FILE_CORRUPT
 		session.reports = next.state.recon.notes.duplicate(true)
-		session.limits = _limits()
+		session.limits = Player.rules(visit.player) if visit.has("player") else Player.limits(next.state.ranks)
 	var result := session.play(next.state.draft, visit.dry, visit.op_id)
 	if result.is_empty():
 		return ERR_INVALID_DATA
 	result.attempt = visit.attempt + 1
 	if visit.get("summary_version") == 1:
 		Summary.record(result, next.state, visit.id)
+		if visit.has("player"):
+			result.player = visit.player.duplicate(true)
 	var trace := session.archive_trace()
 	var entry := {"id": visit.id, "report": result, "trace": trace.sha256_text(),
 		"read": false, "remaining_s": 0}
