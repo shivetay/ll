@@ -31,9 +31,13 @@ func _init(root: String, entry: Dictionary) -> void:
 	path = root.path_join("profiles").path_join(id)
 
 
+func token() -> Dictionary:
+	return {"profile_id": id, "generation": generation, "rev": rev, "manifest": Disk.hash_of(_current)}
+
+
 func snapshot() -> Dictionary:
 	var copy := data.duplicate(true)
-	copy.base = {"profile_id": id, "generation": generation, "rev": rev, "manifest": Disk.hash_of(_current)}
+	copy.base = token()
 	return copy
 
 

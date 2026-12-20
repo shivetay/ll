@@ -5,6 +5,7 @@ const Run = preload("offline/recon_run.gd")
 const Slots = preload("offline/slots.gd")
 const Journey = preload("offline/journey.gd")
 var recon: Run
+var recon_can_restore := false
 var _uncertain_recon := false
 var _slot := 0
 var slots: Slots
@@ -17,6 +18,7 @@ var is_ready: bool:
 func initialize(confirm := false, slot := 0) -> Error:
 	journey = null
 	recon = null
+	recon_can_restore = false
 	_uncertain_recon = false
 	slots = Slots.new(SaveService)
 	var result := slots.open(slot, confirm)
@@ -43,20 +45,26 @@ func draft() -> Dictionary:
 
 
 func open_recon(confirm := false) -> Error:
-	recon = Run.new()
-	var status := recon.open(SaveService, confirm)
-	if status == OK:
-		_uncertain_recon = false
-		if is_ready:
-			recon.journey.attach(slots.store)
-			if recon.complete():
-				return collect()
-	return status
+	recon = null
+	var candidate := Run.new()
+	var status := candidate.open(SaveService, confirm)
+	recon_can_restore = candidate.slots.can_restore
+	if status != OK:
+		return status
+	recon = candidate
+	_uncertain_recon = false
+	if is_ready:
+		recon.journey.attach(slots.store)
+		if recon.complete():
+			return collect()
+	return OK
 
 
 func active(practice: bool) -> Journey:
 	if not practice:
 		return journey
+	if recon == null:
+		return null
 	if is_ready:
 		recon.journey.attach(slots.store)
 	return recon.journey
@@ -67,7 +75,7 @@ func visit(plan: Dictionary, dry: bool, practice := false) -> Error:
 		return ERR_BUSY
 	if recon != null and recon.journey != null and recon.slots.store.data.visits.phase in ["intent", "committed_hidden"]:
 		return ERR_BUSY
-	if not practice and not is_ready:
+	if (practice and recon == null) or (not practice and not is_ready):
 		return ERR_UNCONFIGURED
 	var current := active(practice)
 	var result := current.prepare(plan, dry)
@@ -79,8 +87,8 @@ func visit(plan: Dictionary, dry: bool, practice := false) -> Error:
 	return result
 
 
-func change(command: Array, revision: int) -> Error:
-	if not is_ready or slots.store.rev != revision or command.is_empty() or _uncertain_recon:
+func change(command: Array, expected: Dictionary) -> Error:
+	if not is_ready or slots.store.token() != expected or command.is_empty() or _uncertain_recon:
 		return ERR_BUSY
 	if recon != null and recon.journey != null and recon.slots.store.data.visits.phase in ["intent", "committed_hidden"]:
 		return ERR_BUSY
@@ -138,14 +146,13 @@ func _publish_player(next: Dictionary, request: Dictionary) -> Error:
 	var result := current.commit(seq, request, next, {})
 	if result != ERR_BUSY:
 		return result
-	var fresh := Slots.new(SaveService)
-	if fresh.open(_slot) != OK or fresh.store.id != current.id or fresh.store.rev != seq + 1 \
-			or fresh.store.commit(seq, request, {}, {}) != OK:
+	var fresh := slots.committed_store(_slot, seq, request)
+	if fresh == null:
 		return ERR_BUSY
-	var restored := Journey.new(fresh.store)
+	var restored := Journey.new(fresh)
 	if restored.load_scenario() != OK:
 		return ERR_BUSY
-	slots = fresh
+	slots.store = fresh
 	journey = restored
 	if recon != null and recon.journey != null:
 		recon.journey.attach(slots.store)

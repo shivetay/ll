@@ -156,7 +156,7 @@ func _open_recon(confirm := false) -> void:
 		return
 	var result := ProfileService.open_recon(confirm)
 	if result != OK:
-		if ProfileService.recon.slots.can_restore and not confirm:
+		if ProfileService.recon_can_restore and not confirm:
 			var dialog := ConfirmationDialog.new()
 			dialog.title = tr("SAVE_TITLE")
 			dialog.dialog_text = tr("SAVE_RESTORE")

@@ -1642,7 +1642,7 @@ msgid "HERO_TRUST"
 msgstr "Trust +5"
 
 msgid "HERO_LEGACY"
-msgstr "Your saved progress carries over. Starting gear and trust will not be awarded again."
+msgstr "Keep your progress without a second starter pack or trust bonus. Guild rank points await history verification."
 
 msgid "HERO_GOLD"
 msgstr "Gold"

@@ -13,13 +13,14 @@ var look := 0
 var path := 0
 var plan := []
 var state: Dictionary
-var revision: int
+var expected: Dictionary
 var error := ""
 
 
 func _ready() -> void:
 	mount()
 	state = ProfileService.slots.store.data.state
+	expected = ProfileService.slots.store.token()
 	if state.has("hero"):
 		page = "home"
 		title = state.hero.name
@@ -54,12 +55,13 @@ func _t(key: String) -> String:
 
 
 func _save(command: Array, target: String) -> void:
-	var result := ProfileService.change(command, revision)
+	var result := ProfileService.change(command, expected)
 	if result != OK:
 		error = _t("FAIL")
 		draw_page()
 		return
 	state = ProfileService.slots.store.data.state
+	expected = ProfileService.slots.store.token()
 	title = state.hero.name
 	_go(target)
 
@@ -68,7 +70,6 @@ func draw_page() -> void:
 	for child in sheet.get_children():
 		sheet.remove_child(child)
 		child.queue_free()
-	revision = ProfileService.slots.store.rev
 	panel(Rect2(18,16,374,688), Color("10191cef"))
 	panel(Rect2(406,16,856,688), Color("0d161bf5"))
 	portrait(look)

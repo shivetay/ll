@@ -46,6 +46,8 @@ func _start() -> Error:
 	state.recon = Recon.initial(state.minute, data.contract.deadline_min)
 	state.config = config
 	state.draft = {}
+	if journey.owner != null and journey.owner.data.state.has("hero"):
+		state.profile_slots = true
 	state.erase("parent_visit")
 	next.visits.phase = "draft"
 	var result := slots.store.commit(next.ledger.seq + 1, {"practice": data.contract.id}, next, {})

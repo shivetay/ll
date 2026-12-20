@@ -17,7 +17,7 @@ func after_each() -> void:
 
 func test_identity_single_grant_and_stale_purchase() -> void:
 	var op := ["create", "Runa", 2, 1]
-	var rev: int = ProfileService.slots.store.rev
+	var rev := ProfileService.slots.store.token()
 	assert_eq(ProfileService.change(op, rev), OK)
 	assert_ne(ProfileService.change(op, rev), OK)
 	assert_eq(ProfileService.initialize(), OK)
@@ -26,7 +26,7 @@ func test_identity_single_grant_and_stale_purchase() -> void:
 	var next := store.snapshot()
 	P.reward(next.state, 500, 300)
 	assert_eq(store.commit(next.ledger.seq + 1, {"test": 1}, next, {}), OK)
-	rev = store.rev
+	rev = store.token()
 	assert_eq(ProfileService.change(["buy", 5, 1], rev), OK)
 	assert_ne(ProfileService.change(["buy", 5, 2], rev), OK)
 	assert_eq(ProfileService.initialize(), OK)
@@ -35,7 +35,7 @@ func test_identity_single_grant_and_stale_purchase() -> void:
 
 
 func test_m1_frozen_bonuses_and_only_one_real_payout() -> void:
-	assert_eq(ProfileService.change(["create", "Runa", 0, 0], ProfileService.slots.store.rev), OK)
+	assert_eq(ProfileService.change(["create", "Runa", 0, 0], ProfileService.slots.store.token()), OK)
 	assert_eq(ProfileService.open_recon(), OK)
 	var active := ProfileService.active(true)
 	var plan: Dictionary = active.scenario.plan.duplicate(true)
@@ -63,17 +63,17 @@ func test_lost_response_and_migration_from_v1() -> void:
 	assert_eq(ProfileService.initialize(), OK)
 	var store := ProfileService.slots.store
 	store.cut = "response"
-	assert_eq(ProfileService.change(["create","Marek",2,1],store.rev), OK)
+	assert_eq(ProfileService.change(["create","Marek",2,1],store.token()), OK)
 	assert_eq(ProfileService.initialize(), OK)
 	assert_eq(ProfileService.snapshot(), old)
 	assert_true(ProfileService.slots.store.data.state.hero.legacy)
-	assert_eq(ProfileService.change(["buy",7,1],ProfileService.slots.store.rev), OK)
+	assert_eq(ProfileService.change(["buy",7,1],ProfileService.slots.store.token()), OK)
 	assert_eq(ProfileService.initialize(), OK)
 	assert_eq(ProfileService.snapshot().skill_points, 1)
 
 
 func test_dry_runs_do_not_award_and_discount_survives_reload() -> void:
-	assert_eq(ProfileService.change(["create","Runa",1,1],ProfileService.slots.store.rev), OK)
+	assert_eq(ProfileService.change(["create","Runa",1,1],ProfileService.slots.store.token()), OK)
 	var store := ProfileService.slots.store
 	var next := store.snapshot()
 	P.reward(next.state, 2884, 0)
@@ -98,7 +98,7 @@ func test_dry_runs_do_not_award_and_discount_survives_reload() -> void:
 
 
 func test_courtyard_frozen_intent_survives_restart_and_pays_once() -> void:
-	assert_eq(ProfileService.change(["create","Runa",0,0],ProfileService.slots.store.rev), OK)
+	assert_eq(ProfileService.change(["create","Runa",0,0],ProfileService.slots.store.token()), OK)
 	assert_eq(ProfileService.open_recon(), OK)
 	var run := ProfileService.recon
 	assert_eq(run.apply(run.variant()), OK)
@@ -126,7 +126,7 @@ func test_courtyard_frozen_intent_survives_restart_and_pays_once() -> void:
 
 func test_level_penalty_and_stale_report_rejected_after_reload() -> void:
 	var store := ProfileService.slots.store
-	assert_eq(ProfileService.change(["create","Runa",3,1],store.rev), OK)
+	assert_eq(ProfileService.change(["create","Runa",3,1],store.token()), OK)
 	var next := store.snapshot()
 	P.reward(next.state, 694, 0)
 	assert_eq(store.commit(next.ledger.seq + 1, {"test": 4}, next, {}), OK)

@@ -74,7 +74,16 @@ func attach(player: Store) -> void:
 func _limits() -> Dictionary:
 	if owner == null or not owner.data.state.has("hero"):
 		return Player.limits(store.data.state.ranks)
-	return Player.rules(Player.frozen(owner.data.state, owner.id))
+	return _player_rules(Player.frozen(owner.data.state, owner.id), store.data.state)
+
+
+## Zachowaj limit starszego zlecenia również przy wznowieniu zamiaru.
+func _player_rules(player: Dictionary, state: Dictionary) -> Dictionary:
+	var rules := Player.rules(player)
+	if not state.has("profile_slots"):
+		rules.slots = maxi(rules.slots, Player.limits(state.ranks).slots)
+		rules.hero.slots = rules.slots
+	return rules
 
 
 func _valid_draft(draft: Dictionary) -> bool:
@@ -194,7 +203,7 @@ func resume() -> Error:
 		if not ReconSave.valid(next.state, frozen, visit):
 			return ERR_FILE_CORRUPT
 		session.reports = next.state.recon.notes.duplicate(true)
-		session.limits = Player.rules(visit.player) if visit.has("player") else Player.limits(next.state.ranks)
+		session.limits = _player_rules(visit.player, next.state) if visit.has("player") else Player.limits(next.state.ranks)
 	var result := session.play(next.state.draft, visit.dry, visit.op_id)
 	if result.is_empty():
 		return ERR_INVALID_DATA

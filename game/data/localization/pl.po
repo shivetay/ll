@@ -1642,7 +1642,7 @@ msgid "HERO_TRUST"
 msgstr "Zaufanie +5"
 
 msgid "HERO_LEGACY"
-msgstr "Zachowasz stan poprzedniego zapisu. Pakiet startowy i zaufanie nie zostaną przyznane ponownie."
+msgstr "Zachowasz postęp bez ponownego pakietu i zaufania. PU za rangi gildii poczekają na weryfikację historii."
 
 msgid "HERO_GOLD"
 msgstr "Złoto"

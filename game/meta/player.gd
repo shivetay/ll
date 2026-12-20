@@ -112,6 +112,9 @@ static func valid(s: Dictionary) -> bool:
 	for key: Variant in h.awards:
 		if not key is String or h.awards[key] != true:
 			return false
+	var pending: Variant = h.get("pending_ranks", 0)
+	if not pending is int or pending < 0 or pending > h.highest or (not h.legacy and pending != 0):
+		return false
 	if not h.legacy and (h.offset != 0 or h.earned != p.level - 1 + int(p.level / 5) + h.highest):
 		return false
 	var bar := progress(s)
@@ -132,6 +135,10 @@ static func reward(s: Dictionary, xp: int, reputation: int, gold := 0) -> void:
 	h.guild = guild(h.guild, p.reputation)
 	var points := maxi(0, h.guild - h.highest)
 	h.highest = maxi(h.highest, h.guild)
+	## Dawne saldo PU nie dowodzi, za które rangi wypłacono już premię.
+	if h.legacy and points > 0:
+		h.pending_ranks = h.get("pending_ranks", 0) + points
+		points = 0
 	while p.level < 30 and p.xp + h.offset >= threshold(p.level + 1):
 		p.level += 1
 		points += 2 if p.level % 5 == 0 else 1
