@@ -2,6 +2,11 @@ extends Control
 
 const Countdown = preload("countdown_panel.gd")
 const Run = preload("res://core/offline/recon_run.gd")
+const Services = preload("services.gd")
+var hub: Services
+var _read_id := ""
+var _reader := {}
+var _return_to_hub := false
 var countdown: Countdown
 var _running: Run
 var _shown := -1
@@ -31,6 +36,8 @@ func _ready() -> void:
 	_timer.timeout.connect(_flush)
 	$Content/Plan.pressed.connect(_home_pressed)
 	$Content/Profile.pressed.connect(_player)
+	$Content/Services.pressed.connect(_services)
+	$Content.visibility_changed.connect(_refresh_services)
 	$Content/Guide.pressed.connect(_open_guide, CONNECT_DEFERRED)
 	$Content/Recon.pressed.connect(_open_recon, CONNECT_DEFERRED)
 	_start()
@@ -43,7 +50,64 @@ func _costume() -> void:
 		$Content.select($Content.weather)
 
 
-func _player() -> void:
+func _refresh_services() -> void:
+	$Content/Services.disabled = not ProfileService.is_ready
+	var count := ProfileService.recon.unread() if ProfileService.recon != null else 0
+	$Content/Services.text = tr("REC_BACK") + ("  ◆ %d" % count if count > 0 else "")
+	if hub != null:
+		hub.draw_page()
+
+
+func _services() -> void:
+	if not $Content.visible or not ProfileService.is_ready:
+		return
+	$Content.hide()
+	get_tree().quit_on_go_back = false
+	hub = Services.new()
+	hub.navigate.connect(_service_target)
+	add_child(hub)
+
+
+func _service_target(target: String, path: int) -> void:
+	if hub == null:
+		return
+	hub.hide()
+	hub.queue_free()
+	hub = null
+	get_tree().quit_on_go_back = true
+	$Content.show()
+	if target == "Back":
+		$Content/Services.grab_focus()
+		return
+	if target in ["Book","Skills","Trial"]:
+		_player(target, path)
+		_return_to_hub = not $Content.visible
+		return
+	_open_recon()
+	if notebook == null:
+		return
+	_return_to_hub = true
+	if _running != null:
+		if target == "Table":
+			_open_plan(true)
+		return
+	match target:
+		"Table": _open_plan(true)
+		"Castle", "Yard", "Reset": notebook.show_offering(target == "Yard")
+		"Reports":
+			notebook._archive_to(0)
+			notebook.refresh()
+
+
+func _return_home() -> void:
+	get_tree().quit_on_go_back = true
+	$Content.show()
+	if _return_to_hub:
+		_return_to_hub = false
+		_services()
+
+
+func _player(target := "Book", path := -1) -> void:
 	if not $Content.visible or _running != null or not ProfileService.is_ready:
 		return
 	var status := ProfileService.collect()
@@ -55,12 +119,18 @@ func _player() -> void:
 	$Content.hide()
 	get_tree().quit_on_go_back = false
 	book.closed.connect(func() -> void:
-		get_tree().quit_on_go_back = true
-		$Content.show()
+		_return_home()
 		_costume()
-		$Content/Profile.grab_focus()
+		if $Content.visible:
+			$Content/Profile.grab_focus()
 	)
 	add_child(book)
+	if book.state.has("hero"):
+		if target == "Skills":
+			book._go("skills")
+		elif target == "Trial" and path in range(9) and book.state.ranks[path] == 5 and not book.state.hero.mastered[path]:
+			book.path = path
+			book._go("trial")
 
 
 func _settings() -> void:
@@ -118,6 +188,7 @@ func _start(confirm := false) -> void:
 			_open_plan(true)
 	_offer_restore()
 	_costume()
+	_refresh_services()
 	EventBus.boot_finished.emit(result)
 
 
@@ -190,8 +261,7 @@ func _close_recon() -> void:
 	notebook.hide()
 	notebook.queue_free()
 	notebook = null
-	get_tree().quit_on_go_back = true
-	$Content.show()
+	_return_home()
 	_offer_restore()
 
 
@@ -238,6 +308,9 @@ func _open_plan(practice := false, archive_id := "") -> void:
 		sound.theme("M07")
 	screen.visit_requested.connect(_visit)
 	var report := active.report() if archive_id.is_empty() else active.archived(archive_id)
+	if practice and ProfileService.is_ready and not report.is_empty() and not report.dry:
+		_reader = ProfileService.slots.store.token()
+		_read_id = archive_id if not archive_id.is_empty() else active.store.data.visits.id
 	var view := active.view
 	if not archive_id.is_empty():
 		view = active.View.new()
@@ -275,6 +348,12 @@ func _notification(what: int) -> void:
 func _close_plan() -> void:
 	if _flush() != OK:
 		return
+	if not _read_id.is_empty():
+		var status := ProfileService.mark_read(_read_id, _reader)
+		_reader = {}
+		_read_id = ""
+		if status != OK:
+			_failure(status)
 	screen.hide()
 	if screen.practice:
 		sound.stop_effects()
@@ -333,6 +412,9 @@ func _visit(_draft: Dictionary, dry: bool, _operation_id: int) -> void:
 		_close_plan()
 		_show_countdown()
 		return
+	if screen.practice and ProfileService.is_ready and not dry:
+		_reader = ProfileService.slots.store.token()
+		_read_id = active.store.data.visits.id
 	screen.show_report(active.report(), draft)
 
 
@@ -386,6 +468,8 @@ func _tick() -> void:
 	$Content/Plan.disabled = false
 	$Content/Profile.disabled = true
 	Countdown.bar($Content/Plan, left, total)
+	if hub != null:
+		hub.tick(left, total)
 	if notebook != null and notebook.sheet.has_node("Plan"):
 		Countdown.bar(notebook.sheet.get_node("Plan"), left, total)
 	if left > 0:
@@ -398,6 +482,8 @@ func _tick() -> void:
 		if fresh.open(SaveService) == OK and fresh.complete() and fresh.slots.store.data.visits.id == id:
 			Countdown.Clock.finish(id)
 			ProfileService.recon = fresh
+			if ProfileService.is_ready:
+				fresh.journey.attach(ProfileService.slots.store)
 			if notebook != null:
 				notebook.run = fresh
 			status = OK
@@ -417,6 +503,7 @@ func _tick() -> void:
 	var progress := $Content/Plan.get_node("Progress")
 	$Content/Plan.remove_child(progress)
 	progress.queue_free()
+	_refresh_services()
 	if countdown != null:
 		_leave_countdown()
 		_open_plan(true)

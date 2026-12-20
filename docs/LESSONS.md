@@ -364,3 +364,11 @@ Podczas testu dotyku publikacja wyniku prognozy usuwała przycisk między naciś
 - **Reguła** — wiąż operację z pełną migawką źródłową i sprawdzaj wynik bez tworzenia profilu. Rozliczaj tylko potwierdzoną historię. Sprawdzaj limity starego planu przy wznowieniu i po rozpoczęciu następnego zlecenia.
 - **Kontrola** — [pięć regresji Księgi](../game/tests/gut/test_player_review.gd) i [utrata odpowiedzi po zapisie](../game/tests/gut/test_player_save.gd).
 - **Stan** — aktywna.
+
+## L-038 · Poczta · Odczyt raportu a historia skoku
+
+- **Źródło** — LL-034, pełny przebieg testów po podłączeniu poczty.
+- **Błąd i przyczyna** — zapis odczytu w archiwum zmieniał rewizję M1 przy oglądaniu raportu. Test samej liczby nowych listów pomijał ten efekt.
+- **Reguła** — przechowuj nowe potwierdzenia w aktywnym profilu. Porównaj całą migawkę M1 przed i po odczycie oraz sprawdź inny slot.
+- **Kontrola** — [poczta](../game/tests/gut/test_hideout_mail.gd) i [odtwarzanie raportu](../game/tests/gut/test_report_screen.gd).
+- **Stan** — aktywna.

@@ -1,0 +1,194 @@
+extends "res://ui/player/sheet.gd"
+
+signal navigate(target: String, path: int)
+const Countdown = preload("countdown_panel.gd")
+const Icons = preload("res://ui/art/icons.gd")
+const World = preload("res://sim/time/world_time.gd")
+const ROOMS := ["Table","Info","Mail","Chest","Training","Workshop","Skills","City","Equipment"]
+const ART := ["U19","U08","U13","A13","U20","A11","U11","U02","A08"]
+const STOCK := ["bag","worn_boots","picks","workshop","boots","scarf","belt","parts","potions","notebook","gloves"]
+const Run = preload("res://core/offline/recon_run.gd")
+var page := "Home"
+var icons := Icons.new(true)
+var state: Dictionary
+var running := false
+var run: Run
+
+
+func _ready() -> void:
+	mount()
+	draw_page()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and is_visible_in_tree():
+		_back()
+
+
+func _back() -> void:
+	if page == "Home":
+		_route("Back")
+	else:
+		_go("Home")
+
+
+func _route(target: String, path := -1) -> void:
+	if is_visible_in_tree():
+		navigate.emit(target, path)
+
+
+func _go(target: String) -> void:
+	page = target
+	draw_page()
+
+
+func _t(id: String) -> String:
+	return tr("HUB_" + id.to_upper())
+
+
+func unread() -> int:
+	return run.unread() if run != null else 0
+
+
+func _closed_contract() -> bool:
+	return run != null and run.complete() and run.slots.store.data.visits.history.back().report.get("contract") != "ACTIVE"
+
+
+func _summary() -> String:
+	if run == null:
+		return _t("EMPTY")
+	var info := run.panel()
+	var place := tr("PLAN_COURTYARD" if info.courtyard else "PLAN_SIMPLE")
+	if _closed_contract():
+		return place + "  ·  " + tr("REC_FINISHED")
+	var end := World.at(info.deadline)
+	return _t("CONTRACT") % [place, end.day, end.clock / 60, end.clock % 60, info.gold]
+
+
+func draw_page() -> void:
+	for child in sheet.get_children():
+		sheet.remove_child(child)
+		child.queue_free()
+	state = ProfileService.slots.store.data.state
+	run = ProfileService.recon
+	running = run != null and run.journey.counting()
+	var p: Dictionary = state.profile
+	var hero: Dictionary = state.get("hero", {})
+	panel(Rect2(18,16,374,688), Color("10191cef"))
+	panel(Rect2(406,16,856,688), Color("0d161bf5"))
+	label(Rect2(34,36,342,80), hero.get("name", tr("REC_BACK")), 32, GOLD, true)
+	portrait(hero.get("look", 0))
+	label(Rect2(32,432,346,64), tr("HERO_CURRENCY") % [p.gold,p.skill_points,p.reputation], 22, GOLD).name = "Wallet"
+	label(Rect2(32,496,346,52), _t("UNREAD") % unread(), 20, MUTED)
+	button("Back", Rect2(46,566,318,114), tr("HERO_BACK"), _back)
+	label(Rect2(430,30,808,70), _t(page), 42, GOLD, true)
+	match page:
+		"Home": _home()
+		"Chest", "Workshop", "Equipment": _stock()
+		"Mail": _mail()
+		"Offers": _offers()
+		"Training": _training()
+		"City":
+			label(Rect2(460,160,750,128), _t("RAVENGRAD"), 32, PAPER, true)
+			label(Rect2(460,315,750,112), _t("CONTACTS") % _contacts(), 24)
+			_link("Mail", _t("Mail"), _go.bind("Mail"))
+
+
+func _home() -> void:
+	label(Rect2(437,100,794,70), _summary(), 22)
+	var trained := is_same(state.get("trained"), true)
+	for i in ROOMS.size():
+		var id: String = ROOMS[i]
+		var locked := not trained and id in ["City","Equipment"]
+		var text := _t(id)
+		if id == "Mail" and unread() > 0:
+			text += "  ·  %d" % unread()
+		var box := Rect2(430 + (i % 3)*276,182 + int(i/3)*138,254,116)
+		var btn := button(id, box, text, _select.bind(id), RED if i == 0 else INK, 24)
+		btn.disabled = locked or (running and id in ["Skills","Training"])
+		btn.icon = icons.get_icon("U16" if locked else ART[i])
+		btn.add_theme_constant_override("h_separation", 6)
+	var hint := "BUSY" if running else ("READY" if trained else "LOCKED")
+	label(Rect2(430,598,806,80), _t(hint), 21, MUTED)
+	if running:
+		tick(run.journey.remaining(), run.slots.store.data.visits.duration_s)
+
+
+func tick(left: int, total: int) -> void:
+	if page == "Home":
+		var btn: Button = sheet.get_node("Table")
+		btn.icon = null
+		Countdown.bar(btn, left, total)
+
+
+func _select(id: String) -> void:
+	match id:
+		"Table":
+			if run == null or _closed_contract():
+				_go("Offers")
+			else:
+				_route("Table")
+		"Info", "Skills": _route(id)
+		_: _go(id)
+
+
+func _link(id: String, caption: String, action: Callable) -> Button:
+	return button(id, Rect2(464,542,740,116), caption, action, TEAL)
+
+
+func _contacts() -> String:
+	var trust: Dictionary = state.get("hero", {}).get("trust", {})
+	var names := PackedStringArray()
+	for key: String in trust:
+		names.append("%s +%d" % [key, trust[key]])
+	return ", ".join(names) if not names.is_empty() else "—"
+
+
+func _mail() -> void:
+	label(Rect2(444,130,778,100), _t("CONTACTS") % _contacts(), 25)
+	label(Rect2(444,230,778,100), _summary(), 23, GOLD)
+	var count := run.journey.archive().size() if run != null else 0
+	button("Reports", Rect2(464,390,740,116), _t("REPORTS") % count, _route.bind("Reports")).disabled = running or count == 0
+	_link("Offers", _t("Offers"), _go.bind("Offers")).disabled = running
+
+
+func _offers() -> void:
+	label(Rect2(444,110,778,100), _summary() if run != null else _t("FIRST"), 22)
+	if _closed_contract():
+		label(Rect2(462,236,740,160), tr("REC_RESET_DETAIL"), 24)
+		_link("Reset", tr("REC_RESET"), _route.bind("Reset"))
+		return
+	if run != null and not run.variant().allowed:
+		_link("Continue", _t("Table"), _route.bind("Table"))
+		return
+	label(Rect2(444,216,778,80), _t("TERMS"), 22, GOLD)
+	for i in 2:
+		var x := 446 + i * 398
+		var id := "Castle" if i == 0 else "Yard"
+		button(id, Rect2(x,330,376,118), tr("PLAN_SIMPLE" if i == 0 else "PLAN_COURTYARD"), _route.bind(id), TEAL, 28)
+		label(Rect2(x+10,466,356,152), _t(id), 22)
+
+
+func _stock() -> void:
+	var kit: Dictionary = state.get("hero", {}).get("kit", {})
+	var lines := PackedStringArray()
+	for item: String in STOCK:
+		if kit.has(item) and (page != "Workshop" or item in ["workshop","parts","picks","gloves"]):
+			lines.append("%s   × %d" % [_t(item), kit[item]])
+	label(Rect2(444,136,778,338), "\n".join(lines) if not lines.is_empty() else _t("NO_STOCK"), 26).name = "Stock"
+	if state.has("hero"):
+		var other := "Chest" if page == "Workshop" else "Workshop"
+		_link(other, _t(other), _go.bind(other))
+	else:
+		_link("Book", tr("HERO_TITLE"), _route.bind("Book")).disabled = running
+
+
+func _training() -> void:
+	var hero: Dictionary = state.get("hero", {})
+	label(Rect2(436,100,792,64), tr("HERO_LOCK"), 22)
+	for i in 9:
+		var ready: bool = not hero.is_empty() and state.ranks[i] == 5 and not hero.mastered[i]
+		var box := Rect2(430 + (i % 3)*276,166 + int(i/3)*124,254,112)
+		var btn := button("Trial%d" % i, box, tr("HERO_PATH%d" % i), _route.bind("Trial",i), TEAL, 21)
+		btn.disabled = not ready
+	_link("Skills", tr("HERO_PATHS") if not hero.is_empty() else tr("HERO_TITLE"), _route.bind("Skills"))

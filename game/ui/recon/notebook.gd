@@ -256,6 +256,14 @@ func refresh() -> void:
 		preload("res://ui/boot/countdown_panel.gd").bar(action, run.journey.remaining(), run.slots.store.data.visits.duration_s)
 
 
+func show_offering(yard: bool) -> void:
+	if run.complete():
+		_ask({"kind": "reset"})
+	elif run.panel().courtyard != yard and run.variant().allowed:
+		_ask(run.variant())
+	refresh()
+
+
 func _archive_to(page: int) -> void:
 	_archive_page = page
 
@@ -269,6 +277,8 @@ func _archive() -> void:
 		var place := tr("LOG_UNKNOWN_PLACE") if item.yard == null else tr("LOG_YARD" if item.yard else "LOG_CASTLE")
 		var title := "#%d   ·   %s   ·   %s   ·   %s" % [item.attempt, place, _date(item.back),
 			tr("LOG_" + item.outcome) if item.outcome in ["SUCCESS", "ESCAPE", "CAUGHT", "PARTIAL"] else tr("PLAN_" + item.outcome)]
+		if not item.read:
+			title = "◆  " + title
 		_button("Entry%d" % i, Rect2(38, 90 + i * 126, 1204, 110), title, archived.emit.bind(item.id), 0, 25)
 	_button("Return", Rect2(38, 600, 370, 110), tr("REC_TITLE"), _back)
 	if start > 0:

@@ -112,6 +112,26 @@ func change(command: Array, expected: Dictionary) -> Error:
 	return _publish_player(next, {"player": command})
 
 
+## Poczta należy do slotu. Odtworzenie raportu nie zmienia dziennika ani ziarna M1.
+func mark_read(id: String, expected: Dictionary) -> Error:
+	if not is_ready or recon == null or _uncertain_recon or slots.store.token() != expected:
+		return ERR_BUSY
+	var visits: Dictionary = recon.slots.store.data.visits
+	if visits.phase in ["intent", "committed_hidden"]:
+		return ERR_BUSY
+	for entry: Dictionary in visits.history:
+		if entry.id != id or entry.report.dry:
+			continue
+		if recon.journey.was_read(entry):
+			return OK
+		var next := slots.store.snapshot()
+		if not next.state.has("read_reports"):
+			next.state.read_reports = {}
+		next.state.read_reports[id] = true
+		return _publish_player(next, {"read": id})
+	return ERR_DOES_NOT_EXIST
+
+
 ## Dziennik ukończonych wizyt M1 jest trwałym źródłem wypłat po wznowieniu.
 func collect() -> Error:
 	if not is_ready or _uncertain_recon:
