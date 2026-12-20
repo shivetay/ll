@@ -368,7 +368,7 @@ Podczas testu dotyku publikacja wyniku prognozy usuwała przycisk między naciś
 ## L-038 · Poczta · Odczyt raportu a historia skoku
 
 - **Źródło** — LL-034, pełny przebieg testów po podłączeniu poczty.
-- **Błąd i przyczyna** — zapis odczytu w archiwum zmieniał rewizję M1 przy oglądaniu raportu. Test samej liczby nowych listów pomijał ten efekt.
-- **Reguła** — przechowuj nowe potwierdzenia w aktywnym profilu. Porównaj całą migawkę M1 przed i po odczycie oraz sprawdź inny slot.
-- **Kontrola** — [poczta](../game/tests/gut/test_hideout_mail.gd) i [odtwarzanie raportu](../game/tests/gut/test_report_screen.gd).
+- **Błąd i przyczyna** — zapis odczytu w archiwum zmieniał rewizję M1 przy oglądaniu raportu. Test samej liczby nowych listów pomijał ten efekt. W review PR #128 okazało się, że również poprawa planu drugiej wizyty oznaczała raport dla wszystkich slotów, a po utracie odpowiedzi zanikało powiązanie z profilem.
+- **Reguła** — przechowuj nowe potwierdzenia w aktywnym profilu. Porównaj całą migawkę M1 przed i po odczycie oraz sprawdź inny slot. Przy poprawie planu sprawdź odczyt na obu profilach i odtwórz utratę odpowiedzi po zapisie.
+- **Kontrola** — [poczta](../game/tests/gut/test_hideout_mail.gd), [odtwarzanie raportu](../game/tests/gut/test_report_screen.gd) i [powrót do kryjówki](../game/tests/gut/test_hideout_return.gd).
 - **Stan** — aktywna.

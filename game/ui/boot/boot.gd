@@ -83,10 +83,9 @@ func _service_target(target: String, path: int) -> void:
 		_player(target, path)
 		_return_to_hub = not $Content.visible
 		return
-	_open_recon()
+	_open_recon(false, true)
 	if notebook == null:
 		return
-	_return_to_hub = true
 	if _running != null:
 		if target == "Table":
 			_open_plan(true)
@@ -178,14 +177,18 @@ func _start(confirm := false) -> void:
 			if marker != null:
 				marker.store_string(proof)
 				marker.close()
+	var trained := ProfileService.is_ready and is_same(ProfileService.slots.store.data.state.get("trained"), true)
 	## Niezależny profil M1 ma pierwszeństwo przed dialogiem odzysku M0.
 	if FileAccess.file_exists(SaveService.directory.path_join("recon/v2/index.json")):
 		if ProfileService.open_recon() == OK and ProfileService.recon.resumed_visit:
 			var active := ProfileService.recon
 			if active.journey.counting():
 				_running = active
+			_return_to_hub = trained
 			_show_notebook(active)
 			_open_plan(true)
+	if trained and notebook == null:
+		_services()
 	_offer_restore()
 	_costume()
 	_refresh_services()
@@ -219,10 +222,11 @@ func _open_home_target(id: String) -> void:
 		_open_plan(true)
 
 
-func _open_recon(confirm := false) -> void:
+func _open_recon(confirm := false, from_hub := false) -> void:
 	if not $Content.visible:
 		return
 	if _running != null:
+		_return_to_hub = from_hub
 		_show_notebook(_running)
 		return
 	var result := ProfileService.open_recon(confirm)
@@ -234,11 +238,20 @@ func _open_recon(confirm := false) -> void:
 			dialog.ok_button_text = tr("SAVE_CONFIRM")
 			dialog.cancel_button_text = tr("SAVE_CANCEL")
 			add_child(dialog)
-			dialog.confirmed.connect(_open_recon.bind(true), CONNECT_ONE_SHOT)
+			dialog.confirmed.connect(_open_recon.bind(true, from_hub), CONNECT_ONE_SHOT)
+			if from_hub:
+				dialog.canceled.connect(_services, CONNECT_ONE_SHOT)
+			dialog.confirmed.connect(dialog.queue_free)
+			dialog.canceled.connect(dialog.queue_free)
 			dialog.popup_centered()
+		elif from_hub:
+			_services()
+			if ProfileService.recon_error == OK:
+				_failure(result)
 		else:
 			$Content/Status.text = "BOOT_NEWER" if result == ERR_UNAVAILABLE else "BOOT_ERROR"
 		return
+	_return_to_hub = from_hub
 	if ProfileService.recon.journey.counting():
 		_running = ProfileService.recon
 	_show_notebook(ProfileService.recon)

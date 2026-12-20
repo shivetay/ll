@@ -90,15 +90,23 @@ func revise(id: String, step: int) -> Error:
 	state.draft.page = state.draft.selected / 6
 	state.draft.deck_open = false
 	next.visits.phase = "draft"
-	next.visits.history.back().read = true
-	var result := store.commit(next.ledger.seq + 1, {"revise": id, "step": step}, next, {})
+	## Potwierdzenie odczytu należy do profilu zamykającego raport.
+	var seq: int = next.ledger.seq + 1
+	var request := {"revise": id, "step": step}
+	var result := store.commit(seq, request, next, {})
 	if result == ERR_BUSY:
-		var fresh := new()
-		if fresh.open(_source) == OK and fresh.slots.store.data.state.get("parent_visit") == id \
-				and fresh.slots.store.data.visits.phase == "draft" and fresh.slots.store.data.state.draft == state.draft:
-			slots = fresh.slots
-			journey = fresh.journey
-			return OK
+		var published := slots.committed_store(0, seq, request)
+		if published == null or published.data.state.get("parent_visit") != id \
+				or published.data.visits.phase != "draft" or published.data.state.draft != state.draft:
+			return ERR_BUSY
+		var resumed := Journey.new(published)
+		if resumed.load_scenario() != OK:
+			return ERR_FILE_CORRUPT
+		if journey.owner != null:
+			resumed.attach(journey.owner)
+		slots.store = published
+		journey = resumed
+		return OK
 	return journey.load_scenario() if result == OK else result
 
 
