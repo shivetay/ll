@@ -58,15 +58,15 @@ func panel(box: Rect2, fill: Color) -> void:
 
 func label(box: Rect2, value: String, points := 25, ink := PAPER, heading := false) -> Label:
 	var line := Label.new()
-	line.text = value
 	line.position = box.position
-	line.size = box.size
 	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	line.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	line.add_theme_font_override("font", TITLE if heading else BODY)
 	line.add_theme_font_size_override("font_size", points)
 	line.add_theme_color_override("font_color", ink)
+	line.text = value
+	line.size = box.size
 	line.mouse_filter = MOUSE_FILTER_IGNORE
 	sheet.add_child(line)
 	return line

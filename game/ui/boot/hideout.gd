@@ -59,6 +59,7 @@ func _ready() -> void:
 	_style($Audio, false, 26)
 	_style($Recon, false, 28)
 	_style($Profile, false, 26)
+	_style($Services, true, 28)
 	select(0)
 	resized.connect(_layout)
 	_layout()
@@ -154,6 +155,8 @@ func layout_in(area: Rect2, dp_per_unit: float) -> void:
 	$Audio.position = Vector2(area.end.x - 404 - gap - width, bottom)
 	$Plan.position = Vector2(area.end.x - 404, bottom)
 	$Plan.size = Vector2(356, height)
+	$Services.size = $Plan.size
+	$Services.position = $Plan.position - Vector2(0, height + gap)
 	$Guide.size = Vector2(196, height)
 	$Guide.position = Vector2(area.end.x - 244, area.position.y + 24)
 	$Recon.size = Vector2(280, height)

@@ -274,6 +274,12 @@ func report() -> Dictionary:
 	return archived(visit.id)
 
 
+func was_read(entry: Dictionary) -> bool:
+	if entry.get("read") == true:
+		return true
+	return owner != null and owner.data.state.get("read_reports", {}).get(entry.id) == true
+
+
 func archive() -> Array:
 	var entries := []
 	var history: Array = store.data.visits.history
@@ -282,6 +288,7 @@ func archive() -> Array:
 		var r: Dictionary = entry.report
 		if not r.dry:
 			entries.append({"id": entry.id, "attempt": r.attempt, "back": r.return_min,
+				"read": was_read(entry),
 				"outcome": r.get("outcome", r.code), "yard": _archive_yard(entry)})
 	return entries
 

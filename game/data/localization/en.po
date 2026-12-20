@@ -1973,3 +1973,108 @@ msgstr "Lock tests +5 pp|Less pick wear|Extra attempt within the action|Copy key
 
 msgid "HERO_EFFECT8"
 msgstr "Pickpocket bonus|Harder crossings|Rooftop routes|Faster interactions|Swap items|Acrobatic route and reaction"
+
+msgid "HUB_HOME"
+msgstr "Hideout"
+
+msgid "HUB_EMPTY"
+msgstr "No job yet. Choose an offer at the table."
+
+msgid "HUB_CONTRACT"
+msgstr "%s  ·  due D%d %02d:%02d  ·  job funds %d gold"
+
+msgid "HUB_UNREAD"
+msgstr "Unread reports  ·  %d"
+
+msgid "HUB_TABLE"
+msgstr "Plan table"
+
+msgid "HUB_INFO"
+msgstr "Intel"
+
+msgid "HUB_MAIL"
+msgstr "Mail"
+
+msgid "HUB_CHEST"
+msgstr "Chest"
+
+msgid "HUB_TRAINING"
+msgstr "Training"
+
+msgid "HUB_WORKSHOP"
+msgstr "Workshop"
+
+msgid "HUB_SKILLS"
+msgstr "Skills"
+
+msgid "HUB_CITY"
+msgstr "City"
+
+msgid "HUB_EQUIPMENT"
+msgstr "Equipment"
+
+msgid "HUB_LOCKED"
+msgstr "Finish training to unlock the city and equipment."
+
+msgid "HUB_READY"
+msgstr "Training complete. You can visit the city."
+
+msgid "HUB_BUSY"
+msgstr "Heist in progress. Return to the timer at the table."
+
+msgid "HUB_CONTACTS"
+msgstr "Contacts  ·  %s"
+
+msgid "HUB_REPORTS"
+msgstr "Heist reports  ·  %d"
+
+msgid "HUB_OFFERS"
+msgstr "Job offers"
+
+msgid "HUB_RAVENGRAD"
+msgstr "Ravengrad"
+
+msgid "HUB_TERMS"
+msgstr "One M1 job  ·  two variants  ·  30 minutes for the heist"
+
+msgid "HUB_CASTLE"
+msgstr "Evade guards and traps. Gather intel before the heist."
+
+msgid "HUB_YARD"
+msgstr "A dog, wind and civilians. Scout to learn the wind direction."
+
+msgid "HUB_NO_STOCK"
+msgstr "No supplies."
+
+msgid "HUB_BAG"
+msgstr "Bag capacity"
+
+msgid "HUB_WORN_BOOTS"
+msgstr "Worn boots"
+
+msgid "HUB_PICKS"
+msgstr "Lockpicks"
+
+msgid "HUB_BOOTS"
+msgstr "Soft boots"
+
+msgid "HUB_SCARF"
+msgstr "Scarf"
+
+msgid "HUB_BELT"
+msgstr "Porter’s belt"
+
+msgid "HUB_PARTS"
+msgstr "Spare parts"
+
+msgid "HUB_POTIONS"
+msgstr "Potions"
+
+msgid "HUB_NOTEBOOK"
+msgstr "Notebook"
+
+msgid "HUB_GLOVES"
+msgstr "Gloves"
+
+msgid "HUB_FIRST"
+msgstr "Target  ·  ledger   /   48 hours   /   job funds 120 gold"

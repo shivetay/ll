@@ -54,6 +54,14 @@ func _start() -> Error:
 	return journey.load_scenario() if result == OK else result
 
 
+func unread() -> int:
+	var count := 0
+	for entry: Dictionary in slots.store.data.visits.history:
+		if not entry.report.dry and not journey.was_read(entry):
+			count += 1
+	return count
+
+
 func complete() -> bool:
 	var visits: Dictionary = slots.store.data.visits
 	return visits.phase == "revealed" and not visits.dry

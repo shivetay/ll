@@ -37,3 +37,7 @@ text = "SOUND_TITLE"
 [node name="Profile" type="Button" parent="Content"]
 layout_mode = 0
 text = "HERO_TITLE"
+
+[node name="Services" type="Button" parent="Content"]
+layout_mode = 0
+text = "REC_BACK"

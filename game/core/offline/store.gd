@@ -68,6 +68,12 @@ func _valid(value: Dictionary) -> bool:
 	var state: Dictionary = value.state
 	var visits: Dictionary = value.visits
 	var ledger: Dictionary = value.ledger
+	if state.has("read_reports"):
+		if not state.read_reports is Dictionary:
+			return false
+		for key: Variant in state.read_reports:
+			if not key is String or state.read_reports[key] != true:
+				return false
 	if visits.has("duration_s"):
 		if visits.get("phase") not in ["intent", "committed_hidden"] or visits.get("dry") != false \
 				or not state.get("recon") is Dictionary or not state.get("draft") is Dictionary \

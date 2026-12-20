@@ -1973,3 +1973,108 @@ msgstr "Testy zamków +5 p.p.|Mniejsze zużycie wytrychów|Dodatkowa próba w ak
 
 msgid "HERO_EFFECT8"
 msgstr "Premia kieszonkowa|Trudniejsze przejścia|Trasy po dachach|Szybsze interakcje|Podmiana przedmiotu|Przejście akrobatyczne i reakcja"
+
+msgid "HUB_HOME"
+msgstr "Kryjówka"
+
+msgid "HUB_EMPTY"
+msgstr "Brak zlecenia. Wybierz ofertę przy stole."
+
+msgid "HUB_CONTRACT"
+msgstr "%s  ·  do D%d %02d:%02d  ·  na skok %d złota"
+
+msgid "HUB_UNREAD"
+msgstr "Nowe raporty  ·  %d"
+
+msgid "HUB_TABLE"
+msgstr "Stół planów"
+
+msgid "HUB_INFO"
+msgstr "Informacje"
+
+msgid "HUB_MAIL"
+msgstr "Poczta"
+
+msgid "HUB_CHEST"
+msgstr "Skrzynia"
+
+msgid "HUB_TRAINING"
+msgstr "Ćwiczenia"
+
+msgid "HUB_WORKSHOP"
+msgstr "Warsztat"
+
+msgid "HUB_SKILLS"
+msgstr "Umiejętności"
+
+msgid "HUB_CITY"
+msgstr "Miasto"
+
+msgid "HUB_EQUIPMENT"
+msgstr "Ekwipunek"
+
+msgid "HUB_LOCKED"
+msgstr "Miasto i ekwipunek dostępne po szkoleniu."
+
+msgid "HUB_READY"
+msgstr "Szkolenie ukończone. Możesz ruszyć do miasta."
+
+msgid "HUB_BUSY"
+msgstr "Skok trwa. Wróć do licznika przy stole."
+
+msgid "HUB_CONTACTS"
+msgstr "Kontakty  ·  %s"
+
+msgid "HUB_REPORTS"
+msgstr "Raporty ze skoków  ·  %d"
+
+msgid "HUB_OFFERS"
+msgstr "Oferty zleceń"
+
+msgid "HUB_RAVENGRAD"
+msgstr "Ravengrad"
+
+msgid "HUB_TERMS"
+msgstr "Jedno zlecenie M1  ·  dwa warianty  ·  30 minut na skok"
+
+msgid "HUB_CASTLE"
+msgstr "Omiń straże i pułapki. Zbierz informacje przed skokiem."
+
+msgid "HUB_YARD"
+msgstr "Pies, wiatr i cywile. Sprawdź kierunek wiatru podczas zwiadu."
+
+msgid "HUB_NO_STOCK"
+msgstr "Brak zapasów."
+
+msgid "HUB_BAG"
+msgstr "Torba (miejsca)"
+
+msgid "HUB_WORN_BOOTS"
+msgstr "Znoszone buty"
+
+msgid "HUB_PICKS"
+msgstr "Wytrychy"
+
+msgid "HUB_BOOTS"
+msgstr "Miękkie buty"
+
+msgid "HUB_SCARF"
+msgstr "Chusta"
+
+msgid "HUB_BELT"
+msgstr "Pas tragarza"
+
+msgid "HUB_PARTS"
+msgstr "Zestaw części"
+
+msgid "HUB_POTIONS"
+msgstr "Eliksiry"
+
+msgid "HUB_NOTEBOOK"
+msgstr "Notatnik"
+
+msgid "HUB_GLOVES"
+msgstr "Rękawiczki"
+
+msgid "HUB_FIRST"
+msgstr "Cel  ·  księga   /   48 godzin   /   na skok 120 złota"
