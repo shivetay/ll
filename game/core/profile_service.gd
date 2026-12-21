@@ -6,6 +6,7 @@ const Slots = preload("offline/slots.gd")
 const Journey = preload("offline/journey.gd")
 var recon: Run
 var recon_can_restore := false
+var recon_error := OK
 var _uncertain_recon := false
 var _slot := 0
 var slots: Slots
@@ -19,6 +20,7 @@ func initialize(confirm := false, slot := 0) -> Error:
 	journey = null
 	recon = null
 	recon_can_restore = false
+	recon_error = OK
 	_uncertain_recon = false
 	slots = Slots.new(SaveService)
 	var result := slots.open(slot, confirm)
@@ -49,6 +51,7 @@ func open_recon(confirm := false) -> Error:
 	var candidate := Run.new()
 	var status := candidate.open(SaveService, confirm)
 	recon_can_restore = candidate.slots.can_restore
+	recon_error = status
 	if status != OK:
 		return status
 	recon = candidate

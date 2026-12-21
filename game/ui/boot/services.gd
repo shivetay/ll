@@ -9,6 +9,7 @@ const ART := ["U19","U08","U13","A13","U20","A11","U11","U02","A08"]
 const STOCK := ["bag","worn_boots","picks","workshop","boots","scarf","belt","parts","potions","notebook","gloves"]
 const Run = preload("res://core/offline/recon_run.gd")
 var page := "Home"
+var _trail: Array[String] = []
 var icons := Icons.new(true)
 var state: Dictionary
 var running := false
@@ -26,10 +27,11 @@ func _notification(what: int) -> void:
 
 
 func _back() -> void:
-	if page == "Home":
+	if _trail.is_empty():
 		_route("Back")
 	else:
-		_go("Home")
+		page = _trail.pop_back()
+		draw_page()
 
 
 func _route(target: String, path := -1) -> void:
@@ -38,6 +40,11 @@ func _route(target: String, path := -1) -> void:
 
 
 func _go(target: String) -> void:
+	## Przejście w obie strony między skrzynią i warsztatem nie tworzy pętli.
+	if target in _trail:
+		_trail.resize(_trail.find(target))
+	elif page != target:
+		_trail.append(page)
 	page = target
 	draw_page()
 
@@ -56,6 +63,8 @@ func _closed_contract() -> bool:
 
 func _summary() -> String:
 	if run == null:
+		if ProfileService.recon_error != OK:
+			return tr("BOOT_NEWER" if ProfileService.recon_error == ERR_UNAVAILABLE else "SCENARIO_INVALID")
 		return _t("EMPTY")
 	var info := run.panel()
 	var place := tr("PLAN_COURTYARD" if info.courtyard else "PLAN_SIMPLE")
@@ -153,6 +162,14 @@ func _mail() -> void:
 
 
 func _offers() -> void:
+	if run == null and ProfileService.recon_error != OK:
+		label(Rect2(450,154,768,150), _summary(), 24)
+		if ProfileService.recon_can_restore:
+			label(Rect2(450,300,768,150), tr("SAVE_RESTORE"), 22)
+			_link("Restore", tr("SAVE_CONFIRM"), _route.bind("Info"))
+		else:
+			_link("Retry", tr("SAVE_RETRY"), _route.bind("Info"))
+		return
 	label(Rect2(444,110,778,100), _summary() if run != null else _t("FIRST"), 22)
 	if _closed_contract():
 		label(Rect2(462,236,740,160), tr("REC_RESET_DETAIL"), 24)
