@@ -52,7 +52,7 @@ static func discount(s: Dictionary, name: String) -> int:
 	return [0,0,5,8,10,15][trust / 20]
 
 
-static func _price(s: Dictionary, name: String, base: int) -> int:
+static func price(s: Dictionary, name: String, base: int) -> int:
 	var heat := mini(3, s.profile.heat / 25) * 10
 	var rebate := mini(20, Economy.shop_discount(s.ranks) + discount(s,name))
 	return (base * (100 + heat) * (100 - rebate) + 9999) / 10000
@@ -62,12 +62,12 @@ static func allowed(s: Dictionary) -> bool:
 	return is_same(s.get("trained"),true) and s.has("hero") and not World.at(s.minute).is_empty()
 
 
-static func offer(s: Dictionary, key: String) -> Dictionary:
+static func offer(s: Dictionary, key: String, vendor := "") -> Dictionary:
 	if not allowed(s):
 		return {}
 	var op := key.get_slice(":",0)
 	var id := key.get_slice(":",1)
-	var name: String = Data.CONTACTS.get(op,"")
+	var name: String = Data.CONTACTS.get(op,"") if vendor.is_empty() else vendor
 	op = Data.MARKET.get(op,op)
 	var personal := name != "" and present(name,s.minute)
 	if op in Data.PERSONAL and (not personal or s.hero.trust.get(name,0) <= -70):
@@ -97,7 +97,7 @@ static func offer(s: Dictionary, key: String) -> Dictionary:
 			var q := Economy.quote(s,[op,id])
 			if q.is_empty():
 				return {}
-			delta = q.delta if op == "sell" else -_price(s,name,-q.delta)
+			delta = q.delta if op == "sell" else -price(s,name,-q.delta)
 		"pick","fine","potion","herbs","dye","copper","steel":
 			if op in ["pick","fine"] and g.tools.size() >= Economy.Data.MAX_STOCK:
 				return {}
@@ -105,7 +105,7 @@ static func offer(s: Dictionary, key: String) -> Dictionary:
 				return {}
 			if op in ["potion","herbs"] and s.hero.kit.get("potions" if op == "potion" else op,0) >= 40:
 				return {}
-			delta = -_price(s,name,Data.PRICES[op])
+			delta = -price(s,name,Data.PRICES[op])
 		_:
 			return {}
 	if op not in ["wait","sell","repair"] and Data.MARKET.get(key,key) != op:
@@ -117,8 +117,8 @@ static func offer(s: Dictionary, key: String) -> Dictionary:
 		"meal":solo.meal,"contact":name if personal else ""}
 
 
-static func apply(s: Dictionary, key: String) -> bool:
-	var q := offer(s,key)
+static func apply(s: Dictionary, key: String, vendor := "") -> bool:
+	var q := offer(s,key,vendor)
 	if q.is_empty():
 		return false
 	var op := key.get_slice(":",0)

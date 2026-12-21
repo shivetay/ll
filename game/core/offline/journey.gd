@@ -77,12 +77,16 @@ func _limits() -> Dictionary:
 	var frozen := Player.frozen(owner.data.state, owner.id)
 	if view.rules.has("patrol"):
 		frozen.gear = Player.Economy.freeze(owner.data.state)
+		if store.data.state.has("parent_visit"):
+			frozen.vigilance = Player.Echo.alert(owner.data.state,store.data.state.parent_visit,owner.data.state.minute)
 	return _player_rules(frozen, store.data.state)
 
 
 ## Zachowaj limit starszego zlecenia również przy wznowieniu zamiaru.
 func _player_rules(player: Dictionary, state: Dictionary) -> Dictionary:
 	var rules := Player.rules(player)
+	if player.has("vigilance"):
+		rules.vigilance = player.vigilance
 	if not state.has("profile_slots"):
 		rules.slots = maxi(rules.slots, Player.limits(state.ranks).slots)
 		rules.hero.slots = rules.slots
@@ -167,6 +171,8 @@ func prepare(draft: Dictionary, dry: bool) -> Error:
 				gear.pick = ""
 				gear.bonus = 0
 			next.visits.player.gear = gear
+			if next.state.has("parent_visit"):
+				next.visits.player.vigilance = view.rules.get("vigilance",0)
 	if not dry and view.rules.has("patrol"):
 		next.visits.duration_s = Clock.duration(check.forecast.end_s)
 		next.visits["summary_version"] = 1

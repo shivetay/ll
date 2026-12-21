@@ -140,12 +140,13 @@ func training_tick(checkpoint := false) -> Error:
 func change(command: Array, expected: Dictionary) -> Error:
 	if not is_ready or slots.store.token() != expected or command.is_empty() or _uncertain_recon:
 		return ERR_BUSY
-	var economic: bool = command[0] in Economy.COMMANDS or command[0] == "city"
+	var city: bool = command[0] in ["city","stock","tell"]
+	var economic: bool = command[0] in Economy.COMMANDS or city
 	if economic and recon == null and FileAccess.file_exists(SaveService.directory.path_join("recon/v2/index.json")):
 		return ERR_BUSY
 	if recon != null:
 		var phase: String = recon.slots.store.data.visits.phase
-		if phase == "intent" or (phase == "committed_hidden" and (not economic or command[0] == "city")):
+		if phase == "intent" or (phase == "committed_hidden" and (not economic or city)):
 			return ERR_BUSY
 		if economic and phase in ["revealed", "draft"]:
 			if collect() != OK or slots.store.token() != expected:
@@ -159,6 +160,14 @@ func change(command: Array, expected: Dictionary) -> Error:
 	match command:
 		["create", var title, var origin, var look]:
 			accepted = Player.create(s, title, origin, look)
+		["stock","open"]:
+			if Player.City.allowed(s) and not s.has("delivery"):
+				Player.Stock.sync(s,store.id)
+				accepted = true
+		["stock",var op,var item] when op is String and item is String:
+			accepted = Player.Stock.apply(s,op,item)
+		["tell",var id,var who] when id is String and who is String:
+			accepted = Player.Echo.tell(s,id,who)
 		["city", var key] when key is String:
 			accepted = Player.City.apply(s,key)
 		["buy", var path, var grade]:
@@ -211,19 +220,24 @@ func collect() -> Error:
 	var next := store.snapshot()
 	var s: Dictionary = next.state
 	var receipts := []
+	var previous := ""
 	for entry: Dictionary in visits.history:
 		var r: Dictionary = entry.report
 		if r.dry or not r.has("player") or r.player.id != store.id:
+			previous = ""
 			continue
 		var changed := Economy.settle(s, r, entry.id)
 		if changed:
 			Player.City.return_home(s,r)
+			Player.Echo.record(s,r,previous)
+		previous = entry.id
 		if r.get("contract") == "DONE" and not s.hero.awards.has(entry.id):
 			var low: bool = r.player.level >= 5
 			Player.reward(s, 21 if low else 42, 4 if low else 8, 39 if low else 65)
 			s.hero.awards[entry.id] = true
 			changed = true
 		if changed:
+			Player.Stock.sync(s,store.id)
 			receipts.append(entry.id)
 	if receipts.is_empty():
 		return OK

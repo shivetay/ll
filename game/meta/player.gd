@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Echo = preload("echoes.gd")
+const Stock = preload("delivery.gd")
 const City = preload("city.gd")
 const Economy = preload("economy.gd")
 const Profile = preload("res://core/profile.gd")
@@ -90,7 +92,7 @@ static func create(s: Dictionary, raw: String, origin: int, look: int) -> bool:
 
 
 static func valid(s: Dictionary) -> bool:
-	if not Economy.valid(s) or not City.valid(s):
+	if not Economy.valid(s) or not City.valid(s) or not Echo.valid(s) or not Stock.valid(s):
 		return false
 	if not s.has("hero"):
 		return true
@@ -198,6 +200,7 @@ static func frozen(s: Dictionary, owner_id: String) -> Dictionary:
 
 static func valid_frozen(value: Variant) -> bool:
 	return value is Dictionary and (not value.has("gear") or Economy.valid_gear(value.gear)) \
+		and value.get("vigilance",0) is int and value.get("vigilance",0) in range(101) \
 		and value.get("id") is String and value.id.length() == 32 \
 		and value.id.is_valid_hex_number() and value.get("level") is int and value.level in range(1,31) \
 		and value.get("origin") is int and value.origin in range(9) \
