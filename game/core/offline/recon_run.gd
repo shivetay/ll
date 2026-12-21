@@ -1,5 +1,6 @@
 extends RefCounted
 
+const City = preload("res://meta/city.gd")
 const Recon = preload("res://sim/recon/recon.gd")
 const Castle = preload("res://sim/map/castle.gd")
 const Importer = preload("res://sim/input/scenario_import.gd")
@@ -161,7 +162,14 @@ func offer(product: String) -> Dictionary:
 	var discount := 0
 	if journey.owner != null and journey.owner.data.state.has("hero") and journey.owner.data.state.ranks[6] > 0:
 		discount = 10
-	request.price = Recon.quote(state.recon, product, state.config.level, state.profile.heat,
+	var heat: int = state.profile.heat
+	if journey.owner != null and City.allowed(journey.owner.data.state):
+		var player: Dictionary = journey.owner.data.state
+		heat = player.profile.heat
+		if City.Data.CONTACTS.has(product):
+			discount += City.discount(player,City.Data.CONTACTS[product])
+		request.owner = journey.owner.token()
+	request.price = Recon.quote(state.recon, product, state.config.level, heat,
 		_wit(), state.minute, discount)
 	request.allowed = request.allowed and request.price > 0 and state.profile.gold >= request.price
 	return request

@@ -2195,3 +2195,267 @@ msgstr "Ucieczka"
 
 msgid "HUB_WEAR"
 msgstr "−5 trwałości za użycie"
+
+msgid "CITY_HERBS"
+msgstr "Zioła"
+
+msgid "CITY_DATE"
+msgstr "Dzień %d · %02d:%02d"
+
+msgid "CITY_DAWN"
+msgstr "Świt"
+
+msgid "CITY_DAY"
+msgstr "Dzień"
+
+msgid "CITY_EVENING"
+msgstr "Wieczór"
+
+msgid "CITY_NIGHT"
+msgstr "Noc"
+
+msgid "CITY_LATE_NIGHT"
+msgstr "Późna noc"
+
+msgid "CITY_BALANCE"
+msgstr "Złoto %d   ·   Reputacja %d   ·   H %d"
+
+msgid "CITY_CONDITION"
+msgstr "Zmęczenie %d/100   ·   %s"
+
+msgid "CITY_FED"
+msgstr "Po posiłku"
+
+msgid "CITY_HUNGRY"
+msgstr "Bez posiłku"
+
+msgid "CITY_ALLEY"
+msgstr "Ciemny zaułek"
+
+msgid "CITY_INN"
+msgstr "Tawerna"
+
+msgid "CITY_SHOP"
+msgstr "Sklep trzech profesji"
+
+msgid "CITY_HALL"
+msgstr "Ratusz"
+
+msgid "CITY_MARKET"
+msgstr "Rynek"
+
+msgid "CITY_MASTERS"
+msgstr "Aleja Mistrzów"
+
+msgid "CITY_LIBRARY"
+msgstr "Biblioteka"
+
+msgid "CITY_PRIVATE"
+msgstr "Poufne sprawy"
+
+msgid "CITY_CALENDAR"
+msgstr "Kalendarz miasta"
+
+msgid "CITY_LIBRARY_LOCK"
+msgstr "Biblioteka otworzy się po udostępnieniu zbiorów i planów miasta."
+
+msgid "CITY_PRIVATE_LOCK"
+msgstr "Poufne sprawy wymagają dostępu do nowych zleceń i 100 reputacji."
+
+msgid "CITY_ALLEY_HINT"
+msgstr "Paser skupuje narzędzia. Nocą zapytaj o stalowy wytrych."
+
+msgid "CITY_INN_HINT"
+msgstr "Borys serwuje posiłki i wynajmuje pokój do świtu."
+
+msgid "CITY_SHOP_HINT"
+msgstr "Kowal, alchemiczka i krawiec. Alchemia od 100 reputacji."
+
+msgid "CITY_HALL_HINT"
+msgstr "Bernard zmniejsza rozgłos o maksymalnie 20."
+
+msgid "CITY_FEE"
+msgstr "Opłata %d złota"
+
+msgid "CITY_MARKET_HINT"
+msgstr "Tablica ogłoszeń"
+
+msgid "CITY_MASTERS_HINT"
+msgstr "Dziewięć ścieżek. Po V stopniu zalicz próbę mistrzowską."
+
+msgid "CITY_CLOSED"
+msgstr "%s od %02d:00"
+
+msgid "CITY_DEPUTY"
+msgstr "Zastępstwo · %s od %02d:00"
+
+msgid "CITY_REP"
+msgstr "Wymaga 100 reputacji"
+
+msgid "CITY_FINE"
+msgstr "Stalowy wytrych"
+
+msgid "CITY_PICK"
+msgstr "Prosty wytrych"
+
+msgid "CITY_COPPER"
+msgstr "Miedź"
+
+msgid "CITY_STEEL"
+msgstr "Stal"
+
+msgid "CITY_SELL"
+msgstr "Sprzedaj wytrych"
+
+msgid "CITY_RUMOUR"
+msgstr "Pogłoska o lince"
+
+msgid "CITY_FILE"
+msgstr "Dokument o lince"
+
+msgid "CITY_MEAL"
+msgstr "Posiłek"
+
+msgid "CITY_ROOM"
+msgstr "Pokój do świtu"
+
+msgid "CITY_BOARD"
+msgstr "Tablica zleceń"
+
+msgid "CITY_REPAIR"
+msgstr "Napraw wytrych"
+
+msgid "CITY_POTION"
+msgstr "Eliksir"
+
+msgid "CITY_DYE"
+msgstr "Barwienie stroju"
+
+msgid "CITY_BRIBE"
+msgstr "Zmniejsz rozgłos"
+
+msgid "CITY_HISTORY"
+msgstr "Historia opłat"
+
+msgid "CITY_SKILLS"
+msgstr "Nauka i zmiana umiejętności"
+
+msgid "CITY_WAIT"
+msgstr "Czekanie"
+
+msgid "CITY_FINE_DETAIL"
+msgstr "Stalowy wytrych o pełnej trwałości. Wybierz go w warsztacie."
+
+msgid "CITY_PICK_DETAIL"
+msgstr "Nowy wytrych o pełnej trwałości trafi do warsztatu."
+
+msgid "CITY_COPPER_DETAIL"
+msgstr "Jedna porcja miedzi do warsztatu."
+
+msgid "CITY_STEEL_DETAIL"
+msgstr "Jedna porcja stali do warsztatu."
+
+msgid "CITY_SELL_DETAIL"
+msgstr "Wytrych na stałe przejdzie na własność pasera."
+
+msgid "CITY_REPAIR_DETAIL"
+msgstr "Kowal przywróci pełną trwałość narzędzia."
+
+msgid "CITY_POTION_DETAIL"
+msgstr "Jedna fiolka do skrytki w kryjówce."
+
+msgid "CITY_HERBS_DETAIL"
+msgstr "Jedna porcja ziół do skrytki w kryjówce."
+
+msgid "CITY_DYE_DETAIL"
+msgstr "Krawiec zmieni kolor stroju na następny z trzech. Statystyki pozostaną bez zmian."
+
+msgid "CITY_MEAL_DETAIL"
+msgstr "Następna wizyta zwiększy zmęczenie o 10% mniej. Posiłki się nie sumują."
+
+msgid "CITY_ROOM_DETAIL"
+msgstr "Odpoczynek do następnego świtu usuwa zmęczenie. Termin osobnego scenariusza M1 się nie zmieni."
+
+msgid "CITY_BRIBE_DETAIL"
+msgstr "Opłata usuwa do 20 punktów rozgłosu. Zaufanie pozostaje bez zmian."
+
+msgid "CITY_WAIT_DETAIL"
+msgstr "Przesuń zegar miasta. Osobny scenariusz M1 zachowa swój termin."
+
+msgid "CITY_COST"
+msgstr "Zmiana salda %+d   ·   Po operacji %d złota"
+
+msgid "CITY_COST_M1"
+msgstr "Sakiewka M1  %+d   ·   Pozostanie %d złota"
+
+msgid "CITY_UNTIL"
+msgstr "%s   ·   +%d min   ·   Zmęczenie %d"
+
+msgid "CITY_DEADLINE"
+msgstr "Termin M1 · %s"
+
+msgid "CITY_NO_INFO"
+msgstr "Potrzebujesz aktywnego zlecenia M1, nowej informacji i środków w jego sakiewce."
+
+msgid "CITY_UNAVAILABLE"
+msgstr "Usługa niedostępna. Sprawdź godzinę, saldo, miejsce w skrzyni i aktywne efekty."
+
+msgid "CITY_PROTECTED"
+msgstr "Nie można sprzedać ostatniego sprawnego ani wybranego wytrycha. Naprawa wymaga zużycia."
+
+msgid "CITY_DONE"
+msgstr "Zapisano transakcję."
+
+msgid "CITY_RETRY"
+msgstr "Nie potwierdzono operacji. Sprawdź saldo i wybierz ofertę ponownie."
+
+msgid "CITY_FAIR"
+msgstr "Dziś dzień targowy"
+
+msgid "CITY_TOMORROW"
+msgstr "Dzień targowy od następnego świtu"
+
+msgid "CITY_REMAINING"
+msgstr "Do dnia targowego pozostało zleceń: %d"
+
+msgid "CITY_TO"
+msgstr "Poczekaj do %02d:00"
+
+msgid "CITY_EMPTY"
+msgstr "Brak opłat w ratuszu."
+
+msgid "CITY_FESTIVAL"
+msgstr "Festyn"
+
+msgid "CITY_TOURNAMENT"
+msgstr "Turniej"
+
+msgid "CITY_MASQUERADE"
+msgstr "Maskarada"
+
+msgid "CITY_MOON"
+msgstr "Pełnia"
+
+msgid "CITY_AUCTION"
+msgstr "Aukcja"
+
+msgid "CITY_MERCHANTS"
+msgstr "Kupcy"
+
+msgid "CITY_HARVEST"
+msgstr "Dożynki"
+
+msgid "CITY_FOUNDER"
+msgstr "Dzień założyciela"
+
+msgid "HUB_HERBS"
+msgstr "Zioła"
+
+msgid "CITY_SCHEDULE"
+msgstr "Kontakty i terminy"
+
+msgid "CITY_HERE"
+msgstr "na miejscu"
+
+msgid "CITY_AWAY"
+msgstr "poza dyżurem"
