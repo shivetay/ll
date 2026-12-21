@@ -90,6 +90,8 @@ func visit(plan: Dictionary, dry: bool, practice := false, confirmed: Dictionary
 		return ERR_UNCONFIGURED
 	## Historia pozostaje źródłem rozliczeń także po powrocie do szkicu.
 	if practice and is_ready and not dry:
+		if Player.Contract.active(slots.store.data.state):
+			return ERR_ALREADY_IN_USE
 		var status := collect()
 		if status != OK:
 			return status
@@ -143,10 +145,21 @@ func training_tick(checkpoint := false) -> Error:
 	return status
 
 
+func main_occupied() -> bool:
+	if recon == null:
+		return recon_error != OK
+	var data := recon.slots.store.data
+	if not data.state.has("parent_visit") and not recon.complete():
+		return false
+	var entry: Dictionary = data.visits.history.back()
+	return not entry.get("abandoned",false) and entry.report.get("contract") == "ACTIVE" \
+		and recon.journey.owns_report(entry.report)
+
+
 func change(command: Array, expected: Dictionary) -> Error:
 	if not is_ready or slots.store.token() != expected or command.is_empty() or _uncertain_recon:
 		return ERR_BUSY
-	var city: bool = command[0] in ["city","stock","tell","library","study"]
+	var city: bool = command[0] in ["city","stock","tell","library","study","contract"]
 	var economic: bool = command[0] in Economy.COMMANDS or city
 	if economic and recon == null and FileAccess.file_exists(SaveService.directory.path_join("recon/v2/index.json")):
 		return ERR_BUSY
@@ -166,6 +179,9 @@ func change(command: Array, expected: Dictionary) -> Error:
 	match command:
 		["create", var title, var origin, var look]:
 			accepted = Player.create(s, title, origin, look)
+		["contract",var op,var target] when op is String and target is String:
+			if op != "accept" or not main_occupied():
+				accepted = Player.Contract.apply(s,op,target,"%s-%d" % [store.id,next.ledger.seq+1])
 		["study",var op,var id,var sign] when op is String and id is int and sign is int:
 			accepted = Player.Study.apply(s,op,id,sign)
 		["library",var key,var yard] when key is String and yard is bool:

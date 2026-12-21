@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Contract = preload("contract.gd")
+
 const Data = preload("res://data/ravengrad.gd")
 const World = preload("res://sim/time/world_time.gd")
 const Bag = preload("res://sim/plan/loadout.gd")
@@ -163,6 +165,7 @@ static func apply(s: Dictionary, key: String, vendor := "") -> bool:
 	s.city = c
 	c.meal = q.meal
 	s.minute = q.until
+	Contract.expire(s)
 	s.fatigue = q.fatigue
 	s.profile.gold = q.after
 	return true
@@ -180,6 +183,7 @@ static func return_home(s: Dictionary, report: Dictionary) -> void:
 	if not solo.visit(1,report.get("active",0),load_q):
 		return
 	s.minute = solo.minute
+	Contract.expire(s)
 	s.fatigue = solo.fatigue
 	c.meal = false
 	if report.get("contract") in ["DONE","FAILED"]:

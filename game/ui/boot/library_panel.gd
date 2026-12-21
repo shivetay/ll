@@ -200,6 +200,8 @@ func _dates(h: Control) -> void:
 	var retry := _retry(h)
 	if retry != "":
 		lines.append(retry)
+	if ProfileService.Player.Contract.active(s):
+		lines.append(tr("K4_TITLE")+"  ·  "+h.city._time(s.contract.deadline))
 	for key in ["loan","job","rumour","rumour_yard"]:
 		var type := str(key).get_slice("_",0)
 		var row := Library.card(s,type,key == "rumour_yard")

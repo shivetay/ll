@@ -433,6 +433,15 @@ func _visit(_draft: Dictionary, dry: bool, _operation_id: int) -> void:
 		return
 	var confirmed := ProfileService.slots.store.token() if screen.practice and ProfileService.is_ready else {}
 	var result := ProfileService.visit(draft, dry, screen.practice, confirmed)
+	if result == ERR_ALREADY_IN_USE and screen.practice and ProfileService.Player.Contract.active(ProfileService.slots.store.data.state):
+		var dialog := AcceptDialog.new()
+		dialog.dialog_text = tr("K4_BUSY")
+		dialog.visibility_changed.connect(func() -> void:
+			if not dialog.visible:
+				dialog.queue_free())
+		add_child(dialog)
+		dialog.popup_centered()
+		return
 	if result == ERR_SKIP:
 		screen.tools.open_bag()
 		screen._refresh()

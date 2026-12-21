@@ -3008,3 +3008,81 @@ msgstr "Silverleaf, ink and 5 gold."
 
 msgid "ST_PRICE"
 msgstr "M1 map now %d, after research %d."
+
+msgid "K4_TITLE"
+msgstr "Guild signature"
+
+msgid "K4_OFFER"
+msgstr "Offer"
+
+msgid "K4_ACTIVE"
+msgstr "Active"
+
+msgid "K4_EXPIRED"
+msgstr "Expired"
+
+msgid "K4_DONE"
+msgstr "Complete"
+
+msgid "K4_ABANDONED"
+msgstr "Abandoned"
+
+msgid "K4_CLIENT"
+msgstr "Helena  ·  Cartographers’ Hall  ·  06–15  ·  Two 24 h visits"
+
+msgid "K4_DUE"
+msgstr "Due  ·  %s  ·  60 h"
+
+msgid "K4_HUGO"
+msgstr "Hugo  ·  %s"
+
+msgid "K4_LATE"
+msgstr "No time for a visit"
+
+msgid "K4_GOALS"
+msgstr "1. Verify the signature  ·  50%\n2. Deliver a copy and return the key  ·  50%\nOptional goal — keep the seal."
+
+msgid "K4_TERMS"
+msgstr "Base  ·  154 gold  ·  86 XP  ·  17 R\nReturn Helena’s key.\n12 h available for scouting."
+
+msgid "K4_BUDGET"
+msgstr "Progress %d%%  ·  Margin %d min\nHolding Helena’s key"
+
+msgid "K4_HOURS"
+msgstr "Talk to N20 from 13 to 14"
+
+msgid "K4_RECEIPT"
+msgstr "Progress %d%%  ·  Key returned\n%s"
+
+msgid "K4_PREVIEW"
+msgstr "Only scouting is available for now. Accepting blocks other main heists. K4 visits and rewards will follow later."
+
+msgid "K4_OCCUPIED"
+msgstr "Finish your current contract first."
+
+msgid "K4_BUSY"
+msgstr "Guild signature occupies the main contract slot. Return to the hideout table."
+
+msgid "K4_WARNING"
+msgstr "You will return the key and lose this offer. No reward or penalty. Go back to keep the contract."
+
+msgid "K4_COST"
+msgstr "Scouting reveals interview hours and takes 12 h on the shared clock. Fatigue increases by 6. No time remains for waiting."
+
+msgid "K4_CLOSED"
+msgstr "Contract closed. Return to the other offers."
+
+msgid "K4_ACCEPT"
+msgstr "Accept"
+
+msgid "K4_DECLINE"
+msgstr "Decline"
+
+msgid "K4_ABANDON"
+msgstr "Abandon"
+
+msgid "K4_SCOUT"
+msgstr "Scout  ·  12 h"
+
+msgid "K4_CONFIRM"
+msgstr "Confirm"

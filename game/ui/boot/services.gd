@@ -8,6 +8,7 @@ const ROOMS := ["Table","Info","Mail","Chest","Training","Workshop","Skills","Ci
 const ART := ["U19","U08","U13","A13","U20","A11","U11","U02","A08"]
 const STOCK := ["bag","worn_boots","picks","workshop","boots","scarf","belt","parts","potions","notebook","gloves","herbs"]
 const Run = preload("res://core/offline/recon_run.gd")
+var contract := preload("contract_panel.gd").new()
 var study := preload("study_panel.gd").new()
 var library := preload("library_panel.gd").new()
 var echoes := preload("echo_panel.gd").new()
@@ -72,6 +73,8 @@ func _closed_contract() -> bool:
 
 
 func _summary() -> String:
+	if ProfileService.Player.Contract.active(state):
+		return tr("K4_TITLE")+"  ·  "+city._time(state.contract.deadline)
 	if run == null:
 		if ProfileService.recon_error != OK:
 			return tr("BOOT_NEWER" if ProfileService.recon_error == ERR_UNAVAILABLE else "SCENARIO_INVALID")
@@ -91,6 +94,9 @@ func draw_page() -> void:
 	state = ProfileService.slots.store.data.state
 	run = ProfileService.recon
 	running = run != null and run.journey.counting()
+	if page in ["Contract","ReleaseKey","ScoutK4"]:
+		contract.draw(self)
+		return
 	if page == "Study":
 		study.draw(self)
 		return
@@ -105,7 +111,10 @@ func draw_page() -> void:
 	panel(Rect2(18,16,374,688), Color("10191cef"))
 	panel(Rect2(406,16,856,688), Color("0d161bf5"))
 	label(Rect2(34,36,342,80), hero.get("name", tr("REC_BACK")), 32, GOLD, true)
-	portrait(hero.get("look", 0))
+	if page == "Offers" and ProfileService.Player.City.allowed(state):
+		contract.card(self)
+	else:
+		portrait(hero.get("look", 0))
 	label(Rect2(32,432,346,64), tr("HERO_CURRENCY") % [p.gold,p.skill_points,p.reputation], 22, GOLD).name = "Wallet"
 	label(Rect2(32,496,346,52), _t("UNREAD") % unread(), 20, MUTED)
 	button("Back", Rect2(46,566,318,114), tr("HERO_BACK"), _back)
@@ -157,7 +166,9 @@ func tick(left: int, total: int) -> void:
 func _select(id: String) -> void:
 	match id:
 		"Table":
-			if run == null or _closed_contract():
+			if ProfileService.Player.Contract.active(state):
+				_go("Contract")
+			elif run == null or _closed_contract():
 				_go("Offers")
 			else:
 				_route("Table")
@@ -187,6 +198,11 @@ func _mail() -> void:
 
 
 func _offers() -> void:
+	if ProfileService.Player.Contract.active(state):
+		label(Rect2(450,165,768,130),tr("K4_BUSY"),26,GOLD)
+		label(Rect2(450,310,768,110),contract.hugo(self),23)
+		_link("Details",tr("K4_TITLE"),_go.bind("Contract"))
+		return
 	if run == null and ProfileService.recon_error != OK:
 		label(Rect2(450,154,768,150), _summary(), 24)
 		if ProfileService.recon_can_restore:
