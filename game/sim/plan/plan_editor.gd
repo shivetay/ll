@@ -26,7 +26,7 @@ func _init(view: View) -> void:
 	_view = view
 	_preview = Preview.new(view)
 	entry = view.entries[0]
-	start = view.minute
+	start = view.rules.get("suggested",view.minute)
 	_auto()
 	_refresh()
 
@@ -43,12 +43,24 @@ func _auto() -> void:
 	backup.rules.clear()
 	steps = []
 	var position := entry
-	for action: Array in [["use", "desk"], ["take", "ledger"], ["exit", _view.exit_id]]:
+	var route := [["use", "desk"], ["take", "ledger"], ["exit", _view.exit_id]]
+	match _view.rules.get("k4",""):
+		"signature": route.remove_at(1)
+		"copy":
+			route.remove_at(0)
+			if _view.rules.has("courtyard"):
+				route = [["move","bell"],["A05","sleep"],["wait",30]] + route
+	for action: Array in route:
+		if action[0] in ["A05","wait"]:
+			steps.append(action)
+			continue
 		var point: String = _view.objects.get(action[1], action[1])
 		if point != position:
 			steps.append(["move", point])
 			position = point
-		if _view.rules.has("cards") and action[0] != "use":
+		if action[0] == "move":
+			continue
+		if _view.rules.has("cards") and action[0] in ["take","exit"]:
 			steps.append(["A13", "ledger"] if action[0] == "take" else ["A14", "gate"])
 		else:
 			steps.append(action)

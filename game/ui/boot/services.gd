@@ -8,6 +8,7 @@ const ROOMS := ["Table","Info","Mail","Chest","Training","Workshop","Skills","Ci
 const ART := ["U19","U08","U13","A13","U20","A11","U11","U02","A08"]
 const STOCK := ["bag","worn_boots","picks","workshop","boots","scarf","belt","parts","potions","notebook","gloves","herbs"]
 const Run = preload("res://core/offline/recon_run.gd")
+var signature := preload("signature_panel.gd").new()
 var contract := preload("contract_panel.gd").new()
 var study := preload("study_panel.gd").new()
 var library := preload("library_panel.gd").new()
@@ -28,7 +29,17 @@ func _ready() -> void:
 	draw_page()
 
 
+func _process(delta: float) -> void:
+	signature.tick(self,delta)
+
+
 func _notification(what: int) -> void:
+	if signature == null:
+		return
+	if what in [NOTIFICATION_APPLICATION_PAUSED,NOTIFICATION_APPLICATION_FOCUS_OUT]:
+		signature.flush()
+	if signature.screen != null or (sheet != null and sheet.has_node("K4Clock")):
+		return
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST and is_visible_in_tree():
 		_back()
 
@@ -94,6 +105,9 @@ func draw_page() -> void:
 	state = ProfileService.slots.store.data.state
 	run = ProfileService.recon
 	running = run != null and run.journey.counting()
+	if ProfileService.Signature.pending(state):
+		signature.countdown(self)
+		return
 	if page in ["Contract","ReleaseKey","ScoutK4"]:
 		contract.draw(self)
 		return

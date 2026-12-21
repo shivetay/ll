@@ -3055,7 +3055,7 @@ msgid "K4_RECEIPT"
 msgstr "Postęp %d%%  ·  Zwrócono klucz\n%s"
 
 msgid "K4_PREVIEW"
-msgstr "Na razie dostępny jest zwiad. Przyjęcie umowy blokuje inne główne skoki. Wizyty K4 i wypłaty pojawią się później."
+msgstr "Wybierz układ po przyjęciu umowy. Zwiad zajmuje 12 h. W trakcie umowy inne główne skoki są zablokowane. Wypłata w przygotowaniu."
 
 msgid "K4_OCCUPIED"
 msgstr "Najpierw zakończ bieżącą umowę."
@@ -3086,3 +3086,57 @@ msgstr "Zwiad  ·  12 h"
 
 msgid "K4_CONFIRM"
 msgstr "Potwierdź"
+
+msgid "K4_FAILED"
+msgstr "Niepowodzenie"
+
+msgid "K4_CHOOSE"
+msgstr "Wybierz układ Domu kartografów na obie wizyty. Po wyborze nie można go zmienić."
+
+msgid "K4_SIGNATURE"
+msgstr "%s  ·  Czujność %d  ·  Potwierdź sygnaturę u Leona przy biurku i wyjdź."
+
+msgid "K4_COPY"
+msgstr "%s  ·  Czujność %d  ·  Sporządź odpis i wyjdź. Przy dostawie oddasz klucz."
+
+msgid "K4_REPORT"
+msgstr "Raport %d"
+
+msgid "K4_PLAN"
+msgstr "Zaplanuj wizytę %d"
+
+msgid "K4_STALE"
+msgstr "Godziny dyżuru wygasły"
+
+msgid "K4_USE"
+msgstr "Rozmowa z Leonem"
+
+msgid "K4_DESK"
+msgstr "Leon"
+
+msgid "K4_A13"
+msgstr "Sporządź odpis"
+
+msgid "K4_LEDGER"
+msgstr "Odpis"
+
+msgid "K4_E_USE"
+msgstr "Leon musi być przy biurku przez całą rozmowę."
+
+msgid "K4_E_A13"
+msgstr "Zabierz odpis do Heleny. Zachowaj pieczęć."
+
+msgid "K4_RESULT_ACTIVE"
+msgstr "Sygnatura potwierdzona. Pozostał odpis. Czujność %d."
+
+msgid "K4_RESULT_FAILED"
+msgstr "Nie udało się wykonać obu etapów. Zwrócono klucz. Czujność %d."
+
+msgid "K4_RESULT_DONE"
+msgstr "Dostarczono odpis i zwrócono klucz. Czujność %d."
+
+msgid "K4_INTACT"
+msgstr "Pieczęć zachowana"
+
+msgid "K4_BROKEN"
+msgstr "Pieczęć naruszona"

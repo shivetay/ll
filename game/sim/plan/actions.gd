@@ -7,6 +7,7 @@ const View = preload("res://sim/recon/knowledge_view.gd")
 const Graph = preload("res://sim/map/route_graph.gd")
 const Solo = preload("res://sim/time/solo_time.gd")
 const RNG = preload("res://sim/event_rng.gd")
+var stage := ""
 var hero: Dictionary
 var kit: Dictionary
 var effects := {}
@@ -26,6 +27,11 @@ var shifts := {"first": [0, 60], "second": [60, 1800]}
 
 
 func _init(view: View, entry: String, start: int) -> void:
+	stage = view.rules.get("k4","")
+	if stage == "copy":
+		effects["stamp"] = true
+		for flag: String in view.rules.get("carried",[]):
+			effects[flag] = true
 	hero = view.rules.get("hero", {})
 	start_min = start
 	if view.rules.has("patrol"):
@@ -57,12 +63,16 @@ func variants(id: String) -> Array:
 
 
 func visible(id: String) -> bool:
+	if (stage == "signature" and id == "A13") or (stage == "copy" and id == "use"):
+		return false
 	return id != "A11" or wire
 
 
 func _block(id: String, option: Variant, point: String) -> String:
 	if not visible(id):
 		return "TARGET_UNAVAILABLE"
+	if stage == "signature" and id == "use" and effects.has("signature"):
+		return "ALREADY_TAKEN"
 	if id in ["use", "A13"]:
 		point = objects.get(option, "")
 		if not graph.points.has(point):
@@ -92,7 +102,7 @@ func _block(id: String, option: Variant, point: String) -> String:
 				return "NO_ROUTE"
 			if kit.mass > kit.capacity:
 				return "HEAVY"
-			if id == "A14" and not effects.has("ledger"):
+			if id == "A14" and not effects.has("stamp" if stage == "signature" else "ledger"):
 				return "NEED_LOOT"
 		"A13":
 			if effects.has("ledger"):
@@ -301,7 +311,10 @@ func finish(q: Dictionary) -> String:
 		effects["conflict"] = true
 	position = q.dest
 	match q.action:
-		"use": effects["stamp"] = true
+		"use":
+			if stage == "signature":
+				effects["signature"] = true
+			effects["stamp"] = true
 		"A01":
 			if tick < handover and q.target == "limit":
 				return "TIMEOUT"

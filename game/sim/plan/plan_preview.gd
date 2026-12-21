@@ -1,6 +1,7 @@
 @tool
 extends RefCounted
 
+const World = preload("res://sim/time/world_time.gd")
 const Backup = preload("backup.gd")
 const Actions = preload("actions.gd")
 const View = preload("res://sim/recon/knowledge_view.gd")
@@ -76,7 +77,10 @@ func _check(entry: String, start_min: int, steps: Array, enforce_window: bool, b
 	if entry not in _view.entries:
 		report.fail("/plan/entry", "TARGET_UNAVAILABLE", "Entry")
 		return {"errors": report.errors, "trial": trial}
-	if start_min < _view.minute or start_min + 1440 > _view.deadline:
+	if _view.rules.has("k4"):
+		if not World.fits_block(_view.minute,start_min,0,_view.deadline):
+			report.fail("/plan/start_min","DEADLINE","K4")
+	elif start_min < _view.minute or start_min + 1440 > _view.deadline:
 		report.fail("/plan/start_min", "DEADLINE", "start + 1440 <= deadline")
 	if report.cards:
 		if not Backup.valid(backup, steps) or not Backup.allowed(backup, _view.rules):
@@ -289,9 +293,14 @@ func _cards(report: Schema, entry: String, start: int, steps: Array, enforce: bo
 		_return_to_exit(state, trial, report)
 	if steps.is_empty() or steps[-1][0] != "A14":
 		report.fail("/plan/steps", "MISSING_EXIT", "A14")
+	if _view.rules.has("k4"):
+		if not World.fits_block(_view.minute,start,state.tick,_view.deadline) or not World.fits_window(start,state.tick,360,900):
+			report.fail("/plan/start_min","WINDOW_CLOSED","K4")
+		if not state.effects.has("stamp") or (_view.rules.k4 == "copy" and not state.effects.has("ledger")):
+			report.fail("/plan/steps","NEED_LOOT","K4")
 	var result := {"errors": report.errors, "trial": trial}
 	if report.errors.is_empty():
-		result.forecast = {"end_s": state.tick, "return_min": start + 1440,
+		result.forecast = {"end_s": state.tick, "return_min": (_view.minute if _view.rules.has("k4") else start) + 1440,
 			"fog": _view.rows.any(func(row: String) -> bool: return "?" in row),
 			"warning": terminal if terminal != "" else ("" if state.effects.has("stamp") else "MISSING_STAMP"),
 			"failure_step": failed_step,

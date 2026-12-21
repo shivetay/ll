@@ -248,6 +248,8 @@ func _back() -> void:
 
 
 func _text(key: String) -> String:
+	if board.view != null and board.view.rules.has("k4") and key in ["use","desk","A13","ledger","E_use","E_A13"]:
+		return tr("K4_"+key.to_upper())
 	return tr("PLAN_" + key)
 
 
