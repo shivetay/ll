@@ -2735,3 +2735,6 @@ msgstr "No active deadlines."
 
 msgid "LIB_BOARD"
 msgstr "Hugo · %s · before %s · alarm below 2"
+
+msgid "LIB_RETRY"
+msgstr "Hugo · Lockout ends at dawn (%s) · Next shift (%s)"

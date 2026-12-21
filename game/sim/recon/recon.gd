@@ -7,9 +7,9 @@ const OFFERS := ["RUMOUR", "FILE", "MAP"]
 
 
 ## Waga w połówkach. Jedno zaokrąglenie dla całego pakietu.
-static func price(level: int, halves: int, heat: int, wit: int, fence := false, discount := 0) -> int:
+static func price(level: int, halves: int, heat: int, wit: int, standard_heat := false, discount := 0) -> int:
 	var tier := clampi(heat / 25, 0, 3)
-	var multiplier: int = ([100, 110, 120, 130] if fence else [100, 110, 200, 200])[tier]
+	var multiplier: int = ([100, 110, 120, 130] if standard_heat else [100, 110, 200, 200])[tier]
 	var cost := (10 + 4 * level) * halves * (100 - clampi(3 * wit + discount, 0, 20)) * multiplier
 	return (cost + 19999) / 20000
 
@@ -87,7 +87,7 @@ static func quote(book: Dictionary, offer: String, level: int, heat: int, wit: i
 				halves += 1
 	elif status(book, "wire", now) != "PROOF":
 		halves = 1 if offer == "RUMOUR" else 2
-	return price(level, halves, heat, wit, offer == "RUMOUR", discount)
+	return price(level, halves, heat, wit, offer in ["MAP","RUMOUR"], discount)
 
 
 ## Jeden blok. Każde dojście trwa 30 min, powrót również.

@@ -35,6 +35,19 @@ static func next_open(s: Dictionary, name: String) -> int:
 	return mini(World.MAX_MINUTE,s.minute + World.wait_until(s.minute,Data.CONTACTS[name][0]))
 
 
+## Koniec blokady przypada o świcie. Hugo zaczyna dyżur później.
+static func retry_window(s: Dictionary) -> Dictionary:
+	if status(s,"job") != "failed":
+		return {}
+	var dawn: int = World.at(s.library.job.closed).day * World.DAY
+	if dawn > World.MAX_MINUTE:
+		return {}
+	var opening := dawn + World.wait_until(dawn,Data.CONTACTS.Hugo[0])
+	if opening > World.MAX_MINUTE or s.minute >= opening:
+		return {}
+	return {"dawn":dawn,"opening":opening}
+
+
 static func archive(s: Dictionary) -> bool:
 	return s.hero.trust.get("Helena",0) >= 60 or status(s,"job") == "done"
 
@@ -52,7 +65,7 @@ static func quote(s: Dictionary, key: String, yard: bool) -> Dictionary:
 	var previous := status(s,key,yard)
 	if previous != "" and (key not in ["job","loan"] or previous == "active" or previous == "done"):
 		return {}
-	if key == "job" and previous == "failed" and World.at(s.minute).day == World.at(s.library.job.closed).day:
+	if key == "job" and not retry_window(s).is_empty():
 		return {}
 	if s.profile.reputation < spec[2] or s.minute + spec[1] > World.MAX_MINUTE:
 		return {}

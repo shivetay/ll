@@ -94,6 +94,13 @@ func _recipes(h: Control) -> String:
 	return "\n".join(lines)
 
 
+func _retry(h: Control) -> String:
+	var window := Library.retry_window(h.state)
+	if window.is_empty():
+		return ""
+	return _t("retry") % [h.city._time(window.dawn),h.city._time(window.opening)]
+
+
 func _detail(h: Control) -> void:
 	var s: Dictionary = h.state
 	var expected := ProfileService.slots.store.token()
@@ -146,11 +153,16 @@ func _detail(h: Control) -> void:
 		elif q.until:
 			summary += "\n"+_t("until") % h.city._time(q.until)
 		var caption: String = _t("return") if key == "return" else h._t("Confirm")
-		h.button("Accept",Rect2(380,563,520,112),caption,_commit.bind(h,key,expected,request),h.TEAL,25).disabled = h.running
+		var box := Rect2(380,563,520,112)
+		if item == "loan":
+			box.position.x = 700 if key == "return" else 60
+		h.button("Accept",box,caption,_commit.bind(h,key,expected,request),h.TEAL,25).disabled = h.running
+	elif item == "job" and not Library.retry_window(s).is_empty():
+		summary = _t("failed")+"\n"+_retry(h)
 	elif item in Data.ITEMS and status in ["","expired","failed","returned"]:
 		summary += "\n"+_t("unavailable")
 	if notice != "":
-		summary = notice
+		summary = notice+"\n"+summary
 	h.label(Rect2(54,149,1172,74),_t(item)+"  ·  "+_place(site),32,h.GOLD,true)
 	h.label(Rect2(80,228,1120,176),text,24).name = "Detail"
 	h.label(Rect2(52,407,1176,144),summary,23,h.GOLD).name = "Terms"
@@ -183,6 +195,9 @@ func _dates(h: Control) -> void:
 		line += tr("CITY_HERE") if Library.present(s,who) else h.city._time(Library.next_open(s,who))
 		h.label(Rect2(38+604*(i%2),204+65*(i/2),598,60),line,21)
 	var lines := PackedStringArray()
+	var retry := _retry(h)
+	if retry != "":
+		lines.append(retry)
 	for key in ["loan","job","rumour","rumour_yard"]:
 		var type := str(key).get_slice("_",0)
 		var row := Library.card(s,type,key == "rumour_yard")

@@ -2735,3 +2735,6 @@ msgstr "Brak aktywnych terminów."
 
 msgid "LIB_BOARD"
 msgstr "Hugo · %s · przed %s · alarm poniżej 2"
+
+msgid "LIB_RETRY"
+msgstr "Hugo · Koniec blokady o świcie (%s) · Najbliższy dyżur (%s)"
