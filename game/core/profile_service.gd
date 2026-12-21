@@ -1,5 +1,6 @@
 extends Node
 
+const Economy = preload("res://meta/economy.gd")
 const Player = preload("res://meta/player.gd")
 const Run = preload("offline/recon_run.gd")
 const Slots = preload("offline/slots.gd")
@@ -34,6 +35,7 @@ func initialize(confirm := false, slot := 0) -> Error:
 		return result
 	journey = active
 	_slot = slot
+	Economy.left(slots.store.data.state.get("goods",{}).get("session",{}))
 	EventBus.profile_loaded.emit()
 	return OK
 
@@ -58,7 +60,7 @@ func open_recon(confirm := false) -> Error:
 	_uncertain_recon = false
 	if is_ready:
 		recon.journey.attach(slots.store)
-		if recon.complete():
+		if not recon.journey.counting():
 			return collect()
 	return OK
 
@@ -90,11 +92,54 @@ func visit(plan: Dictionary, dry: bool, practice := false) -> Error:
 	return result
 
 
+func locked_pick() -> String:
+	if recon == null or not is_ready:
+		return ""
+	var v: Dictionary = recon.slots.store.data.visits
+	if v.phase not in ["intent","committed_hidden"] or v.get("player",{}).get("id") != slots.store.id:
+		return ""
+	return v.player.get("gear",{}).get("pick","")
+
+
+func training_tick(checkpoint := false) -> Error:
+	if not is_ready:
+		return OK
+	var store := slots.store
+	var session: Dictionary = store.data.state.get("goods",{}).get("session",{})
+	if session.is_empty():
+		return OK
+	var ms := Economy.left(session)
+	if ms > 0 and (not checkpoint or ms == session.ms):
+		return OK
+	var next := store.snapshot()
+	var g: Dictionary = next.state.goods
+	if ms == 0:
+		Player.reward(next.state, session.xp, 0)
+		g.form = {"id":session.id, "card":session.card}
+		g.session = {}
+	else:
+		g.session.ms = ms
+	var status := _publish_player(next, {"training":session.id, "remaining":ms})
+	if status == OK:
+		Economy.starts.erase(session.id)
+		if ms > 0:
+			Economy.left(g.session)
+	return status
+
+
 func change(command: Array, expected: Dictionary) -> Error:
 	if not is_ready or slots.store.token() != expected or command.is_empty() or _uncertain_recon:
 		return ERR_BUSY
-	if recon != null and recon.journey != null and recon.slots.store.data.visits.phase in ["intent", "committed_hidden"]:
+	var economic: bool = command[0] in Economy.COMMANDS
+	if economic and recon == null and FileAccess.file_exists(SaveService.directory.path_join("recon/v2/index.json")):
 		return ERR_BUSY
+	if recon != null:
+		var phase: String = recon.slots.store.data.visits.phase
+		if phase == "intent" or (phase == "committed_hidden" and not economic):
+			return ERR_BUSY
+		if economic and phase == "revealed" and not recon.slots.store.data.visits.dry:
+			if collect() != OK or slots.store.token() != expected:
+				return ERR_BUSY
 	var store := slots.store
 	var next := store.snapshot()
 	var s: Dictionary = next.state
@@ -110,9 +155,15 @@ func change(command: Array, expected: Dictionary) -> Error:
 			accepted = Player.reset(s)
 		["trial", var path, var plan]:
 			accepted = Player.trial(s, path, plan)
+		_:
+			if economic:
+				accepted = Economy.apply(s, command, locked_pick(), "%s-%d" % [store.id, next.ledger.seq + 1])
 	if not accepted:
 		return ERR_INVALID_DATA
-	return _publish_player(next, {"player": command})
+	var result := _publish_player(next, {"player": command})
+	if result == OK and command[0] == "train":
+		Economy.left(s.goods.session)
+	return result
 
 
 ## Poczta należy do slotu. Odtworzenie raportu nie zmienia dziennika ani ziarna M1.
@@ -150,13 +201,16 @@ func collect() -> Error:
 	var receipts := []
 	for entry: Dictionary in visits.history:
 		var r: Dictionary = entry.report
-		if r.get("contract") != "DONE" or r.dry or not r.has("player") or r.player.id != store.id \
-				or s.hero.awards.has(entry.id):
+		if r.dry or not r.has("player") or r.player.id != store.id:
 			continue
-		var low: bool = r.player.level >= 5
-		Player.reward(s, 21 if low else 42, 4 if low else 8, 39 if low else 65)
-		s.hero.awards[entry.id] = true
-		receipts.append(entry.id)
+		var changed := Economy.settle(s, r, entry.id)
+		if r.get("contract") == "DONE" and not s.hero.awards.has(entry.id):
+			var low: bool = r.player.level >= 5
+			Player.reward(s, 21 if low else 42, 4 if low else 8, 39 if low else 65)
+			s.hero.awards[entry.id] = true
+			changed = true
+		if changed:
+			receipts.append(entry.id)
 	if receipts.is_empty():
 		return OK
 	return _publish_player(next, {"completed": receipts})

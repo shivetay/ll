@@ -74,7 +74,10 @@ func attach(player: Store) -> void:
 func _limits() -> Dictionary:
 	if owner == null or not owner.data.state.has("hero"):
 		return Player.limits(store.data.state.ranks)
-	return _player_rules(Player.frozen(owner.data.state, owner.id), store.data.state)
+	var frozen := Player.frozen(owner.data.state, owner.id)
+	if view.rules.has("patrol"):
+		frozen.gear = Player.Economy.freeze(owner.data.state)
+	return _player_rules(frozen, store.data.state)
 
 
 ## Zachowaj limit starszego zlecenia również przy wznowieniu zamiaru.
@@ -158,6 +161,12 @@ func prepare(draft: Dictionary, dry: bool) -> Error:
 	next.visits.erase("player")
 	if view.rules.has("cards") and owner != null and owner.data.state.has("hero"):
 		next.visits.player = Player.frozen(owner.data.state, owner.id)
+		if view.rules.has("patrol"):
+			var gear := Player.Economy.freeze(owner.data.state)
+			if draft.bag.tool == 0:
+				gear.pick = ""
+				gear.bonus = 0
+			next.visits.player.gear = gear
 	if not dry and view.rules.has("patrol"):
 		next.visits.duration_s = Clock.duration(check.forecast.end_s)
 		next.visits["summary_version"] = 1

@@ -10,6 +10,7 @@ var _return_to_hub := false
 var countdown: Countdown
 var _running: Run
 var _shown := -1
+var _training_elapsed := 0.0
 var _restore_m0: ConfirmationDialog
 
 const Planner = preload("res://ui/plan/planner.gd")
@@ -356,6 +357,7 @@ func _schedule(draft: Dictionary) -> void:
 func _notification(what: int) -> void:
 	if what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_CLOSE_REQUEST] and is_node_ready():
 		_flush()
+		_training(true)
 
 
 func _close_plan() -> void:
@@ -405,6 +407,8 @@ func _failure(result: Error) -> void:
 
 
 func _visit(_draft: Dictionary, dry: bool, _operation_id: int) -> void:
+	if screen.practice and _training():
+		return
 	var draft := screen.draft()
 	var active := ProfileService.active(screen.practice)
 	if active.store.data.visits.phase == "revealed" and _flush() != OK:
@@ -467,7 +471,62 @@ func _leave_countdown() -> void:
 	notebook.refresh()
 
 
+func _training(checkpoint := false) -> bool:
+	if not ProfileService.is_ready:
+		return false
+	var store := ProfileService.slots.store
+	var session: Dictionary = store.data.state.get("goods",{}).get("session",{})
+	if session.is_empty():
+		return false
+	var left := ProfileService.Economy.left(session)
+	if left > 0 and not checkpoint and session.ms - left < 30000:
+		if hub != null:
+			hub.shop.update(hub)
+		return false
+	var base := store.token()
+	var book := get_node_or_null("PlayerBook")
+	var status := ProfileService.training_tick(true)
+	if status != OK:
+		if not has_node("TrainingError"):
+			var dialog := AcceptDialog.new()
+			dialog.name = "TrainingError"
+			dialog.dialog_text = tr("SAVE_FAILED")
+			add_child(dialog)
+			dialog.confirmed.connect(dialog.queue_free)
+			dialog.popup_centered()
+		return true
+	var active := ProfileService.slots.store
+	if active.rev != base.rev:
+		if _reader == base:
+			_reader = active.token()
+		if book != null and book.expected == base:
+			book.expected = active.token()
+			book.state = active.data.state
+			if left == 0 and book.page != "create":
+				book.draw_page()
+		if hub != null:
+			if hub.page == "Confirm" and left == 0:
+				hub._back()
+			elif hub.page == "Confirm" and hub.shop.expected == base:
+				hub.shop.expected = active.token()
+				hub.state = active.data.state
+			else:
+				hub.draw_page()
+		if left == 0 and screen != null and screen.practice and screen._report.is_empty():
+			ProfileService.active(true)
+			screen.tools.open_bag()
+			screen._refresh()
+			return true
+	if hub != null:
+		hub.shop.update(hub)
+	return false
+
+
 func _process(_delta: float) -> void:
+	_training_elapsed += _delta
+	if _training_elapsed >= 1.0:
+		_training_elapsed = 0.0
+		_training()
 	if _running != null and _running.journey.remaining() != _shown:
 		_tick()
 

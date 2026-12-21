@@ -2078,3 +2078,120 @@ msgstr "Rękawiczki"
 
 msgid "HUB_FIRST"
 msgstr "Cel  ·  księga   /   48 godzin   /   na skok 120 złota"
+
+msgid "HUB_CONFIRM"
+msgstr "Potwierdzenie"
+
+msgid "HUB_BALANCE"
+msgstr "Złoto    %d → %d"
+
+msgid "HUB_LOAN"
+msgstr "Narzędzie wypożyczone"
+
+msgid "HUB_OWN"
+msgstr "Własny wytrych nr %s"
+
+msgid "HUB_SAVED"
+msgstr "Zapisano"
+
+msgid "HUB_STOCK"
+msgstr "Wytrychy  ·  %d      Na skok  ·  %s"
+
+msgid "HUB_DURABILITY"
+msgstr "%s  ·  nr %s\nTrwałość %d/100    A08 / A11 +%d pp"
+
+msgid "HUB_PICK"
+msgstr "Wytrych ucznia"
+
+msgid "HUB_FINE"
+msgstr "Wytrych stalowy"
+
+msgid "HUB_BORROW"
+msgstr "Wypożycz"
+
+msgid "HUB_EQUIP"
+msgstr "Na skok"
+
+msgid "HUB_REPAIR"
+msgstr "Napraw"
+
+msgid "HUB_SELL"
+msgstr "Sprzedaj"
+
+msgid "HUB_USE_HELP"
+msgstr "Wybór dotyczy spakowanego narzędzia. Zużycie 5 za użycie."
+
+msgid "HUB_IN_USE"
+msgstr "W użyciu do końca wizyty."
+
+msgid "HUB_BROKEN"
+msgstr "Poniżej 10 trwałości. Napraw przed skokiem."
+
+msgid "HUB_LAST"
+msgstr "Ostatni wytrych jest chroniony przed sprzedażą."
+
+msgid "HUB_RECIPES"
+msgstr "Receptury i materiały"
+
+msgid "HUB_RECIPE"
+msgstr "%s\n%s  %d/1   ·   Opłata %d"
+
+msgid "HUB_COPPER"
+msgstr "Miedź"
+
+msgid "HUB_STEEL"
+msgstr "Stal"
+
+msgid "HUB_BUY"
+msgstr "Kup  ·  %s"
+
+msgid "HUB_MATERIAL"
+msgstr "Zapasy    %d → %d"
+
+msgid "HUB_MAKE"
+msgstr "Wytwórz"
+
+msgid "HUB_SELL_MAT"
+msgstr "Sprzedaj  ·  %s"
+
+msgid "HUB_PRACTICE"
+msgstr "Trening"
+
+msgid "HUB_DAY"
+msgstr "Sesje dzisiaj %d/3     ·     Forma na skok  %s"
+
+msgid "HUB_READY_DRILL"
+msgstr "15 minut   ·   +3 pp na następny skok   ·   %d XP"
+
+msgid "HUB_SESSION"
+msgstr "15 minut   ·   %d XP\n+3 pp na kolejny skok. Zastąpi formę  %s"
+
+msgid "HUB_CLOCK"
+msgstr "%s   ·   Pozostało %s   ·   %d XP"
+
+msgid "HUB_XP_HELP"
+msgstr "XP za jedną sesję po zamknięciu zlecenia. Każda wizyta M1 rozpoczyna nową dobę."
+
+msgid "HUB_A08"
+msgstr "Zamek"
+
+msgid "HUB_A11"
+msgstr "Pułapki"
+
+msgid "HUB_A03"
+msgstr "Skradanie"
+
+msgid "HUB_A06"
+msgstr "Przekupstwo"
+
+msgid "HUB_A07"
+msgstr "Ogłuszenie"
+
+msgid "HUB_A09"
+msgstr "Wspinaczka"
+
+msgid "HUB_A14"
+msgstr "Ucieczka"
+
+msgid "HUB_WEAR"
+msgstr "−5 trwałości za użycie"
