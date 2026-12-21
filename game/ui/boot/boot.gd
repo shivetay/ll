@@ -7,6 +7,7 @@ var hub: Services
 var _read_id := ""
 var _reader := {}
 var _return_to_hub := false
+var _study_return := {}
 var countdown: Countdown
 var _running: Run
 var _shown := -1
@@ -67,11 +68,20 @@ func _services() -> void:
 	hub = Services.new()
 	hub.navigate.connect(_service_target)
 	add_child(hub)
+	var bookmark := _study_return
+	_study_return = {}
+	if bookmark.get("owner") == ProfileService.slots.store.id and hub.run != null and not hub.running:
+		var notes: Array = hub.run.panel().notes
+		hub.study.open(hub,3,maxi(0,notes.find(bookmark.note)))
 
 
 func _service_target(target: String, path: int) -> void:
 	if hub == null:
 		return
+	if target == "Info" and hub.page == "Study" and hub.run != null:
+		var notes: Array = hub.run.panel().notes
+		if hub.study.index in range(notes.size()):
+			_study_return = {"owner":ProfileService.slots.store.id,"note":notes[hub.study.index]}
 	hub.hide()
 	hub.queue_free()
 	hub = null

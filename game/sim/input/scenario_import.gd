@@ -71,7 +71,7 @@ func knowledge_view(library_level := 0) -> View:
 	if _current.is_empty():
 		return null
 	if library_level >= 3:
-		_knowledge.notes.extend_library(_knowledge.minute, _knowledge.deadline)
+		_knowledge.notes.extend_library(_knowledge.minute, _knowledge.deadline, library_level)
 	var view := View.new()
 	view.resume(_knowledge.snapshot())
 	return view

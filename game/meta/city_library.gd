@@ -74,7 +74,7 @@ static func quote(s: Dictionary, key: String, yard: bool) -> Dictionary:
 		if not present(s,"Hugo" if key == "job" else "Klara"):
 			return {}
 		if key == "rumour":
-			var rebate := mini(20,City.Economy.shop_discount(s.ranks))
+			var rebate := mini(20,City.Economy.shop_discount(s.ranks) + City.Economy.Study.discount(s,false))
 			var factor := 200 if s.profile.heat >= 50 else (110 if s.profile.heat >= 25 else 100)
 			cost = (cost * (100-rebate) * factor + 9999) / 10000
 	if cost > s.profile.gold:

@@ -97,7 +97,10 @@ func _workshop(h: Control, g: Dictionary) -> void:
 		h.label(Rect2(436,430,796,84), h._t(reason), 20, h.MUTED)
 	else:
 		h.label(Rect2(430,200,810,184), h._t("NO_STOCK"), 24)
-	h.button("Recipes", Rect2(432,526,530,114),h._t("Recipes"),h._go.bind("Recipes"),h.RED)
+	var archive: bool = not Economy.Study.stock(h.state).recipes.is_empty()
+	h.button("Recipes", Rect2(432,526,256 if archive else 530,114),h._t("Recipes"),h._go.bind("Recipes"),h.RED)
+	if archive:
+		h.button("Archive",Rect2(706,526,256,114),tr("ST_TITLE"),h.study.open.bind(h,4),h.TEAL)
 	h.button("Chest", Rect2(980,526,256,114),h._t("Chest"),h._go.bind("Chest"))
 
 
@@ -115,7 +118,7 @@ func _recipes(h: Control, g: Dictionary) -> void:
 
 
 func _practice(h: Control, g: Dictionary) -> void:
-	var xp: int = h.state.profile.level * 5 if g.credit else 0
+	var xp: int = Economy.Study.training(h.state,g.credit)
 	var form: String = "—" if g.form.is_empty() else g.form.card
 	h.label(Rect2(432,100,806,70),h._t("DAY") % [g.sessions,form],23,h.GOLD)
 	h.label(Rect2(432,168,806,78),"",21).name = "Session"
@@ -134,7 +137,7 @@ func update(h: Control) -> void:
 	var g := Economy.stock(h.state)
 	var value: String
 	if g.session.is_empty():
-		value = h._t("READY_DRILL") % [h.state.profile.level * 5 if g.credit else 0]
+		value = h._t("READY_DRILL") % [Economy.Study.training(h.state,g.credit)]
 	else:
 		value = h._t("CLOCK") % [g.session.card,Clock.label(ceili(Economy.left(g.session)/1000.0)),g.session.xp]
 	h.sheet.get_node("Session").text = value

@@ -112,7 +112,9 @@ func _detail(h: Control) -> void:
 	var text := _t(item+"_text")
 	var summary := ""
 	var q := Library.quote(s,item,yard)
-	if item == "recipes":
+	if item == "chronicle":
+		h.button("Shelf",Rect2(380,563,520,112),tr("ST_BOOKS"),h.study.open.bind(h,1),h.TEAL,24).disabled = h.running
+	elif item == "recipes":
 		text += "\n"+_recipes(h)
 		h.button("Workshop",Rect2(380,563,520,112),tr("HUB_WORKSHOP"),h._go.bind("Recipes"),h.TEAL,24)
 	elif item == "MAP":

@@ -68,6 +68,28 @@ static func status(book: Dictionary, topic: String, time: int) -> String:
 	return "EXPIRED" if known else "UNKNOWN"
 
 
+## Stan konkretnej relacji, niezależny od potwierdzenia innej wartości tematu.
+static func note_status(panel: Dictionary, item: Dictionary) -> String:
+	if panel.now >= item.until:
+		return "EXPIRED"
+	if item.proof:
+		return "PROOF"
+	if item.topic == "wire" and panel.wire == "PROOF":
+		for other: Dictionary in panel.notes:
+			if other.topic == item.topic and other.proof and other.value != item.value \
+					and other.at <= panel.now and panel.now < other.until:
+				return "CHALLENGED"
+	return "RUMOUR"
+
+
+static func rumour_until(now: int, deadline: int, bonus: int) -> int:
+	return mini(deadline,now+mini(2880,720+bonus))
+
+
+static func library_bonus(level: int) -> int:
+	return 2880 if level == 5 else (1440 if level >= 3 else 0)
+
+
 static func fits(now: int, deadline: int) -> bool:
 	return now + 720 + 1440 <= deadline
 
@@ -126,7 +148,7 @@ static func wire_provable(data: Dictionary, event: Dictionary) -> bool:
 		return item.kind == "trap" and item.id == "wire" and item.point == "south")
 
 
-static func purchase(data: Dictionary, book: Dictionary, config: Dictionary, product: String, wit: int) -> void:
+static func purchase(data: Dictionary, book: Dictionary, config: Dictionary, product: String, wit: int, library_level := 0) -> void:
 	var now: int = data.world.minute
 	var deadline: int = data.contract.deadline_min
 	match product:
@@ -142,9 +164,14 @@ static func purchase(data: Dictionary, book: Dictionary, config: Dictionary, pro
 			var rng := RNG.open(data.seed, [data.sim, "generator", "dealer", "recon.wire", data.contract.rev])
 			var tier := clampi(data.profile.heat / 25, 0, 3)
 			var penalty: int = [0, 3, 6, 10][tier]
-			var accuracy := clampi(65 + 3 * wit - penalty, 60, 95)
+			var accuracy := clampi(65 + 3 * wit - penalty + (5 if library_level == 5 else 0), 60, 95)
 			var claim: String = config.event.value if rng.next_u32() % 100 < accuracy else "NORTH"
-			record(book, note("wire", claim, "FENCE", "dealer", false, now, mini(now + 720, deadline)))
+			var bonus := library_bonus(library_level)
+			var expiry := rumour_until(now,deadline,bonus)
+			var item := note("wire",claim,"FENCE","dealer",false,now,expiry)
+			if bonus:
+				item["library_bonus"] = bonus
+			record(book,item)
 	book.owned.append(product)
 
 

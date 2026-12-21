@@ -98,7 +98,7 @@ static func offer(s: Dictionary, key: String, vendor := "") -> Dictionary:
 				return {}
 			delta = -30 * p.level
 		"sell","repair":
-			var q := Economy.quote(s,[op,id])
+			var q := Economy.quote(s,[op,id],"",true)
 			if q.is_empty():
 				return {}
 			delta = q.delta if op == "sell" else -price(s,name,-q.delta)

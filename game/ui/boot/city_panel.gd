@@ -191,6 +191,8 @@ func _checkout(h: Control) -> void:
 	var s: Dictionary = h.state
 	var info := op in ["RUMOUR","FILE"]
 	var detail := tr("REC_"+op+"_DETAIL") if info else _t(title+"_detail")
+	if op == "RUMOUR":
+		detail = detail % request.hours if request.has("hours") else ""
 	if op in ["repair","sell"]:
 		detail += "  ·  #" + key.get_slice(":",1)
 	if op in ["potion","herbs"] and s.profile.reputation < 100:

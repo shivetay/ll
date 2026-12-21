@@ -625,7 +625,7 @@ msgid "REC_MAP_OFFER"
 msgstr "Archiwum  ·  Plan zamku"
 
 msgid "REC_RUMOUR_DETAIL"
-msgstr "Jedna niepotwierdzona relacja o położeniu linki, ważna przez 12 h. Zakup nie daje dowodu."
+msgstr "Jedna niepotwierdzona relacja o położeniu linki, ważna przez %d h. Zakup nie daje dowodu."
 
 msgid "REC_FILE_DETAIL"
 msgstr "Jeden dokument potwierdzający położenie linki do końca umowy. Nie odsłania nowych pomieszczeń."
@@ -2738,3 +2738,273 @@ msgstr "Hugo · %s · przed %s · alarm poniżej 2"
 
 msgid "LIB_RETRY"
 msgstr "Hugo · Koniec blokady o świcie (%s) · Najbliższy dyżur (%s)"
+
+msgid "ST_TITLE"
+msgstr "Biblioteka"
+
+msgid "ST_HEADER"
+msgstr "Siedziba %s   ·   Biblioteka %s   ·   %d złota"
+
+msgid "ST_COUNT"
+msgstr "Notatki %d/8   ·   Badania %d/8"
+
+msgid "ST_RESEARCH"
+msgstr "Badania"
+
+msgid "ST_BOOKS"
+msgstr "Księgi"
+
+msgid "ST_SCRIPTS"
+msgstr "Manuskrypty"
+
+msgid "ST_MAPS"
+msgstr "Mapy"
+
+msgid "ST_RECIPES"
+msgstr "Receptury"
+
+msgid "ST_BUILD"
+msgstr "Rozbudowa"
+
+msgid "ST_SAVED"
+msgstr "Zapisano w księdze."
+
+msgid "ST_WRONG"
+msgstr "Znak nie pasuje do glosy. Spróbuj ponownie bez opłaty."
+
+msgid "ST_BUY"
+msgstr "Kup u Heleny"
+
+msgid "ST_READ"
+msgstr "Przeczytaj i zapisz"
+
+msgid "ST_TRANSLATE"
+msgstr "Tłumaczenie Archiwisty"
+
+msgid "ST_COPY"
+msgstr "Przepisz recepturę"
+
+msgid "ST_DONE"
+msgstr "Ukończono"
+
+msgid "ST_SOURCE"
+msgstr "Helena · Katalog miejski. Badanie od biblioteki %s · %s · %d złota za badanie."
+
+msgid "ST_OWNED"
+msgstr "Własny tom. Lektura zajmuje 0 minut."
+
+msgid "ST_NEED"
+msgstr "Wymagania"
+
+msgid "ST_BALANCE"
+msgstr "Koszt %d · zostanie %d złota"
+
+msgid "ST_SHORT"
+msgstr "Brakuje %d złota."
+
+msgid "ST_GATE"
+msgstr "Poziom %d · reputacja %d · zamknięte zlecenia po wpłacie %d"
+
+msgid "ST_QUEUE"
+msgstr "Budowa %s · pozostało %d zleceń"
+
+msgid "ST_ROOM1"
+msgstr "Półka z księgami"
+
+msgid "ST_ROOM2"
+msgstr "Mała biblioteka"
+
+msgid "ST_ROOM3"
+msgstr "Czytelnia"
+
+msgid "ST_ROOM4"
+msgstr "Wielka biblioteka"
+
+msgid "ST_ROOM5"
+msgstr "Archiwum tajemnic"
+
+msgid "ST_PERK1"
+msgstr "Pierwsze dwa badania i trzy rękopisy."
+
+msgid "ST_PERK2"
+msgstr "Informacje tańsze o 5%."
+
+msgid "ST_PERK3"
+msgstr "Nowe pogłoski od Wandy ważne o dobę dłużej, do terminu umowy."
+
+msgid "ST_PERK4"
+msgstr "Rabat na informacje rośnie do 10%."
+
+msgid "ST_PERK5"
+msgstr "Pogłoski Wandy +5 pp dokładności, ważność do 2 dodatkowych dni w granicach źródła."
+
+msgid "ST_K0"
+msgstr "Rejestr opłat mostowych"
+
+msgid "ST_K1"
+msgstr "Zielnik spod murów"
+
+msgid "ST_K2"
+msgstr "Księga cechu igły"
+
+msgid "ST_K3"
+msgstr "Atlas Ravengradu"
+
+msgid "ST_K4"
+msgstr "Mowa kupców"
+
+msgid "ST_K5"
+msgstr "Palimpsest zielarki"
+
+msgid "ST_K6"
+msgstr "Dziewięć podpisów"
+
+msgid "ST_K7"
+msgstr "Kronika bez herbu"
+
+msgid "ST_N0"
+msgstr "Skryba odliczył tę samą opłatę dwa razy. Każda pieczęć ma własny numer."
+
+msgid "ST_N1"
+msgstr "Co trzeci zbiór na marginesie oznacza złota kreska."
+
+msgid "ST_N2"
+msgstr "Cech zachowywał wykroje i wyceniał tylko brakujące części."
+
+msgid "ST_N3"
+msgstr "Nowszą datę planu podwórza wyryto obok znaku kamieniarza."
+
+msgid "ST_N4"
+msgstr "Ostatnia rubryka czekała na propozycję drugiej strony."
+
+msgid "ST_N5"
+msgstr "Pod zielonym atramentem widać dwie starsze receptury."
+
+msgid "ST_N6"
+msgstr "Każdy z dziewięciu nauczycieli zapisał inne ćwiczenie."
+
+msgid "ST_N7"
+msgstr "Ktoś wyskrobał godło darczyńcy. Pozostały numery depozytów."
+
+msgid "ST_B0"
+msgstr "Historia handlu"
+
+msgid "ST_B1"
+msgstr "Podstawy botaniki"
+
+msgid "ST_B2"
+msgstr "Dawne rzemiosło"
+
+msgid "ST_B3"
+msgstr "Kartografia"
+
+msgid "ST_B4"
+msgstr "Sztuka negocjacji"
+
+msgid "ST_B5"
+msgstr "Zapomniane receptury"
+
+msgid "ST_B6"
+msgstr "Kroniki mistrzów"
+
+msgid "ST_B7"
+msgstr "Historia bractwa"
+
+msgid "ST_E0"
+msgstr "Skup łupu +2% względnie do limitu 80%. Zadziała po wdrożeniu łupów."
+
+msgid "ST_E1"
+msgstr "Dodatkowa sztuka co trzeci zbiór gatunku po otwarciu ogrodu."
+
+msgid "ST_E2"
+msgstr "Naprawy w kryjówce tańsze o 5% przed zaokrągleniem."
+
+msgid "ST_E3"
+msgstr "Rabat 10% na mapy. Łączny limit wynosi 20%."
+
+msgid "ST_E4"
+msgstr "Perswazja +2 pp do limitu 95% po wdrożeniu prób dialogowych."
+
+msgid "ST_E5"
+msgstr "Pozwala przepisać receptury z M01 i M02."
+
+msgid "ST_E6"
+msgstr "Trening z prawem do XP daje 10% więcej doświadczenia."
+
+msgid "ST_E7"
+msgstr "Dodaje „Depozyt z kroniki” po uruchomieniu generatora zleceń."
+
+msgid "ST_M0"
+msgstr "Karta błękitnego szkła"
+
+msgid "ST_M1"
+msgstr "Notatki z oranżerii"
+
+msgid "ST_M2"
+msgstr "Rejestr opactwa"
+
+msgid "ST_M3"
+msgstr "Zwój bez daty"
+
+msgid "ST_ORIGIN0"
+msgstr "Odpis z czytelni miejskiej."
+
+msgid "ST_ORIGIN1"
+msgstr "Kartoteka Heleny."
+
+msgid "ST_ORIGIN2"
+msgstr "Odpis kronikarza."
+
+msgid "ST_ORIGIN3"
+msgstr "Odpis z Archiwum tajemnic."
+
+msgid "ST_CLUE0"
+msgstr "Który znak budzi miasto?"
+
+msgid "ST_CLUE1"
+msgstr "Wybierz narzędzie skryby."
+
+msgid "ST_CLUE2"
+msgstr "Co wybija godziny?"
+
+msgid "ST_CLUE3"
+msgstr "Kto strzeże nocnego nieba?"
+
+msgid "ST_SIGN0"
+msgstr "Pióro"
+
+msgid "ST_SIGN1"
+msgstr "Księżyc"
+
+msgid "ST_SIGN2"
+msgstr "Słońce"
+
+msgid "ST_SIGN3"
+msgstr "Dzwon"
+
+msgid "ST_RESULT0"
+msgstr "Szkliwo świtu"
+
+msgid "ST_RESULT1"
+msgstr "Atrament zielarki"
+
+msgid "ST_RESULT2"
+msgstr "Dostawa nr 17, dzień 4. Wpis historyczny nie potwierdza bieżących dostaw."
+
+msgid "ST_RESULT3"
+msgstr "Znak pierwszej czytelni · wpis kolekcjonerski."
+
+msgid "ST_COPY_RULE"
+msgstr "Wymaga Zapomnianych receptur i odczytu M0%d w dowolnej kolejności."
+
+msgid "ST_COPIED"
+msgstr "Trwały wpis kosmetyczny. Wykonanie wymaga warsztatu II."
+
+msgid "ST_MAT0"
+msgstr "Nocnica, szkło i 5 złota."
+
+msgid "ST_MAT1"
+msgstr "Srebrnolist, atrament i 5 złota."
+
+msgid "ST_PRICE"
+msgstr "Plan M1 teraz %d, po badaniu %d."
