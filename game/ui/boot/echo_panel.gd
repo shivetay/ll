@@ -65,13 +65,12 @@ func _chances(h: Control) -> void:
 	var can_buy := false
 	var resume := false
 	if h.run != null and not h.running:
-		var q: Dictionary = h.run.offer("FILE")
+		var q: Dictionary = h.run.offer("FILE",id)
 		can_buy = q.allowed
 		if can_buy:
 			facts = tr("ECHO_FACT") % q.price
-		var visits: Dictionary = h.run.slots.store.data.visits
 		var panel: Dictionary = h.run.panel()
-		resume = (visits.get("id") == id and h.run.complete() and s.echoes[id].contract == "ACTIVE") or h.run.slots.store.data.state.get("parent_visit") == id
+		resume = h.run.current_echo(id)
 		resume = resume and panel.now+1440 <= panel.deadline
 	var heat: int = s.profile.heat
 	var after := maxi(0,heat-20)
@@ -82,7 +81,7 @@ func _chances(h: Control) -> void:
 	if reduced and not can_pay:
 		reason += "  ·  "+tr("ECHO_CLOSED")
 	var rows := [
-		["News",facts,tr("CITY_FILE"),h.city._ask.bind(h,"FILE"),can_buy],
+		["News",facts,tr("CITY_FILE"),h.city._ask.bind(h,"FILE",id),can_buy],
 		["Office",reason,tr("CITY_BRIBE") if can_pay else tr("CITY_HISTORY"),h.city._ask.bind(h,"bribe") if can_pay else h._go.bind("History"),true],
 		["Return",tr("ECHO_RETURN" if resume else "ECHO_HISTORY"),tr("HUB_TABLE") if resume else tr("ECHO_ARCHIVE"),h._route.bind("Table" if resume else "Reports"),h.run != null],
 		["Fair",tr("ECHO_DATE") % world.day,tr("CITY_CALENDAR"),h._go.bind("Calendar"),true]]

@@ -161,7 +161,7 @@ func _select(h: Control, op: String) -> void:
 		_: _ask(h,op)
 
 
-func _ask(h: Control, op: String) -> void:
+func _ask(h: Control, op: String, echo_id := "") -> void:
 	if not h.is_visible_in_tree() or source != ProfileService.slots.store.token():
 		notice = _t("retry")
 		h.draw_page()
@@ -173,7 +173,7 @@ func _ask(h: Control, op: String) -> void:
 	quote = City.offer(h.state,op)
 	if op in ["RUMOUR","FILE"]:
 		if h.run != null:
-			request = h.run.offer(op)
+			request = h.run.offer(op,echo_id)
 		if request.get("allowed",false):
 			quote = {"delta":-request.price,"after":h.run.panel().gold-request.price}
 	h._go("Checkout")

@@ -72,7 +72,7 @@ static func quote(s: Dictionary, action: String, item: String) -> Dictionary:
 			return {"delta":0,"after":s.profile.gold}
 	elif action not in ["buy","hold"] or item not in d.items:
 		return {}
-	if s.hero.guild < Data.POOL[item]:
+	if s.hero.guild < Data.POOL[item] or not City.eligible(s,item,"Szczur"):
 		return {}
 	if action != "hold":
 		return City.offer(s,item,"Szczur")

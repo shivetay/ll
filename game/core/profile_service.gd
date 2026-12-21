@@ -5,7 +5,13 @@ const Player = preload("res://meta/player.gd")
 const Run = preload("offline/recon_run.gd")
 const Slots = preload("offline/slots.gd")
 const Journey = preload("offline/journey.gd")
-var recon: Run
+var recon: Run:
+	set(value):
+		if recon != null:
+			recon.restarted.disconnect(_close_echo)
+		recon = value
+		if recon != null:
+			recon.restarted.connect(_close_echo)
 var recon_can_restore := false
 var recon_error := OK
 var _uncertain_recon := false
@@ -207,6 +213,19 @@ func mark_read(id: String, expected: Dictionary) -> Error:
 	return ERR_DOES_NOT_EXIST
 
 
+## Reset nie może przyspieszać zaległego rozliczenia sprzętu i formy.
+## Brakujące wpisy i nieudany zapis obsłuży zwykłe collect() z historii M1.
+func _close_echo() -> void:
+	if not is_ready or _uncertain_recon:
+		return
+	var entry: Dictionary = recon.slots.store.data.visits.history.back()
+	if not entry.get("abandoned",false) or not recon.journey.owns_report(entry.report):
+		return
+	var next := slots.store.snapshot()
+	if Player.Echo.abandon(next.state,entry.id):
+		_publish_player(next, {"abandoned":entry.id})
+
+
 ## Dziennik ukończonych wizyt M1 jest trwałym źródłem wypłat po wznowieniu.
 func collect() -> Error:
 	if not is_ready or _uncertain_recon:
@@ -230,6 +249,8 @@ func collect() -> Error:
 		if changed:
 			Player.City.return_home(s,r)
 			Player.Echo.record(s,r,previous)
+		if entry.get("abandoned",false) and Player.Echo.abandon(s,entry.id):
+			changed = true
 		previous = entry.id
 		if r.get("contract") == "DONE" and not s.hero.awards.has(entry.id):
 			var low: bool = r.player.level >= 5

@@ -62,6 +62,12 @@ static func allowed(s: Dictionary) -> bool:
 	return is_same(s.get("trained"),true) and s.has("hero") and not World.at(s.minute).is_empty()
 
 
+static func eligible(s: Dictionary, op: String, name: String) -> bool:
+	if op in Data.PERSONAL and (name == "" or not present(name,s.minute) or s.hero.trust.get(name,0) <= -70):
+		return false
+	return op not in ["potion","herbs"] or s.profile.reputation >= 100
+
+
 static func offer(s: Dictionary, key: String, vendor := "") -> Dictionary:
 	if not allowed(s):
 		return {}
@@ -70,9 +76,7 @@ static func offer(s: Dictionary, key: String, vendor := "") -> Dictionary:
 	var name: String = Data.CONTACTS.get(op,"") if vendor.is_empty() else vendor
 	op = Data.MARKET.get(op,op)
 	var personal := name != "" and present(name,s.minute)
-	if op in Data.PERSONAL and (not personal or s.hero.trust.get(name,0) <= -70):
-		return {}
-	if op in ["potion","herbs"] and s.profile.reputation < 100:
+	if not eligible(s,op,name):
 		return {}
 	var g := Economy.stock(s)
 	var c := stock(s)

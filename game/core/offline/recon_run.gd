@@ -8,6 +8,8 @@ const Reader = preload("res://sim/input/scenario_json.gd")
 const Save = preload("res://core/save_service.gd")
 const Slots = preload("slots.gd")
 const Journey = preload("journey.gd")
+signal restarted
+
 var resumed_visit := false
 var journey: Journey
 var slots: Slots
@@ -39,6 +41,8 @@ func _start() -> Error:
 		return ERR_INVALID_DATA
 	var next := slots.store.snapshot()
 	var state: Dictionary = next.state
+	if complete() and next.visits.history.back().report.get("contract") == "ACTIVE":
+		next.visits.history.back()["abandoned"] = true
 	state.scenario = data
 	state.knowledge = Castle.project(data).snapshot()
 	state.profile.gold = data.profile.gold
@@ -76,6 +80,8 @@ func revise(id: String, step: int) -> Error:
 	if not complete() or next.visits.id != id or state.has("parent_visit"):
 		return ERR_BUSY
 	var first: Dictionary = next.visits.history.back().report
+	if not journey.owns_report(first):
+		return ERR_UNAUTHORIZED
 	if first.get("contract") != "ACTIVE" or first.get("number") != 1 \
 			or state.minute + 1440 > state.scenario.contract.deadline_min:
 		return ERR_BUSY
@@ -119,7 +125,10 @@ static func _shift_wait(action: Array, offset: int) -> void:
 func restart() -> Error:
 	if not complete():
 		return ERR_BUSY
-	return _start()
+	var result := _start()
+	if result == OK:
+		restarted.emit()
+	return result
 
 
 ## Ten widok nie zawiera seeda, siatki wykonania ani nieodkrytych zdarzeń.
@@ -155,10 +164,23 @@ func _wit() -> int:
 	return slots.store.data.state.ranks[0]
 
 
-func offer(product: String) -> Dictionary:
+func current_echo(id: String) -> bool:
+	var data := slots.store.data
+	if data.visits.phase == "draft":
+		return data.state.get("parent_visit") == id and journey.can_edit()
+	if not complete() or data.visits.id != id:
+		return false
+	var report: Dictionary = data.visits.history.back().report
+	return report.get("contract") == "ACTIVE" and journey.owns_report(report)
+
+
+func offer(product: String, echo_id := "") -> Dictionary:
 	var state: Dictionary = slots.store.data.state
 	var request := _request("buy")
 	request.product = product
+	if not echo_id.is_empty():
+		request.echo_id = echo_id
+		request.allowed = request.allowed and current_echo(echo_id)
 	var discount := 0
 	if journey.owner != null and journey.owner.data.state.has("hero") and journey.owner.data.state.ranks[6] > 0:
 		discount = 10
@@ -207,6 +229,8 @@ func confirm(request: Dictionary) -> Error:
 		fresh.journey.attach(journey.owner)
 	slots = fresh.slots
 	journey = fresh.journey
+	if reset:
+		restarted.emit()
 	return OK
 
 
@@ -221,9 +245,9 @@ func apply(request: Dictionary) -> Error:
 		"variant":
 			check = variant()
 		"buy":
-			if not request.get("product") is String:
+			if not request.get("product") is String or not request.get("echo_id","") is String:
 				return ERR_INVALID_PARAMETER
-			check = offer(request.product)
+			check = offer(request.product,request.get("echo_id",""))
 		"scout":
 			if not request.get("sites") is Array or not request.get("wait") is int or not request.get("duration") is int:
 				return ERR_INVALID_PARAMETER

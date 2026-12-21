@@ -2603,3 +2603,9 @@ msgstr "%s remembers the story about the heist at this location — %s."
 
 msgid "ECHO_INSPECTION"
 msgstr "At this vigilance level guards inspect doors every %d s."
+
+msgid "LOG_ABANDONED"
+msgstr "Contract abandoned"
+
+msgid "ECHO_OWNER"
+msgstr "Switch to the profile from the first visit to finish this plan."

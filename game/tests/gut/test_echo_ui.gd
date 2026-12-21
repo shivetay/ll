@@ -117,3 +117,33 @@ func test_report_forecast_does_not_cover_controls_or_change_state() -> void:
 		await get_tree().process_frame
 	assert_eq(boot.screen.log_panel.echo_days,3)
 	assert_eq(ProfileService.slots.store.token(),before)
+
+
+func test_archived_castle_cannot_buy_information_for_new_yard() -> void:
+	assert_eq(ProfileService.open_recon(),OK)
+	var run := ProfileService.recon
+	var plan: Dictionary = run.journey.scenario.plan.duplicate(true)
+	plan.selected = 0
+	assert_eq(ProfileService.visit(plan,false,true),OK)
+	assert_eq(Fake.complete(run.journey),OK)
+	assert_eq(ProfileService.collect(),OK)
+	var id: String = run.journey.report().visit_id
+	assert_eq(run.restart(),OK)
+	assert_eq(run.apply(run.variant()),OK)
+	h.draw_page()
+	tap("market")
+	tap("echoes")
+	tap("Chances")
+	assert_false(h.state.echoes[id].yard)
+	assert_true(run.panel().courtyard)
+	var request := run.offer("FILE")
+	assert_true(request.allowed)
+	request.echo_id = id
+	assert_eq(run.confirm(request),ERR_INVALID_DATA)
+	var news: Button = h.sheet.get_node("News")
+	assert_true(news.disabled)
+	news.pressed.emit()
+	if h.sheet.has_node("Accept"):
+		tap("Accept")
+	assert_eq(run.panel().gold,120)
+	assert_ne(run.panel().wire,"PROOF")

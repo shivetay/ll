@@ -19,6 +19,9 @@ static func valid(s: Dictionary) -> bool:
 		for field: String in ["at","heat","alert","alarm"]:
 			if not e.get(field) is int or e[field] < 0 or e[field] > World.MAX_MINUTE:
 				return false
+		if e.has("final_alert") and (e.contract != "ACTIVE" or not e.final_alert is int \
+				or e.final_alert < 0 or e.final_alert > e.alert):
+			return false
 		if e.alert > 100 or e.alarm > 3 or not e.get("rumours") is Dictionary:
 			return false
 		for who: Variant in e.people:
@@ -42,11 +45,21 @@ static func alert(s: Dictionary, id: String, minute: int) -> int:
 	var row: Dictionary = s.get("echoes",{}).get(id,{})
 	if row.is_empty():
 		return 0
+	if row.has("final_alert"):
+		return row.final_alert
 	if row.contract != "ACTIVE":
 		return row.alert
 	## Pierwszy świt zamyka dzień incydentu, dopiero drugi rozlicza pełną dobę.
 	var days := maxi(0,minute / World.DAY - row.at / World.DAY - 1)
 	return maxi(0,row.alert - 10*days)
+
+
+static func abandon(s: Dictionary, id: String) -> bool:
+	var row: Dictionary = s.get("echoes",{}).get(id,{})
+	if row.get("contract") != "ACTIVE" or row.has("final_alert"):
+		return false
+	row.final_alert = alert(s,id,s.minute)
+	return true
 
 
 static func record(s: Dictionary, r: Dictionary, parent := "") -> void:
@@ -118,4 +131,4 @@ static func snapshot(s: Dictionary, id: String, days: int) -> Dictionary:
 	var now: int = maxi(s.minute,entries[latest].at)
 	var future := mini(World.MAX_MINUTE,now+clampi(days,1,7)*World.DAY)
 	return {"then":then.duplicate(true),"now":now,"future":future,"current":alert(s,latest,now),
-		"forecast":alert(s,latest,future),"heat":s.profile.heat,"contract":entries[latest].contract}
+		"forecast":alert(s,latest,future),"heat":s.profile.heat,"contract":"ABANDONED" if entries[latest].has("final_alert") else entries[latest].contract}

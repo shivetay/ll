@@ -2603,3 +2603,9 @@ msgstr "%s pamięta, o czym była mowa. Miejsce skoku — %s."
 
 msgid "ECHO_INSPECTION"
 msgstr "Przy tej czujności warta sprawdza drzwi co %d s."
+
+msgid "LOG_ABANDONED"
+msgstr "Umowa porzucona"
+
+msgid "ECHO_OWNER"
+msgstr "Wróć do profilu z pierwszej wizyty, aby dokończyć ten plan."
