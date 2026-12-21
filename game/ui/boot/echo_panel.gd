@@ -113,6 +113,8 @@ func draw(h: Control) -> void:
 		return
 	if id not in ids:
 		id = ids.back()
+	if City.allowed(s) and h.page == "Echoes":
+		h.button("Library",Rect2(1038,24,214,97),tr("CITY_LIBRARY"),h.library.open.bind(h,false,id),h.TEAL,22)
 	if h.page == "Contacts":
 		_contacts(h)
 		return

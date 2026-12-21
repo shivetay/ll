@@ -174,10 +174,25 @@ func current_echo(id: String) -> bool:
 	return report.get("contract") == "ACTIVE" and journey.owns_report(report)
 
 
+func map_after_study() -> int:
+	return _quote("MAP","",10).price
+
+
 func offer(product: String, echo_id := "") -> Dictionary:
+	return _quote(product,echo_id,0)
+
+
+func _library_level() -> int:
+	return City.Economy.Study.stock(journey.owner.data.state).level if journey.owner != null else 0
+
+
+func _quote(product: String, echo_id: String, preview: int) -> Dictionary:
 	var state: Dictionary = slots.store.data.state
 	var request := _request("buy")
 	request.product = product
+	if product == "RUMOUR":
+		var until := Recon.rumour_until(state.minute,state.scenario.contract.deadline_min,Recon.library_bonus(_library_level()))
+		request.hours = (until-state.minute)/60
 	if not echo_id.is_empty():
 		request.echo_id = echo_id
 		request.allowed = request.allowed and current_echo(echo_id)
@@ -188,11 +203,12 @@ func offer(product: String, echo_id := "") -> Dictionary:
 	if journey.owner != null and City.allowed(journey.owner.data.state):
 		var player: Dictionary = journey.owner.data.state
 		heat = player.profile.heat
+		discount += City.Economy.Study.discount(player,product == "MAP")
 		if City.Data.CONTACTS.has(product):
 			discount += City.discount(player,City.Data.CONTACTS[product])
 		request.owner = journey.owner.token()
 	request.price = Recon.quote(state.recon, product, state.config.level, heat,
-		_wit(), state.minute, discount)
+		_wit(), state.minute, discount + preview)
 	request.allowed = request.allowed and request.price > 0 and state.profile.gold >= request.price
 	return request
 
@@ -268,7 +284,7 @@ func apply(request: Dictionary) -> Error:
 	elif request.kind == "buy":
 		data.profile.heat = state.profile.heat
 		data.profile.gold = state.profile.gold
-		Recon.purchase(data, book, state.config, request.product, _wit())
+		Recon.purchase(data, book, state.config, request.product, _wit(), _library_level())
 		if request.product not in book.owned:
 			return ERR_INVALID_DATA
 		data.profile.gold -= request.price

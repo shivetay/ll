@@ -8,6 +8,8 @@ const ROOMS := ["Table","Info","Mail","Chest","Training","Workshop","Skills","Ci
 const ART := ["U19","U08","U13","A13","U20","A11","U11","U02","A08"]
 const STOCK := ["bag","worn_boots","picks","workshop","boots","scarf","belt","parts","potions","notebook","gloves","herbs"]
 const Run = preload("res://core/offline/recon_run.gd")
+var study := preload("study_panel.gd").new()
+var library := preload("library_panel.gd").new()
 var echoes := preload("echo_panel.gd").new()
 var delivery := preload("delivery_panel.gd").new()
 var city := preload("city_panel.gd").new()
@@ -89,10 +91,13 @@ func draw_page() -> void:
 	state = ProfileService.slots.store.data.state
 	run = ProfileService.recon
 	running = run != null and run.journey.counting()
+	if page == "Study":
+		study.draw(self)
+		return
 	if page in ["Echoes","Chances","Contacts"]:
 		echoes.draw(self)
 		return
-	if page in ["Delivery","TradeOffer","City","District","Checkout","Calendar","History","Tools","Schedule"]:
+	if page in ["Catalogue","Entry","Dates","Delivery","TradeOffer","City","District","Checkout","Calendar","History","Tools","Schedule"]:
 		city.draw(self)
 		return
 	var p: Dictionary = state.profile
@@ -133,7 +138,11 @@ func _home() -> void:
 		btn.icon = icons.get_icon("U16" if locked else ART[i])
 		btn.add_theme_constant_override("h_separation", 6)
 	var hint := "BUSY" if running else ("READY" if trained else "LOCKED")
-	label(Rect2(430,598,806,80), _t(hint), 21, MUTED)
+	if trained and state.has("hero"):
+		button("Study",Rect2(430,580,382,110),tr("ST_TITLE"),study.open.bind(self,0),TEAL,25).disabled = running
+		label(Rect2(828,580,410,110),_t(hint),19,MUTED)
+	else:
+		label(Rect2(430,598,806,80), _t(hint), 21, MUTED)
 	if running:
 		tick(run.journey.remaining(), run.slots.store.data.visits.duration_s)
 
@@ -186,6 +195,11 @@ func _offers() -> void:
 		else:
 			_link("Retry", tr("SAVE_RETRY"), _route.bind("Info"))
 		return
+	if ProfileService.Player.Library.status(state,"job") == "active":
+		var job: Dictionary = state.library.job
+		var place := tr("LOG_YARD" if job.yard else "LOG_CASTLE")
+		var top := 416 if run != null and not run.variant().allowed else 621
+		label(Rect2(444,top,778,68),tr("LIB_BOARD") % [place,city._time(job.until)],21,GOLD).name = "Hugo"
 	label(Rect2(444,110,778,100), _summary() if run != null else _t("FIRST"), 22)
 	if _closed_contract():
 		label(Rect2(462,236,740,160), tr("REC_RESET_DETAIL"), 24)

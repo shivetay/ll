@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Study = preload("study.gd")
 const Data = preload("res://data/workshop.gd")
 const COMMANDS := ["equip","sell","repair","supply","craft","train","sell_material"]
 static var starts := {}
@@ -66,8 +67,10 @@ static func valid(s: Dictionary) -> bool:
 	## Starszy szkic LL-035 przechowuje tylko kwotę. Poziom nigdy nie maleje.
 	if not a.has("start_level") and not a.has("reserved"):
 		return a.xp >= 0 and a.xp <= 5 * s.profile.level and a.xp % 5 == 0
+	if not a.get("masters",false) is bool or (a.get("masters",false) and not Study.has(s,6)):
+		return false
 	return a.get("start_level") is int and a.start_level >= 1 and a.start_level <= s.profile.level \
-		and a.get("reserved") is bool and a.xp == (5 * a.start_level if a.reserved else 0)
+		and a.get("reserved") is bool and a.xp == (5 * a.start_level * (110 if a.get("masters",false) else 100) / 100 if a.reserved else 0)
 
 
 static func left(session: Dictionary) -> int:
@@ -92,7 +95,7 @@ static func last_usable(g: Dictionary, id: String) -> bool:
 
 ## Wycena i zapis korzystają z tych samych warunków.
 @warning_ignore("integer_division")
-static func quote(s: Dictionary, command: Array, locked := "") -> Dictionary:
+static func quote(s: Dictionary, command: Array, locked := "", municipal := false) -> Dictionary:
 	if command.size() != 2 or not command[1] is String or not s.has("hero"):
 		return {}
 	var g := stock(s)
@@ -126,7 +129,8 @@ static func quote(s: Dictionary, command: Array, locked := "") -> Dictionary:
 			if command[0] == "repair":
 				if t.hp == 100:
 					return {}
-				delta = -((price * (100 - t.hp) + 499) / 500)
+				var factor := 95 if not municipal and Study.has(s,2) else 100
+				delta = -((price * (100 - t.hp) * factor + 49999) / 50000)
 			else:
 				if g.selected == id or last_usable(g, id):
 					return {}
@@ -169,7 +173,7 @@ static func apply(s: Dictionary, command: Array, locked: String, operation: Stri
 			g.selected = id
 		"train":
 			g.session = {"id":operation, "ms":Data.SESSION_MS, "card":id,
-				"start_level":s.profile.level, "reserved":g.credit, "xp":5*s.profile.level if g.credit else 0}
+				"start_level":s.profile.level, "reserved":g.credit, "masters":Study.has(s,6),"xp":Study.training(s,g.credit)}
 			g.credit = false
 			g.sessions += 1
 	s.goods = g

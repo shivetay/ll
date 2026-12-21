@@ -625,7 +625,7 @@ msgid "REC_MAP_OFFER"
 msgstr "Archive  ·  Castle plan"
 
 msgid "REC_RUMOUR_DETAIL"
-msgstr "One unverified account of the wire’s location, valid for 12 h. This is not proof."
+msgstr "One unverified account of the wire’s location, valid for %d h. This is not proof."
 
 msgid "REC_FILE_DETAIL"
 msgstr "One document confirming the wire’s location until the deadline. No rooms revealed."
@@ -2256,12 +2256,6 @@ msgstr "Private Affairs"
 msgid "CITY_CALENDAR"
 msgstr "City calendar"
 
-msgid "CITY_LIBRARY_LOCK"
-msgstr "The library will open when the city archives and maps become available."
-
-msgid "CITY_PRIVATE_LOCK"
-msgstr "Private Affairs requires new contracts and 100 reputation."
-
 msgid "CITY_ALLEY_HINT"
 msgstr "The fence buys tools. Ask about steel picks at night."
 
@@ -2609,3 +2603,408 @@ msgstr "Contract abandoned"
 
 msgid "ECHO_OWNER"
 msgstr "Switch to the profile from the first visit to finish this plan."
+
+msgid "LIB_READING"
+msgstr "Public reading room  ·  0 reputation  ·  deputy available outside shifts"
+
+msgid "LIB_BATH"
+msgstr "Red Lantern Baths  ·  100 reputation  ·  17–02"
+
+msgid "LIB_GATE"
+msgstr "Red Lantern Baths  ·  New business requires 100 reputation."
+
+msgid "LIB_CHRONICLE"
+msgstr "City chronicle"
+
+msgid "LIB_HISTORY"
+msgstr "Local history"
+
+msgid "LIB_MAP"
+msgstr "Samuel’s map"
+
+msgid "LIB_RECIPES"
+msgstr "Workshop recipes"
+
+msgid "LIB_LOAN"
+msgstr "Lending desk"
+
+msgid "LIB_ARCHIVE"
+msgstr "Special archive"
+
+msgid "LIB_ARCHIVE_GATE"
+msgstr "Archive · Helena 60 or Hugo’s mission"
+
+msgid "LIB_RUMOUR"
+msgstr "Klara’s rumour"
+
+msgid "LIB_JOB"
+msgstr "Hugo’s offer"
+
+msgid "LIB_BRIEF"
+msgstr "Contract copy"
+
+msgid "LIB_ACTIVE"
+msgstr "On file"
+
+msgid "LIB_EXPIRED"
+msgstr "Expired"
+
+msgid "LIB_RETURNED"
+msgstr "Returned"
+
+msgid "LIB_FAILED"
+msgstr "Failed"
+
+msgid "LIB_DONE"
+msgstr "Complete"
+
+msgid "LIB_RETURN"
+msgstr "Return book and reclaim deposit"
+
+msgid "LIB_CHRONICLE_TEXT"
+msgstr "Helena · Ravengrad chronicle · free. The day starts at 05:00. Merchants arrive the day after every fifth closed contract."
+
+msgid "LIB_HISTORY_TEXT"
+msgstr "Helena · 15 gold for a permanent entry. A historical account does not confirm the present layout."
+
+msgid "LIB_HISTORY_CASTLE"
+msgstr "Old records describe the west entrance as the castle supply route."
+
+msgid "LIB_HISTORY_YARD"
+msgstr "The ledgers mention traders from the south stopping in the courtyard."
+
+msgid "LIB_MAP_TEXT"
+msgstr "Samuel · Municipal archive · M1 purse."
+
+msgid "LIB_NO_MAP"
+msgstr "Select the matching contract in Recon. Buy before the first visit, outside Echoes."
+
+msgid "LIB_OWNED"
+msgstr "Map in notebook"
+
+msgid "LIB_RECIPES_TEXT"
+msgstr "Archivist · Free copies from bench I. Crafting costs"
+
+msgid "LIB_FORMULA"
+msgstr "%s · 1 × %s and %d gold"
+
+msgid "LIB_LOAN_TEXT"
+msgstr "Helena · Signs of a Break-in for 48 h. The 100 gold deposit is forfeited at expiry. The deputy also accepts returns."
+
+msgid "LIB_LOAN_READ"
+msgstr "An open door adds 5 vigilance, a forced door adds 25. The two effects do not stack."
+
+msgid "LIB_ARCHIVE_TEXT"
+msgstr "Archivist · Inspection records · free copy. After the first dawn, a full incident-free day must pass for vigilance to fall by 10."
+
+msgid "LIB_RUMOUR_TEXT"
+msgstr "Klara · 17–02 · 100 reputation · 20 gold before modifiers. Unverified account for 12 h. Copies retain their source."
+
+msgid "LIB_RUMOUR_CASTLE"
+msgstr "They say one guard often visits the tower."
+
+msgid "LIB_RUMOUR_YARD"
+msgstr "The drivers say they hear barking in the courtyard."
+
+msgid "LIB_JOB_TEXT"
+msgstr "Hugo · 17–02 · 100 reputation. Retrieve the ledger in M1 before 48 h elapse with alarm below 2. Earn 20 gold and archive access. Select the same site in M1 offers."
+
+msgid "LIB_BRIEF_TEXT"
+msgstr "Hugo · Free copy. Retrieve the ledger with alarm below 2. A visit takes a day. Choose the matching M1 offer yourself."
+
+msgid "LIB_UNTIL"
+msgstr "Deadline · %s"
+
+msgid "LIB_RECEIPT"
+msgstr "%s · %s · paid %d"
+
+msgid "LIB_UNAVAILABLE"
+msgstr "Check funds, reputation and contact hours."
+
+msgid "LIB_DATES"
+msgstr "Dates and shifts"
+
+msgid "LIB_HOURS"
+msgstr "Reading room open all day · next meetings"
+
+msgid "LIB_COLLISION"
+msgstr "A visit takes at least this long"
+
+msgid "LIB_EMPTY"
+msgstr "No active deadlines."
+
+msgid "LIB_BOARD"
+msgstr "Hugo · %s · before %s · alarm below 2"
+
+msgid "LIB_RETRY"
+msgstr "Hugo · Lockout ends at dawn (%s) · Next shift (%s)"
+
+msgid "ST_TITLE"
+msgstr "Library"
+
+msgid "ST_HEADER"
+msgstr "Hideout %s   ·   Library %s   ·   %d gold"
+
+msgid "ST_COUNT"
+msgstr "Notes %d/8   ·   Research %d/8"
+
+msgid "ST_RESEARCH"
+msgstr "Research"
+
+msgid "ST_BOOKS"
+msgstr "Books"
+
+msgid "ST_SCRIPTS"
+msgstr "Manuscripts"
+
+msgid "ST_MAPS"
+msgstr "Maps"
+
+msgid "ST_RECIPES"
+msgstr "Recipes"
+
+msgid "ST_BUILD"
+msgstr "Upgrade"
+
+msgid "ST_SAVED"
+msgstr "Recorded in your library."
+
+msgid "ST_WRONG"
+msgstr "That sign does not match the clue. Try again for free."
+
+msgid "ST_BUY"
+msgstr "Buy from Helena"
+
+msgid "ST_READ"
+msgstr "Read and take notes"
+
+msgid "ST_TRANSLATE"
+msgstr "Archivist translation"
+
+msgid "ST_COPY"
+msgstr "Copy recipe"
+
+msgid "ST_DONE"
+msgstr "Complete"
+
+msgid "ST_SOURCE"
+msgstr "Helena · City catalogue. Library %s required for %s · research costs %d gold."
+
+msgid "ST_OWNED"
+msgstr "Your own copy. Reading takes 0 minutes."
+
+msgid "ST_NEED"
+msgstr "Requires"
+
+msgid "ST_BALANCE"
+msgstr "Cost %d · remaining gold %d"
+
+msgid "ST_SHORT"
+msgstr "Short by %d gold."
+
+msgid "ST_GATE"
+msgstr "Level %d · reputation %d · contracts to close after payment %d"
+
+msgid "ST_QUEUE"
+msgstr "Building %s · %d contracts left"
+
+msgid "ST_ROOM1"
+msgstr "Bookshelf"
+
+msgid "ST_ROOM2"
+msgstr "Small library"
+
+msgid "ST_ROOM3"
+msgstr "Reading room"
+
+msgid "ST_ROOM4"
+msgstr "Grand library"
+
+msgid "ST_ROOM5"
+msgstr "Secret archive"
+
+msgid "ST_PERK1"
+msgstr "First two studies and three manuscripts."
+
+msgid "ST_PERK2"
+msgstr "5% off information."
+
+msgid "ST_PERK3"
+msgstr "New rumours from Wanda last an extra day, up to the contract deadline."
+
+msgid "ST_PERK4"
+msgstr "Information discount rises to 10%."
+
+msgid "ST_PERK5"
+msgstr "Wanda’s rumours gain 5 percentage points of accuracy and up to 2 extra days within source limits."
+
+msgid "ST_K0"
+msgstr "Bridge toll register"
+
+msgid "ST_K1"
+msgstr "Herbs by the walls"
+
+msgid "ST_K2"
+msgstr "Needle guild ledger"
+
+msgid "ST_K3"
+msgstr "Atlas of Ravengrad"
+
+msgid "ST_K4"
+msgstr "Merchant speech"
+
+msgid "ST_K5"
+msgstr "Herbalist’s palimpsest"
+
+msgid "ST_K6"
+msgstr "Nine signatures"
+
+msgid "ST_K7"
+msgstr "Chronicle without a crest"
+
+msgid "ST_N0"
+msgstr "The clerk deducted the same toll twice. Each stamp has its own number."
+
+msgid "ST_N1"
+msgstr "A gold line marks every third harvest."
+
+msgid "ST_N2"
+msgstr "The guild kept its patterns and priced only missing parts."
+
+msgid "ST_N3"
+msgstr "The newer date on the yard plan sits beside the mason’s mark."
+
+msgid "ST_N4"
+msgstr "The last column was left open for a counteroffer."
+
+msgid "ST_N5"
+msgstr "Two older recipes show through the green ink."
+
+msgid "ST_N6"
+msgstr "Each of nine teachers left a different drill."
+
+msgid "ST_N7"
+msgstr "Someone scraped away the donor’s crest. The deposit numbers remain."
+
+msgid "ST_B0"
+msgstr "History of trade"
+
+msgid "ST_B1"
+msgstr "Botany basics"
+
+msgid "ST_B2"
+msgstr "Ancient crafts"
+
+msgid "ST_B3"
+msgstr "Cartography"
+
+msgid "ST_B4"
+msgstr "Negotiation"
+
+msgid "ST_B5"
+msgstr "Forgotten recipes"
+
+msgid "ST_B6"
+msgstr "Masters’ chronicles"
+
+msgid "ST_B7"
+msgstr "Brotherhood history"
+
+msgid "ST_E0"
+msgstr "Relative 2% loot bonus up to 80%. Applies once loot trading is available."
+
+msgid "ST_E1"
+msgstr "One extra item every third harvest per species once the garden opens."
+
+msgid "ST_E2"
+msgstr "5% off hideout repairs before rounding."
+
+msgid "ST_E3"
+msgstr "10% off maps. Combined discount capped at 20%."
+
+msgid "ST_E4"
+msgstr "Persuasion gains 2 percentage points up to 95% once dialogue checks are available."
+
+msgid "ST_E5"
+msgstr "Allows copying recipes from M01 and M02."
+
+msgid "ST_E6"
+msgstr "10% more experience for eligible training sessions."
+
+msgid "ST_E7"
+msgstr "Adds Chronicle Deposit once the contract generator is available."
+
+msgid "ST_M0"
+msgstr "Blue glass folio"
+
+msgid "ST_M1"
+msgstr "Orangery notes"
+
+msgid "ST_M2"
+msgstr "Abbey register"
+
+msgid "ST_M3"
+msgstr "Undated scroll"
+
+msgid "ST_ORIGIN0"
+msgstr "City reading room copy."
+
+msgid "ST_ORIGIN1"
+msgstr "Helena’s index."
+
+msgid "ST_ORIGIN2"
+msgstr "Chronicler’s copy."
+
+msgid "ST_ORIGIN3"
+msgstr "Secret archive copy."
+
+msgid "ST_CLUE0"
+msgstr "Which sign wakes the city?"
+
+msgid "ST_CLUE1"
+msgstr "Choose the scribe’s tool."
+
+msgid "ST_CLUE2"
+msgstr "What marks the hours?"
+
+msgid "ST_CLUE3"
+msgstr "Who guards the night sky?"
+
+msgid "ST_SIGN0"
+msgstr "Quill"
+
+msgid "ST_SIGN1"
+msgstr "Moon"
+
+msgid "ST_SIGN2"
+msgstr "Sun"
+
+msgid "ST_SIGN3"
+msgstr "Bell"
+
+msgid "ST_RESULT0"
+msgstr "Dawn glaze"
+
+msgid "ST_RESULT1"
+msgstr "Herbalist’s ink"
+
+msgid "ST_RESULT2"
+msgstr "Delivery 17, day 4. Historical entry only. Current deliveries remain unconfirmed."
+
+msgid "ST_RESULT3"
+msgstr "Mark of the first reading room · collection entry."
+
+msgid "ST_COPY_RULE"
+msgstr "Requires Forgotten recipes and M0%d in either order."
+
+msgid "ST_COPIED"
+msgstr "Permanent cosmetic recipe. Crafting requires workshop II."
+
+msgid "ST_MAT0"
+msgstr "Nightshade, glass and 5 gold."
+
+msgid "ST_MAT1"
+msgstr "Silverleaf, ink and 5 gold."
+
+msgid "ST_PRICE"
+msgstr "M1 map now %d, after research %d."

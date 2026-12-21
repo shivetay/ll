@@ -398,3 +398,12 @@ Podczas testu dotyku publikacja wyniku prognozy usuwała przycisk między naciś
 - **Review #132** — przy wznowieniu sprawdź właściciela raportu i szkicu, a przy zakupie powiąż ofertę z wizytą. Reset zamyka bieżące Echo bez zmiany historycznej oceny. Przed pobraniem opłaty za rezerwację sprawdź również reputację, bo ranga może utrzymać się poniżej progu zakupu.
 - **Kontrola** — [zmiana profilu, reset i rezerwacja](../game/tests/gut/test_echo_regressions.gd), [skutki alarmu i A08](../game/tests/gut/test_echo_history.gd) oraz [granice opisu w obu językach](../game/tests/gut/test_echo_ui.gd).
 - **Stan** — aktywna.
+
+## L-042 · Biblioteka · Potwierdzenie i dostępność
+
+- **Źródło** — review PR #133, LL-037.
+- **Błąd i przyczyna** — plan Samuela odziedziczył mnożnik informatora. Komunikat błędu zastępował wycenę, a przycisk zwrotu zajmował miejsce wypożyczenia. Kalendarz pomijał ponowną dostępność po porażce.
+- **Reguła** — sprawdzaj progi cen dla każdego sprzedawcy, zachowaj aktualną cenę obok komunikatu i rozdziel pola dotyku przeciwnych działań. Pokazuj zarówno koniec blokady, jak i pierwszy możliwy dyżur z tej samej reguły co oferta.
+- **Review #134** — rozdziel także nawigację i płatny zakup. Wznów zamiar M0 z datą zakupu późniejszą niż powrót ze scenariusza. Sprawdź osobno status wybranej relacji i wynik całego tematu, rzeczywistą ważność na obu ekranach zakupu oraz powrót do zaznaczonej notatki.
+- **Kontrola** — [zapis M0, zakupy i powrót do mapy](../game/tests/gut/test_study_regressions.gd), [ceny, ponowienie, dotyk i terminy PL/EN](../game/tests/gut/test_library_regressions.gd).
+- **Stan** — aktywna.

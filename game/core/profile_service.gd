@@ -146,7 +146,7 @@ func training_tick(checkpoint := false) -> Error:
 func change(command: Array, expected: Dictionary) -> Error:
 	if not is_ready or slots.store.token() != expected or command.is_empty() or _uncertain_recon:
 		return ERR_BUSY
-	var city: bool = command[0] in ["city","stock","tell"]
+	var city: bool = command[0] in ["city","stock","tell","library","study"]
 	var economic: bool = command[0] in Economy.COMMANDS or city
 	if economic and recon == null and FileAccess.file_exists(SaveService.directory.path_join("recon/v2/index.json")):
 		return ERR_BUSY
@@ -166,6 +166,10 @@ func change(command: Array, expected: Dictionary) -> Error:
 	match command:
 		["create", var title, var origin, var look]:
 			accepted = Player.create(s, title, origin, look)
+		["study",var op,var id,var sign] when op is String and id is int and sign is int:
+			accepted = Player.Study.apply(s,op,id,sign)
+		["library",var key,var yard] when key is String and yard is bool:
+			accepted = Player.Library.apply(s,key,yard)
 		["stock","open"]:
 			if Player.City.allowed(s) and not s.has("delivery"):
 				Player.Stock.sync(s,store.id)
@@ -248,6 +252,8 @@ func collect() -> Error:
 		var changed := Economy.settle(s, r, entry.id)
 		if changed:
 			Player.City.return_home(s,r)
+			Player.Library.settle(s,r)
+			Player.Study.advance(s,r.get("contract",""))
 			Player.Echo.record(s,r,previous)
 		if entry.get("abandoned",false) and Player.Echo.abandon(s,entry.id):
 			changed = true
