@@ -2256,12 +2256,6 @@ msgstr "Poufne sprawy"
 msgid "CITY_CALENDAR"
 msgstr "Kalendarz miasta"
 
-msgid "CITY_LIBRARY_LOCK"
-msgstr "Biblioteka otworzy się po udostępnieniu zbiorów i planów miasta."
-
-msgid "CITY_PRIVATE_LOCK"
-msgstr "Poufne sprawy wymagają dostępu do nowych zleceń i 100 reputacji."
-
 msgid "CITY_ALLEY_HINT"
 msgstr "Paser skupuje narzędzia. Nocą zapytaj o stalowy wytrych."
 
@@ -2609,3 +2603,135 @@ msgstr "Umowa porzucona"
 
 msgid "ECHO_OWNER"
 msgstr "Wróć do profilu z pierwszej wizyty, aby dokończyć ten plan."
+
+msgid "LIB_READING"
+msgstr "Czytelnia publiczna  ·  0 reputacji  ·  poza dyżurem obsługuje zastępca"
+
+msgid "LIB_BATH"
+msgstr "Łaźnia „Pod Czerwoną Latarnią”  ·  od 100 reputacji  ·  17–02"
+
+msgid "LIB_GATE"
+msgstr "Pod Czerwoną Latarnią  ·  Nowe sprawy wymagają 100 reputacji."
+
+msgid "LIB_CHRONICLE"
+msgstr "Kronika miasta"
+
+msgid "LIB_HISTORY"
+msgstr "Historia miejsca"
+
+msgid "LIB_MAP"
+msgstr "Plan Samuela"
+
+msgid "LIB_RECIPES"
+msgstr "Receptury warsztatu"
+
+msgid "LIB_LOAN"
+msgstr "Wypożyczalnia"
+
+msgid "LIB_ARCHIVE"
+msgstr "Archiwum specjalne"
+
+msgid "LIB_ARCHIVE_GATE"
+msgstr "Archiwum · Helena 60 lub misja Hugona"
+
+msgid "LIB_RUMOUR"
+msgstr "Pogłoska Klary"
+
+msgid "LIB_JOB"
+msgstr "Oferta Hugona"
+
+msgid "LIB_BRIEF"
+msgstr "Odpis umowy"
+
+msgid "LIB_ACTIVE"
+msgstr "W zbiorach"
+
+msgid "LIB_EXPIRED"
+msgstr "Wygasło"
+
+msgid "LIB_RETURNED"
+msgstr "Zwrócono"
+
+msgid "LIB_FAILED"
+msgstr "Niepowodzenie"
+
+msgid "LIB_DONE"
+msgstr "Wykonano"
+
+msgid "LIB_RETURN"
+msgstr "Zwróć tom i odbierz kaucję"
+
+msgid "LIB_CHRONICLE_TEXT"
+msgstr "Helena · Kronika Ravengradu · bez opłat. Dzień zaczyna się o 05.00. Po pięciu zamkniętych zleceniach na drugi dzień zjeżdżają kupcy."
+
+msgid "LIB_HISTORY_TEXT"
+msgstr "Helena · 15 złota za trwały wpis. Opis historyczny nie potwierdza dzisiejszego stanu budowli."
+
+msgid "LIB_HISTORY_CASTLE"
+msgstr "W starych księgach zachodnie wejście wymienia się jako drogę dostaw do zamku."
+
+msgid "LIB_HISTORY_YARD"
+msgstr "Według ksiąg rachunkowych na dziedzińcu zatrzymywali się kupcy z południa."
+
+msgid "LIB_MAP_TEXT"
+msgstr "Samuel · Archiwum miejskie · sakiewka M1."
+
+msgid "LIB_NO_MAP"
+msgstr "Wybierz pasujące zlecenie w Rozpoznaniu. Plan można kupić przed pierwszą wizytą, poza Echami."
+
+msgid "LIB_OWNED"
+msgstr "Plan w notatniku"
+
+msgid "LIB_RECIPES_TEXT"
+msgstr "Archiwista · Bezpłatne odpisy ze stołu I. Koszt wykonania w warsztacie"
+
+msgid "LIB_FORMULA"
+msgstr "%s · 1 × %s i %d złota"
+
+msgid "LIB_LOAN_TEXT"
+msgstr "Helena · „Ślady włamania” na 48 h. Kaucja 100 złota przepada z chwilą upływu terminu. Zwrot także u zastępcy."
+
+msgid "LIB_LOAN_READ"
+msgstr "Otwarte drzwi zwiększają czujność o 5, wyważone o 25. Te skutki nie sumują się."
+
+msgid "LIB_ARCHIVE_TEXT"
+msgstr "Archiwista · Rejestr inspekcji · odpis bez opłat. Po pierwszym świcie bez incydentu musi upłynąć pełna doba, by czujność spadła o 10."
+
+msgid "LIB_RUMOUR_TEXT"
+msgstr "Klara · 17–02 · od 100 reputacji · 20 złota przed korektą. Relacja na 12 h, bez potwierdzenia. Kopia zachowuje to samo źródło."
+
+msgid "LIB_RUMOUR_CASTLE"
+msgstr "Podobno jeden ze strażników często zagląda do wieży."
+
+msgid "LIB_RUMOUR_YARD"
+msgstr "Woźnice mówią, że na dziedzińcu słychać ujadanie."
+
+msgid "LIB_JOB_TEXT"
+msgstr "Hugo · 17–02 · od 100 reputacji. Odzyskaj księgę w M1 przed upływem 48 h z alarmem poniżej 2. Premia 20 złota i dostęp do archiwum. Wybierz tę samą lokację w ofertach M1."
+
+msgid "LIB_BRIEF_TEXT"
+msgstr "Hugo · Bezpłatny odpis. Odzyskaj księgę z alarmem poniżej 2. Wizyta zajmuje dobę. Wybór oferty M1 pozostaje po Twojej stronie."
+
+msgid "LIB_UNTIL"
+msgstr "Termin · %s"
+
+msgid "LIB_RECEIPT"
+msgstr "%s · %s · zapłacono %d"
+
+msgid "LIB_UNAVAILABLE"
+msgstr "Sprawdź środki, reputację i godziny spotkań."
+
+msgid "LIB_DATES"
+msgstr "Terminy i dyżury"
+
+msgid "LIB_HOURS"
+msgstr "Czytelnia czynna całą dobę · najbliższe spotkania"
+
+msgid "LIB_COLLISION"
+msgstr "Wizyta zajmie co najmniej tyle czasu"
+
+msgid "LIB_EMPTY"
+msgstr "Brak aktywnych terminów."
+
+msgid "LIB_BOARD"
+msgstr "Hugo · %s · przed %s · alarm poniżej 2"

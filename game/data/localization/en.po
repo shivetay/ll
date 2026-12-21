@@ -2256,12 +2256,6 @@ msgstr "Private Affairs"
 msgid "CITY_CALENDAR"
 msgstr "City calendar"
 
-msgid "CITY_LIBRARY_LOCK"
-msgstr "The library will open when the city archives and maps become available."
-
-msgid "CITY_PRIVATE_LOCK"
-msgstr "Private Affairs requires new contracts and 100 reputation."
-
 msgid "CITY_ALLEY_HINT"
 msgstr "The fence buys tools. Ask about steel picks at night."
 
@@ -2609,3 +2603,135 @@ msgstr "Contract abandoned"
 
 msgid "ECHO_OWNER"
 msgstr "Switch to the profile from the first visit to finish this plan."
+
+msgid "LIB_READING"
+msgstr "Public reading room  ·  0 reputation  ·  deputy available outside shifts"
+
+msgid "LIB_BATH"
+msgstr "Red Lantern Baths  ·  100 reputation  ·  17–02"
+
+msgid "LIB_GATE"
+msgstr "Red Lantern Baths  ·  New business requires 100 reputation."
+
+msgid "LIB_CHRONICLE"
+msgstr "City chronicle"
+
+msgid "LIB_HISTORY"
+msgstr "Local history"
+
+msgid "LIB_MAP"
+msgstr "Samuel’s map"
+
+msgid "LIB_RECIPES"
+msgstr "Workshop recipes"
+
+msgid "LIB_LOAN"
+msgstr "Lending desk"
+
+msgid "LIB_ARCHIVE"
+msgstr "Special archive"
+
+msgid "LIB_ARCHIVE_GATE"
+msgstr "Archive · Helena 60 or Hugo’s mission"
+
+msgid "LIB_RUMOUR"
+msgstr "Klara’s rumour"
+
+msgid "LIB_JOB"
+msgstr "Hugo’s offer"
+
+msgid "LIB_BRIEF"
+msgstr "Contract copy"
+
+msgid "LIB_ACTIVE"
+msgstr "On file"
+
+msgid "LIB_EXPIRED"
+msgstr "Expired"
+
+msgid "LIB_RETURNED"
+msgstr "Returned"
+
+msgid "LIB_FAILED"
+msgstr "Failed"
+
+msgid "LIB_DONE"
+msgstr "Complete"
+
+msgid "LIB_RETURN"
+msgstr "Return book and reclaim deposit"
+
+msgid "LIB_CHRONICLE_TEXT"
+msgstr "Helena · Ravengrad chronicle · free. The day starts at 05:00. Merchants arrive the day after every fifth closed contract."
+
+msgid "LIB_HISTORY_TEXT"
+msgstr "Helena · 15 gold for a permanent entry. A historical account does not confirm the present layout."
+
+msgid "LIB_HISTORY_CASTLE"
+msgstr "Old records describe the west entrance as the castle supply route."
+
+msgid "LIB_HISTORY_YARD"
+msgstr "The ledgers mention traders from the south stopping in the courtyard."
+
+msgid "LIB_MAP_TEXT"
+msgstr "Samuel · Municipal archive · M1 purse."
+
+msgid "LIB_NO_MAP"
+msgstr "Select the matching contract in Recon. Buy before the first visit, outside Echoes."
+
+msgid "LIB_OWNED"
+msgstr "Map in notebook"
+
+msgid "LIB_RECIPES_TEXT"
+msgstr "Archivist · Free copies from bench I. Crafting costs"
+
+msgid "LIB_FORMULA"
+msgstr "%s · 1 × %s and %d gold"
+
+msgid "LIB_LOAN_TEXT"
+msgstr "Helena · Signs of a Break-in for 48 h. The 100 gold deposit is forfeited at expiry. The deputy also accepts returns."
+
+msgid "LIB_LOAN_READ"
+msgstr "An open door adds 5 vigilance, a forced door adds 25. The two effects do not stack."
+
+msgid "LIB_ARCHIVE_TEXT"
+msgstr "Archivist · Inspection records · free copy. After the first dawn, a full incident-free day must pass for vigilance to fall by 10."
+
+msgid "LIB_RUMOUR_TEXT"
+msgstr "Klara · 17–02 · 100 reputation · 20 gold before modifiers. Unverified account for 12 h. Copies retain their source."
+
+msgid "LIB_RUMOUR_CASTLE"
+msgstr "They say one guard often visits the tower."
+
+msgid "LIB_RUMOUR_YARD"
+msgstr "The drivers say they hear barking in the courtyard."
+
+msgid "LIB_JOB_TEXT"
+msgstr "Hugo · 17–02 · 100 reputation. Retrieve the ledger in M1 before 48 h elapse with alarm below 2. Earn 20 gold and archive access. Select the same site in M1 offers."
+
+msgid "LIB_BRIEF_TEXT"
+msgstr "Hugo · Free copy. Retrieve the ledger with alarm below 2. A visit takes a day. Choose the matching M1 offer yourself."
+
+msgid "LIB_UNTIL"
+msgstr "Deadline · %s"
+
+msgid "LIB_RECEIPT"
+msgstr "%s · %s · paid %d"
+
+msgid "LIB_UNAVAILABLE"
+msgstr "Check funds, reputation and contact hours."
+
+msgid "LIB_DATES"
+msgstr "Dates and shifts"
+
+msgid "LIB_HOURS"
+msgstr "Reading room open all day · next meetings"
+
+msgid "LIB_COLLISION"
+msgstr "A visit takes at least this long"
+
+msgid "LIB_EMPTY"
+msgstr "No active deadlines."
+
+msgid "LIB_BOARD"
+msgstr "Hugo · %s · before %s · alarm below 2"

@@ -13,6 +13,9 @@ const LANDMARKS := {
 }
 
 
+var private_locked := true
+
+
 func _init() -> void:
 	name = "Ravengrad"
 	texture = preload("res://assets/art/m1/ravengrad.png")
@@ -35,7 +38,7 @@ func target(id: String) -> Rect2:
 func _draw() -> void:
 	for id: String in LANDMARKS:
 		var p := _point(id)
-		var gold := Color("ffce72") if id not in ["private","library"] else Color("ccc6b7")
+		var gold := Color("ffce72") if id != "private" or not private_locked else Color("ccc6b7")
 		var shadow := Color("191412")
 		draw_line(p-Vector2(0,40),p,shadow,7)
 		draw_line(p-Vector2(0,40),p,gold,3)

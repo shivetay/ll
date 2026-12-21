@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Library = preload("city_library.gd")
 const Echo = preload("echoes.gd")
 const Stock = preload("delivery.gd")
 const City = preload("city.gd")
@@ -92,7 +93,7 @@ static func create(s: Dictionary, raw: String, origin: int, look: int) -> bool:
 
 
 static func valid(s: Dictionary) -> bool:
-	if not Economy.valid(s) or not City.valid(s) or not Echo.valid(s) or not Stock.valid(s):
+	if not Economy.valid(s) or not City.valid(s) or not Echo.valid(s) or not Stock.valid(s) or not Library.valid(s):
 		return false
 	if not s.has("hero"):
 		return true

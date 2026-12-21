@@ -26,6 +26,9 @@ func _time(minute: int) -> String:
 
 func _go(h: Control, target: String) -> void:
 	notice = ""
+	if target in ["library","private"]:
+		h.library.open(h,target == "private")
+		return
 	place = target
 	h._go("Calendar" if target == "calendar" else "District")
 
@@ -43,6 +46,10 @@ func draw(h: Control) -> void:
 		title = _t("hall")
 	if h.page == "Checkout" and key == "FILE":
 		title = _t("inn")
+	if h.page in ["Catalogue","Entry"]:
+		title = _t("private" if h.library.discreet else "library")
+	if h.page == "Dates":
+		title = _t("calendar")
 	if h.page in ["Delivery","TradeOffer"]:
 		title = _t("delivery")
 	if h.page in ["Calendar","Schedule"]:
@@ -58,6 +65,7 @@ func draw(h: Control) -> void:
 	h.label(Rect2(right,73,space,46),_t("condition") % [s.fatigue,_t("fed" if City.stock(s).meal else "hungry")],20,h.MUTED)
 	match h.page:
 		"Delivery","TradeOffer": h.delivery.draw(h)
+		"Catalogue","Entry","Dates": h.library.draw(h)
 		"City": _map(h)
 		"District": _district(h)
 		"Calendar": _calendar(h)
@@ -69,10 +77,11 @@ func draw(h: Control) -> void:
 
 func _map(h: Control) -> void:
 	var art := Map.new()
+	art.private_locked = h.library.locked(h.state)
 	art.modulate = Color("c6d3ea") if World.at(h.state.minute).city in ["night","late_night"] else Color.WHITE
 	h.sheet.add_child(art)
 	for id: String in Data.PLACES:
-		var locked := id in ["private","library"]
+		var locked := id == "private" and art.private_locked
 		var box := art.target(id)
 		var btn: Button = h.button(id,box,"",_go.bind(h,id))
 		btn.accessibility_name = _t(id)
@@ -112,9 +121,6 @@ func _contact(s: Dictionary, op: String) -> String:
 
 
 func _district(h: Control) -> void:
-	if place in ["library","private"]:
-		h.label(Rect2(130,234,1020,220),_t(place+"_lock"),31,h.GOLD,true)
-		return
 	var s: Dictionary = h.state
 	var hint := _t(place+"_hint")
 	if place in ["inn","alley"]:
@@ -265,7 +271,8 @@ func _calendar(h: Control) -> void:
 			events.append(_t("fair"))
 		var line := "%d  ·  " % day + (", ".join(events) if not events.is_empty() else "—")
 		h.label(Rect2(36,199+56*i,714,56),line,18,h.PAPER if i else h.GOLD)
-	h.button("Schedule",Rect2(61,598,653,98),_t("schedule"),h._go.bind("Schedule"),h.RED,24)
+	h.button("Dates",Rect2(374,598,340,98),tr("LIB_DATES"),h._go.bind("Dates"),h.TEAL,22)
+	h.button("Schedule",Rect2(36,598,324,98),_t("schedule"),h._go.bind("Schedule"),h.RED,24)
 	for i in 5:
 		var hour: int = Data.HOURS[i]
 		var btn: Button = h.button("Wait%d" % i,Rect2(775,153+108*i,456,98),_t("to") % (hour/60),_ask.bind(h,"wait:"+str(hour)),h.TEAL,23)

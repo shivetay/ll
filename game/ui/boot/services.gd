@@ -8,6 +8,7 @@ const ROOMS := ["Table","Info","Mail","Chest","Training","Workshop","Skills","Ci
 const ART := ["U19","U08","U13","A13","U20","A11","U11","U02","A08"]
 const STOCK := ["bag","worn_boots","picks","workshop","boots","scarf","belt","parts","potions","notebook","gloves","herbs"]
 const Run = preload("res://core/offline/recon_run.gd")
+var library := preload("library_panel.gd").new()
 var echoes := preload("echo_panel.gd").new()
 var delivery := preload("delivery_panel.gd").new()
 var city := preload("city_panel.gd").new()
@@ -92,7 +93,7 @@ func draw_page() -> void:
 	if page in ["Echoes","Chances","Contacts"]:
 		echoes.draw(self)
 		return
-	if page in ["Delivery","TradeOffer","City","District","Checkout","Calendar","History","Tools","Schedule"]:
+	if page in ["Catalogue","Entry","Dates","Delivery","TradeOffer","City","District","Checkout","Calendar","History","Tools","Schedule"]:
 		city.draw(self)
 		return
 	var p: Dictionary = state.profile
@@ -186,6 +187,11 @@ func _offers() -> void:
 		else:
 			_link("Retry", tr("SAVE_RETRY"), _route.bind("Info"))
 		return
+	if ProfileService.Player.Library.status(state,"job") == "active":
+		var job: Dictionary = state.library.job
+		var place := tr("LOG_YARD" if job.yard else "LOG_CASTLE")
+		var top := 416 if run != null and not run.variant().allowed else 621
+		label(Rect2(444,top,778,68),tr("LIB_BOARD") % [place,city._time(job.until)],21,GOLD).name = "Hugo"
 	label(Rect2(444,110,778,100), _summary() if run != null else _t("FIRST"), 22)
 	if _closed_contract():
 		label(Rect2(462,236,740,160), tr("REC_RESET_DETAIL"), 24)
