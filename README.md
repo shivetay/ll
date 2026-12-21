@@ -4,6 +4,8 @@ Gra 2D o planowaniu średniowiecznych skoków, przeznaczona wyłącznie na [Andr
 
 Na ekranie startowym **Kryjówka** prowadzi do stołu planów, poczty z ofertami i raportami, informacji, skrzyni, warsztatu i rozwoju postaci. Miasto i ekwipunek czekają na szkolenie LL-053. [Przejścia i kontrola LL-034 na telefonie](docs/adr/0019-kryjowka.md).
 
+**Warsztat** w kryjówce pozwala wybrać własny wytrych na skok, naprawiać i sprzedawać narzędzia oraz wytwarzać je z materiałów. **Ćwiczenia → Trening** otwierają darmową salę I. [Zasady LL-035 i kontrola na telefonie](docs/adr/0020-gospodarka.md).
+
 **Księga postaci** prowadzi do kreatora, statystyk i umiejętności. [Zasady LL-033 i kontrola na telefonie](docs/adr/0018-profil.md).
 
 [Projekt solo 3.0 • zakres, architektura, dane, zapis, nawigacja i prototyp](docs/start/01-gdd.md)

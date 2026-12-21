@@ -2078,3 +2078,120 @@ msgstr "Gloves"
 
 msgid "HUB_FIRST"
 msgstr "Target  ·  ledger   /   48 hours   /   job funds 120 gold"
+
+msgid "HUB_CONFIRM"
+msgstr "Confirmation"
+
+msgid "HUB_BALANCE"
+msgstr "Gold    %d → %d"
+
+msgid "HUB_LOAN"
+msgstr "Borrowed tool"
+
+msgid "HUB_OWN"
+msgstr "Own pick #%s"
+
+msgid "HUB_SAVED"
+msgstr "Saved"
+
+msgid "HUB_STOCK"
+msgstr "Picks  ·  %d      Heist  ·  %s"
+
+msgid "HUB_DURABILITY"
+msgstr "%s  ·  #%s\nDurability %d/100    A08 / A11 +%d pp"
+
+msgid "HUB_PICK"
+msgstr "Apprentice pick"
+
+msgid "HUB_FINE"
+msgstr "Steel pick"
+
+msgid "HUB_BORROW"
+msgstr "Borrow"
+
+msgid "HUB_EQUIP"
+msgstr "Use on heist"
+
+msgid "HUB_REPAIR"
+msgstr "Repair"
+
+msgid "HUB_SELL"
+msgstr "Sell"
+
+msgid "HUB_USE_HELP"
+msgstr "Applies when a tool is packed. Each use costs 5 durability."
+
+msgid "HUB_IN_USE"
+msgstr "In use until the visit ends."
+
+msgid "HUB_BROKEN"
+msgstr "Below 10 durability. Repair before the heist."
+
+msgid "HUB_LAST"
+msgstr "You cannot sell your last pick."
+
+msgid "HUB_RECIPES"
+msgstr "Recipes and materials"
+
+msgid "HUB_RECIPE"
+msgstr "%s\n%s  %d/1   ·   Fee %d"
+
+msgid "HUB_COPPER"
+msgstr "Copper"
+
+msgid "HUB_STEEL"
+msgstr "Steel"
+
+msgid "HUB_BUY"
+msgstr "Buy  ·  %s"
+
+msgid "HUB_MATERIAL"
+msgstr "Stock    %d → %d"
+
+msgid "HUB_MAKE"
+msgstr "Craft"
+
+msgid "HUB_SELL_MAT"
+msgstr "Sell  ·  %s"
+
+msgid "HUB_PRACTICE"
+msgstr "Training session"
+
+msgid "HUB_DAY"
+msgstr "Sessions today %d/3     ·     Heist form  %s"
+
+msgid "HUB_READY_DRILL"
+msgstr "15 minutes   ·   +3 pp on next heist   ·   %d XP"
+
+msgid "HUB_SESSION"
+msgstr "15 minutes   ·   %d XP\n+3 pp on next heist. Replaces form  %s"
+
+msgid "HUB_CLOCK"
+msgstr "%s   ·   %s left   ·   %d XP"
+
+msgid "HUB_XP_HELP"
+msgstr "Earn XP once after closing a job. Each M1 visit starts a new day."
+
+msgid "HUB_A08"
+msgstr "Locks"
+
+msgid "HUB_A11"
+msgstr "Traps"
+
+msgid "HUB_A03"
+msgstr "Stealth"
+
+msgid "HUB_A06"
+msgstr "Bribery"
+
+msgid "HUB_A07"
+msgstr "Stunning"
+
+msgid "HUB_A09"
+msgstr "Climbing"
+
+msgid "HUB_A14"
+msgstr "Escape"
+
+msgid "HUB_WEAR"
+msgstr "−5 durability per use"

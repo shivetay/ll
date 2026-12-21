@@ -8,6 +8,7 @@ const ROOMS := ["Table","Info","Mail","Chest","Training","Workshop","Skills","Ci
 const ART := ["U19","U08","U13","A13","U20","A11","U11","U02","A08"]
 const STOCK := ["bag","worn_boots","picks","workshop","boots","scarf","belt","parts","potions","notebook","gloves"]
 const Run = preload("res://core/offline/recon_run.gd")
+var shop := preload("workshop_panel.gd").new()
 var page := "Home"
 var _trail: Array[String] = []
 var icons := Icons.new(true)
@@ -27,6 +28,8 @@ func _notification(what: int) -> void:
 
 
 func _back() -> void:
+	if page == "Confirm":
+		shop.command = []
 	if _trail.is_empty():
 		_route("Back")
 	else:
@@ -93,7 +96,12 @@ func draw_page() -> void:
 	label(Rect2(430,30,808,70), _t(page), 42, GOLD, true)
 	match page:
 		"Home": _home()
-		"Chest", "Workshop", "Equipment": _stock()
+		"Chest", "Equipment": _stock()
+		"Workshop", "Recipes", "Confirm", "Practice":
+			if state.has("hero"):
+				shop.draw(self)
+			else:
+				_stock()
 		"Mail": _mail()
 		"Offers": _offers()
 		"Training": _training()
@@ -114,7 +122,7 @@ func _home() -> void:
 			text += "  ·  %d" % unread()
 		var box := Rect2(430 + (i % 3)*276,182 + int(i/3)*138,254,116)
 		var btn := button(id, box, text, _select.bind(id), RED if i == 0 else INK, 24)
-		btn.disabled = locked or (running and id in ["Skills","Training"])
+		btn.disabled = locked or (running and (id == "Skills" or (id == "Training" and not state.has("hero"))))
 		btn.icon = icons.get_icon("U16" if locked else ART[i])
 		btn.add_theme_constant_override("h_separation", 6)
 	var hint := "BUSY" if running else ("READY" if trained else "LOCKED")
@@ -190,12 +198,15 @@ func _stock() -> void:
 	var kit: Dictionary = state.get("hero", {}).get("kit", {})
 	var lines := PackedStringArray()
 	for item: String in STOCK:
-		if kit.has(item) and (page != "Workshop" or item in ["workshop","parts","picks","gloves"]):
+		if kit.has(item):
 			lines.append("%s   × %d" % [_t(item), kit[item]])
-	label(Rect2(444,136,778,338), "\n".join(lines) if not lines.is_empty() else _t("NO_STOCK"), 26).name = "Stock"
+	if state.has("goods"):
+		for material: String in state.goods.materials:
+			if state.goods.materials[material].size() > 0:
+				lines.append("%s   × %d" % [_t(material),state.goods.materials[material].size()])
+	label(Rect2(444,136,778,338), "\n".join(lines) if not lines.is_empty() else _t("NO_STOCK"), 24).name = "Stock"
 	if state.has("hero"):
-		var other := "Chest" if page == "Workshop" else "Workshop"
-		_link(other, _t(other), _go.bind(other))
+		_link("Workshop", _t("Workshop"), _go.bind("Workshop"))
 	else:
 		_link("Book", tr("HERO_TITLE"), _route.bind("Book")).disabled = running
 
@@ -207,5 +218,9 @@ func _training() -> void:
 		var ready: bool = not hero.is_empty() and state.ranks[i] == 5 and not hero.mastered[i]
 		var box := Rect2(430 + (i % 3)*276,166 + int(i/3)*124,254,112)
 		var btn := button("Trial%d" % i, box, tr("HERO_PATH%d" % i), _route.bind("Trial",i), TEAL, 21)
-		btn.disabled = not ready
-	_link("Skills", tr("HERO_PATHS") if not hero.is_empty() else tr("HERO_TITLE"), _route.bind("Skills"))
+		btn.disabled = not ready or running
+	if hero.is_empty():
+		_link("Skills", tr("HERO_TITLE"), _route.bind("Skills")).disabled = running
+	else:
+		button("Skills",Rect2(430,550,390,112),tr("HERO_PATHS"),_route.bind("Skills")).disabled = running
+		button("Practice",Rect2(842,550,392,112),_t("Practice"),_go.bind("Practice"),TEAL)

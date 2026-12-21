@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Economy = preload("economy.gd")
 const Profile = preload("res://core/profile.gd")
 const Backup = preload("res://sim/plan/backup.gd")
 const GUILD := [0,100,300,700,1500,3000]
@@ -88,6 +89,8 @@ static func create(s: Dictionary, raw: String, origin: int, look: int) -> bool:
 
 
 static func valid(s: Dictionary) -> bool:
+	if not Economy.valid(s):
+		return false
 	if not s.has("hero"):
 		return true
 	var h: Variant = s.hero
@@ -193,7 +196,8 @@ static func frozen(s: Dictionary, owner_id: String) -> Dictionary:
 
 
 static func valid_frozen(value: Variant) -> bool:
-	return value is Dictionary and value.get("id") is String and value.id.length() == 32 \
+	return value is Dictionary and (not value.has("gear") or Economy.valid_gear(value.gear)) \
+		and value.get("id") is String and value.id.length() == 32 \
 		and value.id.is_valid_hex_number() and value.get("level") is int and value.level in range(1,31) \
 		and value.get("origin") is int and value.origin in range(9) \
 		and value.get("ranks") is Array and value.ranks.size() == 9 \
@@ -203,6 +207,15 @@ static func valid_frozen(value: Variant) -> bool:
 static func rules(value: Dictionary) -> Dictionary:
 	var result := limits(value.ranks)
 	result.hero = stats({"hero": value, "profile": {"heat": 0}, "ranks": value.ranks})
+	if value.has("gear"):
+		var gear: Dictionary = value.gear
+		result.hero["gear"] = gear.duplicate(true)
+		if not gear.form.is_empty():
+			var card: String = gear.form.card
+			result.hero.tests[card] = result.hero.tests.get(card, 0) + 3
+		for card: String in ["A08","A11"]:
+			result.hero.tests[card] += gear.bonus
+		result.hero.lock = result.hero.tests.A08
 	return result
 
 
@@ -220,7 +233,7 @@ static func stats(s: Dictionary, extra_noise := 0, gear := {}) -> Dictionary:
 		"mechanic": s.ranks[3] >= 2, "slots": limits(s.ranks).slots, "noise": noise, "excess": maxi(0, noise - CAPS.noise),
 		"capacity": 10, "bag": 4, "heat": clampi(s.profile.heat, 0, 100),
 		"capacity_bonus": (5 if origin == 4 else 0) + (20 if s.ranks[2] >= 1 else 0),
-		"discount": 3 * s.ranks[1] + (10 if s.ranks[6] >= 1 else 0),
+		"discount": Economy.shop_discount(s.ranks),
 		"potions": 2 if s.ranks[4] >= 5 else 1,
 		"potion": (5 if origin == 6 else 0) + (25 if s.ranks[4] >= 2 else 0),
 		"lock": tests.A08}

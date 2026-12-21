@@ -25,7 +25,15 @@ func confirm_view(p: CanvasLayer) -> void:
 	p._label(Rect2(48, 80, 1184, 90), p._text("CONFIRM_TITLE"), 42, p.GOLD)
 	p._label(Rect2(48, 204, 1184, 68), p._text("CONFIRM_GEAR") % [info.slots, info.mass, _confirmed.bag.gold], 29)
 	p._label(Rect2(48, 286, 1184, 68), p._text("CONFIRM_RETURN") % [date.day, date.clock / 60, date.clock % 60], 30)
-	p._label(Rect2(48, 390, 1184, 66), p._text("BAG_READY"), 23, p.GOLD)
+	var gear: Dictionary = p.board.view.rules.get("hero",{}).get("gear",{})
+	var pick: String = gear.get("pick","") if _confirmed.bag.tool > 0 else ""
+	var line: String = p._text("BAG_READY")
+	if not gear.is_empty():
+		if _confirmed.bag.tool > 0:
+			line = p.tr("HUB_LOAN") if pick == "" else p.tr("HUB_OWN") % pick + "   ·   " + p.tr("HUB_WEAR")
+		if not gear.form.is_empty():
+			line += "   ·   " + gear.form.card + " +3 pp"
+	p._label(Rect2(48, 390, 1184, 66), line, 23, p.GOLD)
 	p._button("CancelLaunch", Rect2(96, 508, 528, 116), p._text("CANCEL"), p.tools.open_bag, p.DARK, 28)
 	p._button("ConfirmLaunch", Rect2(656, 508, 528, 116), p._text("BAG_GO"),
 		_launch.bind(p, p._next_operation), p.GREEN, 28)

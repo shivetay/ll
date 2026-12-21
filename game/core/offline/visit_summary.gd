@@ -98,6 +98,9 @@ static func valid(entry: Variant) -> bool:
 	var r: Dictionary = entry.report
 	if r.has("player") and not preload("res://meta/player.gd").valid_frozen(r.player):
 		return false
+	if r.get("player",{}).has("gear") and (not r.has("outcome") or not r.get("kit") is Dictionary \
+			or not r.kit.get("tool") is int or r.kit.tool not in range(3)):
+		return false
 	if not r.get("dry") is bool or not r.get("attempt") is int or not r.get("code") is String \
 			or not r.get("tick") is int or not r.get("timeline") is Array or not r.get("planned") is Array \
 			or (not r.dry and not r.get("return_min") is int):
