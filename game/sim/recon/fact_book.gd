@@ -26,7 +26,7 @@ func add_reports(reports: Array) -> void:
 		var fact := report.duplicate(true)
 		fact.merge({"id": id, "target": report.topic, "observed_min": report.at,
 			"natural_until": report.until, "hard_until": report.until, "expires_min": report.until,
-			"confidence": 1000 if report.proof else 0, "library_bonus_applied": false}, true)
+			"confidence": 1000 if report.proof else 0, "library_bonus_applied": report.has("library_bonus")}, true)
 		_facts[id] = fact
 
 
@@ -62,13 +62,13 @@ func entries(minute: int) -> Array:
 	return result
 
 
-func extend_library(minute: int, deadline: int) -> void:
+func extend_library(minute: int, deadline: int, level := 3) -> void:
 	for id: String in _facts:
 		var fact: Dictionary = _facts[id]
 		if fact.library_bonus_applied or minute >= deadline or status(id, minute) in ["unknown", "expired"]:
 			continue
 		var limit := mini(deadline, fact.hard_until)
-		fact.expires_min = mini(limit, fact.natural_until + DAY)
+		fact.expires_min = mini(limit, fact.natural_until + (2 if level >= 5 else 1) * DAY)
 		fact.library_bonus_applied = true
 
 

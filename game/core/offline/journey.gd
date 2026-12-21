@@ -36,11 +36,15 @@ func load_scenario() -> Error:
 		## Weryfikuj każdą obserwację z jej pierwotnym terminem lub premią Czytelni.
 		var expected := view.snapshot()
 		var extended := importer.knowledge_view(3).notes.snapshot()
+		view.notes.extend_library(view.minute,view.deadline,5)
+		var archive := view.notes.snapshot()
 		if not state.knowledge.get("facts") is Dictionary:
 			return ERR_FILE_CORRUPT
 		for id: String in expected.facts:
 			if state.knowledge.facts.get(id) == extended[id]:
 				expected.facts[id] = extended[id]
+			elif state.knowledge.facts.get(id) == archive[id]:
+				expected.facts[id] = archive[id]
 		if expected != state.knowledge:
 			return ERR_FILE_CORRUPT
 		view.resume(expected)

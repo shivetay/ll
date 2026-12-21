@@ -123,7 +123,14 @@ static func _valid_first(state: Dictionary, data: Dictionary, visits: Dictionary
 					if "RUMOUR" in owned or item.get("value") not in ["NORTH", "SOUTH"]:
 						return false
 					owned.append("RUMOUR")
-					Rules.record(expected, Rules.note("wire", item.value, source, "dealer", false, last, last + 720))
+					var bonus: Variant = item.get("library_bonus",0)
+					if not bonus is int or bonus not in [0,1440,2880]:
+						return false
+					var expiry := mini(end,last+mini(2880,720+bonus))
+					var rumour := Rules.note("wire",item.value,source,"dealer",false,last,expiry)
+					if bonus:
+						rumour["library_bonus"] = bonus
+					Rules.record(expected,rumour)
 				"INFORMANT", "SCOUT":
 					seen.wire = true
 					var origin := "watch_%d" % last
