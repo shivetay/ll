@@ -2459,3 +2459,153 @@ msgstr "na miejscu"
 
 msgid "CITY_AWAY"
 msgstr "poza dyżurem"
+
+msgid "CITY_DELIVERY"
+msgstr "Dostawa Szczura"
+
+msgid "CITY_ECHOES"
+msgstr "Echa skoku"
+
+msgid "LOG_Echo"
+msgstr "Echa skoku"
+
+msgid "ECHO_ECHOES"
+msgstr "Echa skoku"
+
+msgid "ECHO_THEN"
+msgstr "Wtedy"
+
+msgid "ECHO_NOW"
+msgstr "Teraz"
+
+msgid "ECHO_FORECAST"
+msgstr "Prognoza · +%d d"
+
+msgid "ECHO_PREVIEW"
+msgstr "%s • bez nowych incydentów. C — czujność miejsca, H — rozgłos. Podgląd nie przesuwa czasu."
+
+msgid "ECHO_FORECAST_INFO"
+msgstr "C — czujność miejsca. H — rozgłos.\nPełna spokojna doba obniża C o 10 w aktywnej sprawie.\nZamknięte sprawy zachowują wynik."
+
+msgid "ECHO_EMPTY"
+msgstr "Brak nowych wieści. Echa pojawią się po ujawnieniu raportu z wizyty postaci."
+
+msgid "ECHO_TIER0"
+msgstr "Spokój"
+
+msgid "ECHO_TIER1"
+msgstr "Niepokój"
+
+msgid "ECHO_TIER2"
+msgstr "Podejrzenia"
+
+msgid "ECHO_TIER3"
+msgstr "Wysoka czujność"
+
+msgid "ECHO_CONTACTS"
+msgstr "Pamięć kontaktów"
+
+msgid "ECHO_CONTACTS_INFO"
+msgstr "Opowiedz o tej wizycie jednej osobie. Zapamięta ją na trzy doby. Zastępcy nie przejmują wspomnień."
+
+msgid "ECHO_TALK"
+msgstr "Opowiedz o skoku"
+
+msgid "ECHO_ABSENT"
+msgstr "Wraca o %02d:00"
+
+msgid "ECHO_REMEMBER"
+msgstr "Pamięta rozmowę jeszcze przez %d min"
+
+msgid "ECHO_FORGOT"
+msgstr "Rozmowa pozostała w historii"
+
+msgid "ECHO_TOLD"
+msgstr "Rozmowa zapisana. Ponowne otwarcie nie przedłuża jej ważności."
+
+msgid "ECHO_CHANCES"
+msgstr "Okazje i powroty"
+
+msgid "ECHO_FACT"
+msgstr "Informator może potwierdzić położenie linki. Cena w sakiewce M1 wynosi %d."
+
+msgid "ECHO_FEE"
+msgstr "H %d → %d za %d złota"
+
+msgid "ECHO_SAME"
+msgstr "Opłata nie zmieni teraz progu cen."
+
+msgid "ECHO_CLOSED"
+msgstr "Sprawdź godziny Bernarda i saldo."
+
+msgid "ECHO_RETURN"
+msgstr "Powrót mieści się w terminie. Otwórz raport lub szkic drugiej wizyty."
+
+msgid "ECHO_HISTORY"
+msgstr "Brak dostępnej kolejnej wizyty w tej sprawie."
+
+msgid "ECHO_DATE"
+msgstr "Dzień %d · Zapowiedzi i godziny spotkań"
+
+msgid "ECHO_ARCHIVE"
+msgstr "Historia raportów"
+
+msgid "ECHO_BATCH"
+msgstr "Dostawa %d · Do wymiany towaru pozostało zleceń: %d"
+
+msgid "ECHO_LEFT"
+msgstr "Pozostało zleceń: %d"
+
+msgid "ECHO_HOLD"
+msgstr "Odłóż"
+
+msgid "ECHO_BUY"
+msgstr "Kup"
+
+msgid "ECHO_CLAIM"
+msgstr "Odbierz"
+
+msgid "ECHO_CANCEL"
+msgstr "Zrezygnuj"
+
+msgid "ECHO_SOLD"
+msgstr "Brak sztuki do następnej dostawy"
+
+msgid "ECHO_NO_HOLD"
+msgstr "Możesz odłożyć jedną sztukę."
+
+msgid "ECHO_DENIED"
+msgstr "Sprawdź rangę, godziny specjalisty, saldo i miejsce w skrzyni."
+
+msgid "ECHO_HOLD_INFO"
+msgstr "Obecna cena zakupu to %d. Rezerwacja wygasa po %d zleceniach. Opłata jest bezzwrotna i nie obniża ceny. Przy odbiorze liczy się aktualna cena i ranga."
+
+msgid "ECHO_BUY_INFO"
+msgstr "Jedna sztuka z bieżącej dostawy trafi do skrzyni."
+
+msgid "ECHO_CLAIM_INFO"
+msgstr "Odbierasz odłożoną sztukę po obecnej cenie. Opłata rezerwacyjna pozostaje u kupca."
+
+msgid "ECHO_CANCEL_INFO"
+msgstr "Rezygnujesz z odłożonej sztuki bez zwrotu opłaty."
+
+msgid "ECHO_READY"
+msgstr "Możesz porozmawiać"
+
+msgid "ECHO_SHIFT"
+msgstr "Szczur wróci o 21:00. Zastępca nie sprzedaje towaru z dostawy."
+
+msgid "ECHO_RUMOUR"
+msgstr "Wieści z tawerny · źródło: %s"
+
+msgid "ECHO_GREETING"
+msgstr "%s pamięta, o czym była mowa. Miejsce skoku — %s."
+
+msgid "ECHO_INSPECTION"
+msgstr "Przy tej czujności warta sprawdza drzwi co %d s."
+
+msgid "LOG_ABANDONED"
+msgstr "Umowa porzucona"
+
+msgid "ECHO_OWNER"
+msgstr "Wróć do profilu z pierwszej wizyty, aby dokończyć ten plan."

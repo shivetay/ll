@@ -69,6 +69,18 @@ func advance(tick: int, end: int, guards: Guards = null, disabled := false) -> v
 		raise_to(tick, 3)
 
 
+## M1 ma jedne drzwi. Kolejne progi zastępują rytm poprzedniego.
+static func cadence(vigilance: int) -> int:
+	return [0,60,30,20][clampi(vigilance/25,0,3)]
+
+
+func inspect_door(tick: int, vigilance: int, opened: bool, disabled: bool) -> void:
+	if not opened or disabled or tick <= 0 or vigilance < 25 or level > 0:
+		return
+	if tick % cadence(vigilance) == 0:
+		raise_to(tick,1)
+
+
 func closed(method: String) -> bool:
 	return level == 3 or (gates and method != "vertical")
 

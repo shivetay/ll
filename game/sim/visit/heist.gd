@@ -368,6 +368,7 @@ func _security_tick(previous: Vector2i, moves: Array, signals: Array) -> String:
 	var end: int = _view.window[1]
 	var disabled := _cards.neutralized(tick)
 	_security.advance(tick, end, _guards, disabled)
+	_security.inspect_door(tick,_view.rules.get("vigilance",0),_cards.effects.has("door"),disabled)
 	var path := [previous]
 	for move: Array in moves:
 		var pair: Array = move[3].cell

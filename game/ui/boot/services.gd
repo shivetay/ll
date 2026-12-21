@@ -8,6 +8,8 @@ const ROOMS := ["Table","Info","Mail","Chest","Training","Workshop","Skills","Ci
 const ART := ["U19","U08","U13","A13","U20","A11","U11","U02","A08"]
 const STOCK := ["bag","worn_boots","picks","workshop","boots","scarf","belt","parts","potions","notebook","gloves","herbs"]
 const Run = preload("res://core/offline/recon_run.gd")
+var echoes := preload("echo_panel.gd").new()
+var delivery := preload("delivery_panel.gd").new()
 var city := preload("city_panel.gd").new()
 var shop := preload("workshop_panel.gd").new()
 var page := "Home"
@@ -87,7 +89,10 @@ func draw_page() -> void:
 	state = ProfileService.slots.store.data.state
 	run = ProfileService.recon
 	running = run != null and run.journey.counting()
-	if page in ["City","District","Checkout","Calendar","History","Tools","Schedule"]:
+	if page in ["Echoes","Chances","Contacts"]:
+		echoes.draw(self)
+		return
+	if page in ["Delivery","TradeOffer","City","District","Checkout","Calendar","History","Tools","Schedule"]:
 		city.draw(self)
 		return
 	var p: Dictionary = state.profile
@@ -167,7 +172,8 @@ func _mail() -> void:
 	label(Rect2(444,130,778,100), _t("CONTACTS") % _contacts(), 25)
 	label(Rect2(444,230,778,100), _summary(), 23, GOLD)
 	var count := run.journey.archive().size() if run != null else 0
-	button("Reports", Rect2(464,390,740,116), _t("REPORTS") % count, _route.bind("Reports")).disabled = running or count == 0
+	button("Echoes",Rect2(840,390,364,116),tr("ECHO_ECHOES"),_go.bind("Echoes"),TEAL,23).disabled = running
+	button("Reports", Rect2(464,390,364,116), _t("REPORTS") % count, _route.bind("Reports")).disabled = running or count == 0
 	_link("Offers", _t("Offers"), _go.bind("Offers")).disabled = running
 
 

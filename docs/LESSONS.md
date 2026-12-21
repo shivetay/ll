@@ -389,3 +389,12 @@ Podczas testu dotyku publikacja wyniku prognozy usuwała przycisk między naciś
 - **Reguła** — dla mapy miasta użyj wspólnego rzutu z góry. Pozycję podpisu i obszaru dotyku wylicz z punktu na budynku. Po zmianie ilustracji sprawdź każdy punkt w wyrenderowanym widoku PL i EN.
 - **Kontrola** — [test mapy](../game/tests/gut/test_city_services.gd) sprawdza osiem rozłącznych pól w granicach ilustracji i oddzielny kalendarz. W Godocie kliknij również same znaczniki.
 - **Stan** — aktywna.
+
+## L-041 · Echa · Skutki zdarzeń
+
+- **Źródło** — kontrola raportu LL-036.
+- **Błąd i przyczyna** — nazwa BROKEN opisuje wytrych. Użycie jej przy naliczaniu szkody drzwi przypisywało graczowi dodatkową czujność.
+- **Reguła** — sprawdź, który obiekt zmienia wykonanie karty. Wyważenie potwierdza efekt trace po udanej akcji. Jedno zdarzenie nie może jednocześnie naliczyć szkody i pozostawienia tych samych drzwi otwartych.
+- **Review #132** — przy wznowieniu sprawdź właściciela raportu i szkicu, a przy zakupie powiąż ofertę z wizytą. Reset zamyka bieżące Echo bez zmiany historycznej oceny. Przed pobraniem opłaty za rezerwację sprawdź również reputację, bo ranga może utrzymać się poniżej progu zakupu.
+- **Kontrola** — [zmiana profilu, reset i rezerwacja](../game/tests/gut/test_echo_regressions.gd), [skutki alarmu i A08](../game/tests/gut/test_echo_history.gd) oraz [granice opisu w obu językach](../game/tests/gut/test_echo_ui.gd).
+- **Stan** — aktywna.

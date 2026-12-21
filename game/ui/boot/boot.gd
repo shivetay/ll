@@ -305,6 +305,14 @@ func _open_plan(practice := false, archive_id := "") -> void:
 		_show_countdown()
 		return
 	if practice:
+		if archive_id.is_empty() and notebook.run.slots.store.data.visits.phase == "draft" and not ProfileService.active(true).can_edit():
+			var dialog := AcceptDialog.new()
+			dialog.dialog_text = tr("ECHO_OWNER")
+			add_child(dialog)
+			dialog.confirmed.connect(dialog.queue_free)
+			dialog.canceled.connect(dialog.queue_free)
+			dialog.popup_centered()
+			return
 		notebook.hide()
 	elif not $Content.visible or not ProfileService.is_ready:
 		return
@@ -338,7 +346,7 @@ func _open_plan(practice := false, archive_id := "") -> void:
 	screen.practice = practice
 	screen.revision_requested.connect(_revise)
 	screen.log_panel.can_revise = practice and report.get("contract") == "ACTIVE" \
-		and notebook.run.complete() and active.store.data.visits.id == report.get("visit_id")
+		and active.owns_report(report) and notebook.run.complete() and active.store.data.visits.id == report.get("visit_id")
 	if archive_id.is_empty():
 		screen.restore(active.store.data.state.draft, report)
 	else:

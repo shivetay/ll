@@ -77,12 +77,16 @@ func _limits() -> Dictionary:
 	var frozen := Player.frozen(owner.data.state, owner.id)
 	if view.rules.has("patrol"):
 		frozen.gear = Player.Economy.freeze(owner.data.state)
+		if store.data.state.has("parent_visit"):
+			frozen.vigilance = Player.Echo.alert(owner.data.state,store.data.state.parent_visit,owner.data.state.minute)
 	return _player_rules(frozen, store.data.state)
 
 
 ## Zachowaj limit starszego zlecenia również przy wznowieniu zamiaru.
 func _player_rules(player: Dictionary, state: Dictionary) -> Dictionary:
 	var rules := Player.rules(player)
+	if player.has("vigilance"):
+		rules.vigilance = player.vigilance
 	if not state.has("profile_slots"):
 		rules.slots = maxi(rules.slots, Player.limits(state.ranks).slots)
 		rules.hero.slots = rules.slots
@@ -117,11 +121,21 @@ func _freeze(draft: Dictionary) -> Dictionary:
 	return next
 
 
+func owns_report(report: Dictionary) -> bool:
+	return not report.has("player") or (owner != null and owner.id == report.player.id)
+
+
+func can_edit() -> bool:
+	return not store.data.state.has("parent_visit") or owns_report(store.data.visits.history.back().report)
+
+
 func save_draft(draft: Dictionary) -> Error:
 	if store.data.visits.phase == "revealed" and store.data.state.has("recon") and not store.data.visits.dry:
 		return ERR_BUSY
 	if store.data.visits.phase in ["intent", "committed_hidden"]:
 		return ERR_BUSY
+	if not can_edit():
+		return ERR_UNAUTHORIZED
 	if not _valid_draft(draft):
 		return ERR_INVALID_DATA
 	if store.data.visits.phase == "draft" and store.data.state.draft == draft \
@@ -139,6 +153,8 @@ func prepare(draft: Dictionary, dry: bool) -> Error:
 		return ERR_BUSY
 	if store.data.visits.phase != "draft":
 		return ERR_BUSY
+	if not can_edit():
+		return ERR_UNAUTHORIZED
 	if not _valid_draft(draft):
 		return ERR_INVALID_DATA
 	if view.rules.has("cards"):
@@ -167,6 +183,8 @@ func prepare(draft: Dictionary, dry: bool) -> Error:
 				gear.pick = ""
 				gear.bonus = 0
 			next.visits.player.gear = gear
+			if next.state.has("parent_visit"):
+				next.visits.player.vigilance = view.rules.get("vigilance",0)
 	if not dry and view.rules.has("patrol"):
 		next.visits.duration_s = Clock.duration(check.forecast.end_s)
 		next.visits["summary_version"] = 1

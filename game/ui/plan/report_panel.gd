@@ -10,6 +10,7 @@ var selected := -1
 var first := 0
 var comparison := []
 var can_revise := false
+var echo_days := 1
 var playing_view := false
 
 
@@ -96,11 +97,15 @@ func draw(p: CanvasLayer) -> void:
 		place, p.tr("LOG_VISIT") % r.number, p.tr("LOG_BACK") % [day.day, day.clock / 60, day.clock % 60],
 		p.tr("LOG_" + r.contract)], 25, p.GOLD)
 	var tabs := ["Result", "Balance", "Timeline"]
+	if ProfileService.is_ready and ProfileService.slots.store.data.state.get("echoes",{}).has(r.get("visit_id","")):
+		tabs.append("Echo")
+	var stride := 1220 / tabs.size()
 	for i in tabs.size():
 		var key: String = tabs[i]
-		p._button(key, Rect2(40 + i * 406, 86, 388, 96), p.tr("LOG_" + key), _tab.bind(key),
+		p._button(key, Rect2(40 + i * stride, 86, stride-18, 96), p.tr("LOG_" + key), _tab.bind(key),
 			p.GOLD if tab == key else p.DARK, 26)
 	match tab:
+		"Echo": _echo(p,r)
 		"Result":
 			_result(p, r)
 		"Balance":
@@ -312,3 +317,27 @@ func _update(p: CanvasLayer) -> void:
 	if cursor.index >= 0:
 		text = "%d / %d    ·    %s" % [cursor.index + 1, rows.size(), _line(p, rows[cursor.index])]
 	p.board.get_node("Event").text = text
+
+
+func _day(change: int) -> void:
+	echo_days = clampi(echo_days+change,1,7)
+
+
+func _echo(p: CanvasLayer,r: Dictionary) -> void:
+	var view := ProfileService.Player.Echo.snapshot(ProfileService.slots.store.data.state,r.visit_id,echo_days)
+	if view.is_empty():
+		return
+	var lines := preload("res://ui/boot/echo_panel.gd").lines(view)
+	var titles := [p.tr("ECHO_THEN"),p.tr("ECHO_NOW"),p.tr("ECHO_FORECAST") % echo_days]
+	for i in 3:
+		var x := 40+406*i
+		_box(p,Rect2(x,207,386,184),Color("19262b"))
+		p._label(Rect2(x,214,386,54),titles[i],25,p.GOLD)
+		p._label(Rect2(x,274,386,54),lines[i],22)
+		p._label(Rect2(x,329,386,54),"H %d" % (view.then.heat if i == 0 else view.heat),22)
+	p._button("LessDays",Rect2(40,428,190,108),"− 1",_day.bind(-1))
+	p._button("MoreDays",Rect2(1050,428,190,108),"+ 1",_day.bind(1))
+	var hint: String = p.tr("ECHO_FORECAST_INFO")
+	if view.contract == "ACTIVE" and view.forecast >= 25:
+		hint += "\n"+p.tr("ECHO_INSPECTION") % preload("res://sim/ai/visit_security.gd").cadence(view.forecast)
+	p._label(Rect2(242,410,796,144),hint,21,p.GOLD)

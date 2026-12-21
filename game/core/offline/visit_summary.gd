@@ -96,6 +96,8 @@ static func valid(entry: Variant) -> bool:
 			or not entry.get("report") is Dictionary:
 		return false
 	var r: Dictionary = entry.report
+	if entry.has("abandoned") and (not is_same(entry.abandoned,true) or r.get("contract") != "ACTIVE"):
+		return false
 	if r.has("player") and not preload("res://meta/player.gd").valid_frozen(r.player):
 		return false
 	if r.get("player",{}).has("gear") and (not r.has("outcome") or not r.get("kit") is Dictionary \

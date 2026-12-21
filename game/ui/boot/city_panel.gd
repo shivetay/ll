@@ -39,6 +39,12 @@ func draw(h: Control) -> void:
 		h.label(Rect2(250,220,780,180),tr("HERO_TITLE"),36)
 		return
 	var title: String = h._t("Ravengrad") if h.page == "City" else _t(place)
+	if h.page == "History" or (h.page == "Checkout" and key == "bribe"):
+		title = _t("hall")
+	if h.page == "Checkout" and key == "FILE":
+		title = _t("inn")
+	if h.page in ["Delivery","TradeOffer"]:
+		title = _t("delivery")
 	if h.page in ["Calendar","Schedule"]:
 		title = _t(h.page)
 	var city: bool = h.page == "City"
@@ -51,6 +57,7 @@ func draw(h: Control) -> void:
 	h.label(Rect2(right,20,space,48),_t("balance") % [s.profile.gold,s.profile.reputation,s.profile.heat],21,h.GOLD)
 	h.label(Rect2(right,73,space,46),_t("condition") % [s.fatigue,_t("fed" if City.stock(s).meal else "hungry")],20,h.MUTED)
 	match h.page:
+		"Delivery","TradeOffer": h.delivery.draw(h)
 		"City": _map(h)
 		"District": _district(h)
 		"Calendar": _calendar(h)
@@ -110,6 +117,14 @@ func _district(h: Control) -> void:
 		return
 	var s: Dictionary = h.state
 	var hint := _t(place+"_hint")
+	if place in ["inn","alley"]:
+		for who: String in (["Borys","Wiktor"] if place == "inn" else ["Miedzianek"]):
+			if not City.present(who,s.minute):
+				continue
+			for story: String in s.get("echoes",{}):
+				if preload("res://meta/echoes.gd").remembers(s,story,who,s.minute):
+					hint = tr("ECHO_GREETING") % [who,tr("LOG_YARD" if s.echoes[story].yard else "LOG_CASTLE")]
+					break
 	if place == "hall":
 		hint += "  ·  " + _t("fee") % (30*s.profile.level)
 	if place == "market":
@@ -133,6 +148,8 @@ func _district(h: Control) -> void:
 func _select(h: Control, op: String) -> void:
 	notice = ""
 	match op:
+		"delivery": h.delivery.open(h)
+		"echoes": h._go("Echoes")
 		"skills": h._route("Skills")
 		"board": h._go("Offers")
 		"calendar": h._go("Calendar")
@@ -144,7 +161,7 @@ func _select(h: Control, op: String) -> void:
 		_: _ask(h,op)
 
 
-func _ask(h: Control, op: String) -> void:
+func _ask(h: Control, op: String, echo_id := "") -> void:
 	if not h.is_visible_in_tree() or source != ProfileService.slots.store.token():
 		notice = _t("retry")
 		h.draw_page()
@@ -156,7 +173,7 @@ func _ask(h: Control, op: String) -> void:
 	quote = City.offer(h.state,op)
 	if op in ["RUMOUR","FILE"]:
 		if h.run != null:
-			request = h.run.offer(op)
+			request = h.run.offer(op,echo_id)
 		if request.get("allowed",false):
 			quote = {"delta":-request.price,"after":h.run.panel().gold-request.price}
 	h._go("Checkout")

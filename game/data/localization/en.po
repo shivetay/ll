@@ -2459,3 +2459,153 @@ msgstr "on duty"
 
 msgid "CITY_AWAY"
 msgstr "off duty"
+
+msgid "CITY_DELIVERY"
+msgstr "Rat’s shipment"
+
+msgid "CITY_ECHOES"
+msgstr "Heist echoes"
+
+msgid "LOG_Echo"
+msgstr "Heist echoes"
+
+msgid "ECHO_ECHOES"
+msgstr "Heist echoes"
+
+msgid "ECHO_THEN"
+msgstr "Then"
+
+msgid "ECHO_NOW"
+msgstr "Now"
+
+msgid "ECHO_FORECAST"
+msgstr "Forecast · +%d d"
+
+msgid "ECHO_PREVIEW"
+msgstr "%s • assuming no new incidents. C is local vigilance, H is heat. Preview does not advance time."
+
+msgid "ECHO_FORECAST_INFO"
+msgstr "C is local vigilance. H is heat.\nA full quiet day cuts C by 10 for active contracts.\nClosed cases keep their final values."
+
+msgid "ECHO_EMPTY"
+msgstr "No news yet. Echoes appear after a character’s visit report is revealed."
+
+msgid "ECHO_TIER0"
+msgstr "Calm"
+
+msgid "ECHO_TIER1"
+msgstr "Uneasy"
+
+msgid "ECHO_TIER2"
+msgstr "Suspicious"
+
+msgid "ECHO_TIER3"
+msgstr "High alert"
+
+msgid "ECHO_CONTACTS"
+msgstr "Contact memory"
+
+msgid "ECHO_CONTACTS_INFO"
+msgstr "Tell someone about this visit. They will remember it for three days. Deputies do not inherit memories."
+
+msgid "ECHO_TALK"
+msgstr "Tell the story"
+
+msgid "ECHO_ABSENT"
+msgstr "Back at %02d:00"
+
+msgid "ECHO_REMEMBER"
+msgstr "Remembers for another %d min"
+
+msgid "ECHO_FORGOT"
+msgstr "Conversation archived"
+
+msgid "ECHO_TOLD"
+msgstr "Conversation saved. Reopening does not extend its duration."
+
+msgid "ECHO_CHANCES"
+msgstr "Opportunities"
+
+msgid "ECHO_FACT"
+msgstr "The informant can verify the tripwire position for %d from your M1 purse."
+
+msgid "ECHO_FEE"
+msgstr "H %d → %d for %d gold"
+
+msgid "ECHO_SAME"
+msgstr "Payment would not change the price tier."
+
+msgid "ECHO_CLOSED"
+msgstr "Check Bernard’s hours and your balance."
+
+msgid "ECHO_RETURN"
+msgstr "Time permits a return. Open the report or second visit draft."
+
+msgid "ECHO_HISTORY"
+msgstr "No further visit available for this case."
+
+msgid "ECHO_DATE"
+msgstr "Day %d · Events and opening times"
+
+msgid "ECHO_ARCHIVE"
+msgstr "Report archive"
+
+msgid "ECHO_BATCH"
+msgstr "Shipment %d · Contracts until restock: %d"
+
+msgid "ECHO_LEFT"
+msgstr "Contracts left: %d"
+
+msgid "ECHO_HOLD"
+msgstr "Reserve"
+
+msgid "ECHO_BUY"
+msgstr "Buy"
+
+msgid "ECHO_CLAIM"
+msgstr "Collect"
+
+msgid "ECHO_CANCEL"
+msgstr "Release"
+
+msgid "ECHO_SOLD"
+msgstr "Unavailable until the next shipment"
+
+msgid "ECHO_NO_HOLD"
+msgstr "You can reserve one item."
+
+msgid "ECHO_DENIED"
+msgstr "Check your rank, opening hours, balance and storage."
+
+msgid "ECHO_HOLD_INFO"
+msgstr "Current price %d. Reservation expires after %d contracts. The fee is non-refundable and separate. Current price and rank apply on collection."
+
+msgid "ECHO_BUY_INFO"
+msgstr "One item from this shipment will go to your chest."
+
+msgid "ECHO_CLAIM_INFO"
+msgstr "Collect your item at the current price. The merchant keeps the reservation fee."
+
+msgid "ECHO_CANCEL_INFO"
+msgstr "Release this item without a refund."
+
+msgid "ECHO_READY"
+msgstr "Available for a chat"
+
+msgid "ECHO_SHIFT"
+msgstr "Rat returns at 21:00. His deputy cannot sell shipment items."
+
+msgid "ECHO_RUMOUR"
+msgstr "Tavern rumour · source: %s"
+
+msgid "ECHO_GREETING"
+msgstr "%s remembers the story about the heist at this location — %s."
+
+msgid "ECHO_INSPECTION"
+msgstr "At this vigilance level guards inspect doors every %d s."
+
+msgid "LOG_ABANDONED"
+msgstr "Contract abandoned"
+
+msgid "ECHO_OWNER"
+msgstr "Switch to the profile from the first visit to finish this plan."
