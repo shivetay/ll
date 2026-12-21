@@ -73,6 +73,9 @@ static func record(s: Dictionary, id: String, visit: String, stage: String, entr
 		if proof.visit == visit:
 			return false
 		done.append(proof.stage)
+	## Bieżąca wizyta musi zostawić czas na wszystkie pozostałe etapy.
+	if slack(s) < 0:
+		return false
 	if not Graph.ready(t.graph,stage,done) or not World.fits_block(s.minute,entry,seconds,c.deadline) \
 			or not World.fits_window(entry,seconds,t.open[0],t.open[1]):
 		return false

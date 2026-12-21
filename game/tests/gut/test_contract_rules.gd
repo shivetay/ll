@@ -55,3 +55,16 @@ func test_strict_window_and_expiry() -> void:
 	assert_true(C.valid(s))
 	s.contract.deadline += 1
 	assert_false(C.valid(s))
+
+
+func test_first_stage_reserves_a_full_day_for_the_copy() -> void:
+	var late := s.duplicate(true)
+	late.minute += 721
+	var before := late.duplicate(true)
+	assert_false(C.record(late,"slot-1","first","signature",1920,60,""))
+	assert_eq(late,before)
+	s.minute += 720
+	assert_true(C.record(s,"slot-1","first","signature",1920,60,""))
+	assert_true(C.record(s,"slot-1","second","copy",3360,60,s.contract.key))
+	assert_eq(s.minute,s.contract.deadline)
+	assert_true(C.valid(s))

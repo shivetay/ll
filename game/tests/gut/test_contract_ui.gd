@@ -64,3 +64,57 @@ func test_refuse_accept_confirm_and_back() -> void:
 	tap("Abandon")
 	tap("Confirm")
 	assert_eq(h.state.contract.status,"abandoned")
+
+
+func test_double_tap_cannot_confirm_scout_or_abandon() -> void:
+	tap("K4")
+	tap("Accept")
+	for action in ["Scout","Abandon"]:
+		var area: Rect2 = h.sheet.get_node(action).get_rect()
+		tap(action)
+		var confirm: Button = h.sheet.get_node("Confirm")
+		assert_false(area.intersects(confirm.get_rect()),action)
+		if confirm.get_rect().has_point(area.get_center()):
+			confirm.pressed.emit()
+		assert_eq(h.state.minute,h.state.contract.start)
+		assert_eq(h.state.contract.status,"active")
+		if h.page != "Contract":
+			tap("Back")
+
+
+func test_back_invalidates_abandon_even_after_reopening() -> void:
+	tap("K4")
+	tap("Accept")
+	tap("Abandon")
+	var stale: Button = h.sheet.get_node("Confirm")
+	tap("Back")
+	stale.pressed.emit()
+	assert_eq(h.state.contract.status,"active")
+	if h.state.contract.status != "active":
+		return
+	tap("Abandon")
+	stale.pressed.emit()
+	assert_eq(h.state.contract.status,"active")
+	tap("Confirm")
+	assert_eq(h.state.contract.status,"abandoned")
+
+
+func test_schedule_prioritizes_k4_and_restores_m1_after_abandon() -> void:
+	tap("K4")
+	tap("Accept")
+	for locale in ["pl","en"]:
+		TranslationServer.set_locale(locale)
+		h._go("Schedule")
+		var text: String = h.sheet.get_node("Deadline").text
+		assert_true(text.contains(tr("K4_TITLE")),text)
+		assert_true(text.contains(h.city._time(h.state.contract.deadline)),text)
+		h._back()
+	assert_eq(ProfileService.open_recon(),OK)
+	h.draw_page()
+	h._go("Schedule")
+	assert_true(h.sheet.get_node("Deadline").text.contains(tr("K4_TITLE")))
+	h._back()
+	tap("Abandon")
+	tap("Confirm")
+	h._go("Schedule")
+	assert_eq(h.sheet.get_node("Deadline").text,tr("CITY_DEADLINE") % h.city._time(h.run.panel().deadline))

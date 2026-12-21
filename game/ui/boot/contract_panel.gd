@@ -2,6 +2,7 @@ extends RefCounted
 
 const Contract = preload("res://meta/contract.gd")
 var notice := ""
+var revision := 0
 
 
 func _t(key: String) -> String:
@@ -25,6 +26,7 @@ func hugo(h: Control) -> String:
 
 
 func draw(h: Control) -> void:
+	revision += 1
 	var s: Dictionary = h.state
 	var c: Dictionary = s.get("contract",{})
 	var active := Contract.active(s)
@@ -63,7 +65,7 @@ func draw(h: Control) -> void:
 	var right := Rect2(874,556,360,114)
 	if c.is_empty():
 		h.button("Decline",left,_t("decline"),h._back)
-		h.button("Accept",right,_t("accept"),_change.bind(h,"accept",Contract.TERMS.version,token),h.TEAL).disabled = busy or h.running or due > Contract.World.MAX_MINUTE
+		h.button("Accept",right,_t("accept"),_change.bind(h,"accept",Contract.TERMS.version,token,h.page,revision),h.TEAL).disabled = busy or h.running or due > Contract.World.MAX_MINUTE
 		return
 	h.button("Back",left,tr("HERO_BACK"),h._back)
 	if not active:
@@ -73,10 +75,15 @@ func draw(h: Control) -> void:
 		h.button("Abandon",right,_t("abandon"),h._go.bind("ReleaseKey"),h.RED).disabled = h.running
 	else:
 		var op := "abandon" if h.page == "ReleaseKey" else "scout"
-		h.button("Confirm",mid,_t("confirm"),_change.bind(h,op,c.id,token),h.RED).disabled = h.running
+		## Drugie dotknięcie w tym samym miejscu nie zatwierdza operacji.
+		var box := right if op == "scout" else mid
+		var confirm := _change.bind(h,op,c.id,token,h.page,revision)
+		h.button("Confirm",box,_t("confirm"),confirm,h.RED).disabled = h.running
 
 
-func _change(h: Control, op: String, id: String, token: Dictionary) -> void:
+func _change(h: Control, op: String, id: String, token: Dictionary, page: String, generation: int) -> void:
+	if generation != revision or h.page != page or h.running or not h.is_visible_in_tree():
+		return
 	if ProfileService.change(["contract",op,id],token) != OK:
 		notice = tr("CITY_RETRY")
 	if h.page in ["ReleaseKey","ScoutK4"]:
