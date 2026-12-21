@@ -305,12 +305,7 @@ func _notes() -> void:
 			site = "south"
 		if note.topic == "wire":
 			site = "south" if note.value == "SOUTH" else "bell"
-		var kind := "PROOF" if note.proof else "RUMOUR"
-		if _data.now >= note.until:
-			kind = "EXPIRED"
-		elif not note.proof and status == "PROOF" and notes.any(func(other: Dictionary) -> bool:
-			return other.topic == note.topic and other.proof and other.value != note.value):
-			kind = "CHALLENGED"
+		var kind := Rules.note_status(_data,note)
 		var line := _t(note.value) + "  ·  " + _t(kind)
 		line += "\n" + _t(note.source) + "  ·  " + _t("UNTIL") % _date(note.until)
 		_button("Fact%d" % i, Rect2(636, 216 + i * 129, 600, 110), line,
@@ -391,7 +386,10 @@ func _confirm_view() -> void:
 		caption = tr("PLAN_YARD_INFO" if _pending.enable else "PLAN_SIMPLE_INFO")
 	elif kind == "buy":
 		title = _t(_pending.product + "_OFFER")
-		caption = _t(_pending.product + "_DETAIL") + "\n\n" + _t("BALANCE") % [
+		caption = _t(_pending.product + "_DETAIL")
+		if _pending.product == "RUMOUR":
+			caption = caption % _pending.hours
+		caption += "\n\n" + _t("BALANCE") % [
 			_pending.price, _data.gold - _pending.price]
 	elif kind == "scout":
 		title = _t("SCOUT")

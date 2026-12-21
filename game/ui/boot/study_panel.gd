@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Rules = preload("res://sim/recon/recon.gd")
 const Study = preload("res://meta/study.gd")
 const Data = Study.Data
 const TABS := ["RESEARCH","BOOKS","SCRIPTS","MAPS","RECIPES","BUILD"]
@@ -14,9 +15,9 @@ func _t(key: String) -> String:
 	return tr("ST_"+key)
 
 
-func open(h: Control, target: int) -> void:
+func open(h: Control, target: int, selected := 0) -> void:
 	tab = target
-	index = 0
+	index = selected
 	message = ""
 	h._go("Study")
 
@@ -108,7 +109,7 @@ func _books(h: Control, x: Dictionary) -> void:
 			detail = _t("N%d" % i)+"\n"+h.city._time(x.books[str(i)])
 		elif not x.books.has(str(i)):
 			detail += "\n"+_balance(h,Data.BOOKS[i])
-			_action(h,"buy",i,-1,Rect2(777,566,449,107))
+			_action(h,"buy",i,-1,Rect2(942,566,284,107))
 		else:
 			detail += "\n"+_t("OWNED")
 			_action(h,"read",i)
@@ -133,7 +134,7 @@ func _books(h: Control, x: Dictionary) -> void:
 			text += "\n"+_t("NEED")+" "+", ".join(needs)
 		text += "\n"+_balance(h,Data.RESEARCH[i])
 		if i not in x.notes:
-			h.button("Source",Rect2(777,566,449,107),_t("BOOKS"),_pick.bind(h,1,i),h.TEAL)
+			h.button("Source",Rect2(777,566,145,107),_t("BOOKS"),_pick.bind(h,1,i),h.TEAL)
 		else:
 			_action(h,"research",i)
 	_card(h,research,text)
@@ -207,16 +208,14 @@ func _map(h: Control) -> void:
 	index = clampi(index,0,notes.size()-1)
 	var labels := []
 	for n: Dictionary in notes:
-		var kind := "PROOF" if n.proof else "RUMOUR"
-		if panel.now >= n.until:
-			kind = "EXPIRED"
+		var kind := Rules.note_status(panel,n)
 		labels.append(tr("REC_"+n.value)+"\n"+tr("REC_"+kind))
 	_list(h,labels)
 	var n: Dictionary = notes[index]
 	var place := tr("LOG_YARD" if panel.courtyard else "LOG_CASTLE")
 	var body: String = tr("REC_"+n.source)+" · "+h.city._time(n.at)+"\n"+tr("REC_UNTIL") % h.city._time(n.until)
 	if n.topic == "wire":
-		body += " · "+tr("REC_"+panel.wire)
+		body += " · "+tr("REC_"+Rules.note_status(panel,n))
 	_card(h,place,body,true)
 	for y in panel.rows.size():
 		for col in panel.rows[y].length():

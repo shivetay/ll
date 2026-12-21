@@ -182,10 +182,17 @@ func offer(product: String, echo_id := "") -> Dictionary:
 	return _quote(product,echo_id,0)
 
 
+func _library_level() -> int:
+	return City.Economy.Study.stock(journey.owner.data.state).level if journey.owner != null else 0
+
+
 func _quote(product: String, echo_id: String, preview: int) -> Dictionary:
 	var state: Dictionary = slots.store.data.state
 	var request := _request("buy")
 	request.product = product
+	if product == "RUMOUR":
+		var until := Recon.rumour_until(state.minute,state.scenario.contract.deadline_min,Recon.library_bonus(_library_level()))
+		request.hours = (until-state.minute)/60
 	if not echo_id.is_empty():
 		request.echo_id = echo_id
 		request.allowed = request.allowed and current_echo(echo_id)
@@ -277,8 +284,7 @@ func apply(request: Dictionary) -> Error:
 	elif request.kind == "buy":
 		data.profile.heat = state.profile.heat
 		data.profile.gold = state.profile.gold
-		var level: int = City.Economy.Study.stock(journey.owner.data.state).level if journey.owner != null else 0
-		Recon.purchase(data, book, state.config, request.product, _wit(), level)
+		Recon.purchase(data, book, state.config, request.product, _wit(), _library_level())
 		if request.product not in book.owned:
 			return ERR_INVALID_DATA
 		data.profile.gold -= request.price

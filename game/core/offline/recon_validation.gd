@@ -126,7 +126,7 @@ static func _valid_first(state: Dictionary, data: Dictionary, visits: Dictionary
 					var bonus: Variant = item.get("library_bonus",0)
 					if not bonus is int or bonus not in [0,1440,2880]:
 						return false
-					var expiry := mini(end,last+mini(2880,720+bonus))
+					var expiry := Rules.rumour_until(last,end,bonus)
 					var rumour := Rules.note("wire",item.value,source,"dealer",false,last,expiry)
 					if bonus:
 						rumour["library_bonus"] = bonus

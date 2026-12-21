@@ -625,7 +625,7 @@ msgid "REC_MAP_OFFER"
 msgstr "Archive  ·  Castle plan"
 
 msgid "REC_RUMOUR_DETAIL"
-msgstr "One unverified account of the wire’s location, valid for 12 h. This is not proof."
+msgstr "One unverified account of the wire’s location, valid for %d h. This is not proof."
 
 msgid "REC_FILE_DETAIL"
 msgstr "One document confirming the wire’s location until the deadline. No rooms revealed."

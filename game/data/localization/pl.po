@@ -625,7 +625,7 @@ msgid "REC_MAP_OFFER"
 msgstr "Archiwum  ·  Plan zamku"
 
 msgid "REC_RUMOUR_DETAIL"
-msgstr "Jedna niepotwierdzona relacja o położeniu linki, ważna przez 12 h. Zakup nie daje dowodu."
+msgstr "Jedna niepotwierdzona relacja o położeniu linki, ważna przez %d h. Zakup nie daje dowodu."
 
 msgid "REC_FILE_DETAIL"
 msgstr "Jeden dokument potwierdzający położenie linki do końca umowy. Nie odsłania nowych pomieszczeń."
