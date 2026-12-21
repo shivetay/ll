@@ -48,7 +48,7 @@ static func valid(s: Dictionary) -> bool:
 		if not batches is Array or batches.size() > Data.MAX_STOCK:
 			return false
 		for price: Variant in batches:
-			if not price is int or price < 1 or price > Data.MATERIALS[key]:
+			if not price is int or price < 1 or price > (Data.MATERIALS[key] * 156 + 99) / 100:
 				return false
 	for id: Variant in g.settled:
 		if not id is String or g.settled[id] != true:

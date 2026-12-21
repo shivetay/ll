@@ -2195,3 +2195,267 @@ msgstr "Escape"
 
 msgid "HUB_WEAR"
 msgstr "−5 durability per use"
+
+msgid "CITY_HERBS"
+msgstr "Herbs"
+
+msgid "CITY_DATE"
+msgstr "Day %d · %02d:%02d"
+
+msgid "CITY_DAWN"
+msgstr "Dawn"
+
+msgid "CITY_DAY"
+msgstr "Day"
+
+msgid "CITY_EVENING"
+msgstr "Evening"
+
+msgid "CITY_NIGHT"
+msgstr "Night"
+
+msgid "CITY_LATE_NIGHT"
+msgstr "Late night"
+
+msgid "CITY_BALANCE"
+msgstr "Gold %d   ·   Reputation %d   ·   H %d"
+
+msgid "CITY_CONDITION"
+msgstr "Fatigue %d/100   ·   %s"
+
+msgid "CITY_FED"
+msgstr "Meal active"
+
+msgid "CITY_HUNGRY"
+msgstr "No meal"
+
+msgid "CITY_ALLEY"
+msgstr "Dark Alley"
+
+msgid "CITY_INN"
+msgstr "Tavern"
+
+msgid "CITY_SHOP"
+msgstr "Artisans’ Row"
+
+msgid "CITY_HALL"
+msgstr "Town Hall"
+
+msgid "CITY_MARKET"
+msgstr "Market"
+
+msgid "CITY_MASTERS"
+msgstr "Masters’ Lane"
+
+msgid "CITY_LIBRARY"
+msgstr "Library"
+
+msgid "CITY_PRIVATE"
+msgstr "Private Affairs"
+
+msgid "CITY_CALENDAR"
+msgstr "City calendar"
+
+msgid "CITY_LIBRARY_LOCK"
+msgstr "The library will open when the city archives and maps become available."
+
+msgid "CITY_PRIVATE_LOCK"
+msgstr "Private Affairs requires new contracts and 100 reputation."
+
+msgid "CITY_ALLEY_HINT"
+msgstr "The fence buys tools. Ask about steel picks at night."
+
+msgid "CITY_INN_HINT"
+msgstr "Borys serves food and rents a room until dawn."
+
+msgid "CITY_SHOP_HINT"
+msgstr "Smith, alchemist and tailor. Alchemy requires 100 reputation."
+
+msgid "CITY_HALL_HINT"
+msgstr "Bernard reduces heat by up to 20."
+
+msgid "CITY_FEE"
+msgstr "Fee %d gold"
+
+msgid "CITY_MARKET_HINT"
+msgstr "Notice board"
+
+msgid "CITY_MASTERS_HINT"
+msgstr "Nine paths. Complete the mastery trial after grade V."
+
+msgid "CITY_CLOSED"
+msgstr "%s from %02d:00"
+
+msgid "CITY_DEPUTY"
+msgstr "Deputy · %s from %02d:00"
+
+msgid "CITY_REP"
+msgstr "Requires 100 reputation"
+
+msgid "CITY_FINE"
+msgstr "Steel pick"
+
+msgid "CITY_PICK"
+msgstr "Simple pick"
+
+msgid "CITY_COPPER"
+msgstr "Copper"
+
+msgid "CITY_STEEL"
+msgstr "Steel"
+
+msgid "CITY_SELL"
+msgstr "Sell pick"
+
+msgid "CITY_RUMOUR"
+msgstr "Tripwire rumour"
+
+msgid "CITY_FILE"
+msgstr "Tripwire file"
+
+msgid "CITY_MEAL"
+msgstr "Meal"
+
+msgid "CITY_ROOM"
+msgstr "Room until dawn"
+
+msgid "CITY_BOARD"
+msgstr "Contracts"
+
+msgid "CITY_REPAIR"
+msgstr "Repair pick"
+
+msgid "CITY_POTION"
+msgstr "Potion"
+
+msgid "CITY_DYE"
+msgstr "Dye outfit"
+
+msgid "CITY_BRIBE"
+msgstr "Reduce heat"
+
+msgid "CITY_HISTORY"
+msgstr "Payment history"
+
+msgid "CITY_SKILLS"
+msgstr "Learn and reset skills"
+
+msgid "CITY_WAIT"
+msgstr "Wait"
+
+msgid "CITY_FINE_DETAIL"
+msgstr "A full durability steel pick. Equip it in the workshop."
+
+msgid "CITY_PICK_DETAIL"
+msgstr "A full durability pick will be delivered to your workshop."
+
+msgid "CITY_COPPER_DETAIL"
+msgstr "One unit of copper for the workshop."
+
+msgid "CITY_STEEL_DETAIL"
+msgstr "One unit of steel for the workshop."
+
+msgid "CITY_SELL_DETAIL"
+msgstr "The fence will keep this pick permanently."
+
+msgid "CITY_REPAIR_DETAIL"
+msgstr "The smith will restore the tool to full durability."
+
+msgid "CITY_POTION_DETAIL"
+msgstr "One vial for the hideout chest."
+
+msgid "CITY_HERBS_DETAIL"
+msgstr "One bundle of herbs for the hideout chest."
+
+msgid "CITY_DYE_DETAIL"
+msgstr "The tailor cycles to the next of three colours. Stats stay the same."
+
+msgid "CITY_MEAL_DETAIL"
+msgstr "Your next visit adds 10% less fatigue. Meals do not stack."
+
+msgid "CITY_ROOM_DETAIL"
+msgstr "Rest until the next dawn to clear fatigue. The separate M1 deadline stays unchanged."
+
+msgid "CITY_BRIBE_DETAIL"
+msgstr "Pay to remove up to 20 heat. Trust stays the same."
+
+msgid "CITY_WAIT_DETAIL"
+msgstr "Advance city time. The separate M1 scenario keeps its own deadline."
+
+msgid "CITY_COST"
+msgstr "Change %+d   ·   Balance after trade %d gold"
+
+msgid "CITY_COST_M1"
+msgstr "M1 purse  %+d   ·   Remaining %d gold"
+
+msgid "CITY_UNTIL"
+msgstr "%s   ·   +%d min   ·   Fatigue %d"
+
+msgid "CITY_DEADLINE"
+msgstr "M1 deadline · %s"
+
+msgid "CITY_NO_INFO"
+msgstr "Requires an active M1 contract, new information and enough M1 gold."
+
+msgid "CITY_UNAVAILABLE"
+msgstr "Unavailable. Check service hours, funds, storage space and active effects."
+
+msgid "CITY_PROTECTED"
+msgstr "You cannot sell your last usable or equipped pick. Repairs require wear."
+
+msgid "CITY_DONE"
+msgstr "Transaction saved."
+
+msgid "CITY_RETRY"
+msgstr "Transaction unconfirmed. Check your balance and select the offer again."
+
+msgid "CITY_FAIR"
+msgstr "Market day today"
+
+msgid "CITY_TOMORROW"
+msgstr "Market day starts next dawn"
+
+msgid "CITY_REMAINING"
+msgstr "Contracts until market day: %d"
+
+msgid "CITY_TO"
+msgstr "Wait until %02d:00"
+
+msgid "CITY_EMPTY"
+msgstr "No payments at the town hall."
+
+msgid "CITY_FESTIVAL"
+msgstr "Festival"
+
+msgid "CITY_TOURNAMENT"
+msgstr "Tournament"
+
+msgid "CITY_MASQUERADE"
+msgstr "Masquerade"
+
+msgid "CITY_MOON"
+msgstr "Full moon"
+
+msgid "CITY_AUCTION"
+msgstr "Auction"
+
+msgid "CITY_MERCHANTS"
+msgstr "Merchants"
+
+msgid "CITY_HARVEST"
+msgstr "Harvest"
+
+msgid "CITY_FOUNDER"
+msgstr "Founder’s Day"
+
+msgid "HUB_HERBS"
+msgstr "Herbs"
+
+msgid "CITY_SCHEDULE"
+msgstr "Contacts and deadlines"
+
+msgid "CITY_HERE"
+msgstr "on duty"
+
+msgid "CITY_AWAY"
+msgstr "off duty"

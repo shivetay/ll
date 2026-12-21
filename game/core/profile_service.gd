@@ -140,12 +140,12 @@ func training_tick(checkpoint := false) -> Error:
 func change(command: Array, expected: Dictionary) -> Error:
 	if not is_ready or slots.store.token() != expected or command.is_empty() or _uncertain_recon:
 		return ERR_BUSY
-	var economic: bool = command[0] in Economy.COMMANDS
+	var economic: bool = command[0] in Economy.COMMANDS or command[0] == "city"
 	if economic and recon == null and FileAccess.file_exists(SaveService.directory.path_join("recon/v2/index.json")):
 		return ERR_BUSY
 	if recon != null:
 		var phase: String = recon.slots.store.data.visits.phase
-		if phase == "intent" or (phase == "committed_hidden" and not economic):
+		if phase == "intent" or (phase == "committed_hidden" and (not economic or command[0] == "city")):
 			return ERR_BUSY
 		if economic and phase in ["revealed", "draft"]:
 			if collect() != OK or slots.store.token() != expected:
@@ -159,6 +159,8 @@ func change(command: Array, expected: Dictionary) -> Error:
 	match command:
 		["create", var title, var origin, var look]:
 			accepted = Player.create(s, title, origin, look)
+		["city", var key] when key is String:
+			accepted = Player.City.apply(s,key)
 		["buy", var path, var grade]:
 			accepted = Player.buy(s, path, grade)
 		["reset"]:
@@ -214,6 +216,8 @@ func collect() -> Error:
 		if r.dry or not r.has("player") or r.player.id != store.id:
 			continue
 		var changed := Economy.settle(s, r, entry.id)
+		if changed:
+			Player.City.return_home(s,r)
 		if r.get("contract") == "DONE" and not s.hero.awards.has(entry.id):
 			var low: bool = r.player.level >= 5
 			Player.reward(s, 21 if low else 42, 4 if low else 8, 39 if low else 65)

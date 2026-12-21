@@ -1,5 +1,6 @@
 extends RefCounted
 
+const City = preload("city.gd")
 const Economy = preload("economy.gd")
 const Profile = preload("res://core/profile.gd")
 const Backup = preload("res://sim/plan/backup.gd")
@@ -89,7 +90,7 @@ static func create(s: Dictionary, raw: String, origin: int, look: int) -> bool:
 
 
 static func valid(s: Dictionary) -> bool:
-	if not Economy.valid(s):
+	if not Economy.valid(s) or not City.valid(s):
 		return false
 	if not s.has("hero"):
 		return true

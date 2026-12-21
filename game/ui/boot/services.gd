@@ -6,8 +6,9 @@ const Icons = preload("res://ui/art/icons.gd")
 const World = preload("res://sim/time/world_time.gd")
 const ROOMS := ["Table","Info","Mail","Chest","Training","Workshop","Skills","City","Equipment"]
 const ART := ["U19","U08","U13","A13","U20","A11","U11","U02","A08"]
-const STOCK := ["bag","worn_boots","picks","workshop","boots","scarf","belt","parts","potions","notebook","gloves"]
+const STOCK := ["bag","worn_boots","picks","workshop","boots","scarf","belt","parts","potions","notebook","gloves","herbs"]
 const Run = preload("res://core/offline/recon_run.gd")
+var city := preload("city_panel.gd").new()
 var shop := preload("workshop_panel.gd").new()
 var page := "Home"
 var _trail: Array[String] = []
@@ -43,6 +44,8 @@ func _route(target: String, path := -1) -> void:
 
 
 func _go(target: String) -> void:
+	if target == "City" and not is_same(state.get("trained"),true):
+		return
 	## Przejście w obie strony między skrzynią i warsztatem nie tworzy pętli.
 	if target in _trail:
 		_trail.resize(_trail.find(target))
@@ -84,6 +87,9 @@ func draw_page() -> void:
 	state = ProfileService.slots.store.data.state
 	run = ProfileService.recon
 	running = run != null and run.journey.counting()
+	if page in ["City","District","Checkout","Calendar","History","Tools","Schedule"]:
+		city.draw(self)
+		return
 	var p: Dictionary = state.profile
 	var hero: Dictionary = state.get("hero", {})
 	panel(Rect2(18,16,374,688), Color("10191cef"))
@@ -105,10 +111,6 @@ func draw_page() -> void:
 		"Mail": _mail()
 		"Offers": _offers()
 		"Training": _training()
-		"City":
-			label(Rect2(460,160,750,128), _t("RAVENGRAD"), 32, PAPER, true)
-			label(Rect2(460,315,750,112), _t("CONTACTS") % _contacts(), 24)
-			_link("Mail", _t("Mail"), _go.bind("Mail"))
 
 
 func _home() -> void:
