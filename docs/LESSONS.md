@@ -381,3 +381,11 @@ Podczas testu dotyku publikacja wyniku prognozy usuwała przycisk między naciś
 - **Reguła po przeglądzie** — przed zamrożeniem wyposażenia rozlicz historię wizyt i zakończony trening w usłudze. Po zmianie rewizji ponów potwierdzenie. Zachowaj edytowany panel i odśwież prognozę po próbie. Weryfikuj XP według poziomu i uprawnienia z początku ćwiczeń.
 - **Kontrola** — [regresje rozliczeń i planera](../game/tests/gut/test_economy_regressions.gd), [zapasy](../game/tests/gut/test_economy_stock.gd), [potwierdzenie](../game/tests/gut/test_economy_ui.gd) i [obie wizyty](../game/tests/gut/test_economy_visit.gd).
 - **Stan** — aktywna.
+
+## L-040 · Miasto · Znaczniki i obszary dotyku
+
+- **Źródło** — korekta właściciela LL-036, PR #131.
+- **Błąd i przyczyna** — regularna siatka fasad pokazywała menu, ale nie pozwalała powiązać lokacji z układem ulic.
+- **Reguła** — dla mapy miasta użyj wspólnego rzutu z góry. Pozycję podpisu i obszaru dotyku wylicz z punktu na budynku. Po zmianie ilustracji sprawdź każdy punkt w wyrenderowanym widoku PL i EN.
+- **Kontrola** — [test mapy](../game/tests/gut/test_city_services.gd) sprawdza osiem rozłącznych pól w granicach ilustracji i oddzielny kalendarz. W Godocie kliknij również same znaczniki.
+- **Stan** — aktywna.

@@ -21,3 +21,7 @@ Ceny robocze do LL-068 obejmują fiolkę za 15, zioła za 20 i barwienie za 25. 
 ## Kontrola
 
 [Handel i czas](../../game/tests/gut/test_city_trade.gd) oraz [interfejs i zapis](../../game/tests/gut/test_city_services.gd) obejmują m.in. dziewięć pochodzeń, dyżury przez północ, utratę odpowiedzi, powtórzenie wizyty i izolację budżetów. Na telefonie przed LL-053 sprawdzić blokadę po restarcie i działanie warsztatu. Po LL-053 sprawdzić dotyk mapy, zmianę języka, cofanie z wyceny, powrót z tła i zakup przed świtem.
+
+## Ilustracja mapy
+
+[Widok Ravengradu](../../game/assets/art/m1/ravengrad.png) powstał w ImageGen na potrzeby Lockpick Lords, bez zewnętrznych materiałów źródłowych. Plik PNG jest przechowywany w Git LFS. [Znaczniki](../../game/ui/boot/ravengrad.gd) wskazują współrzędne na ilustracji 1860 × 846. Nazwy PL i EN, kłódki oraz cele dotykowe dodaje interfejs gry.

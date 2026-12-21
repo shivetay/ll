@@ -41,10 +41,15 @@ func draw(h: Control) -> void:
 	var title: String = h._t("Ravengrad") if h.page == "City" else _t(place)
 	if h.page in ["Calendar","Schedule"]:
 		title = _t(h.page)
-	h.label(Rect2(240,15,458,68),title,38,h.GOLD,true)
-	h.label(Rect2(238,78,462,44),_time(s.minute) + "  ·  " + _t(World.at(s.minute).city),21)
-	h.label(Rect2(698,20,545,48),_t("balance") % [s.profile.gold,s.profile.reputation,s.profile.heat],23,h.GOLD)
-	h.label(Rect2(698,73,545,46),_t("condition") % [s.fatigue,_t("fed" if City.stock(s).meal else "hungry")],20,h.MUTED)
+	var city: bool = h.page == "City"
+	var x := 244 if city else 240
+	var width := 320 if city else 458
+	var right := 564 if city else 698
+	var space := 424 if city else 545
+	h.label(Rect2(x,15,width,68),title,38,h.GOLD,true)
+	h.label(Rect2(x,78,width,44),_time(s.minute) + "  ·  " + _t(World.at(s.minute).city),21)
+	h.label(Rect2(right,20,space,48),_t("balance") % [s.profile.gold,s.profile.reputation,s.profile.heat],21,h.GOLD)
+	h.label(Rect2(right,73,space,46),_t("condition") % [s.fatigue,_t("fed" if City.stock(s).meal else "hungry")],20,h.MUTED)
 	match h.page:
 		"City": _map(h)
 		"District": _district(h)
@@ -57,19 +62,37 @@ func draw(h: Control) -> void:
 
 func _map(h: Control) -> void:
 	var art := Map.new()
-	art.position = Vector2(10,136)
-	art.scale = Vector2(3,3)
-	art.night = World.at(h.state.minute).city in ["night","late_night"]
-	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	art.modulate = Color("c6d3ea") if World.at(h.state.minute).city in ["night","late_night"] else Color.WHITE
 	h.sheet.add_child(art)
-	for i in 8:
-		var id: String = Data.PLACES[i]
+	for id: String in Data.PLACES:
 		var locked := id in ["private","library"]
-		var box := Rect2(26+(i%4)*315,266+(i/4)*244,281,96)
-		var btn: Button = h.button(id,box,_t(id),_go.bind(h,id),h.INK if locked else h.TEAL,24)
+		var box := art.target(id)
+		var btn: Button = h.button(id,box,"",_go.bind(h,id))
+		btn.accessibility_name = _t(id)
+		for state in ["normal","hover","pressed"]:
+			var fill: Color = h.INK if locked else Color("102324")
+			if state != "normal":
+				fill = h.TEAL
+			var style := StyleBoxFlat.new()
+			style.bg_color = fill
+			style.set_corner_radius_all(8)
+			style.set_border_width_all(2)
+			style.border_color = h.MUTED if locked else h.GOLD
+			style.shadow_size = 5
+			style.shadow_color = Color("090804de")
+			style.expand_margin_bottom = -52
+			btn.add_theme_stylebox_override(state,style)
+		var offset := 28 if locked else 0
+		h.label(Rect2(box.position+Vector2(offset,0),Vector2(box.size.x-offset,50)),_t(id),24,h.PAPER,true)
 		if locked:
-			btn.icon = h.icons.get_icon("U16")
-	h.button("calendar",Rect2(436,612,408,96),_t("calendar"),_go.bind(h,"calendar"),h.RED,24)
+			var lock := TextureRect.new()
+			lock.texture = h.icons.get_icon("U16")
+			lock.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			lock.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			lock.position = Vector2(9,8)
+			lock.size = Vector2(34,34)
+			btn.add_child(lock)
+	h.button("calendar",Rect2(1000,22,256,100),_t("calendar"),_go.bind(h,"calendar"),h.RED,23)
 
 
 func _contact(s: Dictionary, op: String) -> String:

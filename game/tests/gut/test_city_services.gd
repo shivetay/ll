@@ -144,3 +144,26 @@ func test_public_schedule_and_separate_deadline_survive_city_wait() -> void:
 	tap("Accept")
 	assert_eq(h.state.minute,1440)
 	assert_eq_deep(run.panel(),before)
+
+
+func test_city_landmarks_use_separate_touch_targets_on_one_map() -> void:
+	for code in ["pl","en"]:
+		TranslationServer.set_locale(code)
+		h.draw_page()
+		var map: Node = h.sheet.get_node_or_null("Ravengrad")
+		assert_true(map is TextureRect)
+		if not map is TextureRect:
+			return
+		assert_not_null(map.texture)
+		var targets: Array[Rect2] = []
+		assert_false(map.get_rect().intersects(h.sheet.get_node("calendar").get_rect()))
+		for place: String in ProfileService.Player.City.Data.PLACES:
+			var btn: Button = h.sheet.get_node(place)
+			var box := btn.get_rect()
+			assert_true(map.get_rect().encloses(box),place)
+			assert_gte(box.size.y,96.0)
+			assert_false(btn.accessibility_name.is_empty())
+			for previous in targets:
+				assert_false(box.intersects(previous),place)
+			targets.append(box)
+		assert_eq(targets.size(),8)
