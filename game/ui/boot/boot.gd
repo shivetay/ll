@@ -407,13 +407,18 @@ func _failure(result: Error) -> void:
 
 
 func _visit(_draft: Dictionary, dry: bool, _operation_id: int) -> void:
-	if screen.practice and _training():
+	if screen.practice and _training(false, true):
 		return
 	var draft := screen.draft()
 	var active := ProfileService.active(screen.practice)
 	if active.store.data.visits.phase == "revealed" and _flush() != OK:
 		return
-	var result := ProfileService.visit(draft, dry, screen.practice)
+	var confirmed := ProfileService.slots.store.token() if screen.practice and ProfileService.is_ready else {}
+	var result := ProfileService.visit(draft, dry, screen.practice, confirmed)
+	if result == ERR_SKIP:
+		screen.tools.open_bag()
+		screen._refresh()
+		return
 	if result != OK:
 		if active.store.data.visits.phase == "intent" or result == ERR_BUSY:
 			_timer.stop()
@@ -471,7 +476,7 @@ func _leave_countdown() -> void:
 	notebook.refresh()
 
 
-func _training(checkpoint := false) -> bool:
+func _training(checkpoint := false, launching := false) -> bool:
 	if not ProfileService.is_ready:
 		return false
 	var store := ProfileService.slots.store
@@ -497,25 +502,28 @@ func _training(checkpoint := false) -> bool:
 		return true
 	var active := ProfileService.slots.store
 	if active.rev != base.rev:
+		var finished: bool = active.data.state.goods.session.is_empty()
 		if _reader == base:
 			_reader = active.token()
 		if book != null and book.expected == base:
 			book.expected = active.token()
 			book.state = active.data.state
-			if left == 0 and book.page != "create":
+			if finished and book.page != "create":
 				book.draw_page()
 		if hub != null:
-			if hub.page == "Confirm" and left == 0:
+			if hub.page == "Confirm" and finished:
 				hub._back()
 			elif hub.page == "Confirm" and hub.shop.expected == base:
 				hub.shop.expected = active.token()
 				hub.state = active.data.state
 			else:
 				hub.draw_page()
-		if left == 0 and screen != null and screen.practice and screen._report.is_empty():
+		if finished and screen != null and screen.practice and (screen._report.is_empty() or screen._memory_trial):
 			ProfileService.active(true)
-			screen.tools.open_bag()
-			screen._refresh()
+			if screen._report.is_empty():
+				if launching or screen.tools.panel == "confirm_launch":
+					screen.tools.open_bag()
+				screen._refresh()
 			return true
 	if hub != null:
 		hub.shop.update(hub)

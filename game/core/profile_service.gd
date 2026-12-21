@@ -75,14 +75,24 @@ func active(practice: bool) -> Journey:
 	return recon.journey
 
 
-func visit(plan: Dictionary, dry: bool, practice := false) -> Error:
+func visit(plan: Dictionary, dry: bool, practice := false, confirmed: Dictionary = {}) -> Error:
 	if _uncertain_recon:
 		return ERR_BUSY
 	if recon != null and recon.journey != null and recon.slots.store.data.visits.phase in ["intent", "committed_hidden"]:
 		return ERR_BUSY
 	if (practice and recon == null) or (not practice and not is_ready):
 		return ERR_UNCONFIGURED
+	## Historia pozostaje źródłem rozliczeń także po powrocie do szkicu.
+	if practice and is_ready and not dry:
+		var status := collect()
+		if status != OK:
+			return status
+		status = training_tick()
+		if status != OK:
+			return status
 	var current := active(practice)
+	if practice and is_ready and not confirmed.is_empty() and confirmed != slots.store.token():
+		return ERR_SKIP
 	var result := current.prepare(plan, dry)
 	if result == OK:
 		result = current.resume()
@@ -137,7 +147,7 @@ func change(command: Array, expected: Dictionary) -> Error:
 		var phase: String = recon.slots.store.data.visits.phase
 		if phase == "intent" or (phase == "committed_hidden" and not economic):
 			return ERR_BUSY
-		if economic and phase == "revealed" and not recon.slots.store.data.visits.dry:
+		if economic and phase in ["revealed", "draft"]:
 			if collect() != OK or slots.store.token() != expected:
 				return ERR_BUSY
 	var store := slots.store

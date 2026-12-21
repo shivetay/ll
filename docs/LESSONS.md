@@ -375,8 +375,9 @@ Podczas testu dotyku publikacja wyniku prognozy usuwała przycisk między naciś
 
 ## L-039 · Gospodarka · Sprzęt i zapis treningu
 
-- **Źródło** — testy LL-035.
+- **Źródło** — testy LL-035 i przegląd PR #130.
 - **Błąd i przyczyna** — policzenie wszystkich egzemplarzy pozwalało sprzedać ostatni sprawny wytrych. Okresowy zapis czasu zamykał potwierdzenie zakupu.
 - **Reguła** — przy sprzedaży sprawdź możliwość użycia pozostałych egzemplarzy. Odśwież rewizję potwierdzenia wyłącznie po własnym zapisie zegara ze zgodną migawką. Po zmianie profilu lub warunków wymagaj ponownego wyboru.
-- **Kontrola** — [zapasy](../game/tests/gut/test_economy_stock.gd), [potwierdzenie](../game/tests/gut/test_economy_ui.gd) i [obie wizyty](../game/tests/gut/test_economy_visit.gd).
+- **Reguła po przeglądzie** — przed zamrożeniem wyposażenia rozlicz historię wizyt i zakończony trening w usłudze. Po zmianie rewizji ponów potwierdzenie. Zachowaj edytowany panel i odśwież prognozę po próbie. Weryfikuj XP według poziomu i uprawnienia z początku ćwiczeń.
+- **Kontrola** — [regresje rozliczeń i planera](../game/tests/gut/test_economy_regressions.gd), [zapasy](../game/tests/gut/test_economy_stock.gd), [potwierdzenie](../game/tests/gut/test_economy_ui.gd) i [obie wizyty](../game/tests/gut/test_economy_visit.gd).
 - **Stan** — aktywna.

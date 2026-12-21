@@ -57,8 +57,17 @@ static func valid(s: Dictionary) -> bool:
 		if not x.is_empty() and (not x.get("id") is String or x.id.is_empty() or x.get("card") not in Data.DRILLS):
 			return false
 	var a: Dictionary = g.session
-	return a.is_empty() or (a.get("ms") is int and a.ms > 0 and a.ms <= Data.SESSION_MS \
-		and a.get("xp") is int and a.xp >= 0 and a.xp <= 150 and a.xp % 5 == 0)
+	if a.is_empty():
+		return true
+	if not a.get("ms") is int or a.ms <= 0 or a.ms > Data.SESSION_MS or not a.get("xp") is int:
+		return false
+	if a.xp > 0 and g.settled.is_empty():
+		return false
+	## Starszy szkic LL-035 przechowuje tylko kwotę. Poziom nigdy nie maleje.
+	if not a.has("start_level") and not a.has("reserved"):
+		return a.xp >= 0 and a.xp <= 5 * s.profile.level and a.xp % 5 == 0
+	return a.get("start_level") is int and a.start_level >= 1 and a.start_level <= s.profile.level \
+		and a.get("reserved") is bool and a.xp == (5 * a.start_level if a.reserved else 0)
 
 
 static func left(session: Dictionary) -> int:
@@ -159,7 +168,8 @@ static func apply(s: Dictionary, command: Array, locked: String, operation: Stri
 		"equip":
 			g.selected = id
 		"train":
-			g.session = {"id":operation, "ms":Data.SESSION_MS, "card":id, "xp":5*s.profile.level if g.credit else 0}
+			g.session = {"id":operation, "ms":Data.SESSION_MS, "card":id,
+				"start_level":s.profile.level, "reserved":g.credit, "xp":5*s.profile.level if g.credit else 0}
 			g.credit = false
 			g.sessions += 1
 	s.goods = g
