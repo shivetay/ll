@@ -37,6 +37,17 @@ func token() -> Dictionary:
 	return {"profile_id": id, "generation": generation, "rev": rev, "manifest": Disk.hash_of(_current)}
 
 
+## Odsłonięcie zapisuje wizytę w osobnym obiekcie. Widoki zachowują poprzedni
+## stan do czasu zapisu salda. Journey.resume wczyta dane z tej rewizji.
+func stage_reveal():
+	var staged := new(_index_file.get_base_dir(),{"slot":_slot,"profile_id":id,"generation":generation})
+	staged._current = _current.duplicate(true)
+	staged.rev = rev
+	staged.cut = cut
+	staged._blocked = _blocked
+	return staged
+
+
 func snapshot() -> Dictionary:
 	var copy := data.duplicate(true)
 	copy.base = token()

@@ -376,6 +376,7 @@ Podczas testu dotyku publikacja wyniku prognozy usuwała przycisk między naciś
 - **Źródło** — przegląd PR #127, LL-033.
 - **Błąd i przyczyna** — numer rewizji powtarzał się między slotami, a sprawdzanie odpowiedzi tworzyło usunięty profil. Niepełna historia pozwalała powtórzyć wypłatę. Nowa postać obniżała limit starego planu B.
 - **Reguła** — wiąż operację z pełną migawką źródłową i sprawdzaj wynik bez tworzenia profilu. Rozliczaj tylko potwierdzoną historię. Sprawdzaj limity starego planu przy wznowieniu i po rozpoczęciu następnego zlecenia.
+- **Review #140** — Po zapisie M1 i awarii zapisu profilu ukryj raport także w poczcie. Sprawdź ponowienie z [licznika](../game/tests/gut/test_countdown_regressions.gd) i po [restarcie](../game/tests/gut/test_player_save.gd). Porównaj identyfikator, ślad i liczbę wypłat.
 - **Kontrola** — [pięć regresji Księgi](../game/tests/gut/test_player_review.gd) i [utrata odpowiedzi po zapisie](../game/tests/gut/test_player_save.gd).
 - **Stan** — aktywna.
 
@@ -393,6 +394,7 @@ Podczas testu dotyku publikacja wyniku prognozy usuwała przycisk między naciś
 - **Błąd i przyczyna** — policzenie wszystkich egzemplarzy pozwalało sprzedać ostatni sprawny wytrych. Okresowy zapis czasu zamykał potwierdzenie zakupu.
 - **Reguła** — przy sprzedaży sprawdź możliwość użycia pozostałych egzemplarzy. Odśwież rewizję potwierdzenia wyłącznie po własnym zapisie zegara ze zgodną migawką. Po zmianie profilu lub warunków wymagaj ponownego wyboru.
 - **Reguła po przeglądzie** — przed zamrożeniem wyposażenia rozlicz historię wizyt i zakończony trening w usłudze. Po zmianie rewizji ponów potwierdzenie. Zachowaj edytowany panel i odśwież prognozę po próbie. Weryfikuj XP według poziomu i uprawnienia z początku ćwiczeń.
+- **Review #140** — Przy konfiskacie sprawdź [ostatni sprawny wytrych](../game/tests/gut/test_settlement_rules.gd) na progu 9/10 HP. Porównaj [końcowe saldo z premią Hugona](../game/tests/gut/test_library_save.gd) z bilansem po restarcie. Dwa zwiady to 1440 minut aktywności i jedna premia XP.
 - **Kontrola** — [regresje rozliczeń i planera](../game/tests/gut/test_economy_regressions.gd), [zapasy](../game/tests/gut/test_economy_stock.gd), [potwierdzenie](../game/tests/gut/test_economy_ui.gd) i [obie wizyty](../game/tests/gut/test_economy_visit.gd).
 - **Stan** — aktywna.
 

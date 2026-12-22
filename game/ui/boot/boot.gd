@@ -584,27 +584,11 @@ func _tick() -> void:
 	if left > 0:
 		return
 	var id: String = _running.slots.store.data.visits.id
-	var status := _running.journey.resume()
-	if status == ERR_BUSY:
-		## Zapis mógł się udać mimo braku odpowiedzi. Porównaj tożsamość wizyty.
-		var fresh := Run.new()
-		if fresh.open(SaveService) == OK and fresh.complete() and fresh.slots.store.data.visits.id == id:
-			Countdown.Clock.finish(id)
-			ProfileService.recon = fresh
-			if ProfileService.is_ready:
-				fresh.journey.attach(ProfileService.slots.store)
-			if notebook != null:
-				notebook.run = fresh
-			status = OK
-	if status != OK:
+	if ProfileService.reveal_recon(_running,id) != OK:
 		_offer_retry(id)
 		return
 	_running = null
 	sound.counting = false
-	if ProfileService.is_ready:
-		var collected := ProfileService.collect()
-		if collected != OK:
-			_failure(collected)
 	$Content/Plan.disabled = not ProfileService.is_ready
 	$Content/Profile.disabled = not ProfileService.is_ready
 	$Content/Plan.text = "PLAN_OPEN"

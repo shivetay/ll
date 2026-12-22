@@ -38,7 +38,7 @@ static func _confiscate(s: Dictionary, r: Dictionary, roll: int, risk: int) -> S
 	## M1 dopuszcza tylko jeden własny wytrych. Narzędzia scenariusza są pożyczone.
 	var pick: String = r.get("player",{}).get("gear",{}).get("pick","")
 	var g: Dictionary = s.goods
-	if not g.tools.has(pick) or g.tools.size() <= 1:
+	if not g.tools.has(pick) or Player.Economy.last_usable(g,pick):
 		return ""
 	g.tools.erase(pick)
 	if g.selected == pick:
@@ -95,7 +95,8 @@ static func visit(s: Dictionary, r: Dictionary) -> bool:
 		award[1] = base[1] * r.weight / 400
 	var decay := activity(s,1440)
 	if not k4 and r.number == 1 and r.player.billing.scouted:
-		decay += activity(s,720)
+		## Zamiary v1 zapisywały tylko flagę. Premia XP pozostaje jednorazowa.
+		decay += activity(s,r.player.billing.get("scout_minutes",720))
 	_post(s,id,reason,k,award,decay + (8 if bags >= 2 else 0),r,bags)
 	if done:
 		s.hero.awards[id] = true
@@ -152,6 +153,7 @@ static func valid(s: Dictionary) -> bool:
 	for id: Variant in b.entries:
 		var e: Variant = b.entries[id]
 		if not id is String or id == "" or not e is Dictionary or not e.get("fine") is int or e.fine < 0 \
+				or not e.get("hugo",0) is int or e.get("hugo",0) < 0 \
 				or not e.get("bags") is int or e.bags not in range(4) or not e.get("roll") is int or e.roll < -1 or e.roll >= 100 or not e.get("lost") is String \
 				or e.get("loot") not in ["none","delivered","lost","proof"] \
 				or e.get("reason") not in ["caught","stage","done","retry","escape","expired","abandoned"]:

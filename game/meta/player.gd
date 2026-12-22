@@ -204,8 +204,13 @@ static func frozen(s: Dictionary, owner_id: String) -> Dictionary:
 static func valid_frozen(value: Variant) -> bool:
 	if value is Dictionary and value.has("billing"):
 		var b: Variant = value.billing
-		if not b is Dictionary or b.get("version") != 1 or not b.get("level") is int or b.level not in range(1,31) \
+		if not b is Dictionary or b.get("version") not in [1,2] or not b.get("level") is int or b.level not in range(1,31) \
 				or not b.get("scouted") is bool or not value.has("gear"):
+			return false
+		if b.version == 2:
+			if not b.get("scout_minutes") is int or b.scout_minutes not in [0,720,1440] or b.scouted != (b.scout_minutes > 0):
+				return false
+		elif b.has("scout_minutes"):
 			return false
 	return value is Dictionary and (not value.has("gear") or Economy.valid_gear(value.gear)) \
 		and value.get("vigilance",0) is int and value.get("vigilance",0) in range(101) \

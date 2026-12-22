@@ -138,3 +138,34 @@ func test_minutes_carry_and_partial_success_removes_no_extra_heat() -> void:
 	assert_eq(s.profile.heat,97)
 	assert_eq(s.billing.entries.partial.bags,1)
 	assert_eq(s.profile.gold,114)
+
+
+func test_confiscation_requires_another_usable_pick() -> void:
+	s.goods = B.Player.Economy.stock(s)
+	s.goods.selected = "1"
+	s.goods.tools["2"].hp = 9
+	s.goods.tools["3"].hp = 0
+	var r := report("one","CAUGHT","ACTIVE")
+	assert_eq(B._confiscate(s,r,0,30),"")
+	assert_eq(s.goods.selected,"1")
+	s.goods.tools["2"].hp = 10
+	assert_eq(B._confiscate(s,r,0,30),"1")
+	assert_true(B.Player.valid(s))
+
+
+func test_old_scout_flag_and_new_duration_validation() -> void:
+	var r := report("old","SUCCESS","DONE")
+	r.player = B.Player.frozen(s,"0123456789abcdef0123456789abcdef")
+	r.player.gear = B.Player.Economy.freeze(s)
+	r.player.billing = {"version":1,"level":1,"scouted":true}
+	assert_true(B.Player.valid_frozen(r.player))
+	assert_true(B.visit(s,r))
+	assert_eq(s.billing.minutes,720)
+	assert_eq(s.profile.xp,53)
+	r.player.billing.version = 2
+	assert_false(B.Player.valid_frozen(r.player))
+	for minutes in [0,719,1441]:
+		r.player.billing.scout_minutes = minutes
+		assert_false(B.Player.valid_frozen(r.player))
+	r.player.billing.scout_minutes = 1440
+	assert_true(B.Player.valid_frozen(r.player))

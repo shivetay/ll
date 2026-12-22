@@ -163,6 +163,8 @@ func receipt(entries: Dictionary, id: String) -> Array:
 		tr("BILL_"+e.loot.to_upper()) + "   ·   " + tr("BILL_PICK") % ("—" if e.lost == "" else "#"+e.lost)]
 	if e.bags > 0:
 		lines[2] += "   ·   " + tr("BILL_BAGS") % e.bags
+	if e.get("hugo",0) > 0:
+		lines.append(tr("BILL_HUGO") % e.hugo)
 	if entries.has(id+"/abandoned"):
 		var close: Dictionary = entries[id+"/abandoned"]
 		lines.append(tr("BILL_ABANDON") % [close.before[2],close.after[2]])

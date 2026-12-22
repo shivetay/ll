@@ -3173,3 +3173,6 @@ msgstr "Zamknięcie   ·   +%d XP   ·   R %d → %d   ·   H %d → %d"
 
 msgid "BILL_BAGS"
 msgstr "Ocena %d/3"
+
+msgid "BILL_HUGO"
+msgstr "W tym premia Hugona  +%d złota"

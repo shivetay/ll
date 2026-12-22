@@ -64,12 +64,50 @@ func open_recon(confirm := false) -> Error:
 	recon_error = status
 	if status != OK:
 		return status
+	if is_ready:
+		if not candidate.journey.counting() and slots.store.data.state.has("hero"):
+			status = _collect_history(candidate.slots.store.data.visits)
+			if status != OK:
+				recon_error = status
+				return status
+		candidate.journey.attach(slots.store)
 	recon = candidate
 	_uncertain_recon = false
+	return OK
+
+
+## Po awarii zapisu profilu ponowienie odczyta już zapisaną wizytę.
+## Do tego czasu licznik, poczta i archiwum widzą wyłącznie stan ukryty.
+func reveal_recon(run: Run, id: String) -> Error:
+	if run != recon or not run.journey.counting() or run.journey.remaining() > 0:
+		return ERR_BUSY
+	var current := run.slots.store
+	if current.data.visits.id != id:
+		return ERR_BUSY
+	var staged: Journey.Store = current.stage_reveal()
+	var candidate := Journey.new(staged)
+	var status := candidate.resume()
+	if status == ERR_BUSY:
+		staged = run.slots.committed_store(0,current.data.ledger.seq+1,{"reveal":id})
+		if staged == null:
+			return ERR_BUSY
+		candidate = Journey.new(staged)
+	elif status != OK:
+		return status
+	if staged.data.visits.phase != "revealed" or staged.data.visits.id != id:
+		return ERR_FILE_CORRUPT
+	status = candidate.load_scenario()
+	if status != OK:
+		return status
 	if is_ready:
-		recon.journey.attach(slots.store)
-		if not recon.journey.counting():
-			return collect()
+		if slots.store.data.state.has("hero"):
+			status = _collect_history(staged.data.visits)
+			if status != OK:
+				return status
+		candidate.attach(slots.store)
+	run.slots.store = staged
+	run.journey = candidate
+	Journey.Clock.finish(id)
 	return OK
 
 
@@ -277,7 +315,10 @@ func collect() -> Error:
 		return ERR_BUSY
 	if recon == null or recon.journey == null or not slots.store.data.state.has("hero"):
 		return OK
-	var visits: Dictionary = recon.slots.store.data.visits
+	return _collect_history(recon.slots.store.data.visits)
+
+
+func _collect_history(visits: Dictionary) -> Error:
 	if visits.phase in ["intent", "committed_hidden"]:
 		return ERR_BUSY
 	var store := slots.store
@@ -298,7 +339,12 @@ func collect() -> Error:
 				Billing.close(s)
 			if r.player.has("billing"):
 				Billing.visit(s,r)
+			var before_hugo: int = s.profile.gold
 			Player.Library.settle(s,r)
+			if s.profile.gold != before_hugo and s.get("billing",{}).get("entries",{}).has(entry.id):
+				var bill: Dictionary = s.billing.entries[entry.id]
+				bill.hugo = s.profile.gold - before_hugo
+				bill.after[0] = s.profile.gold
 			Player.Study.advance(s,r.get("contract",""))
 			Player.Echo.record(s,r,previous)
 		if entry.get("abandoned",false):

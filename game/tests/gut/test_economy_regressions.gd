@@ -72,11 +72,13 @@ func test_failed_collection_cannot_reuse_form_after_reset() -> void:
 	due()
 	assert_eq(ProfileService.training_tick(), OK)
 	var b := boot_plan()
-	b._visit({},false,1)
+	## Odtwórz zaległe rozliczenie wcześniejszego zapisu. Nowy licznik
+	## blokuje przejście do resetu do czasu udanego zapisu profilu.
 	var run := ProfileService.recon
+	assert_eq(ProfileService.visit(b.screen.draft(),false,true),OK)
+	assert_eq(Fake.complete(run.journey),OK)
 	ProfileService.slots.store.cut = "manifest"
-	Fake.elapse(run.journey)
-	b._process(0.0)
+	assert_ne(ProfileService.collect(),OK)
 	assert_false(state().goods.form.is_empty())
 	ProfileService.slots.store.cut = ""
 	b._close_plan()

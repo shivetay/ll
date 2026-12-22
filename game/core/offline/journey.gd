@@ -192,7 +192,8 @@ func prepare(draft: Dictionary, dry: bool) -> Error:
 				var initial: Dictionary = next.visits.history.back().report.get("player",next.visits.player)
 				level = initial.get("billing",initial).level
 				next.visits.player.vigilance = view.rules.get("vigilance",0)
-			next.visits.player.billing = {"version":1,"level":level,"scouted":not next.state.recon.trace.is_empty()}
+			var minutes: int = next.state.scenario.world.minute - ReconSave.START
+			next.visits.player.billing = {"version":2,"level":level,"scouted":minutes > 0,"scout_minutes":minutes}
 	if not dry and view.rules.has("patrol"):
 		next.visits.duration_s = Clock.duration(check.forecast.end_s)
 		next.visits["summary_version"] = 1

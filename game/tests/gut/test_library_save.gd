@@ -66,6 +66,21 @@ func test_hugo_pays_once_only_for_matching_discreet_visit() -> void:
 	assert_eq(Fake.complete(run.journey),OK)
 	assert_eq(ProfileService.collect(),OK)
 	assert_eq(state().library.job.status,"done")
+	var id: String = run.journey.report().visit_id
+	var bill: Dictionary = state().billing.entries[id]
+	assert_eq(bill.after[0],state().profile.gold)
+	assert_eq(bill.get("hugo"),20)
+	var panel := preload("res://ui/plan/report_panel.gd").new()
+	var locale := TranslationServer.get_locale()
+	for lang in ["pl","en"]:
+		TranslationServer.set_locale(lang)
+		var lines := panel.receipt(state().billing.entries,id)
+		assert_true(lines[0].contains("300 → 392"))
+		assert_true(lines.back().contains("Hugona  +20" if lang == "pl" else "Hugo’s bonus  +20"))
+	TranslationServer.set_locale(locale)
+	assert_eq(ProfileService.initialize(),OK)
+	assert_eq(ProfileService.open_recon(),OK)
+	assert_eq_deep(state().billing.entries[id],bill)
 	assert_eq(state().profile.gold,392)
 	assert_eq(ProfileService.collect(),OK)
 	assert_eq(state().profile.gold,392)

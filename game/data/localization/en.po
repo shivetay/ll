@@ -3173,3 +3173,6 @@ msgstr "Closed   ·   +%d XP   ·   R %d → %d   ·   H %d → %d"
 
 msgid "BILL_BAGS"
 msgstr "Rating %d/3"
+
+msgid "BILL_HUGO"
+msgstr "Includes Hugo’s bonus  +%d gold"
