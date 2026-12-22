@@ -14,6 +14,11 @@ const Actions = preload("res://sim/plan/actions.gd")
 const Backup = preload("res://sim/plan/backup.gd")
 const Security = preload("res://sim/ai/visit_security.gd")
 const Courtyard = preload("res://sim/ai/courtyard.gd")
+const Scribe = preload("res://sim/ai/civilian.gd")
+const YardData = preload("res://data/courtyard.gd")
+var _model_shift := -1
+var _scribe: Scribe
+var _conversation := false
 var _yard: Courtyard
 var _security: Security
 var _logged := 0
@@ -54,11 +59,12 @@ static func rehearse(view: View, draft: Dictionary) -> Dictionary:
 	var run := new()
 	run._view = view
 	run._graph = view.graph()
+	run._project_scribe(draft.start_min,0)
 	return run._resolve(draft)
 
 
 ## Ocena M1 korzysta tylko z projekcji. Nawet przy pełnym zwiadzie nie zna seeda wizyty.
-static func model(view: View, draft: Dictionary, sample_seed: String, diagnose_timeout := false) -> Dictionary:
+static func model(view: View, draft: Dictionary, sample_seed: String, diagnose_timeout := false, sample_index := 0) -> Dictionary:
 	var run := new()
 	run._model = true
 	run._diagnose_timeout = diagnose_timeout
@@ -79,7 +85,19 @@ static func model(view: View, draft: Dictionary, sample_seed: String, diagnose_t
 	run._security.setup(location)
 	if view.rules.has("courtyard") and view.rules.has("wind_known"):
 		run._yard = Courtyard.new(location, draft.start_min)
+	run._project_scribe(draft.start_min,sample_index)
 	return run._resolve(draft)
+
+
+func _project_scribe(start: int, index: int) -> void:
+	if _view.rules.get("k4") != "signature":
+		return
+	if _view.notes.status("leon",start) == "confirmed":
+		var location := {"grid":_view.rows,"points":_view.points,"objects":[]}
+		_scribe = _yard.people.leon if _yard != null else Scribe.new(YardData.PEOPLE[1],location)
+	else:
+		## Dziewięć godzinnych wariantów w oknie 06–15. Krok 4 daje tę samą kolejność dla A i B.
+		_model_shift = 360 + (index * 4 % 9) * 60
 
 
 ## Wejście to kopia zwalidowanego scenariusza z podmienionym szkicem.
@@ -105,9 +123,11 @@ static func execute(data: Dictionary, violation_tick := -1, reports: Array = [],
 		run._security.setup(data.location)
 		if data.location.get("courtyard") == 1:
 			run._yard = Courtyard.new(data.location, data.plan.start_min)
+	if data.get("k4",{}).get("k4") == "signature":
+		run._scribe = run._yard.people.leon if run._yard != null else Scribe.new(YardData.PEOPLE[1],data.location)
 	var result := run._resolve(data.plan)
 	if result.has("trace"):
-		var solo := Solo.new(data.plan.start_min, data.profile.fatigue, data.profile.gold)
+		var solo := Solo.new(data.world.minute if data.has("k4") else data.plan.start_min, data.profile.fatigue, data.profile.gold)
 		var activity: int = result.get("active", result.tick)
 		var load_ratio := 0
 		if result.get("kit", {}).has("peak"):
@@ -178,6 +198,13 @@ func _move() -> Array:
 func _complete() -> String:
 	_timeline.append(_current)
 	if _cards != null:
+		if _scribe != null and _current.action == "use" and _conversation:
+			_scribe.service.clear()
+		if _cards.stage == "signature" and _current.action == "use" and not _conversation:
+			_current["outcome"] = "SHIFT_END"
+			_current = {}
+			_cards.tick = _clock.tick
+			return "SHIFT_END"
 		var result := _cards.finish(_current)
 		if _security != null and not _current.skip:
 			if _current.action == "A08":
@@ -441,7 +468,14 @@ func _resolve(draft: Dictionary) -> Dictionary:
 	var opening: int = _view.window[0]
 	var end: int = _view.window[1]
 	var limit: int = end if _security == null else end + Security.Rules.GRACE + 1
+	var closing := limit
+	if _view.rules.has("k4"):
+		var local: int = (draft.start_min + 300) % 1440
+		closing = mini((900-local)*60,(_view.minute+1440-draft.start_min)*60+1)
 	while _clock.tick < limit:
+		## Plan B i reakcje straży mogą wydłużyć poprawny plan poza okno lokacji.
+		if _clock.tick >= closing:
+			return _finish(1,"CAUGHT",[])
 		var moves := []
 		var events := []
 		var previous := _cell
@@ -478,6 +512,17 @@ func _resolve(draft: Dictionary) -> Dictionary:
 		if _yard != null and not _current.is_empty() and _current.action == "A13":
 			events.append({"origin_id": "ledger_%d" % _current.attempt, "kind": "violation",
 				"cell": _cell, "person": "player"})
+		## Leon musi obsługiwać gracza przez cały gest, również w ostatnim tiku.
+		if _scribe != null and not _current.is_empty() and _current.action == "use":
+			_scribe.advance(_clock.tick)
+			if _clock.tick == _current.start_s + 1:
+				_conversation = Solo.World.fits_service(draft.start_min,_current.start_s,_current.end_s) \
+					and _scribe.reserve("player","seal")
+			_conversation = _conversation and not _scribe.service.is_empty()
+		elif _cards != null and _cards.stage == "signature" and _current.get("action") == "use":
+			## Bez potwierdzenia nie korzystaj z prywatnego grafiku ani stanu NPC.
+			_conversation = _model_shift >= 0 and Solo.World.fits_service(draft.start_min,
+				_current.start_s,_current.end_s,[_model_shift,_model_shift+60])
 		var done := []
 		var completed := false
 		var before := _control.decisions.size()

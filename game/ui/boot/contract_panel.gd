@@ -44,7 +44,7 @@ func draw(h: Control) -> void:
 	if active:
 		details = _t("budget") % [Contract.weight(c),Contract.slack(s)]
 		if c.scout >= 0:
-			details += "\n"+_t("hours")
+			details += "\n"+_t("hours" if ProfileService.Signature.survey(s) else "stale")
 	elif not c.is_empty():
 		details = _t("receipt") % [Contract.weight(c),h.city._time(c.closed)]
 	h.label(Rect2(640,225,596,140),details,23)
@@ -58,7 +58,18 @@ func draw(h: Control) -> void:
 		hint = _t("cost")
 	elif not active and not c.is_empty():
 		hint = _t("closed")
-	h.label(Rect2(68,380,1144,144),notice if notice != "" else hint,23,h.GOLD)
+	if h.page == "Contract" and not c.is_empty():
+		if active:
+			hint = _t("choose")
+			if s.has("k4"):
+				var place := tr("PLAN_COURTYARD" if s.k4.yard else "PLAN_SIMPLE")
+				hint = _t(ProfileService.Signature.stage(s)) % [place,s.k4.vigilance]
+			if Contract.slack(s) < 0:
+				hint = _t("late")
+		h.signature.actions(h,revision)
+		h.label(Rect2(48,360,1184,62),notice if notice != "" else hint,21,h.GOLD)
+	else:
+		h.label(Rect2(68,380,1144,144),notice if notice != "" else hint,23,h.GOLD)
 	notice = ""
 	var left := Rect2(46,556,360,114)
 	var mid := Rect2(460,556,360,114)

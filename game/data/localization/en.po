@@ -3055,7 +3055,7 @@ msgid "K4_RECEIPT"
 msgstr "Progress %d%%  ·  Key returned\n%s"
 
 msgid "K4_PREVIEW"
-msgstr "Only scouting is available for now. Accepting blocks other main heists. K4 visits and rewards will follow later."
+msgstr "Choose a layout after accepting. Scouting takes 12 h. This contract blocks other main heists. Rewards are pending."
 
 msgid "K4_OCCUPIED"
 msgstr "Finish your current contract first."
@@ -3086,3 +3086,63 @@ msgstr "Scout  ·  12 h"
 
 msgid "K4_CONFIRM"
 msgstr "Confirm"
+
+msgid "K4_FAILED"
+msgstr "Failed"
+
+msgid "K4_CHOOSE"
+msgstr "Choose the Cartographers’ Hall layout for both visits. This choice is final."
+
+msgid "K4_SIGNATURE"
+msgstr "%s  ·  Vigilance %d  ·  Verify the signature with Leon at the desk and leave."
+
+msgid "K4_COPY"
+msgstr "%s  ·  Vigilance %d  ·  Make a copy and leave. Delivery returns the key."
+
+msgid "K4_REPORT"
+msgstr "Report %d"
+
+msgid "K4_PLAN"
+msgstr "Plan visit %d"
+
+msgid "K4_STALE"
+msgstr "Service hours expired"
+
+msgid "K4_USE"
+msgstr "Talk to Leon"
+
+msgid "K4_DESK"
+msgstr "Leon"
+
+msgid "K4_A13"
+msgstr "Make a copy"
+
+msgid "K4_LEDGER"
+msgstr "Copy"
+
+msgid "K4_E_USE"
+msgstr "Leon must be at the desk for the entire conversation."
+
+msgid "K4_E_A13"
+msgstr "Bring the copy to Helena. Preserve the seal."
+
+msgid "K4_RESULT_ACTIVE"
+msgstr "Signature verified. The copy is still due. Vigilance %d."
+
+msgid "K4_RESULT_FAILED"
+msgstr "Both stages could not be completed. Key returned. Vigilance %d."
+
+msgid "K4_RESULT_DONE"
+msgstr "Copy delivered and key returned. Vigilance %d."
+
+msgid "K4_INTACT"
+msgstr "Seal intact"
+
+msgid "K4_BROKEN"
+msgstr "Seal broken"
+
+msgid "PLAN_K4_SHIFT"
+msgstr "Talk must fit within 13:00–14:00"
+
+msgid "PLAN_F_K4_BLIND"
+msgstr "Leon’s shift unknown · simulation"

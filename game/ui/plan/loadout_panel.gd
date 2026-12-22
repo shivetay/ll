@@ -20,7 +20,7 @@ func _launch(p: CanvasLayer, operation: int) -> void:
 
 
 func confirm_view(p: CanvasLayer) -> void:
-	var date: Dictionary = p.World.at(_confirmed.start_min + 1440)
+	var date: Dictionary = p.World.at(p.board.view.return_minute(_confirmed.start_min))
 	var info := Bag.assess(_confirmed, p.board.view.rules.gold, p.board.view)
 	p._label(Rect2(48, 80, 1184, 90), p._text("CONFIRM_TITLE"), 42, p.GOLD)
 	p._label(Rect2(48, 204, 1184, 68), p._text("CONFIRM_GEAR") % [info.slots, info.mass, _confirmed.bag.gold], 29)

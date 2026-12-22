@@ -22,6 +22,12 @@ static func project(data: Dictionary, allow_observations := true) -> View:
 		"take": data.rules.take, "exit": data.rules.exit}
 	if data.contract.id == "recon" and view.window == [0, 1800]:
 		view.rules.merge({"cards": 1, "gold": data.profile.gold, "fatigue": data.profile.fatigue})
+	if data.has("k4"):
+		view.rules.merge(data.k4)
+		allow_observations = allow_observations and data.k4.get("survey",false)
+		if data.k4.has("survey_at"):
+			var at: int = data.k4.survey_at
+			view.notes.add("leon","desk","client",1000,at,at+1440,view.deadline)
 	for id: String in PUBLIC_POINTS:
 		if not loc.points.has(id):
 			continue

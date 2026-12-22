@@ -76,7 +76,7 @@ static func _state(view: View, plan: Dictionary, cost: Dictionary, elapsed: Dict
 	var state := Actions.new(view, plan.entry, plan.start_min)
 	state.tick = elapsed.get("tick", 0)
 	state.position = elapsed.get("position", plan.entry)
-	state.effects = elapsed.get("effects", {}).duplicate(true)
+	state.effects.merge(elapsed.get("effects", {}),true)
 	state.kit.gold = 2147483647
 	state.kit.mass = _mass(plan.get("bag", {}))
 	for id: String in Items.CONSUMED:

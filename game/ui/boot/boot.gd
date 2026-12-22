@@ -538,6 +538,8 @@ func _training(checkpoint := false, launching := false) -> bool:
 			if finished and book.page != "create":
 				book.draw_page()
 		if hub != null:
+			if hub.signature.screen != null and hub.signature.token == base:
+				hub.signature.token = active.token()
 			if hub.page == "Confirm" and finished:
 				hub._back()
 			elif hub.page == "Confirm" and hub.shop.expected == base:

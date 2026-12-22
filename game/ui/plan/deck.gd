@@ -114,7 +114,7 @@ func draw(p: CanvasLayer) -> void:
 		var id: String = item[0]
 		var q: Dictionary = item[2]
 		var ready: bool = q.error == ""
-		var title := _t(id)
+		var title: String = p._text(id)
 		if id in ["move", "run", "A03"]:
 			title += " · " + _t(q.target)
 		var text := title + "\n" + ("%d s  ·  %s" % [q.end_s - q.start_s, _chance(q)] if ready else _t(q.error))
@@ -138,7 +138,7 @@ func _detail(p: CanvasLayer) -> void:
 	picture.texture = p.icons.get(selected)
 	picture.position = Vector2(70, 42)
 	p.board.add_child(picture)
-	var title := _t(selected)
+	var title: String = p._text(selected)
 	if selected.begins_with("A"):
 		title = selected + "   " + title
 	p._label(Rect2(36, 16, 1208, 62), title, 36, p.GOLD)
@@ -146,7 +146,7 @@ func _detail(p: CanvasLayer) -> void:
 	var stamp := World.at(_state.start_min + q.start_s / 60)
 	source += "   ·   D%d %02d:%02d" % [stamp.day, stamp.clock / 60, stamp.clock % 60]
 	p._label(Rect2(32, 82, 1216, 48), _t("SHEET") % [p.editor.selected + (1 if _editing else 2), _t(_state.position), q.start_s] + "    ·    " + source, 22)
-	var label: String = "%d s" % option if option is int else _t(option)
+	var label: String = "%d s" % option if option is int else p._text(option)
 	if option is String and option == "shift":
 		label = label % _state.handover
 	if selected == "A02" and option != "shift":
@@ -168,7 +168,7 @@ func _detail(p: CanvasLayer) -> void:
 	if q.chance:
 		var parts := _t("PARTS") % q.parts.map(func(n: int) -> String: return "%+.2f" % (n / 100.0))
 		p._label(Rect2(32, 340, 1216, 84), parts, 23)
-	var effect := _t("UNTIL_CLOCK" if clock else "E_" + selected)
+	var effect: String = p._text("UNTIL_CLOCK" if clock else "E_" + selected)
 	if not clock and selected in ["A01", "A05"]:
 		effect = effect % _state.handover
 	p._label(Rect2(32, 434, 1216, 48), effect, 24)

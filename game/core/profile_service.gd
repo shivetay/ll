@@ -1,5 +1,6 @@
 extends Node
 
+const Signature = preload("offline/signature_run.gd")
 const Economy = preload("res://meta/economy.gd")
 const Player = preload("res://meta/player.gd")
 const Run = preload("offline/recon_run.gd")
@@ -82,7 +83,7 @@ func active(practice: bool) -> Journey:
 
 
 func visit(plan: Dictionary, dry: bool, practice := false, confirmed: Dictionary = {}) -> Error:
-	if _uncertain_recon:
+	if _uncertain_recon or (is_ready and Signature.pending(slots.store.data.state)):
 		return ERR_BUSY
 	if recon != null and recon.journey != null and recon.slots.store.data.visits.phase in ["intent", "committed_hidden"]:
 		return ERR_BUSY
@@ -145,6 +146,10 @@ func training_tick(checkpoint := false) -> Error:
 	return status
 
 
+func k4_plan() -> Dictionary:
+	return Signature.plan(slots.store.data.state,slots.store.id)
+
+
 func main_occupied() -> bool:
 	if recon == null:
 		return recon_error != OK
@@ -159,9 +164,11 @@ func main_occupied() -> bool:
 func change(command: Array, expected: Dictionary) -> Error:
 	if not is_ready or slots.store.token() != expected or command.is_empty() or _uncertain_recon:
 		return ERR_BUSY
-	var city: bool = command[0] in ["city","stock","tell","library","study","contract"]
+	## Zapisany wynik K4 należy do profilu i nie wymaga odczytu oddzielnego slotu M1.
+	var reveal := command.slice(0,2) == ["k4","reveal"] and Signature.pending(slots.store.data.state)
+	var city: bool = command[0] in ["city","stock","tell","library","study","contract","layout","k4"]
 	var economic: bool = command[0] in Economy.COMMANDS or city
-	if economic and recon == null and FileAccess.file_exists(SaveService.directory.path_join("recon/v2/index.json")):
+	if economic and not reveal and recon == null and FileAccess.file_exists(SaveService.directory.path_join("recon/v2/index.json")):
 		return ERR_BUSY
 	if recon != null:
 		var phase: String = recon.slots.store.data.visits.phase
@@ -175,13 +182,22 @@ func change(command: Array, expected: Dictionary) -> Error:
 	var s: Dictionary = next.state
 	if command[0] != "create" and not s.has("hero"):
 		return ERR_UNCONFIGURED
+	if Signature.pending(s) and command.slice(0,2) != ["k4","reveal"]:
+		return ERR_BUSY
 	var accepted := false
 	match command:
+		["layout",var id,var yard] when id is String and yard is bool:
+			accepted = Signature.choose(s,id,yard,store.id)
+		["k4",var op,var id,var plan] when op is String and id is String and plan is Dictionary:
+			accepted = Signature.change(s,store.id,id,op,plan)
 		["create", var title, var origin, var look]:
 			accepted = Player.create(s, title, origin, look)
 		["contract",var op,var target] when op is String and target is String:
 			if op != "accept" or not main_occupied():
 				accepted = Player.Contract.apply(s,op,target,"%s-%d" % [store.id,next.ledger.seq+1])
+				if accepted and op == "scout" and s.has("k4") and not s.k4.draft.is_empty():
+					if s.k4.draft.start_min < s.minute:
+						s.k4.draft.start_min = Signature.suggested(s)
 		["study",var op,var id,var sign] when op is String and id is int and sign is int:
 			accepted = Player.Study.apply(s,op,id,sign)
 		["library",var key,var yard] when key is String and yard is bool:
@@ -208,6 +224,8 @@ func change(command: Array, expected: Dictionary) -> Error:
 	if not accepted:
 		return ERR_INVALID_DATA
 	var result := _publish_player(next, {"player": command})
+	if result == OK and command.slice(0,2) == ["k4","launch"]:
+		Signature.Clock.start(s.k4.pending.id)
 	if result == OK and command[0] == "train":
 		Economy.left(s.goods.session)
 	return result
