@@ -13,6 +13,7 @@ var _assessed := {}
 var _spent := {}
 var _closed := {}
 var _retried := false
+var _pending_refusal := {}
 
 
 func _init(state: Dictionary, hero: Dictionary, effects: Effects) -> void:
@@ -59,6 +60,8 @@ func open(actor: String, position: Vector2i, tick: int, assessment := {}) -> boo
 
 
 func contact(q: Dictionary, position: Vector2i) -> String:
+	if q.has("goal") and _state.decisions.has(q.goal):
+		return "RESOLVED"
 	if q.target != _actor or _offer.is_empty() or not _present(_actor,position):
 		return "UNAVAILABLE"
 	if _effects.memories.has(_actor) or (_role != "" and _role != _effects.role()) \
@@ -108,10 +111,20 @@ func may_retry(q: Dictionary) -> bool:
 
 ## Ostateczny wynik, zgoda i zmiana zaufania są jednym rozstrzygnięciem.
 func settle(q: Dictionary, retry: bool) -> void:
-	if not q.has("answer"):
-		return
 	if retry:
 		_retried = true
+		_pending_refusal = {"goal":q.goal,"conversation":q.conversation,"answer":q.answer}
+		return
+	## Bez drugiego rzutu obowiązuje wynik pierwszej próby. Nie zmieniaj kodu przerwania.
+	if not _pending_refusal.is_empty():
+		var refusal := _pending_refusal
+		_pending_refusal = {}
+		if _state.decisions.has(refusal.goal):
+			_close()
+			return
+		if not q.has("answer"):
+			q.merge(refusal)
+	if not q.has("answer"):
 		return
 	var accepted: bool = q.answer == "ACCEPTED"
 	var delta := 0 if accepted else -2
@@ -125,6 +138,10 @@ func settle(q: Dictionary, retry: bool) -> void:
 	q.trust_change = _state.trust[_actor] - previous
 	if _role != "":
 		_effects.resolve_doubt(_actor,_offer.id,_role,_offer.version,q.answer)
+	_close()
+
+
+func _close() -> void:
 	_closed[[_actor,_offer.id]] = true
 	_offer = {}
 	_actor = ""

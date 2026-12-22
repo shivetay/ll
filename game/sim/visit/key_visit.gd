@@ -6,7 +6,6 @@ const Sites = preload("site_interactions.gd")
 const Dialogue = preload("visit_dialogue.gd")
 const Effects = preload("visit_effects.gd")
 const Cards = preload("res://data/key_actions.gd")
-const Solo = preload("res://sim/time/solo_time.gd")
 const Backup = preload("res://sim/plan/backup.gd")
 const RNG = preload("res://sim/event_rng.gd")
 
@@ -261,7 +260,7 @@ func begin(action: String, target: String, item: String) -> Dictionary:
 		return _record(q,error)
 	var actor: Dictionary = state.holders[target]
 	var seconds: int = Cards.FAST_SECONDS if action == "A17" and hero.get("fast_imprint",false) else row.seconds
-	var mod := Solo.new(0,hero.get("fatigue",0)).physical(seconds,hero.get("strong",false),tick,effects.dragon_end())
+	var mod := effects.physical(seconds,tick)
 	q.end_s = tick + mod[2]
 	q.noise = row.noise
 	if actor.kind == "npc":
@@ -345,22 +344,27 @@ func interrupt(at: int) -> Dictionary:
 
 func _alternative(q: Dictionary, code: String) -> Dictionary:
 	var social: bool = q.action in ["A25","A26"]
-	var limits := hero.duplicate() if social else hero
-	if social and hero.get("charisma",0) >= 6:
-		limits.tries = 2
-	if not _retry.is_empty() or not Backup.allowed(backup,limits):
+	## Sloty dotyczą całego planu, uprawnienie do ponowienia tylko bieżącej karty.
+	if not _retry.is_empty() or backup.rules.size() > hero.get("slots",1):
 		return {}
 	var reasons := [code]
 	var lost: bool = code in ["RANGE","UNAVAILABLE","EXPOSED"] and q.end_s > q.start_s
 	var denied: bool = Sites.Cards.ROWS.has(q.action) and code in ["REFUSED","STALE_INFO","OCCUPIED","BLOCKED"]
-	if lost or denied or (social and code == "CARD_FAILED" and not dialogue.may_retry(q)):
-		## Reguła zastępcza może zadziałać także gdy ponowienie jest niedostępne.
-		var available: Array = backup.rules.filter(func(rule: Dictionary) -> bool:
-			return rule.action[0] != "retry")
-		return control.first({"rules":available},_step,["CARD_FAILED"])
-	if code in ["FULL","HEAVY","NEED_WAX"]:
+	if lost or denied:
+		reasons = ["CARD_FAILED"]
+	elif code in ["FULL","HEAVY","NEED_WAX"]:
 		reasons.push_front("RESOURCE")
-	return control.first(backup,_step,reasons)
+	var tries := clampi(hero.get("tries",1),1,3)
+	if social:
+		tries = 2 if dialogue.may_retry(q) else 1
+	var available: Array = []
+	for rule: Dictionary in backup.rules:
+		if rule.step != _step:
+			continue
+		if rule.action[0] == "retry" and (code != "CARD_FAILED" or rule.action[1] > tries):
+			continue
+		available.append(rule)
+	return control.first({"rules":available},_step,reasons)
 
 
 func _record(q: Dictionary, code: String) -> Dictionary:
@@ -374,8 +378,7 @@ func _record(q: Dictionary, code: String) -> Dictionary:
 			control.returning = rule.action == Backup.EXIT
 			control.record(tick,_step,"B",rule["when"],rule.id)
 			if rule.action[0] == "retry":
-				var limit := 2 if q.action == "A26" else mini(rule.action[1],clampi(hero.get("tries",1),1,3))
-				_retry = {"left":limit-1,"card":[q.action,q.target,q.item]}
+				_retry = {"left":rule.action[1]-1,"card":[q.action,q.target,q.item]}
 		if code != "CARD_FAILED" or _retry.get("left",0) <= 0:
 			_retry.clear()
 			if rule.is_empty() or rule.action[0] == "retry":

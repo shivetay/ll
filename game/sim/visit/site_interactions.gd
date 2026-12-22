@@ -2,7 +2,6 @@ extends RefCounted
 
 const Cards = preload("res://data/interaction_actions.gd")
 const Graph = preload("res://sim/map/route_graph.gd")
-const Solo = preload("res://sim/time/solo_time.gd")
 const Effects = preload("visit_effects.gd")
 
 var _state: Dictionary
@@ -105,9 +104,7 @@ func begin(q: Dictionary, position: Vector2i) -> String:
 		return error
 	q.source = _state.sites[q.target].cell.duplicate()
 	var row: Dictionary = Cards.ROWS[q.action]
-	var clock := Solo.new(0,_hero.get("fatigue",0))
-	var strong: bool = _hero.get("strong",false) or _hero.get("strength",0) >= 5
-	q.end_s = q.start_s + clock.physical(row.seconds,strong,q.start_s,_effects.dragon_end())[2]
+	q.end_s = q.start_s + _effects.physical(row.seconds,q.start_s)[2]
 	q.noise = row.noise
 	return ""
 

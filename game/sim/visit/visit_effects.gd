@@ -147,6 +147,12 @@ func capacity() -> int:
 	return _state.bag.capacity + (Cards.POTIONS.bear.capacity if active.has("bear") else 0)
 
 
+## Wszystkie fizyczne karty wizyty korzystają z tej samej rangi lub starszej flagi.
+func physical(seconds: int, tick: int) -> Array:
+	var strong: bool = _hero.get("strong",false) or _hero.get("strength",0) >= 5
+	return Solo.new(0,_hero.get("fatigue",0)).physical(seconds,strong,tick,dragon_end())
+
+
 func dragon_end() -> int:
 	return active.get("dragon",0) if _state.has("supplies") else _hero.get("potion_end",0)
 
@@ -191,8 +197,7 @@ func begin(q: Dictionary) -> String:
 	var row: Dictionary = Cards.ROWS[q.action]
 	var seconds: int = row.seconds
 	if q.action == "A21":
-		var time := Solo.new(0,_hero.get("fatigue",0))
-		seconds = time.physical(seconds,_hero.get("strong",false),q.start_s,dragon_end())[2]
+		seconds = physical(seconds,q.start_s)[2]
 	if q.action != "A19":
 		var id: String = "bait" if q.action == "A21" else q.target
 		if _state.get("supplies",{}).get(id,0) <= 0:
