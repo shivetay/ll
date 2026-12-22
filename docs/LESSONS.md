@@ -193,6 +193,9 @@ Podczas testu dotyku publikacja wyniku prognozy usuwała przycisk między naciś
 - **Błąd i przyczyna** — prognoza pomijała wynik zakończenia kroku. Stałe punkty zastępowały położenie obiektów, a przekupienie przechodziło na kolejną wartę. Dwa hałasy mogły dostać ten sam identyfikator.
 - **Reguła** — zatrzymaj prognozę na pewnej porażce. Przed pobraniem zasobu sprawdź cel, trasę i czas warty. Przy zakończeniu ponownie sprawdź strażnika. Zachowaj rodzaj ruchu w interfejsie i identyfikuj hałas po kroku i próbie.
 - **Kontrola** — [granice akcji](../game/tests/gut/test_action_boundaries.gd) i [oś czasu, raport i powtórka](../game/tests/gut/test_action_screen.gd).
+- **Review [#137](https://github.com/shivetay/ll/pull/137) · LL-039** — Uruchom kontrolę czasu zero przed pierwszą kartą. Sprawdzaj kontakt co sekundę. Zastępuj przeterminowany wzór dopiero przy udanym końcu odcisku, zachowując jego slot. [Regresje kluczy](../game/tests/gut/test_key_regressions.gd).
+- **Review [#138](https://github.com/shivetay/ll/pull/138) · LL-039** — Wygaszenie przed końcem karty odbierało ostatnią legalną sekundę. Sprawdź ukończenie przed, na i po granicy oraz brak efektu dla następnej karty. [Regresje A19–A21](../game/tests/gut/test_effect_regressions.gd).
+- **Review [#139](https://github.com/shivetay/ll/pull/139) · LL-039** — Różne odczyty Siły V zmieniały czas kart o tej samej długości. Sprawdź wspólne naliczanie kary F dla starszej flagi i rangi, także przy rzucie i przynęcie. [Regresje interakcji](../game/tests/gut/test_interaction_regressions.gd).
 - **Stan** — aktywna.
 
 ### Uzupełnienie L-018 po LL-021
@@ -206,6 +209,9 @@ Podczas testu dotyku publikacja wyniku prognozy usuwała przycisk między naciś
 - **Błąd i przyczyna** — indeks kroku zmieniał się przed reakcją straży. A03 przekazywała konflikt światu, ale pomijała regułę gracza. Prognoza uwzględniała nieosiągalne działania albo pomijała dojście do wyjścia.
 - **Reguła** — rozpatrz sygnały kończącej się karty przed przesunięciem indeksu. Oddziel wynik testu od zakończenia wizyty. Po decyzji o odwrocie licz tylko drogę z osiągniętego pola, zachowując rozpoczęte koszty i ukończone efekty.
 - **Kontrola** — [granice planu B](../game/tests/gut/test_plan_b_boundaries.gd) i [oś czasu](../game/tests/gut/test_plan_b_screen.gd). Sprawdź wykrycie przed dojściem, w jego chwili i po nim, porażkę A03 oraz zgodność czasu i zasobów prognozy z wykonaniem.
+- **Review [#137](https://github.com/shivetay/ll/pull/137) · LL-039** — Sprawdź limit slotów i prób profilu przed wyborem reguły. Po utracie kontaktu wybierz wykonalną alternatywę i zapisz rzeczywisty czas przerwania. [Regresje kluczy](../game/tests/gut/test_key_regressions.gd).
+- **LL-039 · A22–A26** — Odmowa punktu I38 pomijała plan B. Sprawdź wykonalną regułę po odmowie bez częściowego transferu i bez ponowienia niedostępnej akcji. [Testy granic](../game/tests/gut/test_interaction_limits.gd).
+- **Review [#139](https://github.com/shivetay/ll/pull/139) · LL-039** — Limit ponowień bieżącej karty wyłączał reguły innych kroków. Sprawdzaj sloty dla całego planu, a liczbę prób dla danego kroku. Przetestuj oba kierunki w planie łączącym perswazję z akcją fizyczną. [Regresje interakcji](../game/tests/gut/test_interaction_regressions.gd).
 - **Stan** — aktywna.
 
 ## L-020 · Zabezpieczenia · Trasa, role straży i równoczesne zdarzenia
@@ -222,6 +228,10 @@ Podczas testu dotyku publikacja wyniku prognozy usuwała przycisk między naciś
 - **Błąd i przyczyna** — jednorazowy sygnał A13 docierał tylko do cywilów. Pamięć straży pomijała własną obserwację po zgłoszeniu z tym samym identyfikatorem. Priorytet hałasu wykluczał sprawdzenie miejsca. Aktywacja Dziedzińca zależała od opcjonalnej płyty.
 - **Reguła** — sprawdzaj widoczność przez cały czas czynności przy stałym identyfikatorze próby. Rozróżniaj zgłoszenie i własne rozpoznanie. Przydzielaj sprawdzenie niezależnie od punktacji podejrzeń. Sprawdzaj profil również po usunięciu opcjonalnego obiektu.
 - **Kontrola** — [regresje Dziedzińca](../game/tests/gut/test_courtyard_regressions.gd). Pięć testów wykryło błędy przed poprawką. Wszystkie sześć przeszło po zmianie, w tym porównanie świadka przy ostatniej sekundzie A13 i sekundę po zakończeniu.
+- **LL-039 · A19** — zapamiętana odmowa przesłaniała późniejsze potwierdzenie tożsamości. Sprawdź rozpoznanie przed zwróceniem wyniku rozmowy i zachowaj pamięć obserwatora po zmianie roli. [Test rozpoznania](../game/tests/gut/test_effect_disguise.gd).
+- **Review [#138](https://github.com/shivetay/ll/pull/138) · LL-039** — Ocena roli pomijała odległość, a przynęta śledziła tylko ID. Sprawdzaj zasięg przed użyciem pamięci, a przy trwającej interakcji także tożsamość aktora do ostatniego tiku. [Regresje A19–A21](../game/tests/gut/test_effect_regressions.gd).
+- **LL-039 · A22–A26** — Otwarta kwestia pozwalała podać wymówkę po odmowie z powodu braku oryginału. Po ocenie roli unieważnij poprzednią kwestię i sprawdź także próbę ponownego otwarcia. [Testy granic](../game/tests/gut/test_interaction_limits.gd).
+- **Review [#139](https://github.com/shivetay/ll/pull/139) · LL-039** — Przerwana druga próba gubiła odmowę, a późniejszy rzut nadpisywał cudzą decyzję. Zachowaj pierwszą odmowę do końca ponowienia i sprawdź stan celu przed rzutem. Przy braku drugiego wyniku rozlicz odmowę tylko dla nadal otwartego celu. [Regresje interakcji](../game/tests/gut/test_interaction_regressions.gd).
 - **Stan** — aktywna.
 
 ## Szablon nowej lekcji
@@ -267,6 +277,7 @@ Podczas testu dotyku publikacja wyniku prognozy usuwała przycisk między naciś
 - **Błąd i przyczyna** — planer wyceniał karty z magazynem, a rezerwacja sumowała także koszty po odwrocie, za zbyt krótką wartę i za reakcje na nieistniejące rzuty.
 - **Reguła** — wyceniaj kroki na jawnej migawce z czasem, efektami i masą danej drogi. Oddziel rzeczy dostępne przy dodawaniu karty od rzeczy zabranych na skok. Zakończenie drogi odcina dalsze koszty. Sprawdź moment pobrania opłaty względem blokady.
 - **Kontrola** — [regresje torby](../game/tests/gut/test_loadout_regressions.gd). Cztery przypadki z review zawiodły na poprzedniej wersji. Zestaw sprawdza również krótki i pełny czas warty, oba obciążenia, przeciążenie przy A13, pusty stos oraz odwrót po limicie czekania.
+- **Review [#138](https://github.com/shivetay/ll/pull/138) · LL-039** — Sama lista strojów pozwalała ominąć pojemność. Rezerwuj slot dodatkowego stroju przed wizytą lub potwierdź lokalne źródło. Sprawdź zmianę stroju i ponowne pakowanie. [Regresje A19–A21](../game/tests/gut/test_effect_regressions.gd).
 - **Stan** — aktywna.
 
 ## L-026 · Zapis · Utrata odpowiedzi po odsłonięciu raportu
@@ -325,6 +336,7 @@ Podczas testu dotyku publikacja wyniku prognozy usuwała przycisk między naciś
 - **Błąd i przyczyna** — wszystkie początkowe scenariusze miały jawne ziarna, lecz żadna akcja nie wykonywała rzutu.
 - **Reguła** — dla tej samej czynności sprawdź ziarna po obu stronach progu. Potwierdź rzut, decyzję i wykonanie alternatywy w śladzie.
 - **Kontrola** — [testy integralności](../scripts/ci/test_golden_integrity.py) sprawdzają oba wyniki A08, diagnostykę uszkodzonej fazy i zmian kodowania oraz ograniczenie zapisu do katalogu kandydatów.
+- **Review [#137](https://github.com/shivetay/ll/pull/137) · LL-039** — Porównaj pierwszą ukończoną próbę z przebiegiem po przerwaniu. Zamroź szansę na starcie, pobierz los dopiero przy rozstrzygnięciu. [Regresje kluczy](../game/tests/gut/test_key_regressions.gd).
 - **Stan** — aktywna.
 
 ## L-033 · Android · Dane w AAB
