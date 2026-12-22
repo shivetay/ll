@@ -3140,3 +3140,9 @@ msgstr "Seal intact"
 
 msgid "K4_BROKEN"
 msgstr "Seal broken"
+
+msgid "PLAN_K4_SHIFT"
+msgstr "Talk must fit within 13:00–14:00"
+
+msgid "PLAN_F_K4_BLIND"
+msgstr "Leon’s shift unknown · simulation"

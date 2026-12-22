@@ -46,8 +46,6 @@ static func apply(s: Dictionary, op: String, target: String, id: String) -> bool
 	if op == "scout" and s.contract.scout == -1 and s.contract.proofs.is_empty() and slack(s) >= 720:
 		var clock := Solo.new(s.minute,s.fatigue,s.profile.gold)
 		if clock.act("scout"):
-			if s.has("k4"):
-				s.k4.draft = {}
 			s.contract.scout = s.minute
 			s.minute = clock.minute
 			s.fatigue = clock.fatigue
@@ -84,12 +82,11 @@ static func record(s: Dictionary, id: String, visit: String, stage: String, entr
 			or not World.fits_window(entry,seconds,t.open[0],t.open[1]):
 		return false
 	if stage == "signature":
-		var local: int = World.at(entry).clock * 60
 		if not talk.is_empty() and (talk.size() != 2 or not talk[0] is int or not talk[1] is int \
 				or talk[0] < 0 or talk[1] <= talk[0] or talk[1] > seconds):
 			return false
-		if key != "" or local + (0 if talk.is_empty() else talk[0]) < t.talk[0]*60 \
-				or local + (seconds if talk.is_empty() else talk[1]) >= t.talk[1]*60:
+		var interval := [0,seconds] if talk.is_empty() else talk
+		if key != "" or not World.fits_service(entry,interval[0],interval[1],t.talk):
 			return false
 	elif key != c.key or not Graph.ready(t.graph,"return",done+[stage]):
 		return false

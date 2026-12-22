@@ -1,6 +1,7 @@
 @tool
 extends RefCounted
 
+const World = preload("res://sim/time/world_time.gd")
 const Graph = preload("res://sim/map/route_graph.gd")
 const Notes = preload("fact_book.gd")
 
@@ -15,6 +16,11 @@ var entries: Array[String] = []
 var exit_id := ""
 var objects := {}
 var notes := Notes.new()
+
+
+## W K4 przesunięcie wejścia odbywa się w obrębie opłaconej doby.
+func return_minute(entry: int) -> int:
+	return (minute if rules.has("k4") else entry) + World.DAY
 
 
 func graph() -> Graph:

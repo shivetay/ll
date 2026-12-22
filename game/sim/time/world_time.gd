@@ -53,6 +53,12 @@ static func fits_window(entry: int, seconds: int, start: int, end: int) -> bool:
 	return seconds < (duration - offset) * 60
 
 
+## Rozmowa zaczyna się na dyżurze i kończy ściśle przed jego końcem.
+static func fits_service(entry: int, begin_s: int, end_s: int, hours: Array = [780,840]) -> bool:
+	var local := posmod(entry + DAWN,DAY) * 60
+	return local + begin_s >= hours[0]*60 and local + end_s < hours[1]*60
+
+
 static func fits_block(block: int, entry: int, seconds: int, deadline: int, scout := false) -> bool:
 	if block < 0 or block > MAX_MINUTE:
 		return false

@@ -184,6 +184,7 @@ Podczas testu dotyku publikacja wyniku prognozy usuwała przycisk między naciś
 - **Błąd i przyczyna** — po publikacji zapisu utrata odpowiedzi zostawiała ekran ze starym saldem. Planer odtwarzał sam szkic klienta. Kontrola danych wejściowych pomijała wznowienie i górną granicę czasu przed dodawaniem.
 - **Reguła** — odczytaj dziennik dla tego samego profilu i żądania. Zweryfikuj konfigurację, wpisy i ślad przed użyciem. Prognozę i próbę buduj z tych samych jawnych obserwacji. Rozmiary dotykowe sprawdzaj także poniżej 568 × 320 dp.
 - **Kontrola** — [wznowienie](../game/tests/gut/test_recon_resume.gd), [granice czasu](../game/tests/gut/test_recon_rules.gd) i [saldo oraz przewijanie](../game/tests/gut/test_recon_screen.gd).
+- **Review [#136](https://github.com/shivetay/ll/pull/136) · LL-038** — Zwiad zachowuje szkic K4 i przesuwa wyłącznie nieaktualne wejście. Po potwierdzeniu dyżuru sprawdzaj całą rozmowę. Bez potwierdzenia używaj jawnie oznaczonych wariantów dyżuru w próbie i prognozie. [Regresje K4](../game/tests/gut/test_signature_regressions.gd).
 - **Stan** — aktywna.
 
 ## L-018 · Karty · Granice kroku i warty
@@ -282,6 +283,7 @@ Podczas testu dotyku publikacja wyniku prognozy usuwała przycisk między naciś
 - **Błąd i przyczyna** — po utracie odpowiedzi zapisany zamiar M1 wyglądał w pamięci jak szkic. Przycisk otwierał M0, gdy odliczanie dobiegło końca przed obsługą dotknięcia. Błąd zapisu przy zerze blokował ponowienie, a błąd profilu M0 zatrzymywał wznowienie M1.
 - **Reguła** — blokuj drugi skok do wyjaśnienia stanu zapisu. Zapamiętaj identyfikator wizyty przy dotknięciu. Po błędzie pozwól ponowić ujawnienie tego samego wyniku. Sprawdzaj niezależne profile osobno.
 - **Kontrola** — [regresje licznika](../game/tests/gut/test_countdown_regressions.gd). Cztery przypadki zawiodły przed poprawką. Dodatkowe testy obejmują ponowienie przyciskiem oraz dostępność paska przy uszkodzonym indeksie M0.
+- **Review [#136](https://github.com/shivetay/ll/pull/136) · LL-038** — W K4 wszystkie ekrany wyliczają powrót od początku doby wizyty. Odliczanie wynika z jawnej osi planu, bo faktyczny czas do odwrotu zdradza wynik. [Regresje K4](../game/tests/gut/test_signature_regressions.gd).
 - **Stan** — aktywna.
 
 ## L-028 · Raport · Powiązanie zdarzenia z krokiem

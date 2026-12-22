@@ -147,8 +147,10 @@ static func change(s: Dictionary, owner: String, id: String, op: String, draft: 
 	r["stage"] = stage(s)
 	r["entry_min"] = draft.start_min
 	r["digest"] = session.archive_trace().sha256_text()
+	## Tylko jawny przebieg z planera. Czas wyniku zdradzałby wcześniejszy odwrót.
+	r["plan_s"] = r.planned.back().end_s
 	r["checksum"] = fingerprint(r)
-	s.k4.pending = {"id":visit,"phase":"committed_hidden","duration_s":Clock.duration(r.tick),"report":r}
+	s.k4.pending = {"id":visit,"phase":"committed_hidden","duration_s":Clock.duration(r.plan_s),"report":r}
 	s.k4.draft = draft.duplicate(true)
 	return true
 
@@ -249,7 +251,11 @@ static func valid(s: Dictionary, owner: String) -> bool:
 		if r.get("checksum") != fingerprint(copy):
 			return false
 		if i == k.history.size():
-			return r.return_min == s.minute+World.DAY and k.pending.get("duration_s") == Clock.duration(r.tick) \
+			## Starsze odliczanie K4 zapisano przed wprowadzeniem pola plan_s.
+			if r.has("plan_s") and (not r.plan_s is int or not r.get("planned") is Array or r.planned.is_empty() \
+					or not r.planned.back() is Dictionary or r.planned.back().get("end_s") != r.plan_s):
+				return false
+			return r.return_min == s.minute+World.DAY and k.pending.get("duration_s") == Clock.duration(r.get("plan_s",r.tick)) \
 				and r.steps == k.draft.steps and r.entry_min == k.draft.start_min and k.history.size() == s.contract.proofs.size() \
 				and k.notes == notes and k.carried == flags and k.vigilance == alert and k.gold == gold
 		end = r.return_min

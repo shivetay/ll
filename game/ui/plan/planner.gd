@@ -461,8 +461,9 @@ func _map() -> void:
 			_label(Rect2(36, 108, 320, 54), _text("bell") + " · " + _text("RUMOUR"), 21, GOLD)
 		if note.status == "confirmed" and note.target == "desk":
 			_label(Rect2(560, 108, 300, 54), _text("seal") + " · " + _text("CONFIRMED"), 21)
+	var back := board.view.return_minute(editor.start)
 	_label(Rect2(890, 284, 370, 42), _text("RETURN") + "   " +
-		("D%d  %s" % [World.at(editor.start + 1440).day, _clock(editor.start + 1440)]), 22)
+		("D%d  %s" % [World.at(back).day, _clock(back)]), 22)
 	for issue: Dictionary in editor.result.errors:
 		if issue.code == "DEADLINE":
 			var warning := _label(Rect2(890, 326, 370, 42), _text("DEADLINE"), 20, Color("ff9c84"))
@@ -769,6 +770,8 @@ func _draw_report() -> void:
 	var color := Color("8bddad") if _report.code == "SUCCESS" else Color("ffa18a")
 	_label(Rect2(60, 68, 1160, 64), outcome, 36, color)
 	var info := _text("FREE")
+	if _memory_trial and board.view.rules.get("k4") == "signature" and board.view.notes.status("leon",editor.start) != "confirmed":
+		info += " · " + _text("F_K4_BLIND")
 	if not _report.dry:
 		var date := World.at(_report.return_min)
 		info = _text("COST") % [date.day, int(date.clock / 60), date.clock % 60, _report.fatigue]

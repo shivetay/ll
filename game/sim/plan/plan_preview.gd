@@ -296,11 +296,21 @@ func _cards(report: Schema, entry: String, start: int, steps: Array, enforce: bo
 	if _view.rules.has("k4"):
 		if not World.fits_block(_view.minute,start,state.tick,_view.deadline) or not World.fits_window(start,state.tick,360,900):
 			report.fail("/plan/start_min","WINDOW_CLOSED","K4")
+		if _view.rules.k4 == "signature":
+			for q: Dictionary in trial:
+				if q.action != "use":
+					continue
+				var begin: int = q.get("action_start_s",q.start_s)
+				var at := start*60 + begin
+				if _view.notes.status("leon",start) == "confirmed" and _view.notes.covers("leon",at,start*60+q.end_s) \
+						and not World.fits_service(start,begin,q.end_s):
+					report.fail("/plan/steps","K4_SHIFT","N20")
+					break
 		if not state.effects.has("stamp") or (_view.rules.k4 == "copy" and not state.effects.has("ledger")):
 			report.fail("/plan/steps","NEED_LOOT","K4")
 	var result := {"errors": report.errors, "trial": trial}
 	if report.errors.is_empty():
-		result.forecast = {"end_s": state.tick, "return_min": (_view.minute if _view.rules.has("k4") else start) + 1440,
+		result.forecast = {"end_s": state.tick, "return_min": _view.return_minute(start),
 			"fog": _view.rows.any(func(row: String) -> bool: return "?" in row),
 			"warning": terminal if terminal != "" else ("" if state.effects.has("stamp") else "MISSING_STAMP"),
 			"failure_step": failed_step,

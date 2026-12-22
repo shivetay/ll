@@ -3140,3 +3140,9 @@ msgstr "Pieczęć zachowana"
 
 msgid "K4_BROKEN"
 msgstr "Pieczęć naruszona"
+
+msgid "PLAN_K4_SHIFT"
+msgstr "Rozmowa musi się zmieścić w 13–14"
+
+msgid "PLAN_F_K4_BLIND"
+msgstr "Nieznany dyżur Leona · symulacja"

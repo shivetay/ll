@@ -195,6 +195,9 @@ func change(command: Array, expected: Dictionary) -> Error:
 		["contract",var op,var target] when op is String and target is String:
 			if op != "accept" or not main_occupied():
 				accepted = Player.Contract.apply(s,op,target,"%s-%d" % [store.id,next.ledger.seq+1])
+				if accepted and op == "scout" and s.has("k4") and not s.k4.draft.is_empty():
+					if s.k4.draft.start_min < s.minute:
+						s.k4.draft.start_min = Signature.suggested(s)
 		["study",var op,var id,var sign] when op is String and id is int and sign is int:
 			accepted = Player.Study.apply(s,op,id,sign)
 		["library",var key,var yard] when key is String and yard is bool:

@@ -48,6 +48,7 @@ func test_capture_before_proof_closes_and_returns_same_key() -> void:
 func test_conversation_checks_entire_service_interval() -> void:
 	var plan := Run.plan(s,"test")
 	var data := Run.scenario(s,"test")
+	assert_true(Run.Session.new(data).play(plan,true,1).effects.has("signature"))
 	plan.steps.push_front(["wait",80])
 	var report := Run.Session.new(data).play(plan,false,1)
 	assert_false(report.is_empty())
@@ -55,7 +56,7 @@ func test_conversation_checks_entire_service_interval() -> void:
 	plan.steps.pop_front()
 	plan.start_min = 1980
 	report = Run.Session.new(data).play(plan,false,2)
-	assert_false(report.effects.has("signature"))
+	assert_true(report.is_empty())
 	plan.start_min = 2040
 	assert_true(Run.Session.new(data).play(plan,false,3).is_empty())
 

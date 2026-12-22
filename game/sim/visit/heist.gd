@@ -16,6 +16,7 @@ const Security = preload("res://sim/ai/visit_security.gd")
 const Courtyard = preload("res://sim/ai/courtyard.gd")
 const Scribe = preload("res://sim/ai/civilian.gd")
 const YardData = preload("res://data/courtyard.gd")
+var _model_shift := -1
 var _scribe: Scribe
 var _conversation := false
 var _yard: Courtyard
@@ -58,11 +59,12 @@ static func rehearse(view: View, draft: Dictionary) -> Dictionary:
 	var run := new()
 	run._view = view
 	run._graph = view.graph()
+	run._project_scribe(draft.start_min,0)
 	return run._resolve(draft)
 
 
 ## Ocena M1 korzysta tylko z projekcji. Nawet przy pełnym zwiadzie nie zna seeda wizyty.
-static func model(view: View, draft: Dictionary, sample_seed: String, diagnose_timeout := false) -> Dictionary:
+static func model(view: View, draft: Dictionary, sample_seed: String, diagnose_timeout := false, sample_index := 0) -> Dictionary:
 	var run := new()
 	run._model = true
 	run._diagnose_timeout = diagnose_timeout
@@ -83,9 +85,19 @@ static func model(view: View, draft: Dictionary, sample_seed: String, diagnose_t
 	run._security.setup(location)
 	if view.rules.has("courtyard") and view.rules.has("wind_known"):
 		run._yard = Courtyard.new(location, draft.start_min)
-	if view.rules.get("k4") == "signature" and view.notes.status("leon",draft.start_min) == "confirmed":
-		run._scribe = run._yard.people.leon if run._yard != null else Scribe.new(YardData.PEOPLE[1],location)
+	run._project_scribe(draft.start_min,sample_index)
 	return run._resolve(draft)
+
+
+func _project_scribe(start: int, index: int) -> void:
+	if _view.rules.get("k4") != "signature":
+		return
+	if _view.notes.status("leon",start) == "confirmed":
+		var location := {"grid":_view.rows,"points":_view.points,"objects":[]}
+		_scribe = _yard.people.leon if _yard != null else Scribe.new(YardData.PEOPLE[1],location)
+	else:
+		## Dziewięć godzinnych wariantów w oknie 06–15. Krok 4 daje tę samą kolejność dla A i B.
+		_model_shift = 360 + (index * 4 % 9) * 60
 
 
 ## Wejście to kopia zwalidowanego scenariusza z podmienionym szkicem.
@@ -188,7 +200,7 @@ func _complete() -> String:
 	if _cards != null:
 		if _scribe != null and _current.action == "use" and _conversation:
 			_scribe.service.clear()
-		if _scribe != null and _current.action == "use" and not _conversation:
+		if _cards.stage == "signature" and _current.action == "use" and not _conversation:
 			_current["outcome"] = "SHIFT_END"
 			_current = {}
 			_cards.tick = _clock.tick
@@ -504,10 +516,13 @@ func _resolve(draft: Dictionary) -> Dictionary:
 		if _scribe != null and not _current.is_empty() and _current.action == "use":
 			_scribe.advance(_clock.tick)
 			if _clock.tick == _current.start_s + 1:
-				var local: int = (draft.start_min + 300) % 1440 * 60
-				_conversation = local + _current.start_s >= 780*60 and local + _current.end_s < 840*60 \
+				_conversation = Solo.World.fits_service(draft.start_min,_current.start_s,_current.end_s) \
 					and _scribe.reserve("player","seal")
 			_conversation = _conversation and not _scribe.service.is_empty()
+		elif _cards != null and _cards.stage == "signature" and _current.get("action") == "use":
+			## Bez potwierdzenia nie korzystaj z prywatnego grafiku ani stanu NPC.
+			_conversation = _model_shift >= 0 and Solo.World.fits_service(draft.start_min,
+				_current.start_s,_current.end_s,[_model_shift,_model_shift+60])
 		var done := []
 		var completed := false
 		var before := _control.decisions.size()

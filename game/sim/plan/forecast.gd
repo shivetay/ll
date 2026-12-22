@@ -22,7 +22,7 @@ static func sample(snapshot: Dictionary, plan: Dictionary, index: int, diagnose_
 	if not check.errors.is_empty():
 		return {}
 	var seed := ("M1-forecast-v1/%d" % index).sha256_text().left(16)
-	var result := Heist.model(view, plan, seed, diagnose_timeout)
+	var result := Heist.model(view, plan, seed, diagnose_timeout, index)
 	if not result.has("track"):
 		return {}
 	var report := Session.model_report(result, check.trial)
@@ -47,6 +47,8 @@ static func interval(hits: int, n: int) -> Array:
 static func _uncertainty(snapshot: Dictionary, plan: Dictionary, duration: int) -> String:
 	var view := View.new()
 	view.resume(snapshot)
+	if view.rules.get("k4") == "signature" and view.notes.status("leon",plan.start_min) != "confirmed":
+		return "K4_BLIND"
 	var notes := view.notes.entries(plan.start_min)
 	var wire := Recon.status({"notes": notes.filter(func(f): return f.has("topic"))}, "wire", plan.start_min)
 	if wire == "DISPUTE":
