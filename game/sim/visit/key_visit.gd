@@ -2,12 +2,15 @@ extends RefCounted
 
 ## Scenariusz symulacyjny LL-039. Stan miejsca i torby przechodzi do następnej
 ## wizyty. Harmonogram, reakcje, próby i plan B należą do jednej wizyty.
+const Sites = preload("site_interactions.gd")
+const Dialogue = preload("visit_dialogue.gd")
 const Effects = preload("visit_effects.gd")
 const Cards = preload("res://data/key_actions.gd")
-const Solo = preload("res://sim/time/solo_time.gd")
 const Backup = preload("res://sim/plan/backup.gd")
 const RNG = preload("res://sim/event_rng.gd")
 
+var interactions: Sites
+var dialogue: Dialogue
 var effects: Effects
 var state: Dictionary
 var hero: Dictionary
@@ -30,6 +33,8 @@ func _init(world: Dictionary, profile: Dictionary, seed_hex: String) -> void:
 	state = world.duplicate(true)
 	hero = profile.duplicate(true)
 	effects = Effects.new(state,hero,trace)
+	interactions = Sites.new(state,hero,effects)
+	dialogue = Dialogue.new(state,hero,effects)
 	if RegEx.create_from_string(r"\A[0-9a-f]{16}\z").search(seed_hex) != null:
 		_seed = seed_hex
 	for actor: Dictionary in state.holders.values():
@@ -75,9 +80,24 @@ func violate_no_trace() -> bool:
 
 
 func assess_role(actor: String, scene: Dictionary) -> Dictionary:
-	if _seed.is_empty() or not _pending.is_empty() or control.returning:
+	if _seed.is_empty() or not _pending.is_empty() or control.returning or not _retry.is_empty():
 		return {"code":"BLOCKED"}
-	return effects.assess(actor,scene,position,tick,_roll)
+	var answer := effects.assess(actor,scene,position,tick,_roll)
+	dialogue.assessed(actor,position,tick,answer)
+	return answer
+
+
+func open_dialogue(actor: String) -> bool:
+	return not _seed.is_empty() and _pending.is_empty() and _retry.is_empty() and not control.returning \
+		and dialogue.open(actor,position,tick)
+
+
+func _contact_error(q: Dictionary) -> String:
+	if Effects.Cards.ROWS.has(q.action):
+		return effects.contact(q)
+	if Sites.Cards.ROWS.has(q.action):
+		return dialogue.contact(q,position) if q.action in ["A25","A26"] else interactions.contact(q,position)
+	return _contact(q.target)
 
 
 ## Czas między kartami, bez pomijania kontroli i końców efektów.
@@ -104,7 +124,7 @@ func advance_to(at: int) -> Dictionary:
 		## Ostatni przedział karty kończy się przed wygaśnięciem statusów w tym tiku.
 		if tick < _pending.end_s:
 			effects.expire(tick)
-		var error := effects.contact(_pending) if Effects.Cards.ROWS.has(_pending.action) else _contact(_pending.target)
+		var error := _contact_error(_pending)
 		if error != "":
 			var lost := _pending
 			_pending = {}
@@ -212,7 +232,7 @@ func _chance(base: int, actor: Dictionary, penalty: int) -> int:
 
 func begin(action: String, target: String, item: String) -> Dictionary:
 	if _seed.is_empty() or not _pending.is_empty() or control.returning \
-			or not (Cards.ROWS.has(action) or Effects.Cards.ROWS.has(action)):
+			or not (Cards.ROWS.has(action) or Effects.Cards.ROWS.has(action) or Sites.Cards.ROWS.has(action)):
 		return {"code":"BLOCKED"}
 	if tick == 0:
 		_inspect_now()
@@ -222,8 +242,14 @@ func begin(action: String, target: String, item: String) -> Dictionary:
 		_retry.left -= 1
 	var q := {"action":action,"target":target,"item":item,"start_s":tick,"end_s":tick,
 		"noise":0,"chance":0,"step":_step}
-	if Effects.Cards.ROWS.has(action):
-		var status := effects.begin(q)
+	if not Cards.ROWS.has(action):
+		var status: String
+		if Effects.Cards.ROWS.has(action):
+			status = effects.begin(q)
+		elif action in ["A25","A26"]:
+			status = dialogue.begin(q,position)
+		else:
+			status = interactions.begin(q,position)
 		if status != "":
 			return _record(q,status)
 		_pending = q
@@ -234,7 +260,7 @@ func begin(action: String, target: String, item: String) -> Dictionary:
 		return _record(q,error)
 	var actor: Dictionary = state.holders[target]
 	var seconds: int = Cards.FAST_SECONDS if action == "A17" and hero.get("fast_imprint",false) else row.seconds
-	var mod := Solo.new(0,hero.get("fatigue",0)).physical(seconds,hero.get("strong",false),tick,effects.dragon_end())
+	var mod := effects.physical(seconds,tick)
 	q.end_s = tick + mod[2]
 	q.noise = row.noise
 	if actor.kind == "npc":
@@ -285,6 +311,9 @@ func _complete() -> Dictionary:
 	_pending = {}
 	if Effects.Cards.ROWS.has(q.action):
 		return _record(q,effects.finish(q))
+	if Sites.Cards.ROWS.has(q.action):
+		var result := dialogue.finish(q,_roll) if q.action in ["A25","A26"] else interactions.finish(q,position)
+		return _record(q,result)
 	var error := _check(q,false)
 	if error != "":
 		return _record(q,error)
@@ -314,17 +343,28 @@ func interrupt(at: int) -> Dictionary:
 
 
 func _alternative(q: Dictionary, code: String) -> Dictionary:
-	if not _retry.is_empty() or not Backup.allowed(backup,hero):
+	var social: bool = q.action in ["A25","A26"]
+	## Sloty dotyczą całego planu, uprawnienie do ponowienia tylko bieżącej karty.
+	if not _retry.is_empty() or backup.rules.size() > hero.get("slots",1):
 		return {}
 	var reasons := [code]
-	if code in ["RANGE","UNAVAILABLE","EXPOSED"] and q.end_s > q.start_s:
-		## Nie zużywaj reguły ponowienia po odejściu celu.
-		var available: Array = backup.rules.filter(func(rule: Dictionary) -> bool:
-			return rule.action[0] != "retry")
-		return control.first({"rules":available},_step,["CARD_FAILED"])
-	if code in ["FULL","HEAVY","NEED_WAX"]:
+	var lost: bool = code in ["RANGE","UNAVAILABLE","EXPOSED"] and q.end_s > q.start_s
+	var denied: bool = Sites.Cards.ROWS.has(q.action) and code in ["REFUSED","STALE_INFO","OCCUPIED","BLOCKED"]
+	if lost or denied:
+		reasons = ["CARD_FAILED"]
+	elif code in ["FULL","HEAVY","NEED_WAX"]:
 		reasons.push_front("RESOURCE")
-	return control.first(backup,_step,reasons)
+	var tries := clampi(hero.get("tries",1),1,3)
+	if social:
+		tries = 2 if dialogue.may_retry(q) else 1
+	var available: Array = []
+	for rule: Dictionary in backup.rules:
+		if rule.step != _step:
+			continue
+		if rule.action[0] == "retry" and (code != "CARD_FAILED" or rule.action[1] > tries):
+			continue
+		available.append(rule)
+	return control.first({"rules":available},_step,reasons)
 
 
 func _record(q: Dictionary, code: String) -> Dictionary:
@@ -338,8 +378,7 @@ func _record(q: Dictionary, code: String) -> Dictionary:
 			control.returning = rule.action == Backup.EXIT
 			control.record(tick,_step,"B",rule["when"],rule.id)
 			if rule.action[0] == "retry":
-				var limit := mini(rule.action[1],clampi(hero.get("tries",1),1,3))
-				_retry = {"left":limit-1,"card":[q.action,q.target,q.item]}
+				_retry = {"left":rule.action[1]-1,"card":[q.action,q.target,q.item]}
 		if code != "CARD_FAILED" or _retry.get("left",0) <= 0:
 			_retry.clear()
 			if rule.is_empty() or rule.action[0] == "retry":
@@ -347,6 +386,8 @@ func _record(q: Dictionary, code: String) -> Dictionary:
 				control.record(tick,_step,"return",code)
 	else:
 		_retry.clear()
+	if q.action in ["A25","A26"]:
+		dialogue.settle(q,not _retry.is_empty())
 	if _retry.is_empty():
 		_step += 1
 	trace.append(q.duplicate(true))

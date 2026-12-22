@@ -127,6 +127,12 @@ func assess(actor: String, scene: Dictionary, position: Vector2i, tick: int, rol
 	return r
 
 
+func resolve_doubt(actor: String, scene: String, identity: String, version: int, answer: String) -> void:
+	var key := [actor,scene,identity,version]
+	if _encounters.has(key) and _encounters[key].code == "DOUBT":
+		_encounters[key].code = answer
+
+
 func expire(tick: int) -> void:
 	if not outfit.is_empty() and _outfit_error(outfit,tick) != "":
 		_trace.append({"tick":tick,"event":"role_end","item":outfit})
@@ -139,6 +145,12 @@ func expire(tick: int) -> void:
 
 func capacity() -> int:
 	return _state.bag.capacity + (Cards.POTIONS.bear.capacity if active.has("bear") else 0)
+
+
+## Wszystkie fizyczne karty wizyty korzystają z tej samej rangi lub starszej flagi.
+func physical(seconds: int, tick: int) -> Array:
+	var strong: bool = _hero.get("strong",false) or _hero.get("strength",0) >= 5
+	return Solo.new(0,_hero.get("fatigue",0)).physical(seconds,strong,tick,dragon_end())
 
 
 func dragon_end() -> int:
@@ -185,8 +197,7 @@ func begin(q: Dictionary) -> String:
 	var row: Dictionary = Cards.ROWS[q.action]
 	var seconds: int = row.seconds
 	if q.action == "A21":
-		var time := Solo.new(0,_hero.get("fatigue",0))
-		seconds = time.physical(seconds,_hero.get("strong",false),q.start_s,dragon_end())[2]
+		seconds = physical(seconds,q.start_s)[2]
 	if q.action != "A19":
 		var id: String = "bait" if q.action == "A21" else q.target
 		if _state.get("supplies",{}).get(id,0) <= 0:
