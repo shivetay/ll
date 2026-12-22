@@ -263,3 +263,51 @@ msgstr "Further search capped"
 
 msgid "ED_BAND"
 msgstr "Target difficulty %d–%d"
+
+msgid "ED_MAPS"
+msgstr "Map generator"
+
+msgid "ED_MAP_CLOSE"
+msgstr "Back to M1"
+
+msgid "ED_MAP_TAVERN"
+msgstr "Tavern"
+
+msgid "ED_MAP_MERCHANT"
+msgstr "Merchant house"
+
+msgid "ED_MAP_WORKSHOP"
+msgstr "Workshop"
+
+msgid "ED_MAP_SEED"
+msgstr "Seed"
+
+msgid "ED_MAP_NEXT"
+msgstr "Next seed"
+
+msgid "ED_MAP_TAVERN_GOAL"
+msgstr "Silver cup"
+
+msgid "ED_MAP_MERCHANT_GOAL"
+msgstr "Brooch"
+
+msgid "ED_MAP_WORKSHOP_GOAL"
+msgstr "Die"
+
+msgid "ED_MAP_INFO"
+msgstr "Target: %s    ·    Zones: %d    ·    Links: %d    ·    Entrances: %d    ·    %s"
+
+msgid "ED_MAP_LEGEND"
+msgstr "Author view   •   Green – entry   •   Blue – scout entry   •   Gold – target   •   Dots – interaction tiles"
+
+msgid "ED_MAP_ERROR"
+msgstr "Could not build a valid map."
+
+msgid "ED_MAP_NONE"
+msgstr "No route"
+
+msgid "ED_MAP_DIRECT"
+msgstr "Shortest route"
+
+msgid "ED_MAP_DETOUR"
+msgstr "Alternative route"

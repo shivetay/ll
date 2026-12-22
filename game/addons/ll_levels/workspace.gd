@@ -6,6 +6,8 @@ const Level = preload("level.gd")
 const Form = preload("inspector.gd")
 const Board = preload("board.gd")
 const Search = preload("res://solver/search.gd")
+var previous_view: Array[Control] = []
+var maps := preload("maps/preview.gd").new()
 var variant := OptionButton.new()
 var rank := SpinBox.new()
 var search: Search
@@ -68,6 +70,7 @@ func _ready() -> void:
 	for key in ["AUTHOR", "START", "SCOUT"]:
 		modes.add_item(title(key))
 	head.add_child(modes)
+	button(head,"MAPS",show_maps)
 	var sites := OptionButton.new()
 	for id: String in Level.Design.SITES:
 		sites.add_item(id)
@@ -147,8 +150,27 @@ func _ready() -> void:
 	status.custom_minimum_size.y = maxi(82, get_theme_default_font_size() * 5)
 	status.selection_enabled = true
 	add_child(status)
+	maps.lang = lang
+	maps.hide()
+	add_child(maps)
+	maps.close.pressed.connect(func() -> void:
+		maps.hide()
+		for node in previous_view:
+			node.show()
+		previous_view.clear())
 	form.host = self
 	refresh()
+
+
+func show_maps() -> void:
+	if maps.visible:
+		return
+	_stop_search()
+	for node in get_children():
+		if node is Control and node.visible:
+			previous_view.append(node)
+			node.hide()
+	maps.show()
 
 
 func _folder() -> void:

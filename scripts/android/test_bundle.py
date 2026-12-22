@@ -51,6 +51,8 @@ class BundleTest(unittest.TestCase):
     def test_native_libraries_and_exclusions(self):
         for files in ([], FILES + ["base/lib/x86_64/libgodot_android.so"],
                       FILES + ["assetPackInstallTime/assets/tests/golden/plans.json"],
+                      FILES + ["base/assets/sim/maps/generator.gdc"],
+                      FILES + ["base/assets/data/maps/catalog.json"],
                       FILES + ["base/assets/solver/search.gdc"]):
             with self.assertRaises(ValueError):
                 validate(ET.fromstring(MANIFEST), files, 8)

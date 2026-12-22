@@ -24,7 +24,7 @@ def validate(root, files, code):
         raise ValueError(f"Niewłaściwe biblioteki {abis}")
     for path in files:
         if any(part in path for part in ("/assets/tests/", "/assets/solver/", "/addons/ll_levels/",
-                                         "/data/localization/editor/")):
+                                         "/sim/maps/", "/data/maps/", "/data/localization/editor/")):
             raise ValueError(path)
 
 

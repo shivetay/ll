@@ -263,3 +263,51 @@ msgstr "Limit dalszych prób osiągnięty"
 
 msgid "ED_BAND"
 msgstr "Docelowa trudność %d–%d"
+
+msgid "ED_MAPS"
+msgstr "Generator map"
+
+msgid "ED_MAP_CLOSE"
+msgstr "Wróć do M1"
+
+msgid "ED_MAP_TAVERN"
+msgstr "Tawerna"
+
+msgid "ED_MAP_MERCHANT"
+msgstr "Dom kupca"
+
+msgid "ED_MAP_WORKSHOP"
+msgstr "Warsztat"
+
+msgid "ED_MAP_SEED"
+msgstr "Ziarno"
+
+msgid "ED_MAP_NEXT"
+msgstr "Następne ziarno"
+
+msgid "ED_MAP_TAVERN_GOAL"
+msgstr "Srebrny kubek"
+
+msgid "ED_MAP_MERCHANT_GOAL"
+msgstr "Brosza"
+
+msgid "ED_MAP_WORKSHOP_GOAL"
+msgstr "Matryca"
+
+msgid "ED_MAP_INFO"
+msgstr "Cel: %s    ·    Strefy: %d    ·    Połączenia: %d    ·    Wejścia: %d    ·    %s"
+
+msgid "ED_MAP_LEGEND"
+msgstr "Widok autora   •   Zieleń – wejście   •   Błękit – wejście ze zwiadu   •   Złoto – cel   •   Punkty – pola obsługi"
+
+msgid "ED_MAP_ERROR"
+msgstr "Nie udało się zbudować poprawnej mapy."
+
+msgid "ED_MAP_NONE"
+msgstr "Bez trasy"
+
+msgid "ED_MAP_DIRECT"
+msgstr "Najkrótsza trasa"
+
+msgid "ED_MAP_DETOUR"
+msgstr "Alternatywna trasa"
