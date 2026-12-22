@@ -45,13 +45,13 @@ func test_m1_frozen_bonuses_and_only_one_real_payout() -> void:
 	assert_eq(ProfileService.collect(), ERR_BUSY)
 	assert_eq(Fake.complete(active), OK)
 	assert_eq(ProfileService.collect(), OK)
-	assert_eq(ProfileService.snapshot().xp, 42)
-	assert_eq(ProfileService.snapshot().gold, 120)
+	assert_eq(ProfileService.snapshot().xp, 48)
+	assert_eq(ProfileService.snapshot().gold, 127)
 	assert_eq(ProfileService.initialize(), OK)
 	assert_eq(ProfileService.open_recon(), OK)
 	assert_eq(ProfileService.collect(), OK)
-	assert_eq(ProfileService.snapshot().xp, 42)
-	assert_eq(ProfileService.snapshot().reputation, 8)
+	assert_eq(ProfileService.snapshot().xp, 48)
+	assert_eq(ProfileService.snapshot().reputation, 9)
 	assert_false(ProfileService.active(false).view.rules.has("hero"))
 
 
@@ -119,7 +119,7 @@ func test_courtyard_frozen_intent_survives_restart_and_pays_once() -> void:
 	assert_eq(resumed.report().player.origin, 0)
 	assert_eq(ProfileService.collect(), OK)
 	var first := ProfileService.snapshot()
-	assert_eq(first.xp, 42)
+	assert_eq(first.xp, 44)
 	assert_eq(ProfileService.collect(), OK)
 	assert_eq(ProfileService.snapshot(), first)
 
@@ -140,9 +140,29 @@ func test_level_penalty_and_stale_report_rejected_after_reload() -> void:
 	assert_eq(ProfileService.collect(), OK)
 	assert_eq(ProfileService.initialize(), OK)
 	assert_eq(ProfileService.open_recon(), OK)
-	assert_eq(ProfileService.snapshot().xp, 715)
-	assert_eq(ProfileService.snapshot().gold, 94)
+	assert_eq(ProfileService.snapshot().xp, 718)
+	assert_eq(ProfileService.snapshot().gold, 98)
 	assert_eq(ProfileService.snapshot().reputation, 4)
 	var copy := ProfileService.recon.slots.store.snapshot()
 	copy.visits.history[0].report.player.origin = 10
 	assert_eq(ProfileService.recon.slots.store.commit(copy.ledger.seq + 1, {"invalid":1}, copy, {}), ERR_INVALID_DATA)
+
+
+func test_pre_billing_report_keeps_legacy_amount_across_reopen() -> void:
+	assert_eq(ProfileService.change(["create","Runa",0,0],ProfileService.slots.store.token()),OK)
+	assert_eq(ProfileService.open_recon(),OK)
+	var run := ProfileService.active(true)
+	var plan: Dictionary = run.scenario.plan.duplicate(true)
+	plan.selected = 0
+	assert_eq(ProfileService.visit(plan,false,true),OK)
+	assert_eq(Fake.complete(run),OK)
+	var next := run.store.snapshot()
+	next.visits.history.back().report.player.erase("billing")
+	next.visits.player.erase("billing")
+	assert_eq(run.store.commit(next.ledger.seq+1,{"legacy":true},next,{}),OK)
+	for i in 2:
+		assert_eq(ProfileService.initialize(),OK)
+		assert_eq(ProfileService.open_recon(),OK)
+		assert_eq(ProfileService.snapshot().xp,42)
+		assert_eq(ProfileService.snapshot().gold,120)
+		assert_false(ProfileService.slots.store.data.state.has("billing"))

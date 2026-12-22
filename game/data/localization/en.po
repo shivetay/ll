@@ -3146,3 +3146,30 @@ msgstr "Talk must fit within 13:00–14:00"
 
 msgid "PLAN_F_K4_BLIND"
 msgstr "Leon’s shift unknown · simulation"
+
+msgid "BILL_GOLD"
+msgstr "Profile %d → %d gold   ·   Fine %d"
+
+msgid "BILL_NONE"
+msgstr "No loot"
+
+msgid "BILL_DELIVERED"
+msgstr "Ledger delivered"
+
+msgid "BILL_LOST"
+msgstr "Ledger lost"
+
+msgid "BILL_PROOF"
+msgstr "Signature kept"
+
+msgid "BILL_PICK"
+msgstr "Confiscated %s"
+
+msgid "BILL_ABANDON"
+msgstr "Abandoned   ·   R %d → %d"
+
+msgid "BILL_END"
+msgstr "Closed   ·   +%d XP   ·   R %d → %d   ·   H %d → %d"
+
+msgid "BILL_BAGS"
+msgstr "Rating %d/3"

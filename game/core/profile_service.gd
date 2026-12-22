@@ -1,5 +1,6 @@
 extends Node
 
+const Billing = preload("res://meta/settlement.gd")
 const Signature = preload("offline/signature_run.gd")
 const Economy = preload("res://meta/economy.gd")
 const Player = preload("res://meta/player.gd")
@@ -184,6 +185,7 @@ func change(command: Array, expected: Dictionary) -> Error:
 		return ERR_UNCONFIGURED
 	if Signature.pending(s) and command.slice(0,2) != ["k4","reveal"]:
 		return ERR_BUSY
+	var was_active := Player.Contract.active(s)
 	var accepted := false
 	match command:
 		["layout",var id,var yard] when id is String and yard is bool:
@@ -223,6 +225,10 @@ func change(command: Array, expected: Dictionary) -> Error:
 				accepted = Economy.apply(s, command, locked_pick(), "%s-%d" % [store.id, next.ledger.seq + 1])
 	if not accepted:
 		return ERR_INVALID_DATA
+	if was_active and not Player.Contract.active(s):
+		Billing.close(s)
+	if command.slice(0,2) == ["contract","scout"]:
+		s.profile.heat = maxi(0,s.profile.heat - Billing.activity(s,720))
 	var result := _publish_player(next, {"player": command})
 	if result == OK and command.slice(0,2) == ["k4","launch"]:
 		Signature.Clock.start(s.k4.pending.id)
@@ -260,7 +266,8 @@ func _close_echo() -> void:
 	if not entry.get("abandoned",false) or not recon.journey.owns_report(entry.report):
 		return
 	var next := slots.store.snapshot()
-	if Player.Echo.abandon(next.state,entry.id):
+	var billed := Billing.abandon(next.state,entry.id)
+	if Player.Echo.abandon(next.state,entry.id) or billed:
 		_publish_player(next, {"abandoned":entry.id})
 
 
@@ -285,14 +292,21 @@ func collect() -> Error:
 			continue
 		var changed := Economy.settle(s, r, entry.id)
 		if changed:
+			var active_before := Player.Contract.active(s)
 			Player.City.return_home(s,r)
+			if active_before:
+				Billing.close(s)
+			if r.player.has("billing"):
+				Billing.visit(s,r)
 			Player.Library.settle(s,r)
 			Player.Study.advance(s,r.get("contract",""))
 			Player.Echo.record(s,r,previous)
-		if entry.get("abandoned",false) and Player.Echo.abandon(s,entry.id):
-			changed = true
+		if entry.get("abandoned",false):
+			var billed := Billing.abandon(s,entry.id)
+			if Player.Echo.abandon(s,entry.id) or billed:
+				changed = true
 		previous = entry.id
-		if r.get("contract") == "DONE" and not s.hero.awards.has(entry.id):
+		if not r.player.has("billing") and r.get("contract") == "DONE" and not s.hero.awards.has(entry.id):
 			var low: bool = r.player.level >= 5
 			Player.reward(s, 21 if low else 42, 4 if low else 8, 39 if low else 65)
 			s.hero.awards[entry.id] = true

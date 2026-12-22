@@ -72,6 +72,6 @@ func test_closed_contract_unlocks_one_payout_and_preserves_newer_form() -> void:
 	assert_eq(ProfileService.training_tick(), OK)
 	assert_eq(ProfileService.initialize(), OK)
 	assert_eq(ProfileService.open_recon(), OK)
-	assert_eq(state().profile.xp, 47)
+	assert_eq(state().profile.xp, 53)
 	assert_eq(act(["train","A08"]), OK)
 	assert_eq(state().goods.session.xp, 0)

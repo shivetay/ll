@@ -79,6 +79,8 @@ func _play(yard: bool) -> void:
 		ProfileService.slots.store.cut = "response"
 		assert_eq(change(["k4","launch",id,plan]),OK)
 		assert_ne(change(["k4","launch",id,plan]),OK)
+		assert_eq(state().profile.gold,300)
+		assert_false(state().billing.entries.has(state().k4.pending.id))
 		var bad := state().duplicate(true)
 		bad.k4.pending.report.owner = "other"
 		assert_false(ProfileService.Signature.valid(bad,ProfileService.slots.store.id))
@@ -103,6 +105,11 @@ func _play(yard: bool) -> void:
 		if r.contract == "FAILED":
 			return
 	assert_eq(state().contract.receipt,state().contract.key)
-	assert_eq(state().profile.gold,300)
+	assert_eq(state().profile.gold,516)
+	assert_eq(state().profile.xp,129)
+	assert_eq(state().profile.reputation,124)
+	assert_eq(state().billing.entries.size(),2)
+	assert_eq(state().billing.entries[state().k4.history.back().visit_id].bags,3)
+	assert_eq(state().billing.entries[state().k4.history.back().visit_id].loot,"delivered")
 	assert_eq(ProfileService.initialize(),OK)
 	assert_eq(state().contract.status,"done")

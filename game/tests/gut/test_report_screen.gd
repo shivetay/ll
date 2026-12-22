@@ -106,3 +106,26 @@ func test_plan_and_replay_stay_in_bounds_in_both_languages() -> void:
 				if node is Button or node is Label:
 					assert_false(node.text.contains("LOG_") or node.text.contains("PLAN_"), node.text)
 					assert_true(Rect2(0, 0, 1280, 720).encloses(node.get_rect()), node.text)
+
+
+func test_profile_balance_is_localized_and_read_only() -> void:
+	boot._close_plan()
+	assert_eq(ProfileService.change(["create","Runa",0,0],ProfileService.slots.store.token()),OK)
+	boot._open_plan(true)
+	await _reveal()
+	var snapshot := ProfileService.slots.store.snapshot()
+	for locale in ["pl","en"]:
+		TranslationServer.set_locale(locale)
+		await get_tree().process_frame
+		await _tap("Balance")
+		var found := false
+		for node in boot.screen.board.get_children():
+			if node is Label:
+				assert_false(node.text.contains("BILL_"),node.text)
+				if node.text.contains("55 → 127"):
+					found = true
+					assert_true(node.text.contains("Grzywna" if locale == "pl" else "Fine"))
+				assert_true(Rect2(0,0,1280,720).encloses(node.get_rect()),node.text)
+		assert_true(found)
+		await _tap("Result")
+	assert_eq_deep(ProfileService.slots.store.snapshot(),snapshot)

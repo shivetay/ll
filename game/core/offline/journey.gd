@@ -187,8 +187,12 @@ func prepare(draft: Dictionary, dry: bool) -> Error:
 				gear.pick = ""
 				gear.bonus = 0
 			next.visits.player.gear = gear
+			var level: int = next.visits.player.level
 			if next.state.has("parent_visit"):
+				var initial: Dictionary = next.visits.history.back().report.get("player",next.visits.player)
+				level = initial.get("billing",initial).level
 				next.visits.player.vigilance = view.rules.get("vigilance",0)
+			next.visits.player.billing = {"version":1,"level":level,"scouted":not next.state.recon.trace.is_empty()}
 	if not dry and view.rules.has("patrol"):
 		next.visits.duration_s = Clock.duration(check.forecast.end_s)
 		next.visits["summary_version"] = 1
@@ -286,7 +290,9 @@ func _reveal(next: Dictionary, entry: Dictionary, trace: String) -> Error:
 			notes.append_array(ReconSave.discoveries(result, notes.size()))
 		## Powrót z niezależnego M0 nie może cofnąć kalendarza profilu.
 		next.state.minute = result.return_min if next.state.has("recon") else maxi(next.state.minute,result.return_min)
-		Player.Contract.expire(next.state)
+		if Player.Contract.active(next.state):
+			Player.Contract.expire(next.state)
+			Store.Billing.close(next.state)
 		next.state.fatigue = result.fatigue
 	if timed and not ReconSave.valid(next.state, next.state.scenario, visit):
 		return ERR_FILE_CORRUPT

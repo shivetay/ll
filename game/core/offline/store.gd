@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Billing = preload("res://meta/settlement.gd")
 const Player = preload("res://meta/player.gd")
 const Signature = preload("signature_run.gd")
 const Summary = preload("visit_summary.gd")
@@ -89,7 +90,7 @@ func _valid(value: Dictionary) -> bool:
 		and state.get("identity") in ["technical", "incomplete", "confirmed"] \
 		and state.get("ranks") is Array and state.ranks.size() == 9 \
 		and state.ranks.all(func(rank: Variant) -> bool: return rank is int and rank >= 0 and rank <= 6) \
-		and Player.valid(state) and Signature.valid(state,id) \
+		and Billing.valid(state) and Player.valid(state) and Signature.valid(state,id) \
 		and state.get("draft") is Dictionary and state.get("knowledge") is Dictionary \
 		and ledger.get("seq") is int and ledger.seq >= 0 \
 		and ledger.get("ops") is Dictionary and ledger.get("rights") is Dictionary

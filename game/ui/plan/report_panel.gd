@@ -152,13 +152,37 @@ func _result(p: CanvasLayer, r: Dictionary) -> void:
 		p._button("Cause%d" % i, Rect2(576, 204 + 125 * i, 664, 108), line, _focus.bind(p, i), p.DARK, 22)
 
 
+func receipt(entries: Dictionary, id: String) -> Array:
+	if not entries.has(id):
+		return []
+	var e: Dictionary = entries[id]
+	var a: Array = e.before
+	var b: Array = e.after
+	var lines := [tr("BILL_GOLD") % [a[0],b[0],e.fine],
+		"XP %d → %d   ·   R %d → %d   ·   H %d → %d" % [a[1],b[1],a[2],b[2],a[3],b[3]],
+		tr("BILL_"+e.loot.to_upper()) + "   ·   " + tr("BILL_PICK") % ("—" if e.lost == "" else "#"+e.lost)]
+	if e.bags > 0:
+		lines[2] += "   ·   " + tr("BILL_BAGS") % e.bags
+	if entries.has(id+"/abandoned"):
+		var close: Dictionary = entries[id+"/abandoned"]
+		lines.append(tr("BILL_ABANDON") % [close.before[2],close.after[2]])
+	return lines
+
+
 func _balance(p: CanvasLayer, r: Dictionary) -> void:
 	var lines := [p.tr("LOG_GOLD") % [r.gold_before, r.kit.gold],
 		p._text("BAG_RECEIPT") % [r.kit.spent, r.kit.refund],
 		p.tr("LOG_FATIGUE") % [r.fatigue_before, r.fatigue, r.active, r.kit.peak],
 		p.tr("LOG_DURATION") % [r.tick / 60, r.tick % 60]]
+	if ProfileService.is_ready:
+		var store := ProfileService.slots.store
+		var owner: String = r.get("owner",r.get("player",{}).get("id",""))
+		if owner == store.id:
+			var entries: Dictionary = store.data.state.get("billing",{}).get("entries",{})
+			lines.append_array(receipt(entries,r.visit_id))
+	var stride := 352 / lines.size()
 	for i in lines.size():
-		p._label(Rect2(40, 210 + i * 86, 640, 78), lines[i], 23, p.GOLD if i % 2 == 0 else p.PAPER)
+		p._label(Rect2(40, 210 + i * stride, 660, stride), lines[i], 22, p.GOLD if i % 2 == 0 else p.PAPER)
 	_box(p, Rect2(710, 208, 530, 350), Color("19262b"))
 	p._label(Rect2(724, 222, 502, 68), p.tr("LOG_NOTES"), 28, p.GOLD)
 	if r.has("seal"):

@@ -3146,3 +3146,30 @@ msgstr "Rozmowa musi się zmieścić w 13–14"
 
 msgid "PLAN_F_K4_BLIND"
 msgstr "Nieznany dyżur Leona · symulacja"
+
+msgid "BILL_GOLD"
+msgstr "Profil %d → %d złota   ·   Grzywna %d"
+
+msgid "BILL_NONE"
+msgstr "Bez łupu"
+
+msgid "BILL_DELIVERED"
+msgstr "Dostarczono księgę"
+
+msgid "BILL_LOST"
+msgstr "Utracono księgę"
+
+msgid "BILL_PROOF"
+msgstr "Zachowano sygnaturę"
+
+msgid "BILL_PICK"
+msgstr "Konfiskata %s"
+
+msgid "BILL_ABANDON"
+msgstr "Porzucenie   ·   R %d → %d"
+
+msgid "BILL_END"
+msgstr "Zamknięcie   ·   +%d XP   ·   R %d → %d   ·   H %d → %d"
+
+msgid "BILL_BAGS"
+msgstr "Ocena %d/3"

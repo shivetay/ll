@@ -66,9 +66,9 @@ func test_hugo_pays_once_only_for_matching_discreet_visit() -> void:
 	assert_eq(Fake.complete(run.journey),OK)
 	assert_eq(ProfileService.collect(),OK)
 	assert_eq(state().library.job.status,"done")
-	assert_eq(state().profile.gold,385)
+	assert_eq(state().profile.gold,392)
 	assert_eq(ProfileService.collect(),OK)
-	assert_eq(state().profile.gold,385)
+	assert_eq(state().profile.gold,392)
 
 
 func test_failed_purchase_does_not_remove_gold_or_create_entry() -> void:
