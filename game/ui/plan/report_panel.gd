@@ -143,13 +143,38 @@ func _result(p: CanvasLayer, r: Dictionary) -> void:
 		detail = p.tr("LOG_LIMIT" if r.number == 2 else "LOG_LATE")
 	if r.has("stage"):
 		detail = p.tr("K4_RESULT_"+r.contract) % r.vigilance
-	p._label(Rect2(52, 464, 486, 82), detail, 21, p.GOLD).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if r.contract == "FAILED" and ProfileService.is_ready:
+		var store := ProfileService.slots.store
+		var bill: Dictionary = store.data.state.get("billing",{}).get("entries",{}).get(r.visit_id,{})
+		if bill.get("losses",0) >= 2 and r.get("owner",r.get("player",{}).get("id","")) == store.id:
+			detail = p.tr(advice(r))
+	p._label(Rect2(52, 464, 486, 82), detail, 20, p.GOLD).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if reasons.is_empty():
 		p._label(Rect2(576, 263, 660, 160), p.tr("LOG_QUIET"), 26, color)
 	for i in reasons.size():
 		var reason: Dictionary = reasons[i]
 		var line := "%s   ·   %d s\n%s" % [p._text("STEP") % (reason.step + 1), reason.tick, p._text(reason.key)]
 		p._button("Cause%d" % i, Rect2(576, 204 + 125 * i, 664, 108), line, _focus.bind(p, i), p.DARK, 22)
+
+
+## Wskazówka korzysta tylko z ujawnionego wyniku i planu gracza.
+static func advice(r: Dictionary) -> String:
+	if r.get("stage") == "signature":
+		return "STORM_TALK"
+	if r.get("stage") == "copy":
+		return "STORM_COPY"
+	if r.get("peak_alarm",0) >= 2 or r.code == "CAUGHT":
+		var limit: int = r.get("tick",2147483647)
+		for event: Dictionary in r.get("security",[]):
+			if event.level >= 2:
+				limit = mini(limit,event.tick)
+		for row: Dictionary in r.get("timeline",[]):
+			if row.action == "run" and row.start_s < limit and not row.get("skip",false):
+				return "STORM_QUIET"
+		return "STORM_ALARM"
+	if r.code in ["LATE_ESCAPE","WINDOW_CLOSED","TIMEOUT"]:
+		return "STORM_TIME"
+	return "STORM_PATH"
 
 
 func receipt(entries: Dictionary, id: String) -> Array:
@@ -163,11 +188,13 @@ func receipt(entries: Dictionary, id: String) -> Array:
 		tr("BILL_"+e.loot.to_upper()) + "   ·   " + tr("BILL_PICK") % ("—" if e.lost == "" else "#"+e.lost)]
 	if e.bags > 0:
 		lines[2] += "   ·   " + tr("BILL_BAGS") % e.bags
+	if e.get("storm",false):
+		lines.append(tr("STORM_RATE"))
 	if e.get("hugo",0) > 0:
 		lines.append(tr("BILL_HUGO") % e.hugo)
 	if entries.has(id+"/abandoned"):
 		var close: Dictionary = entries[id+"/abandoned"]
-		lines.append(tr("BILL_ABANDON") % [close.before[2],close.after[2]])
+		lines.append(tr("STORM_WAIVED") if close.reason == "waived" else tr("BILL_ABANDON") % [close.before[2],close.after[2]])
 	return lines
 
 

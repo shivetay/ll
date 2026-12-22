@@ -8,12 +8,18 @@ static func protected_offer(random_offer: bool, accepted_before: int) -> bool:
 	return random_offer and accepted_before in range(3)
 
 
+## Poziom dla generatora LL-041. Obie stałe mapy M1 rozliczamy według K1.
+static func help_level(level: int, guild: int) -> int:
+	return mini(Player.OFFER[guild],maxi(1,level-3))
+
+
 ## Stawka karty zawiera już typ umowy. Jedno zaokrąglenie po wszystkich premiach.
-static func prize(base: Array, low: bool, bags: int, first: bool, scout: bool, clean: bool) -> Array:
+static func prize(base: Array, low: bool, bags: int, first: bool, scout: bool, clean: bool, storm := false) -> Array:
 	var factor := 60 + 20 * bags + 10 * int(clean)
 	var regular := mini(150,factor + 10 * int(first))
 	var xp := mini(150,factor + 15 * int(first) + 10 * int(scout))
-	return [(base[0] * regular * (60 if low else 100) + 5000) / 10000,
+	var money: int = base[0] * regular * (60 if low else 100) * (90 if storm else 100)
+	return [(money + 500000) / 1000000,
 		(base[1] * xp * (50 if low else 100) + 5000) / 10000,
 		(base[2] * regular * (50 if low else 100) + 5000) / 10000]
 
@@ -68,6 +74,7 @@ static func visit(s: Dictionary, r: Dictionary) -> bool:
 	if book.entries.has(id) or s.hero.awards.has(id):
 		return false
 	var k4 := r.has("stage")
+	var storm: bool = not k4 and r.player.get("storm",0) >= 3
 	var done: bool = r.contract == "DONE"
 	var active: bool = r.contract == "ACTIVE"
 	var k: int = s.contract.terms.k if k4 else 1
@@ -86,7 +93,7 @@ static func visit(s: Dictionary, r: Dictionary) -> bool:
 		bags = 1 if r.outcome == "PARTIAL" else 2
 		if k4 and r.seal:
 			bags += 1
-		award = prize(base,k <= level-4,bags,first,scout,clean)
+		award = prize(base,k <= level-4,bags,first,scout,clean,storm)
 	elif not active:
 		reason = "escape"
 	elif not k4:
@@ -103,6 +110,11 @@ static func visit(s: Dictionary, r: Dictionary) -> bool:
 		book.losses = 0
 	elif not active:
 		book.losses += 1
+	var entry: Dictionary = book.entries[id]
+	if storm:
+		entry.storm = true
+	if not active and not done:
+		entry.losses = book.losses
 	return true
 
 
@@ -127,7 +139,7 @@ static func abandon(s: Dictionary, visit_id: String) -> bool:
 	var entries: Dictionary = s.get("billing",{}).get("entries",{})
 	if not entries.has(visit_id) or entries.has(id) or entries[visit_id].reason not in ["retry","caught"]:
 		return false
-	_post(s,id,"abandoned",1,[0,0,0],0,{})
+	_post(s,id,"waived" if entries[visit_id].get("storm",false) else "abandoned",1,[0,0,0],0,{})
 	return true
 
 
@@ -141,6 +153,8 @@ static func close(s: Dictionary) -> void:
 		s.billing.losses += 1
 		xp = c.terms.base[1] * Player.Contract.weight(c) / 400
 	_post(s,c.id,c.status,c.terms.k,[0,xp,0],0,{})
+	if c.status == "expired" and not s.get("k4",{}).get("history",[]).is_empty():
+		s.billing.entries[c.id].losses = s.billing.losses
 
 
 static func valid(s: Dictionary) -> bool:
@@ -153,10 +167,11 @@ static func valid(s: Dictionary) -> bool:
 	for id: Variant in b.entries:
 		var e: Variant = b.entries[id]
 		if not id is String or id == "" or not e is Dictionary or not e.get("fine") is int or e.fine < 0 \
+				or not e.get("storm",false) is bool or not e.get("losses",0) is int or e.get("losses",0) < 0 \
 				or not e.get("hugo",0) is int or e.get("hugo",0) < 0 \
 				or not e.get("bags") is int or e.bags not in range(4) or not e.get("roll") is int or e.roll < -1 or e.roll >= 100 or not e.get("lost") is String \
 				or e.get("loot") not in ["none","delivered","lost","proof"] \
-				or e.get("reason") not in ["caught","stage","done","retry","escape","expired","abandoned"]:
+				or e.get("reason") not in ["caught","stage","done","retry","escape","expired","abandoned","waived"]:
 			return false
 		for field in ["before","after"]:
 			if not e.get(field) is Array or e[field].size() != 4:

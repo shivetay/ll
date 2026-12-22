@@ -377,6 +377,7 @@ Podczas testu dotyku publikacja wyniku prognozy usuwała przycisk między naciś
 - **Błąd i przyczyna** — numer rewizji powtarzał się między slotami, a sprawdzanie odpowiedzi tworzyło usunięty profil. Niepełna historia pozwalała powtórzyć wypłatę. Nowa postać obniżała limit starego planu B.
 - **Reguła** — wiąż operację z pełną migawką źródłową i sprawdzaj wynik bez tworzenia profilu. Rozliczaj tylko potwierdzoną historię. Sprawdzaj limity starego planu przy wznowieniu i po rozpoczęciu następnego zlecenia.
 - **Review #140** — Po zapisie M1 i awarii zapisu profilu ukryj raport także w poczcie. Sprawdź ponowienie z [licznika](../game/tests/gut/test_countdown_regressions.gd) i po [restarcie](../game/tests/gut/test_player_save.gd). Porównaj identyfikator, ślad i liczbę wypłat.
+- **Review #141** — Po zamknięciu zlecenia sprawdź start z drugiego profilu. Wznów próbę z zapisanego zamiaru bez wypłaty. Przywróć profil z krótszą serią porażek i sprawdź odmowę użycia sprzętu oraz bezpłatną rezygnację. [Regresje Burzowej nocy](../game/tests/gut/test_storm_regressions.gd) obejmują też podpowiedzi zależne od wykonanych kroków.
 - **Kontrola** — [pięć regresji Księgi](../game/tests/gut/test_player_review.gd) i [utrata odpowiedzi po zapisie](../game/tests/gut/test_player_save.gd).
 - **Stan** — aktywna.
 

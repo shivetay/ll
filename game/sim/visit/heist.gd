@@ -74,6 +74,7 @@ static func model(view: View, draft: Dictionary, sample_seed: String, diagnose_t
 	run._graph = view.graph()
 	run._guards = Guards.new()
 	run._guards.prepare_model(view, draft.start_min)
+	run._guards.storm = view.rules.get("storm",false)
 	var location := {"grid": view.rows, "points": view.points, "objects": []}
 	if view.objects.has("light"):
 		location.objects.append({"kind": "light", "point": view.objects.light})
@@ -116,6 +117,7 @@ static func execute(data: Dictionary, violation_tick := -1, reports: Array = [],
 	run._guards = Guards.new()
 	## Jawne zdarzenie wyłącznie w kontrolnym scenariuszu straży.
 	run._violation_tick = violation_tick
+	run._guards.storm = run._view.rules.get("storm",false)
 	if run._guards.prepare(data) != OK:
 		return {"code": "INVALID"}
 	if run._view.rules.has("security"):

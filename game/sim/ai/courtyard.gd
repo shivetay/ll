@@ -28,8 +28,9 @@ func _init(location: Dictionary, start: int) -> void:
 func advance(tick: int, path: Array, signals: Array, guards: Guards, alarm: Alarm,
 		available: bool) -> Array:
 	var changes := []
-	for cell: Vector2i in path:
-		dog.mark(cell, tick)
+	if not guards.storm:
+		for cell: Vector2i in path:
+			dog.mark(cell, tick)
 	var wind := Profile.wind(_start, tick)
 	if dog.advance(tick, path.back(), wind):
 		alarm.log_event(tick, "BARK", Profile.BARK)

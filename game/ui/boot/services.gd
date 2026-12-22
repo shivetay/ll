@@ -8,6 +8,7 @@ const ROOMS := ["Table","Info","Mail","Chest","Training","Workshop","Skills","Ci
 const ART := ["U19","U08","U13","A13","U20","A11","U11","U02","A08"]
 const STOCK := ["bag","worn_boots","picks","workshop","boots","scarf","belt","parts","potions","notebook","gloves","herbs"]
 const Run = preload("res://core/offline/recon_run.gd")
+var recovery := preload("storm_panel.gd").new()
 var signature := preload("signature_panel.gd").new()
 var contract := preload("contract_panel.gd").new()
 var study := preload("study_panel.gd").new()
@@ -92,6 +93,8 @@ func _summary() -> String:
 		return _t("EMPTY")
 	var info := run.panel()
 	var place := tr("PLAN_COURTYARD" if info.courtyard else "PLAN_SIMPLE")
+	if run.slots.store.data.state.has("storm"):
+		place = tr("STORM_TITLE")+" · "+place
 	if _closed_contract():
 		return place + "  ·  " + tr("REC_FINISHED")
 	var end := World.at(info.deadline)
@@ -111,6 +114,9 @@ func draw_page() -> void:
 	if page in ["Contract","ReleaseKey","ScoutK4"]:
 		contract.draw(self)
 		return
+	if page == "Storm":
+		recovery.draw(self)
+		return
 	if page == "Study":
 		study.draw(self)
 		return
@@ -127,6 +133,9 @@ func draw_page() -> void:
 	label(Rect2(34,36,342,80), hero.get("name", tr("REC_BACK")), 32, GOLD, true)
 	if page == "Offers" and ProfileService.Player.City.allowed(state):
 		contract.card(self)
+	elif page == "Home" and not hero.is_empty() and state.fatigue > 0 and not running and not ProfileService.Player.Contract.active(state):
+		label(Rect2(36,152,340,86),tr("STORM_FATIGUE") % state.fatigue,25,GOLD)
+		button("Rest",Rect2(44,268,320,116),tr("STORM_REST"),recovery.rest.bind(self,ProfileService.slots.store.token()),TEAL,21)
 	else:
 		portrait(hero.get("look", 0))
 	label(Rect2(32,432,346,64), tr("HERO_CURRENCY") % [p.gold,p.skill_points,p.reputation], 22, GOLD).name = "Wallet"
@@ -160,11 +169,15 @@ func _home() -> void:
 		btn.disabled = locked or (running and (id == "Skills" or (id == "Training" and not state.has("hero"))))
 		btn.icon = icons.get_icon("U16" if locked else ART[i])
 		btn.add_theme_constant_override("h_separation", 6)
+	var help := recovery.visible_for(self)
+	if help:
+		button("Storm",Rect2(828,580,410,110),tr("STORM_TITLE"),recovery.open.bind(self),TEAL,25)
 	var hint := "BUSY" if running else ("READY" if trained else "LOCKED")
 	if trained and state.has("hero"):
 		button("Study",Rect2(430,580,382,110),tr("ST_TITLE"),study.open.bind(self,0),TEAL,25).disabled = running
-		label(Rect2(828,580,410,110),_t(hint),19,MUTED)
-	else:
+		if not help:
+			label(Rect2(828,580,410,110),_t(hint),19,MUTED)
+	elif not help:
 		label(Rect2(430,598,806,80), _t(hint), 21, MUTED)
 	if running:
 		tick(run.journey.remaining(), run.slots.store.data.visits.duration_s)
@@ -228,17 +241,21 @@ func _offers() -> void:
 	if ProfileService.Player.Library.status(state,"job") == "active":
 		var job: Dictionary = state.library.job
 		var place := tr("LOG_YARD" if job.yard else "LOG_CASTLE")
-		var top := 416 if run != null and not run.variant().allowed else 621
+		var top := 424 if run != null and not run.variant().allowed else 621
 		label(Rect2(444,top,778,68),tr("LIB_BOARD") % [place,city._time(job.until)],21,GOLD).name = "Hugo"
 	label(Rect2(444,110,778,100), _summary() if run != null else _t("FIRST"), 22)
+	var help := recovery.visible_for(self)
+	if help:
+		button("Storm",Rect2(448,210,766,104),tr("STORM_TITLE"),recovery.open.bind(self),TEAL,25)
 	if _closed_contract():
-		label(Rect2(462,236,740,160), tr("REC_RESET_DETAIL"), 24)
+		label(Rect2(462,322,740,90) if help else Rect2(462,236,740,160), tr("REC_RESET_DETAIL"), 22 if help else 24)
 		_link("Reset", tr("REC_RESET"), _route.bind("Reset"))
 		return
 	if run != null and not run.variant().allowed:
 		_link("Continue", _t("Table"), _route.bind("Table"))
 		return
-	label(Rect2(444,216,778,80), _t("TERMS"), 22, GOLD)
+	if not help:
+		label(Rect2(444,216,778,80), _t("TERMS"), 22, GOLD)
 	for i in 2:
 		var x := 446 + i * 398
 		var id := "Castle" if i == 0 else "Yard"

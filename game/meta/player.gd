@@ -202,6 +202,11 @@ static func frozen(s: Dictionary, owner_id: String) -> Dictionary:
 
 
 static func valid_frozen(value: Variant) -> bool:
+	if value is Dictionary and value.has("storm"):
+		if not value.storm is int or value.storm not in [3,4,5] or not value.has("billing"):
+			return false
+		if value.storm >= 4 and (not Economy.valid_gear(value.get("gear")) or value.gear.pick != "" or value.gear.bonus != 0):
+			return false
 	if value is Dictionary and value.has("billing"):
 		var b: Variant = value.billing
 		if not b is Dictionary or b.get("version") not in [1,2] or not b.get("level") is int or b.level not in range(1,31) \
@@ -224,6 +229,9 @@ static func valid_frozen(value: Variant) -> bool:
 static func rules(value: Dictionary) -> Dictionary:
 	var result := limits(value.ranks)
 	result.hero = stats({"hero": value, "profile": {"heat": 0}, "ranks": value.ranks})
+	if value.has("storm"):
+		result.storm = true
+		result.training_kit = value.storm >= 4
 	if value.has("gear"):
 		var gear: Dictionary = value.gear
 		result.hero["gear"] = gear.duplicate(true)
@@ -231,7 +239,7 @@ static func rules(value: Dictionary) -> Dictionary:
 			var card: String = gear.form.card
 			result.hero.tests[card] = result.hero.tests.get(card, 0) + 3
 		for card: String in ["A08","A11"]:
-			result.hero.tests[card] += gear.bonus
+			result.hero.tests[card] += 3 if result.get("training_kit",false) else gear.bonus
 		result.hero.lock = result.hero.tests.A08
 	return result
 

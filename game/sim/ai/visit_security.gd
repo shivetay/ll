@@ -169,7 +169,7 @@ func pursue(tick: int, guards: Guards, path: Array, hidden: bool, disabled: bool
 		var facing: Vector2i = chase.goal - previous
 		if facing == Vector2i.ZERO:
 			facing = Vector2i.DOWN
-		if not hidden and not Senses.sight(_rows, previous, facing, target).is_empty():
+		if not hidden and not Senses.sight(_rows, previous, facing, target, guards.storm).is_empty():
 			chase.goal = target
 			chase.last = tick
 		if tick - chase.last > 300:
