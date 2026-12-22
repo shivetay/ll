@@ -3176,3 +3176,63 @@ msgstr "Ocena %d/3"
 
 msgid "BILL_HUGO"
 msgstr "W tym premia Hugona  +%d złota"
+
+msgid "STORM_TITLE"
+msgstr "Burzowa noc"
+
+msgid "STORM_FATIGUE"
+msgstr "Zmęczenie  %d/100"
+
+msgid "STORM_REST"
+msgstr "Odpocznij · 12 h · za darmo"
+
+msgid "STORM_TERMS"
+msgstr "K1   ·   48 h   ·   Wejście i rezygnacja za darmo   ·   −10% złota z nagrody"
+
+msgid "STORM_WEATHER"
+msgstr "Zasięg wzroku straży spada o 40%, a szum tła rośnie o 50%. Psy tracą trop, ale nadal mogą cię zobaczyć. Schwytanie grozi grzywną."
+
+msgid "STORM_KIT"
+msgstr "Na ten skok dostajesz zestaw szkoleniowy. Spakuj narzędzie zamiast własnego wytrycha. Premia do zamków i pułapek wynosi 3 pp."
+
+msgid "STORM_BORYS"
+msgstr "Borys radzi zacząć od zachodu. Najpierw zdobądź pieczęć przy biurku, potem zabierz księgę i wyjdź wschodnią bramą."
+
+msgid "STORM_CHOOSE"
+msgstr "Wybierz miejsce. Burza potrwa przez obie wizyty. Pozostałe oferty znajdziesz po powrocie."
+
+msgid "STORM_SELECTED"
+msgstr "Burza trwa. Sprawdź plan i wyposażenie przed wyjściem."
+
+msgid "STORM_BUSY"
+msgstr "Dokończ bieżące zlecenie lub zrezygnuj z niego w Rozpoznaniu."
+
+msgid "STORM_DROP"
+msgstr "Zrezygnuj bez kary"
+
+msgid "STORM_LEAVE"
+msgstr "Zakończyć „Burzową noc” i wrócić do zwykłego zlecenia? Rezygnacja nie kosztuje reputacji."
+
+msgid "STORM_TOOL"
+msgstr "Zestaw szkoleniowy · zamki i pułapki +3 pp"
+
+msgid "STORM_RATE"
+msgstr "Burzowa noc · nagroda w złocie −10%"
+
+msgid "STORM_WAIVED"
+msgstr "Rezygnacja bez kary"
+
+msgid "STORM_TALK"
+msgstr "Zacznij rozmowę przy biurku po 13.00. Zakończ ją przed 14.00."
+
+msgid "STORM_QUIET"
+msgstr "Na odcinku przed alarmem zamień bieg na chód. Sprawdź zmianę w Próbie."
+
+msgid "STORM_TIME"
+msgstr "Skróć oczekiwanie. Zostaw czas na drogę do wyjścia przed odwrotem."
+
+msgid "STORM_PATH"
+msgstr "Sprawdź w Próbie drogę od księgi do bramy. Dodaj wyjście na końcu planu."
+
+msgid "STORM_COPY"
+msgstr "Zrób odpis kartą A13. W Próbie sprawdź czas wyjścia przed 15.00."

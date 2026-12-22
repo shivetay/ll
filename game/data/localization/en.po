@@ -3176,3 +3176,63 @@ msgstr "Rating %d/3"
 
 msgid "BILL_HUGO"
 msgstr "Includes Hugo’s bonus  +%d gold"
+
+msgid "STORM_TITLE"
+msgstr "Stormy night"
+
+msgid "STORM_FATIGUE"
+msgstr "Fatigue  %d/100"
+
+msgid "STORM_REST"
+msgstr "Rest · 12 h · free"
+
+msgid "STORM_TERMS"
+msgstr "K1   ·   48 h   ·   Free entry and withdrawal   ·   −10% gold reward"
+
+msgid "STORM_WEATHER"
+msgstr "Guard sight range falls by 40% and background noise rises by 50%. Dogs lose your scent but can still see you. Capture still carries a fine."
+
+msgid "STORM_KIT"
+msgstr "A training kit replaces your own pick for this visit. Pack a tool for +3 pp on locks and traps."
+
+msgid "STORM_BORYS"
+msgstr "Borys suggests starting in the west. Get the seal at the desk, take the ledger and leave through the east gate."
+
+msgid "STORM_CHOOSE"
+msgstr "Choose a site. The storm lasts for both visits. Go back for other offers."
+
+msgid "STORM_SELECTED"
+msgstr "The storm is here. Check your plan and loadout before leaving."
+
+msgid "STORM_BUSY"
+msgstr "Finish the current job or abandon it in Recon."
+
+msgid "STORM_DROP"
+msgstr "Withdraw for free"
+
+msgid "STORM_LEAVE"
+msgstr "End Stormy night and return to a regular job? Leaving costs no reputation."
+
+msgid "STORM_TOOL"
+msgstr "Training kit · locks and traps +3 pp"
+
+msgid "STORM_RATE"
+msgstr "Stormy night · gold reward −10%"
+
+msgid "STORM_WAIVED"
+msgstr "No withdrawal penalty"
+
+msgid "STORM_TALK"
+msgstr "Start at the desk after 13:00. Finish the conversation before 14:00."
+
+msgid "STORM_QUIET"
+msgstr "Walk instead of running before the alarm. Check the change in Trial."
+
+msgid "STORM_TIME"
+msgstr "Shorten the wait. Allow time to reach the exit before retreat."
+
+msgid "STORM_PATH"
+msgstr "Test the route from the ledger to the gate. Add an exit at the end."
+
+msgid "STORM_COPY"
+msgstr "Use A13 to make a copy. Check in Trial that you leave before 15:00."

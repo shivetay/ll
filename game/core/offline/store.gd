@@ -81,6 +81,29 @@ func _valid(value: Dictionary) -> bool:
 	var state: Dictionary = value.state
 	var visits: Dictionary = value.visits
 	var ledger: Dictionary = value.ledger
+	if not _valid_visits(visits):
+		return false
+	if state.has("storm"):
+		var storm: Variant = state.storm
+		if not state.has("recon") or not storm is Dictionary or not storm.get("owner") is String \
+				or storm.owner.length() != 32 or not storm.owner.is_valid_hex_number() or storm.get("tier") not in [3,4,5]:
+			return false
+		if visits.get("phase") != "draft" and (not visits.get("player") is Dictionary \
+				or visits.player.get("id") != storm.owner or visits.player.get("storm") != storm.tier):
+			return false
+		if visits.phase == "committed_hidden" and visits.pending.report.get("player") != visits.player:
+			return false
+		if visits.phase == "revealed" and visits.history.back().report.get("player") != visits.player:
+			return false
+		if state.has("parent_visit"):
+			var n: int = visits.history.size() - (2 if visits.phase == "revealed" else 1)
+			if n < 0:
+				return false
+			var first: Dictionary = visits.history[n].report.get("player",{})
+			if first.get("id") != storm.owner or first.get("storm") != storm.tier:
+				return false
+	elif visits.get("phase") != "draft" and visits.get("player") is Dictionary and visits.player.has("storm"):
+		return false
 	if state.has("read_reports"):
 		if not state.read_reports is Dictionary:
 			return false
@@ -94,8 +117,6 @@ func _valid(value: Dictionary) -> bool:
 				or visits.get("reserved") != [state.draft.bag] or not state.get("scenario") is Dictionary \
 				or visits.get("seed") != state.scenario.get("seed"):
 			return false
-	if not _valid_visits(visits):
-		return false
 	return not Profile.validated(state.get("profile")).is_empty() \
 		and state.get("minute") is int and state.minute >= 0 and state.get("fatigue") is int \
 		and state.get("identity") in ["technical", "incomplete", "confirmed"] \

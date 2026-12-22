@@ -31,6 +31,8 @@ func confirm_view(p: CanvasLayer) -> void:
 	if not gear.is_empty():
 		if _confirmed.bag.tool > 0:
 			line = p.tr("HUB_LOAN") if pick == "" else p.tr("HUB_OWN") % pick + "   ·   " + p.tr("HUB_WEAR")
+		if p.board.view.rules.get("training_kit",false) and _confirmed.bag.tool > 0:
+			line = p.tr("STORM_TOOL")
 		if not gear.form.is_empty():
 			line += "   ·   " + gear.form.card + " +3 pp"
 	p._label(Rect2(48, 390, 1184, 66), line, 23, p.GOLD)

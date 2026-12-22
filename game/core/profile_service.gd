@@ -193,6 +193,8 @@ func main_occupied() -> bool:
 	if recon == null:
 		return recon_error != OK
 	var data := recon.slots.store.data
+	if data.visits.phase == "draft" and data.state.get("storm",{}).get("owner") == slots.store.id:
+		return true
 	if not data.state.has("parent_visit") and not recon.complete():
 		return false
 	var entry: Dictionary = data.visits.history.back()
@@ -206,7 +208,7 @@ func change(command: Array, expected: Dictionary) -> Error:
 	## Zapisany wynik K4 należy do profilu i nie wymaga odczytu oddzielnego slotu M1.
 	var reveal := command.slice(0,2) == ["k4","reveal"] and Signature.pending(slots.store.data.state)
 	var city: bool = command[0] in ["city","stock","tell","library","study","contract","layout","k4"]
-	var economic: bool = command[0] in Economy.COMMANDS or city
+	var economic: bool = command[0] in Economy.COMMANDS or city or command[0] == "rest"
 	if economic and not reveal and recon == null and FileAccess.file_exists(SaveService.directory.path_join("recon/v2/index.json")):
 		return ERR_BUSY
 	if recon != null:
@@ -226,6 +228,12 @@ func change(command: Array, expected: Dictionary) -> Error:
 	var was_active := Player.Contract.active(s)
 	var accepted := false
 	match command:
+		["rest"]:
+			var clock := Player.Contract.Solo.new(s.minute,s.fatigue,s.profile.gold)
+			if not was_active and s.fatigue > 0 and clock.act("rest"):
+				s.minute = clock.minute
+				s.fatigue = clock.fatigue
+				accepted = true
 		["layout",var id,var yard] when id is String and yard is bool:
 			accepted = Signature.choose(s,id,yard,store.id)
 		["k4",var op,var id,var plan] when op is String and id is String and plan is Dictionary:

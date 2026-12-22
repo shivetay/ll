@@ -75,12 +75,22 @@ func attach(player: Store) -> void:
 		view.rules.merge(_limits(), true)
 
 
+func _gear(frozen: Dictionary) -> void:
+	frozen.gear = Player.Economy.freeze(owner.data.state)
+	var storm: Dictionary = store.data.state.get("storm",{})
+	if storm.get("owner") == owner.id:
+		frozen.storm = storm.tier
+		if storm.tier >= 4:
+			frozen.gear.pick = ""
+			frozen.gear.bonus = 0
+
+
 func _limits() -> Dictionary:
 	if owner == null or not owner.data.state.has("hero"):
 		return Player.limits(store.data.state.ranks)
 	var frozen := Player.frozen(owner.data.state, owner.id)
 	if view.rules.has("patrol"):
-		frozen.gear = Player.Economy.freeze(owner.data.state)
+		_gear(frozen)
 		if store.data.state.has("parent_visit"):
 			frozen.vigilance = Player.Echo.alert(owner.data.state,store.data.state.parent_visit,owner.data.state.minute)
 	return _player_rules(frozen, store.data.state)
@@ -130,6 +140,8 @@ func owns_report(report: Dictionary) -> bool:
 
 
 func can_edit() -> bool:
+	if store.data.state.has("storm") and (owner == null or owner.id != store.data.state.storm.owner):
+		return false
 	return not store.data.state.has("parent_visit") or owns_report(store.data.visits.history.back().report)
 
 
@@ -182,11 +194,11 @@ func prepare(draft: Dictionary, dry: bool) -> Error:
 	if view.rules.has("cards") and owner != null and owner.data.state.has("hero"):
 		next.visits.player = Player.frozen(owner.data.state, owner.id)
 		if view.rules.has("patrol"):
-			var gear := Player.Economy.freeze(owner.data.state)
+			_gear(next.visits.player)
+			var gear: Dictionary = next.visits.player.gear
 			if draft.bag.tool == 0:
 				gear.pick = ""
 				gear.bonus = 0
-			next.visits.player.gear = gear
 			var level: int = next.visits.player.level
 			if next.state.has("parent_visit"):
 				var initial: Dictionary = next.visits.history.back().report.get("player",next.visits.player)

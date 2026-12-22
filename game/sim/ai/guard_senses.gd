@@ -34,7 +34,7 @@ static func _walls(rows: Array, start: Vector2i, target: Vector2i) -> int:
 	return walls
 
 
-static func sight(rows: Array, start: Vector2i, facing: Vector2i, target: Vector2i) -> String:
+static func sight(rows: Array, start: Vector2i, facing: Vector2i, target: Vector2i, storm := false) -> String:
 	if not floor_at(rows, start) or not floor_at(rows, target) or facing == Vector2i.ZERO:
 		return ""
 	var delta := target - start
@@ -42,23 +42,27 @@ static func sight(rows: Array, start: Vector2i, facing: Vector2i, target: Vector
 	if distance == 0:
 		return "main"
 	var dot := delta.x * facing.x + delta.y * facing.y
-	if distance > 64 or dot <= 0:
+	## W burzy zostaje 3/5 zasięgu. Porównujemy kwadraty bez zaokrąglania pól.
+	var scaled := distance * (25 if storm else 9)
+	if scaled > 64 * 9 or dot <= 0:
 		return ""
 	var norm := distance * facing.length_squared()
 	var main := 2 * dot * dot >= norm
 	## cos²(80°) w tysięcznych.
-	if not main and (distance > 9 or 1000 * dot * dot < 30 * norm):
+	if not main and (scaled > 9 * 9 or 1000 * dot * dot < 30 * norm):
 		return ""
 	if _walls(rows, start, target) > 0:
 		return ""
 	return "main" if main else "peripheral"
 
 
-static func hears(rows: Array, start: Vector2i, target: Vector2i, volume: int, background := 0) -> bool:
+static func hears(rows: Array, start: Vector2i, target: Vector2i, volume: int, background := 0, storm := false) -> bool:
 	if not floor_at(rows, start) or not floor_at(rows, target) or volume > 1000 or volume <= THRESHOLD:
 		return false
 	var delta := (target - start).abs()
-	var available := volume - clampi(background, 0, 1000)
+	## Tło bazowe to próg słuchu oraz dodatkowy szum miejsca.
+	var extra := (THRESHOLD + background) / 2 if storm else 0
+	var available := volume - clampi(background + extra, 0, 1000)
 	var direct := available - LOSS * (delta.x + delta.y)
 	if direct <= THRESHOLD:
 		return false

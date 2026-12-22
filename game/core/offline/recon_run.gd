@@ -30,19 +30,52 @@ func open(source: Save, confirm := false) -> Error:
 	return journey.resume() if result == OK else result
 
 
-func _start() -> Error:
+func storm_retry() -> bool:
+	var data := slots.store.data
+	return data.visits.phase == "draft" and data.state.has("parent_visit") and data.state.has("storm")
+
+
+## Wybór pogody nie kosztuje i nie kasuje istniejącego szkicu.
+func storm_offer(yard: bool, cancel := false) -> Dictionary:
+	var request := _request("storm")
+	request.yard = yard
+	request.cancel = cancel
+	var owner := journey.owner
+	if owner == null or not owner.data.state.has("hero"):
+		request.allowed = false
+		return request
+	var s: Dictionary = owner.data.state
+	var tier := mini(5,s.get("billing",{}).get("losses",0))
+	request.owner = owner.token()
+	request.tier = tier
+	var closed: bool = complete() and slots.store.data.visits.history.back().report.get("contract") in ["DONE","FAILED"]
+	var selected: Dictionary = slots.store.data.state.get("storm",{})
+	if cancel:
+		request.allowed = request.allowed and selected.get("owner") == owner.id and yard == panel().courtyard
+	else:
+		var ready: bool = variant().allowed and slots.store.data.state.scenario.location.has("patrol_version")
+		request.allowed = tier >= 3 and not City.Contract.active(s) and journey.can_edit() and (closed or ready)
+	return request
+
+
+func _start(storm: Dictionary = {}) -> Error:
 	var importer := Importer.new()
 	if not importer.import_file("res://data/castles/m1.json").is_empty():
 		return ERR_INVALID_DATA
 	var data := importer.snapshot()
 	data.location.patrol_version = 1
+	if storm.get("yard",false):
+		data.location.courtyard = 1
 	var config: Variant = Reader.new().read(FileAccess.get_file_as_string("res://data/castles/observations.json"))
 	if not Recon.valid_config(config, data):
 		return ERR_INVALID_DATA
 	var next := slots.store.snapshot()
 	var state: Dictionary = next.state
-	if complete() and next.visits.history.back().report.get("contract") == "ACTIVE":
+	if (complete() or storm_retry()) and next.visits.history.back().report.get("contract") == "ACTIVE":
 		next.visits.history.back()["abandoned"] = true
+	state.erase("storm")
+	if not storm.is_empty():
+		state.storm = {"owner":journey.owner.id,"tier":storm.tier}
 	state.scenario = data
 	state.knowledge = Castle.project(data).snapshot()
 	state.profile.gold = data.profile.gold
@@ -55,7 +88,8 @@ func _start() -> Error:
 		state.profile_slots = true
 	state.erase("parent_visit")
 	next.visits.phase = "draft"
-	var result := slots.store.commit(next.ledger.seq + 1, {"practice": data.contract.id}, next, {})
+	var request := {"practice": data.contract.id} if storm.is_empty() else storm
+	var result := slots.store.commit(next.ledger.seq + 1, request, next, {})
 	return journey.load_scenario() if result == OK else result
 
 
@@ -123,7 +157,9 @@ static func _shift_wait(action: Array, offset: int) -> void:
 
 
 func restart() -> Error:
-	if not complete():
+	if slots.store.data.state.has("storm") and not journey.can_edit():
+		return ERR_UNAUTHORIZED
+	if not complete() and not storm_retry():
 		return ERR_BUSY
 	var result := _start()
 	if result == OK:
@@ -154,7 +190,7 @@ func variant() -> Dictionary:
 	var request := _request("variant")
 	var data: Dictionary = slots.store.data.state.scenario
 	request.enable = not data.location.has("courtyard")
-	request.allowed = request.allowed and data.location.has("security_version") and data.contract.window_s == [0, 1800]
+	request.allowed = request.allowed and not slots.store.data.state.has("storm") and data.location.has("security_version") and data.contract.window_s == [0, 1800]
 	return request
 
 
@@ -257,7 +293,13 @@ func apply(request: Dictionary) -> Error:
 	if request.seq <= store.data.ledger.seq:
 		return store.commit(request.seq, request, {}, {})
 	var check: Dictionary
+	if slots.store.data.state.has("storm") and not journey.can_edit():
+		return ERR_UNAUTHORIZED
 	match request.get("kind"):
+		"storm":
+			if not request.get("yard") is bool or not request.get("cancel") is bool:
+				return ERR_INVALID_PARAMETER
+			check = storm_offer(request.yard,request.cancel)
 		"variant":
 			check = variant()
 		"buy":
@@ -272,11 +314,22 @@ func apply(request: Dictionary) -> Error:
 			return ERR_INVALID_PARAMETER
 	if check != request or not check.allowed:
 		return ERR_INVALID_DATA
+	if request.kind == "storm" and complete():
+		return _start(request)
 	var next := store.snapshot()
 	var state: Dictionary = next.state
 	var data: Dictionary = state.scenario
 	var book: Dictionary = state.recon
-	if request.kind == "variant":
+	if request.kind == "storm":
+		if request.cancel:
+			state.erase("storm")
+		else:
+			state.storm = {"owner":journey.owner.id,"tier":request.tier}
+			if request.yard:
+				data.location.courtyard = 1
+			else:
+				data.location.erase("courtyard")
+	elif request.kind == "variant":
 		if request.enable:
 			data.location.courtyard = 1
 		else:
