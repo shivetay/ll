@@ -368,6 +368,7 @@ Podczas testu dotyku publikacja wyniku prognozy usuwała przycisk między naciś
 - **Źródło** — przegląd PR #126, LL-032.
 - **Błąd i przyczyna** — metadane mogły opisywać inną wersję AAB, lista przebiegów mogła się zdezaktualizować w trakcie pobierania, a aktywny proces mógł wyświetlać błąd wczytania profilu.
 - **Reguła** — sprawdzaj manifest pobranego pakietu i odśwież stan źródła przed akceptacją. W wersji bez diagnostyki potwierdź odczyt profilu przez zapis konkretnej zmiany z interfejsu.
+- **PR #142** — Gdy emulator nie odnajduje wejścia, sprawdź zrzut LL032-emulator-screen pod kątem okna systemowego. Dla AAB uruchom nowy przebieg zamiast ponawiać zużyty numer wersji. [Test wykluczeń](../scripts/android/test_bundle.py) obejmuje moduł bazowy i paczkę zasobów instalowaną z grą.
 - **Kontrola** — [testy akceptacji](../scripts/android/test_acceptance.py), [testy profilu](../scripts/android/test_update.py) oraz [próba na emulatorze](../scripts/android/update.sh).
 - **Stan** — aktywna.
 
