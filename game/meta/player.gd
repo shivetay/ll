@@ -202,6 +202,21 @@ static func frozen(s: Dictionary, owner_id: String) -> Dictionary:
 
 
 static func valid_frozen(value: Variant) -> bool:
+	if value is Dictionary and value.has("storm"):
+		if not value.storm is int or value.storm not in [3,4,5] or not value.has("billing"):
+			return false
+		if value.storm >= 4 and (not Economy.valid_gear(value.get("gear")) or value.gear.pick != "" or value.gear.bonus != 0):
+			return false
+	if value is Dictionary and value.has("billing"):
+		var b: Variant = value.billing
+		if not b is Dictionary or b.get("version") not in [1,2] or not b.get("level") is int or b.level not in range(1,31) \
+				or not b.get("scouted") is bool or not value.has("gear"):
+			return false
+		if b.version == 2:
+			if not b.get("scout_minutes") is int or b.scout_minutes not in [0,720,1440] or b.scouted != (b.scout_minutes > 0):
+				return false
+		elif b.has("scout_minutes"):
+			return false
 	return value is Dictionary and (not value.has("gear") or Economy.valid_gear(value.gear)) \
 		and value.get("vigilance",0) is int and value.get("vigilance",0) in range(101) \
 		and value.get("id") is String and value.id.length() == 32 \
@@ -214,6 +229,9 @@ static func valid_frozen(value: Variant) -> bool:
 static func rules(value: Dictionary) -> Dictionary:
 	var result := limits(value.ranks)
 	result.hero = stats({"hero": value, "profile": {"heat": 0}, "ranks": value.ranks})
+	if value.has("storm"):
+		result.storm = true
+		result.training_kit = value.storm >= 4
 	if value.has("gear"):
 		var gear: Dictionary = value.gear
 		result.hero["gear"] = gear.duplicate(true)
@@ -221,7 +239,7 @@ static func rules(value: Dictionary) -> Dictionary:
 			var card: String = gear.form.card
 			result.hero.tests[card] = result.hero.tests.get(card, 0) + 3
 		for card: String in ["A08","A11"]:
-			result.hero.tests[card] += gear.bonus
+			result.hero.tests[card] += 3 if result.get("training_kit",false) else gear.bonus
 		result.hero.lock = result.hero.tests.A08
 	return result
 

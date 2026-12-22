@@ -1,5 +1,6 @@
 extends Node
 
+const Billing = preload("res://meta/settlement.gd")
 const Signature = preload("offline/signature_run.gd")
 const Economy = preload("res://meta/economy.gd")
 const Player = preload("res://meta/player.gd")
@@ -63,12 +64,50 @@ func open_recon(confirm := false) -> Error:
 	recon_error = status
 	if status != OK:
 		return status
+	if is_ready:
+		if not candidate.journey.counting() and slots.store.data.state.has("hero"):
+			status = _collect_history(candidate.slots.store.data.visits)
+			if status != OK:
+				recon_error = status
+				return status
+		candidate.journey.attach(slots.store)
 	recon = candidate
 	_uncertain_recon = false
+	return OK
+
+
+## Po awarii zapisu profilu ponowienie odczyta już zapisaną wizytę.
+## Do tego czasu licznik, poczta i archiwum widzą wyłącznie stan ukryty.
+func reveal_recon(run: Run, id: String) -> Error:
+	if run != recon or not run.journey.counting() or run.journey.remaining() > 0:
+		return ERR_BUSY
+	var current := run.slots.store
+	if current.data.visits.id != id:
+		return ERR_BUSY
+	var staged: Journey.Store = current.stage_reveal()
+	var candidate := Journey.new(staged)
+	var status := candidate.resume()
+	if status == ERR_BUSY:
+		staged = run.slots.committed_store(0,current.data.ledger.seq+1,{"reveal":id})
+		if staged == null:
+			return ERR_BUSY
+		candidate = Journey.new(staged)
+	elif status != OK:
+		return status
+	if staged.data.visits.phase != "revealed" or staged.data.visits.id != id:
+		return ERR_FILE_CORRUPT
+	status = candidate.load_scenario()
+	if status != OK:
+		return status
 	if is_ready:
-		recon.journey.attach(slots.store)
-		if not recon.journey.counting():
-			return collect()
+		if slots.store.data.state.has("hero"):
+			status = _collect_history(staged.data.visits)
+			if status != OK:
+				return status
+		candidate.attach(slots.store)
+	run.slots.store = staged
+	run.journey = candidate
+	Journey.Clock.finish(id)
 	return OK
 
 
@@ -154,6 +193,8 @@ func main_occupied() -> bool:
 	if recon == null:
 		return recon_error != OK
 	var data := recon.slots.store.data
+	if data.visits.phase == "draft" and data.state.get("storm",{}).get("owner") == slots.store.id:
+		return true
 	if not data.state.has("parent_visit") and not recon.complete():
 		return false
 	var entry: Dictionary = data.visits.history.back()
@@ -167,7 +208,7 @@ func change(command: Array, expected: Dictionary) -> Error:
 	## Zapisany wynik K4 należy do profilu i nie wymaga odczytu oddzielnego slotu M1.
 	var reveal := command.slice(0,2) == ["k4","reveal"] and Signature.pending(slots.store.data.state)
 	var city: bool = command[0] in ["city","stock","tell","library","study","contract","layout","k4"]
-	var economic: bool = command[0] in Economy.COMMANDS or city
+	var economic: bool = command[0] in Economy.COMMANDS or city or command[0] == "rest"
 	if economic and not reveal and recon == null and FileAccess.file_exists(SaveService.directory.path_join("recon/v2/index.json")):
 		return ERR_BUSY
 	if recon != null:
@@ -184,8 +225,15 @@ func change(command: Array, expected: Dictionary) -> Error:
 		return ERR_UNCONFIGURED
 	if Signature.pending(s) and command.slice(0,2) != ["k4","reveal"]:
 		return ERR_BUSY
+	var was_active := Player.Contract.active(s)
 	var accepted := false
 	match command:
+		["rest"]:
+			var clock := Player.Contract.Solo.new(s.minute,s.fatigue,s.profile.gold)
+			if not was_active and s.fatigue > 0 and clock.act("rest"):
+				s.minute = clock.minute
+				s.fatigue = clock.fatigue
+				accepted = true
 		["layout",var id,var yard] when id is String and yard is bool:
 			accepted = Signature.choose(s,id,yard,store.id)
 		["k4",var op,var id,var plan] when op is String and id is String and plan is Dictionary:
@@ -223,6 +271,10 @@ func change(command: Array, expected: Dictionary) -> Error:
 				accepted = Economy.apply(s, command, locked_pick(), "%s-%d" % [store.id, next.ledger.seq + 1])
 	if not accepted:
 		return ERR_INVALID_DATA
+	if was_active and not Player.Contract.active(s):
+		Billing.close(s)
+	if command.slice(0,2) == ["contract","scout"]:
+		s.profile.heat = maxi(0,s.profile.heat - Billing.activity(s,720))
 	var result := _publish_player(next, {"player": command})
 	if result == OK and command.slice(0,2) == ["k4","launch"]:
 		Signature.Clock.start(s.k4.pending.id)
@@ -260,7 +312,8 @@ func _close_echo() -> void:
 	if not entry.get("abandoned",false) or not recon.journey.owns_report(entry.report):
 		return
 	var next := slots.store.snapshot()
-	if Player.Echo.abandon(next.state,entry.id):
+	var billed := Billing.abandon(next.state,entry.id)
+	if Player.Echo.abandon(next.state,entry.id) or billed:
 		_publish_player(next, {"abandoned":entry.id})
 
 
@@ -270,7 +323,10 @@ func collect() -> Error:
 		return ERR_BUSY
 	if recon == null or recon.journey == null or not slots.store.data.state.has("hero"):
 		return OK
-	var visits: Dictionary = recon.slots.store.data.visits
+	return _collect_history(recon.slots.store.data.visits)
+
+
+func _collect_history(visits: Dictionary) -> Error:
 	if visits.phase in ["intent", "committed_hidden"]:
 		return ERR_BUSY
 	var store := slots.store
@@ -285,14 +341,26 @@ func collect() -> Error:
 			continue
 		var changed := Economy.settle(s, r, entry.id)
 		if changed:
+			var active_before := Player.Contract.active(s)
 			Player.City.return_home(s,r)
+			if active_before:
+				Billing.close(s)
+			if r.player.has("billing"):
+				Billing.visit(s,r)
+			var before_hugo: int = s.profile.gold
 			Player.Library.settle(s,r)
+			if s.profile.gold != before_hugo and s.get("billing",{}).get("entries",{}).has(entry.id):
+				var bill: Dictionary = s.billing.entries[entry.id]
+				bill.hugo = s.profile.gold - before_hugo
+				bill.after[0] = s.profile.gold
 			Player.Study.advance(s,r.get("contract",""))
 			Player.Echo.record(s,r,previous)
-		if entry.get("abandoned",false) and Player.Echo.abandon(s,entry.id):
-			changed = true
+		if entry.get("abandoned",false):
+			var billed := Billing.abandon(s,entry.id)
+			if Player.Echo.abandon(s,entry.id) or billed:
+				changed = true
 		previous = entry.id
-		if r.get("contract") == "DONE" and not s.hero.awards.has(entry.id):
+		if not r.player.has("billing") and r.get("contract") == "DONE" and not s.hero.awards.has(entry.id):
 			var low: bool = r.player.level >= 5
 			Player.reward(s, 21 if low else 42, 4 if low else 8, 39 if low else 65)
 			s.hero.awards[entry.id] = true

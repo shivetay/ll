@@ -18,6 +18,7 @@ var _finish: int
 var _inspection := {}
 var _direction := {}
 var busy := {}
+var storm := false
 
 
 ## Poza poznanym odcinkiem model nie ma pozycji, wzroku ani słuchu warty.
@@ -117,10 +118,10 @@ func _observe(id: String, event: Dictionary, background: int) -> Dictionary:
 	var sense := "hearing"
 	var person := ""
 	if kind == "noise":
-		if not Senses.hears(_rows, positions[id], cell, event.volume, background):
+		if not Senses.hears(_rows, positions[id], cell, event.volume, background, storm):
 			return {}
 	else:
-		sense = Senses.sight(_rows, positions[id], _facing(id), cell)
+		sense = Senses.sight(_rows, positions[id], _facing(id), cell, storm)
 		if sense.is_empty():
 			return {}
 		person = event.get("person", "")

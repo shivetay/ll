@@ -69,6 +69,8 @@ func test_shared_clock_independent_slots_and_recovery() -> void:
 	assert_ne(ProfileService.visit(ProfileService.recon.journey.scenario.plan,false,true),OK)
 	assert_eq(act("abandon",c.id),OK)
 	assert_eq(state().contract.receipt,c.key)
+	assert_eq(state().billing.entries[c.id].reason,"abandoned")
+	assert_eq(state().billing.losses,0)
 	assert_ne(act("abandon",c.id),OK)
 	assert_eq(ProfileService.Player.Library.status(state(),"job"),"active")
 
@@ -97,6 +99,8 @@ func test_city_clock_expires_hugo_first_and_returns_key_once() -> void:
 	assert_eq(state().contract.status,"expired")
 	assert_eq(state().contract.closed,state().contract.deadline)
 	assert_eq(state().contract.receipt,state().contract.key)
+	assert_eq(state().billing.entries[state().contract.id].reason,"expired")
+	assert_eq(state().billing.losses,0)
 	assert_ne(act("accept","K4.1"),OK)
 
 

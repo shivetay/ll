@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Billing = preload("res://meta/settlement.gd")
 const Player = preload("res://meta/player.gd")
 const C = Player.Contract
 const Castle = preload("res://sim/map/castle.gd")
@@ -167,6 +168,8 @@ static func _reveal(s: Dictionary) -> bool:
 	r.erase("checksum")
 	r["checksum"] = fingerprint(r)
 	run.history.append(r)
+	if not Billing.visit(s,r):
+		return false
 	run.pending = {}
 	run.draft = {}
 	if r.contract != "ACTIVE":

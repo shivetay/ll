@@ -58,6 +58,11 @@ func draw(h: Control) -> void:
 		hint = _t("cost")
 	elif not active and not c.is_empty():
 		hint = _t("closed")
+		var bill: Dictionary = s.get("billing",{}).get("entries",{}).get(c.id,{})
+		if not bill.is_empty():
+			hint = tr("BILL_END") % [bill.after[1]-bill.before[1],bill.before[2],bill.after[2],bill.before[3],bill.after[3]]
+			if bill.get("losses",0) >= 2:
+				hint += "\n" + tr("STORM_COPY")
 	if h.page == "Contract" and not c.is_empty():
 		if active:
 			hint = _t("choose")

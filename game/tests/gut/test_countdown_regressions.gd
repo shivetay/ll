@@ -149,3 +149,34 @@ func test_live_timer_bar_works_even_with_unavailable_m0() -> void:
 	boot._process(0.0)
 	assert_true(boot.get_node("Content/Plan").disabled)
 	assert_true(ProfileService.recon.complete())
+
+
+func test_profile_failure_keeps_result_hidden_until_retry_pays_once() -> void:
+	boot._close_plan()
+	assert_eq(ProfileService.change(["create","Runa",0,0],ProfileService.slots.store.token()),OK)
+	boot._open_plan(true)
+	await _launch()
+	var run := ProfileService.recon
+	var pending: Dictionary = run.slots.store.data.visits.pending
+	ProfileService.slots.store.cut = "manifest"
+	Fake.elapse(run.journey)
+	boot._process(0.0)
+	assert_eq(ProfileService.snapshot().gold,55)
+	assert_null(boot.screen)
+	assert_true(run.journey.report().is_empty())
+	assert_eq(run.unread(),0)
+	assert_true(boot.has_node("RetryReveal"))
+	if not boot.has_node("RetryReveal"):
+		return
+	ProfileService.slots.store.cut = ""
+	var dialog: ConfirmationDialog = boot.get_node("RetryReveal")
+	dialog.hide()
+	dialog.confirmed.emit()
+	await get_tree().process_frame
+	assert_eq_deep(boot.screen._report,pending.report)
+	assert_eq(run.slots.store.data.visits.traces,[pending.trace])
+	assert_eq(ProfileService.snapshot().gold,127)
+	assert_eq(ProfileService.initialize(),OK)
+	assert_eq(ProfileService.open_recon(),OK)
+	assert_eq(ProfileService.snapshot().gold,127)
+	assert_eq(ProfileService.slots.store.data.state.billing.entries.size(),1)

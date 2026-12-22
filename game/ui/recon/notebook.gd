@@ -207,7 +207,10 @@ func refresh() -> void:
 		return
 	if not run.journey.counting() and _pending.is_empty() and _replay < 0 and not run.journey.archive().is_empty():
 		_button("Archive", Rect2(367, 0, 192, 110), tr("LOG_ARCHIVE"), _archive_to.bind(0), 0, 21)
-	_label(Rect2(36, 12, 380, 72), _t("TITLE"), 45, GOLD, true)
+	if run.slots.store.data.state.has("storm"):
+		_label(Rect2(24,12,330,72),tr("STORM_TITLE"),32,GOLD,true)
+	else:
+		_label(Rect2(36, 12, 380, 72), _t("TITLE"), 45, GOLD, true)
 	var stats := [_date(_data.now), str(_data.gold), "%d / 100" % _data.fatigue]
 	for i in 3:
 		var x := 585 + i * 225
@@ -313,7 +316,7 @@ func _notes() -> void:
 	if count > 1:
 		_button("More", Rect2(254, 604, 160, 110), "%d / %d  ›" % [_page + 1, count],
 			func() -> void: _page = (_page + 1) % count)
-	if _data.complete:
+	if _data.complete or run.storm_retry():
 		_button("Reset", Rect2(436, 604, 300, 110), _t("RESET"), _ask.bind({"kind": "reset"}))
 	else:
 		var variant := run.variant()
@@ -381,7 +384,9 @@ func _confirm_view() -> void:
 	var kind: String = _pending.kind
 	var caption := _t("RESET_DETAIL")
 	var title := _t("RESET")
-	if kind == "variant":
+	if kind == "reset" and run.slots.store.data.state.has("storm"):
+		caption = tr("STORM_LEAVE")
+	elif kind == "variant":
 		title = tr("PLAN_COURTYARD" if _pending.enable else "PLAN_SIMPLE")
 		caption = tr("PLAN_YARD_INFO" if _pending.enable else "PLAN_SIMPLE_INFO")
 	elif kind == "buy":

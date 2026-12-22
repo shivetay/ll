@@ -71,8 +71,20 @@ func load_scenario() -> Error:
 ## Parametry postaci są niezależne od pieniędzy i zapasu sprzętu scenariusza M1.
 func attach(player: Store) -> void:
 	owner = player
+	view.rules.erase("storm")
+	view.rules.erase("training_kit")
 	if view.rules.has("cards"):
 		view.rules.merge(_limits(), true)
+
+
+func _gear(frozen: Dictionary) -> void:
+	frozen.gear = Player.Economy.freeze(owner.data.state)
+	var storm: Dictionary = store.data.state.get("storm",{})
+	if storm.get("owner") == owner.id and can_edit():
+		frozen.storm = storm.tier
+		if storm.tier >= 4:
+			frozen.gear.pick = ""
+			frozen.gear.bonus = 0
 
 
 func _limits() -> Dictionary:
@@ -80,7 +92,7 @@ func _limits() -> Dictionary:
 		return Player.limits(store.data.state.ranks)
 	var frozen := Player.frozen(owner.data.state, owner.id)
 	if view.rules.has("patrol"):
-		frozen.gear = Player.Economy.freeze(owner.data.state)
+		_gear(frozen)
 		if store.data.state.has("parent_visit"):
 			frozen.vigilance = Player.Echo.alert(owner.data.state,store.data.state.parent_visit,owner.data.state.minute)
 	return _player_rules(frozen, store.data.state)
@@ -130,6 +142,16 @@ func owns_report(report: Dictionary) -> bool:
 
 
 func can_edit() -> bool:
+	if store.data.state.has("storm"):
+		var visits: Dictionary = store.data.visits
+		## Zakończona umowa nie rezerwuje wspólnego slotu kolejnej postaci.
+		if visits.phase == "revealed" and not visits.dry and visits.history.back().report.get("contract") in ["DONE","FAILED"]:
+			return true
+		var storm: Dictionary = store.data.state.storm
+		if owner == null or owner.id != storm.owner:
+			return false
+		if not store.data.state.has("parent_visit") and visits.phase == "draft":
+			return storm.tier == mini(5,owner.data.state.get("billing",{}).get("losses",0))
 	return not store.data.state.has("parent_visit") or owns_report(store.data.visits.history.back().report)
 
 
@@ -182,13 +204,18 @@ func prepare(draft: Dictionary, dry: bool) -> Error:
 	if view.rules.has("cards") and owner != null and owner.data.state.has("hero"):
 		next.visits.player = Player.frozen(owner.data.state, owner.id)
 		if view.rules.has("patrol"):
-			var gear := Player.Economy.freeze(owner.data.state)
+			_gear(next.visits.player)
+			var gear: Dictionary = next.visits.player.gear
 			if draft.bag.tool == 0:
 				gear.pick = ""
 				gear.bonus = 0
-			next.visits.player.gear = gear
+			var level: int = next.visits.player.level
 			if next.state.has("parent_visit"):
+				var initial: Dictionary = next.visits.history.back().report.get("player",next.visits.player)
+				level = initial.get("billing",initial).level
 				next.visits.player.vigilance = view.rules.get("vigilance",0)
+			var minutes: int = next.state.scenario.world.minute - ReconSave.START
+			next.visits.player.billing = {"version":2,"level":level,"scouted":minutes > 0,"scout_minutes":minutes}
 	if not dry and view.rules.has("patrol"):
 		next.visits.duration_s = Clock.duration(check.forecast.end_s)
 		next.visits["summary_version"] = 1
@@ -286,7 +313,9 @@ func _reveal(next: Dictionary, entry: Dictionary, trace: String) -> Error:
 			notes.append_array(ReconSave.discoveries(result, notes.size()))
 		## Powrót z niezależnego M0 nie może cofnąć kalendarza profilu.
 		next.state.minute = result.return_min if next.state.has("recon") else maxi(next.state.minute,result.return_min)
-		Player.Contract.expire(next.state)
+		if Player.Contract.active(next.state):
+			Player.Contract.expire(next.state)
+			Store.Billing.close(next.state)
 		next.state.fatigue = result.fatigue
 	if timed and not ReconSave.valid(next.state, next.state.scenario, visit):
 		return ERR_FILE_CORRUPT

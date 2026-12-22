@@ -69,7 +69,7 @@ func test_no_tool_and_dry_run_never_wear_or_pay() -> void:
 	assert_eq(Fake.complete(run.journey), OK)
 	assert_eq(ProfileService.collect(), OK)
 	assert_eq(state().goods.tools["1"].hp, 100)
-	assert_eq(state().profile.gold, 120)
+	assert_eq(state().profile.gold, 127)
 
 
 func test_failure_renews_training_credit_only_when_closed() -> void:
