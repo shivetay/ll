@@ -194,6 +194,7 @@ Podczas testu dotyku publikacja wyniku prognozy usuwała przycisk między naciś
 - **Reguła** — zatrzymaj prognozę na pewnej porażce. Przed pobraniem zasobu sprawdź cel, trasę i czas warty. Przy zakończeniu ponownie sprawdź strażnika. Zachowaj rodzaj ruchu w interfejsie i identyfikuj hałas po kroku i próbie.
 - **Kontrola** — [granice akcji](../game/tests/gut/test_action_boundaries.gd) i [oś czasu, raport i powtórka](../game/tests/gut/test_action_screen.gd).
 - **Review [#137](https://github.com/shivetay/ll/pull/137) · LL-039** — Uruchom kontrolę czasu zero przed pierwszą kartą. Sprawdzaj kontakt co sekundę. Zastępuj przeterminowany wzór dopiero przy udanym końcu odcisku, zachowując jego slot. [Regresje kluczy](../game/tests/gut/test_key_regressions.gd).
+- **Review [#138](https://github.com/shivetay/ll/pull/138) · LL-039** — Wygaszenie przed końcem karty odbierało ostatnią legalną sekundę. Sprawdź ukończenie przed, na i po granicy oraz brak efektu dla następnej karty. [Regresje A19–A21](../game/tests/gut/test_effect_regressions.gd).
 - **Stan** — aktywna.
 
 ### Uzupełnienie L-018 po LL-021
@@ -225,6 +226,7 @@ Podczas testu dotyku publikacja wyniku prognozy usuwała przycisk między naciś
 - **Reguła** — sprawdzaj widoczność przez cały czas czynności przy stałym identyfikatorze próby. Rozróżniaj zgłoszenie i własne rozpoznanie. Przydzielaj sprawdzenie niezależnie od punktacji podejrzeń. Sprawdzaj profil również po usunięciu opcjonalnego obiektu.
 - **Kontrola** — [regresje Dziedzińca](../game/tests/gut/test_courtyard_regressions.gd). Pięć testów wykryło błędy przed poprawką. Wszystkie sześć przeszło po zmianie, w tym porównanie świadka przy ostatniej sekundzie A13 i sekundę po zakończeniu.
 - **LL-039 · A19** — zapamiętana odmowa przesłaniała późniejsze potwierdzenie tożsamości. Sprawdź rozpoznanie przed zwróceniem wyniku rozmowy i zachowaj pamięć obserwatora po zmianie roli. [Test rozpoznania](../game/tests/gut/test_effect_disguise.gd).
+- **Review [#138](https://github.com/shivetay/ll/pull/138) · LL-039** — Ocena roli pomijała odległość, a przynęta śledziła tylko ID. Sprawdzaj zasięg przed użyciem pamięci, a przy trwającej interakcji także tożsamość aktora do ostatniego tiku. [Regresje A19–A21](../game/tests/gut/test_effect_regressions.gd).
 - **Stan** — aktywna.
 
 ## Szablon nowej lekcji
@@ -270,6 +272,7 @@ Podczas testu dotyku publikacja wyniku prognozy usuwała przycisk między naciś
 - **Błąd i przyczyna** — planer wyceniał karty z magazynem, a rezerwacja sumowała także koszty po odwrocie, za zbyt krótką wartę i za reakcje na nieistniejące rzuty.
 - **Reguła** — wyceniaj kroki na jawnej migawce z czasem, efektami i masą danej drogi. Oddziel rzeczy dostępne przy dodawaniu karty od rzeczy zabranych na skok. Zakończenie drogi odcina dalsze koszty. Sprawdź moment pobrania opłaty względem blokady.
 - **Kontrola** — [regresje torby](../game/tests/gut/test_loadout_regressions.gd). Cztery przypadki z review zawiodły na poprzedniej wersji. Zestaw sprawdza również krótki i pełny czas warty, oba obciążenia, przeciążenie przy A13, pusty stos oraz odwrót po limicie czekania.
+- **Review [#138](https://github.com/shivetay/ll/pull/138) · LL-039** — Sama lista strojów pozwalała ominąć pojemność. Rezerwuj slot dodatkowego stroju przed wizytą lub potwierdź lokalne źródło. Sprawdź zmianę stroju i ponowne pakowanie. [Regresje A19–A21](../game/tests/gut/test_effect_regressions.gd).
 - **Stan** — aktywna.
 
 ## L-026 · Zapis · Utrata odpowiedzi po odsłonięciu raportu

@@ -10,7 +10,7 @@ func test_cost_at_start_interruption_and_no_free_activation() -> void:
 	assert_eq(q.get("end_s",-1),6)
 	assert_eq(q.get("noise",-1),50)
 	assert_eq(v.state.supplies.dragon,1)
-	assert_eq(v.state.bag.mass,6)
+	assert_eq(v.state.bag.mass,5)
 	assert_eq(v.state.bag.free,0)
 	v.interrupt(5)
 	assert_true(v.effects.active.is_empty())

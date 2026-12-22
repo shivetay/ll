@@ -77,7 +77,7 @@ func violate_no_trace() -> bool:
 func assess_role(actor: String, scene: Dictionary) -> Dictionary:
 	if _seed.is_empty() or not _pending.is_empty() or control.returning:
 		return {"code":"BLOCKED"}
-	return effects.assess(actor,scene,tick,_roll)
+	return effects.assess(actor,scene,position,tick,_roll)
 
 
 ## Czas między kartami, bez pomijania kontroli i końców efektów.
@@ -101,7 +101,9 @@ func advance_to(at: int) -> Dictionary:
 		return {"code":"INVALID_TIME"}
 	while tick < at:
 		tick += 1
-		effects.expire(tick)
+		## Ostatni przedział karty kończy się przed wygaśnięciem statusów w tym tiku.
+		if tick < _pending.end_s:
+			effects.expire(tick)
 		var error := effects.contact(_pending) if Effects.Cards.ROWS.has(_pending.action) else _contact(_pending.target)
 		if error != "":
 			var lost := _pending
@@ -348,7 +350,10 @@ func _record(q: Dictionary, code: String) -> Dictionary:
 	if _retry.is_empty():
 		_step += 1
 	trace.append(q.duplicate(true))
+	if q.action == "A21":
+		effects.release_bait()
 	if q.end_s > q.start_s:
+		effects.expire(tick)
 		_inspect_now()
 	return q
 

@@ -7,6 +7,7 @@ const Solo = preload("res://sim/time/solo_time.gd")
 
 ## Obiekty aktorów, role i czasy końca należą wyłącznie do bieżącej wizyty.
 var dogs := {}
+var _bait_target: Dog
 var active := {}
 var outfit := ""
 var memories := {}
@@ -20,6 +21,23 @@ func _init(state: Dictionary, hero: Dictionary, trace: Array) -> void:
 	_state = state
 	_hero = hero
 	_trace = trace
+	_reserve_spare()
+
+
+## Miejsce stroju B pozostaje zajęte również po zmianie na strój A.
+## Przy kolejnej wizycie rozlicz poprzednią rezerwację przed nowym pakowaniem.
+func _reserve_spare() -> void:
+	var bag: Dictionary = _state.bag
+	if bag.has("spare_outfit"):
+		bag.free += 1
+		bag.erase("spare_outfit")
+	var packed: Array = _state.get("packed",[])
+	if packed.size() < 2 or packed[0] == packed[1] or _hero.get("cunning",0) < 6:
+		return
+	var spare: Dictionary = _state.get("outfits",{}).get(packed[1],{})
+	if not spare.is_empty() and not spare.has("local_at") and bag.free > 0:
+		bag.spare_outfit = packed[1]
+		bag.free -= 1
 
 
 @warning_ignore("integer_division")
@@ -41,6 +59,12 @@ func _outfit_error(id: String, tick: int) -> String:
 		return "UNAVAILABLE"
 	if _hero.get("cunning",0) < (3 if index == 0 else 6):
 		return "SKILL"
+	var costume: Dictionary = _state.outfits[id]
+	if costume.has("local_at"):
+		if costume.local_at != _state.location:
+			return "UNAVAILABLE"
+	elif index == 1 and _state.bag.get("spare_outfit") != id:
+		return "FULL"
 	var now := _minute(tick)
 	if _state.outfits[id].get("expires",now+1) <= now:
 		return "EXPIRED"
@@ -65,10 +89,12 @@ func violate(tick: int) -> bool:
 
 ## Rozmowa i pamięć dotyczą osoby, sprawy, roli i wersji dowodów.
 @warning_ignore("integer_division")
-func assess(actor: String, scene: Dictionary, tick: int, roll: Callable) -> Dictionary:
+func assess(actor: String, scene: Dictionary, position: Vector2i, tick: int, roll: Callable) -> Dictionary:
 	var npc: Dictionary = _state.holders.get(actor,{})
 	if outfit.is_empty() or not npc.get("known",false) or npc.get("kind") != "npc" or not npc.get("available",true):
 		return {"code":"UNAVAILABLE"}
+	if position.distance_squared_to(Vector2i(npc.cell[0],npc.cell[1])) > 1:
+		return {"code":"RANGE"}
 	var key := [actor,scene.id,role(),scene.version]
 	var identified: bool = scene.get("identified",false) or memories.has(actor)
 	if _encounters.has(key) and (not identified or _encounters[key].code == "RECOGNIZED"):
@@ -119,12 +145,16 @@ func dragon_end() -> int:
 	return active.get("dragon",0) if _state.has("supplies") else _hero.get("potion_end",0)
 
 
+func release_bait() -> void:
+	_bait_target = null
+
+
 func contact(q: Dictionary) -> String:
 	if q.action != "A21":
 		return ""
 	var info: Dictionary = _state.get("dogs",{}).get(q.target,{})
 	if not info.get("known",false) or not info.get("available",false) or not info.get("bait",false) \
-			or not dogs.get(q.target) is Dog:
+			or not dogs.get(q.target) is Dog or (_bait_target != null and dogs[q.target] != _bait_target):
 		return "UNAVAILABLE"
 	return ""
 
@@ -161,6 +191,8 @@ func begin(q: Dictionary) -> String:
 		var id: String = "bait" if q.action == "A21" else q.target
 		if _state.get("supplies",{}).get(id,0) <= 0:
 			return "RESOURCE"
+		if q.action == "A21":
+			_bait_target = dogs[q.target]
 		_state.supplies[id] -= 1
 		_state.bag.mass -= Cards.MASS
 		if _state.supplies[id] == 0:
@@ -195,7 +227,6 @@ func finish(q: Dictionary) -> String:
 			q.until = q.end_s + q.duration
 			active[q.target] = q.until
 		"A21":
-			var dog: Dog = dogs[q.target]
-			dog.distract(q.end_s)
+			_bait_target.distract(q.end_s)
 			q.until = q.end_s + Dog.Profile.DISTRACTION
 	return "OK"
