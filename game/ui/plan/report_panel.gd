@@ -164,7 +164,14 @@ static func advice(r: Dictionary) -> String:
 	if r.get("stage") == "copy":
 		return "STORM_COPY"
 	if r.get("peak_alarm",0) >= 2 or r.code == "CAUGHT":
-		return "STORM_QUIET"
+		var limit: int = r.get("tick",2147483647)
+		for event: Dictionary in r.get("security",[]):
+			if event.level >= 2:
+				limit = mini(limit,event.tick)
+		for row: Dictionary in r.get("timeline",[]):
+			if row.action == "run" and row.start_s < limit and not row.get("skip",false):
+				return "STORM_QUIET"
+		return "STORM_ALARM"
 	if r.code in ["LATE_ESCAPE","WINDOW_CLOSED","TIMEOUT"]:
 		return "STORM_TIME"
 	return "STORM_PATH"

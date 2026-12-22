@@ -3207,6 +3207,9 @@ msgstr "Burza trwa. Sprawdź plan i wyposażenie przed wyjściem."
 msgid "STORM_BUSY"
 msgstr "Dokończ bieżące zlecenie lub zrezygnuj z niego w Rozpoznaniu."
 
+msgid "STORM_STALE"
+msgstr "Poziom pomocy się zmienił. Zrezygnuj bez kary i ponownie wybierz ofertę."
+
 msgid "STORM_DROP"
 msgstr "Zrezygnuj bez kary"
 
@@ -3224,6 +3227,9 @@ msgstr "Rezygnacja bez kary"
 
 msgid "STORM_TALK"
 msgstr "Zacznij rozmowę przy biurku po 13.00. Zakończ ją przed 14.00."
+
+msgid "STORM_ALARM"
+msgstr "Sprawdź w powtórce miejsce wykrycia. W Próbie porównaj inną godzinę wejścia."
 
 msgid "STORM_QUIET"
 msgstr "Na odcinku przed alarmem zamień bieg na chód. Sprawdź zmianę w Próbie."

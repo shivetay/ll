@@ -3207,6 +3207,9 @@ msgstr "The storm is here. Check your plan and loadout before leaving."
 msgid "STORM_BUSY"
 msgstr "Finish the current job or abandon it in Recon."
 
+msgid "STORM_STALE"
+msgstr "Your assistance level has changed. Cancel without penalty and choose a new offer."
+
 msgid "STORM_DROP"
 msgstr "Withdraw for free"
 
@@ -3224,6 +3227,9 @@ msgstr "No withdrawal penalty"
 
 msgid "STORM_TALK"
 msgstr "Start at the desk after 13:00. Finish the conversation before 14:00."
+
+msgid "STORM_ALARM"
+msgstr "Check where you were spotted in the replay. Try a different entry time in Trial."
 
 msgid "STORM_QUIET"
 msgstr "Walk instead of running before the alarm. Check the change in Trial."

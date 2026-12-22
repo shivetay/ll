@@ -5,7 +5,9 @@ var _error := false
 
 
 func visible_for(h: Control) -> bool:
-	return h.state.get("billing",{}).get("losses",0) >= 3 and not h.running \
+	var selected: bool = h.run != null and not h.run.complete() \
+		and h.run.slots.store.data.state.get("storm",{}).get("owner") == ProfileService.slots.store.id
+	return (selected or h.state.get("billing",{}).get("losses",0) >= 3) and not h.running \
 		and not ProfileService.Player.Contract.active(h.state)
 
 
@@ -41,8 +43,8 @@ func draw(h: Control) -> void:
 	if run == null or not visible_for(h):
 		h.label(Rect2(60,200,1160,100),tr("STORM_BUSY"))
 		return
-	var losses: int = h.state.billing.losses
-	var selected: bool = run.slots.store.data.state.has("storm") and not run.complete() and run.journey.can_edit()
+	var losses: int = h.state.get("billing",{}).get("losses",0)
+	var selected: bool = run.slots.store.data.state.get("storm",{}).get("owner") == ProfileService.slots.store.id and not run.complete()
 	var offer: Dictionary = run.storm_offer(false)
 	h.label(Rect2(64,116,1152,64),tr("STORM_TERMS"),25,h.GOLD)
 	h.label(Rect2(68,184,1144,98),tr("STORM_WEATHER"),24)
@@ -55,8 +57,11 @@ func draw(h: Control) -> void:
 		var cancel: Dictionary = run.storm_offer(run.panel().courtyard,true)
 		if cancel.allowed:
 			h.button("DropStorm",Rect2(400,556,388,112),tr("STORM_DROP"),_choose.bind(h,cancel,_revision),h.RED,23)
-		h.button("Continue",Rect2(820,556,390,112),tr("HUB_TABLE"),h._route.bind("Table"),h.TEAL)
-		hint = "STORM_SELECTED"
+		if run.journey.can_edit():
+			h.button("Continue",Rect2(820,556,390,112),tr("HUB_TABLE"),h._route.bind("Table"),h.TEAL)
+			hint = "STORM_SELECTED"
+		else:
+			hint = "STORM_STALE"
 	elif offer.allowed:
 		h.button("StormCastle",Rect2(400,556,388,112),tr("PLAN_SIMPLE"),_choose.bind(h,offer,_revision),h.TEAL)
 		h.button("StormYard",Rect2(820,556,390,112),tr("PLAN_COURTYARD"),_choose.bind(h,run.storm_offer(true),_revision),h.TEAL)

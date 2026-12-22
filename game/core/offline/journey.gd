@@ -71,6 +71,8 @@ func load_scenario() -> Error:
 ## Parametry postaci są niezależne od pieniędzy i zapasu sprzętu scenariusza M1.
 func attach(player: Store) -> void:
 	owner = player
+	view.rules.erase("storm")
+	view.rules.erase("training_kit")
 	if view.rules.has("cards"):
 		view.rules.merge(_limits(), true)
 
@@ -78,7 +80,7 @@ func attach(player: Store) -> void:
 func _gear(frozen: Dictionary) -> void:
 	frozen.gear = Player.Economy.freeze(owner.data.state)
 	var storm: Dictionary = store.data.state.get("storm",{})
-	if storm.get("owner") == owner.id:
+	if storm.get("owner") == owner.id and can_edit():
 		frozen.storm = storm.tier
 		if storm.tier >= 4:
 			frozen.gear.pick = ""
@@ -140,8 +142,16 @@ func owns_report(report: Dictionary) -> bool:
 
 
 func can_edit() -> bool:
-	if store.data.state.has("storm") and (owner == null or owner.id != store.data.state.storm.owner):
-		return false
+	if store.data.state.has("storm"):
+		var visits: Dictionary = store.data.visits
+		## Zakończona umowa nie rezerwuje wspólnego slotu kolejnej postaci.
+		if visits.phase == "revealed" and not visits.dry and visits.history.back().report.get("contract") in ["DONE","FAILED"]:
+			return true
+		var storm: Dictionary = store.data.state.storm
+		if owner == null or owner.id != storm.owner:
+			return false
+		if not store.data.state.has("parent_visit") and visits.phase == "draft":
+			return storm.tier == mini(5,owner.data.state.get("billing",{}).get("losses",0))
 	return not store.data.state.has("parent_visit") or owns_report(store.data.visits.history.back().report)
 
 

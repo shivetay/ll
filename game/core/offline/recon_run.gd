@@ -293,7 +293,9 @@ func apply(request: Dictionary) -> Error:
 	if request.seq <= store.data.ledger.seq:
 		return store.commit(request.seq, request, {}, {})
 	var check: Dictionary
-	if slots.store.data.state.has("storm") and not journey.can_edit():
+	var cancel: bool = request.get("kind") == "storm" and is_same(request.get("cancel"),true)
+	## storm_offer ponownie sprawdza właściciela także przy wycofaniu nieaktualnego szkicu.
+	if not cancel and slots.store.data.state.has("storm") and not journey.can_edit():
 		return ERR_UNAUTHORIZED
 	match request.get("kind"):
 		"storm":

@@ -31,7 +31,7 @@ func test_storm_sight_and_background_thresholds() -> void:
 
 func test_advice_only_uses_public_outcome() -> void:
 	const Panel = preload("res://ui/plan/report_panel.gd")
-	assert_eq(Panel.advice({"code":"CAUGHT","secret":"north"}),"STORM_QUIET")
-	assert_eq(Panel.advice({"code":"CAUGHT","secret":"south"}),"STORM_QUIET")
+	assert_eq(Panel.advice({"code":"CAUGHT","secret":"north"}),"STORM_ALARM")
+	assert_eq(Panel.advice({"code":"CAUGHT","secret":"south"}),"STORM_ALARM")
 	assert_eq(Panel.advice({"code":"LATE_ESCAPE"}),"STORM_TIME")
 	assert_eq(Panel.advice({"code":"RETREAT","stage":"copy"}),"STORM_COPY")

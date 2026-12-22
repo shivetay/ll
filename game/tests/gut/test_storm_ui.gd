@@ -56,7 +56,13 @@ func test_storm_is_optional_and_localized() -> void:
 	assert_not_null(boot.notebook)
 	assert_true(boot.notebook.run.panel().courtyard)
 	boot._close_recon()
+	var store := ProfileService.slots.store
+	var restored := store.snapshot()
+	restored.state.billing.losses = 2
+	assert_eq(store.commit(restored.ledger.seq+1,{"test":"restore"},restored,{}),OK)
+	boot.hub.draw_page()
 	tap("Storm")
+	assert_false(boot.hub.sheet.has_node("Continue"))
 	tap("DropStorm")
 	assert_false(ProfileService.main_occupied())
 	assert_eq(ProfileService.snapshot().gold,55)

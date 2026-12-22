@@ -93,8 +93,13 @@ func _valid(value: Dictionary) -> bool:
 			return false
 		if visits.phase == "committed_hidden" and visits.pending.report.get("player") != visits.player:
 			return false
-		if visits.phase == "revealed" and visits.history.back().report.get("player") != visits.player:
-			return false
+		if visits.phase == "revealed":
+			var report: Dictionary = visits.history.back().report
+			## Próba nie ma podsumowania rozliczeń. Tożsamość pozostaje w visits.player.
+			if not is_same(visits.get("dry"),report.dry):
+				return false
+			if (not report.dry or report.has("player")) and report.get("player") != visits.player:
+				return false
 		if state.has("parent_visit"):
 			var n: int = visits.history.size() - (2 if visits.phase == "revealed" else 1)
 			if n < 0:
@@ -269,6 +274,14 @@ func commit(seq: int, request: Dictionary, value: Dictionary, result: Dictionary
 			next.visits.traces.pop_front()
 	if seq != data.ledger.seq + 1 or not _valid(next) or next.ledger.seq != data.ledger.seq:
 		return ERR_INVALID_DATA
+	## Tylko przyjęcie nowej oferty może zmienić właściciela lub próg pomocy.
+	if next.state.has("storm") and next.state.storm != data.state.get("storm"):
+		if data.state.has("storm") and data.visits.phase != "revealed":
+			return ERR_INVALID_DATA
+		var token_value: Variant = request.get("owner")
+		if request.get("kind") != "storm" or not token_value is Dictionary \
+				or token_value.get("profile_id") != next.state.storm.owner or request.get("tier") != next.state.storm.tier:
+			return ERR_INVALID_DATA
 	next.ledger.ops = data.ledger.ops.duplicate(true)
 	next.ledger.ops[key] = {"hash": digest, "result": result.duplicate(true)}
 	next.ledger.seq = seq
