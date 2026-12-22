@@ -12,6 +12,7 @@ var hero: Dictionary
 var position := Vector2i.ZERO
 var trace := []
 var checks := {}
+var _last_inspection := -1
 var tick := 0
 var alarm := 0
 var control := Backup.new()
@@ -59,15 +60,31 @@ func inspect_key(id: String, chance := 10000) -> bool:
 
 ## Kontrola w t następuje po zakończeniu karty w t.
 func _inspect_now() -> void:
+	if _last_inspection == tick:
+		return
+	_last_inspection = tick
 	for check: Dictionary in checks.get(tick,[]):
 		inspect_key(check.item,check.chance)
 
 
-func _advance(end: int) -> void:
-	while tick < end:
+## Kontrola gotowości przy każdym tiku, także przy przerwaniu.
+## Harmonogram może przesunąć aktora między wywołaniami advance_to.
+func advance_to(at: int) -> Dictionary:
+	if _pending.is_empty() or at < tick or at > _pending.end_s:
+		return {"code":"INVALID_TIME"}
+	while tick < at:
 		tick += 1
-		if tick < end and checks.has(tick):
+		var error := _contact(_pending.target)
+		if error != "":
+			var lost := _pending
+			_pending = {}
+			lost.end_s = tick
+			return _record(lost,error)
+		if tick == _pending.end_s:
+			return _complete()
+		if checks.has(tick):
 			_inspect_now()
+	return {}
 
 
 func fits_lock(id: String, lock: String) -> bool:
@@ -81,14 +98,23 @@ func can_order(id: String) -> bool:
 	return not pattern.is_empty() and state.locks.get(pattern.lock) == pattern.version
 
 
-func _check(q: Dictionary, starting: bool) -> String:
-	var actor: Dictionary = state.holders.get(q.target,{})
+func _contact(target: String) -> String:
+	var actor: Dictionary = state.holders.get(target,{})
 	if not actor.get("known",false) or not actor.get("available",true):
 		return "UNAVAILABLE"
 	var npc: bool = actor.kind == "npc"
 	var cell := Vector2i(actor.cell[0],actor.cell[1])
 	if position.distance_squared_to(cell) > (1 if npc else 0):
 		return "RANGE"
+	return ""
+
+
+func _check(q: Dictionary, starting: bool) -> String:
+	var contact := _contact(q.target)
+	if contact != "":
+		return contact
+	var actor: Dictionary = state.holders[q.target]
+	var npc: bool = actor.kind == "npc"
 	var item: Dictionary = state.items.get(q.item,{})
 	if q.action == "A18":
 		if item.get("owner") != "bag" or item.get("origin") != q.target:
@@ -118,11 +144,14 @@ func _check(q: Dictionary, starting: bool) -> String:
 				return "TARGET"
 			if starting and bag.wax < 1:
 				return "NEED_WAX"
-			if state.patterns.has(q.item):
+			if can_order(q.item):
 				return "DUPLICATE"
-			if bag.free < 1 and not (starting and bag.wax == 1):
+			## Nie wyrzucaj starego wzoru przed udanym końcem karty.
+			var replace: bool = state.patterns.has(q.item)
+			if not replace and bag.free < 1 and not (starting and bag.wax == 1):
 				return "FULL"
-			if bag.mass + Cards.PATTERN_MASS - (Cards.WAX_MASS if starting else 0) > bag.capacity:
+			var extra := 0 if replace else Cards.PATTERN_MASS
+			if bag.mass + extra - (Cards.WAX_MASS if starting else 0) > bag.capacity:
 				return "HEAVY"
 			if starting:
 				q.lock = item.lock
@@ -149,6 +178,8 @@ func _chance(base: int, actor: Dictionary, penalty: int) -> int:
 func begin(action: String, target: String, item: String) -> Dictionary:
 	if _seed.is_empty() or not _pending.is_empty() or control.returning or not Cards.ROWS.has(action):
 		return {"code":"BLOCKED"}
+	if tick == 0:
+		_inspect_now()
 	if not _retry.is_empty():
 		if _retry.card != [action,target,item]:
 			return {"code":"BLOCKED"}
@@ -167,7 +198,6 @@ func begin(action: String, target: String, item: String) -> Dictionary:
 	if actor.kind == "npc":
 		var base: int = Cards.ROWS.A15.chance if action == "A17" else row.chance
 		q.chance = _chance(base,actor,mod[1]*10)
-		q.roll = _roll(target,action+"."+item)
 	if action == "A17":
 		state.bag.wax -= 1
 		state.bag.mass -= Cards.WAX_MASS
@@ -188,9 +218,10 @@ func _transfer(q: Dictionary) -> void:
 			bag.free -= 1
 			bag.mass += item.mass
 		"A17":
+			if not state.patterns.has(q.item):
+				bag.free -= 1
+				bag.mass += Cards.PATTERN_MASS
 			state.patterns[q.item] = {"lock":item.lock,"version":item.version}
-			bag.free -= 1
-			bag.mass += Cards.PATTERN_MASS
 		"A18":
 			item.owner = q.target
 			bag.free += 1
@@ -204,12 +235,18 @@ func _transfer(q: Dictionary) -> void:
 func finish() -> Dictionary:
 	if _pending.is_empty():
 		return {"code":"IDLE"}
+	return advance_to(_pending.end_s)
+
+
+func _complete() -> Dictionary:
 	var q := _pending
 	_pending = {}
-	_advance(q.end_s)
 	var error := _check(q,false)
 	if error != "":
 		return _record(q,error)
+	## Przerwana karta nie pobiera próbki ze strumienia wykonania.
+	if q.chance > 0:
+		q.roll = _roll(q.target,q.action+"."+q.item)
 	if q.chance > 0 and q.roll >= q.chance:
 		var actor: Dictionary = state.holders[q.target]
 		if actor.get("suspicious",false) or actor.get("calls_guard",false):
@@ -223,15 +260,27 @@ func finish() -> Dictionary:
 
 
 func interrupt(at: int) -> Dictionary:
-	if _pending.is_empty() or at < tick or at > _pending.end_s:
-		return {"code":"INVALID_TIME"}
-	if at == _pending.end_s:
-		return finish()
+	var result := advance_to(at)
+	if not result.is_empty():
+		return result
 	var q := _pending
 	_pending = {}
-	_advance(at)
 	q.end_s = at
 	return _record(q,"INTERRUPTED")
+
+
+func _alternative(q: Dictionary, code: String) -> Dictionary:
+	if not _retry.is_empty() or not Backup.allowed(backup,hero):
+		return {}
+	var reasons := [code]
+	if code in ["RANGE","UNAVAILABLE"] and q.end_s > q.start_s:
+		## Nie zużywaj reguły ponowienia po odejściu celu.
+		var available: Array = backup.rules.filter(func(rule: Dictionary) -> bool:
+			return rule.action[0] != "retry")
+		return control.first({"rules":available},_step,["CARD_FAILED"])
+	if code in ["FULL","HEAVY","NEED_WAX"]:
+		reasons.push_front("RESOURCE")
+	return control.first(backup,_step,reasons)
 
 
 func _record(q: Dictionary, code: String) -> Dictionary:
@@ -239,10 +288,7 @@ func _record(q: Dictionary, code: String) -> Dictionary:
 	q.mass = state.bag.mass
 	q.vigilance = state.vigilance
 	if code != "OK" and code != "INTERRUPTED":
-		var reasons := [code]
-		if code in ["FULL","HEAVY","NEED_WAX"]:
-			reasons.push_front("RESOURCE")
-		var rule := control.first(backup,_step,reasons) if _retry.is_empty() else {}
+		var rule := _alternative(q,code)
 		if not rule.is_empty():
 			q.alternative = rule.action.duplicate()
 			control.returning = rule.action == Backup.EXIT

@@ -193,6 +193,7 @@ Podczas testu dotyku publikacja wyniku prognozy usuwała przycisk między naciś
 - **Błąd i przyczyna** — prognoza pomijała wynik zakończenia kroku. Stałe punkty zastępowały położenie obiektów, a przekupienie przechodziło na kolejną wartę. Dwa hałasy mogły dostać ten sam identyfikator.
 - **Reguła** — zatrzymaj prognozę na pewnej porażce. Przed pobraniem zasobu sprawdź cel, trasę i czas warty. Przy zakończeniu ponownie sprawdź strażnika. Zachowaj rodzaj ruchu w interfejsie i identyfikuj hałas po kroku i próbie.
 - **Kontrola** — [granice akcji](../game/tests/gut/test_action_boundaries.gd) i [oś czasu, raport i powtórka](../game/tests/gut/test_action_screen.gd).
+- **Review [#137](https://github.com/shivetay/ll/pull/137) · LL-039** — Uruchom kontrolę czasu zero przed pierwszą kartą. Sprawdzaj kontakt co sekundę. Zastępuj przeterminowany wzór dopiero przy udanym końcu odcisku, zachowując jego slot. [Regresje kluczy](../game/tests/gut/test_key_regressions.gd).
 - **Stan** — aktywna.
 
 ### Uzupełnienie L-018 po LL-021
@@ -206,6 +207,7 @@ Podczas testu dotyku publikacja wyniku prognozy usuwała przycisk między naciś
 - **Błąd i przyczyna** — indeks kroku zmieniał się przed reakcją straży. A03 przekazywała konflikt światu, ale pomijała regułę gracza. Prognoza uwzględniała nieosiągalne działania albo pomijała dojście do wyjścia.
 - **Reguła** — rozpatrz sygnały kończącej się karty przed przesunięciem indeksu. Oddziel wynik testu od zakończenia wizyty. Po decyzji o odwrocie licz tylko drogę z osiągniętego pola, zachowując rozpoczęte koszty i ukończone efekty.
 - **Kontrola** — [granice planu B](../game/tests/gut/test_plan_b_boundaries.gd) i [oś czasu](../game/tests/gut/test_plan_b_screen.gd). Sprawdź wykrycie przed dojściem, w jego chwili i po nim, porażkę A03 oraz zgodność czasu i zasobów prognozy z wykonaniem.
+- **Review [#137](https://github.com/shivetay/ll/pull/137) · LL-039** — Sprawdź limit slotów i prób profilu przed wyborem reguły. Po utracie kontaktu wybierz wykonalną alternatywę i zapisz rzeczywisty czas przerwania. [Regresje kluczy](../game/tests/gut/test_key_regressions.gd).
 - **Stan** — aktywna.
 
 ## L-020 · Zabezpieczenia · Trasa, role straży i równoczesne zdarzenia
@@ -325,6 +327,7 @@ Podczas testu dotyku publikacja wyniku prognozy usuwała przycisk między naciś
 - **Błąd i przyczyna** — wszystkie początkowe scenariusze miały jawne ziarna, lecz żadna akcja nie wykonywała rzutu.
 - **Reguła** — dla tej samej czynności sprawdź ziarna po obu stronach progu. Potwierdź rzut, decyzję i wykonanie alternatywy w śladzie.
 - **Kontrola** — [testy integralności](../scripts/ci/test_golden_integrity.py) sprawdzają oba wyniki A08, diagnostykę uszkodzonej fazy i zmian kodowania oraz ograniczenie zapisu do katalogu kandydatów.
+- **Review [#137](https://github.com/shivetay/ll/pull/137) · LL-039** — Porównaj pierwszą ukończoną próbę z przebiegiem po przerwaniu. Zamroź szansę na starcie, pobierz los dopiero przy rozstrzygnięciu. [Regresje kluczy](../game/tests/gut/test_key_regressions.gd).
 - **Stan** — aktywna.
 
 ## L-033 · Android · Dane w AAB
