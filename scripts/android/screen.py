@@ -1,5 +1,7 @@
 """Rozpoznanie przycisku Entry na emulatorze API 35 w poziomie."""
+import re
 import struct
+from xml.etree import ElementTree as ET
 import sys
 
 
@@ -20,6 +22,29 @@ def entry(pixels, width, height):
         return tuple(sum(axis) // len(matches) for axis in zip(*matches))
     return None
 
+
+def launcher_wait(xml):
+    """Tylko okno systemowe Pixel Launchera na emulatorze CI."""
+    nodes = ET.fromstring(xml).findall(".//node[@package='android']")
+    titles = [node.get("text", "").replace("’", "'").strip("\u200e\u200f\u2068\u2069")
+              for node in nodes]
+    if "Pixel Launcher isn't responding" not in titles:
+        return None
+    for node in nodes:
+        if node.get("text") == "Wait":
+            box = re.fullmatch(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", node.get("bounds", ""))
+            if box:
+                x, y, right, bottom = map(int, box.groups())
+                if x < right and y < bottom:
+                    return (x + right) // 2, (y + bottom) // 2
+    return None
+
+
+if __name__ == "__main__" and sys.argv[1:] == ["--launcher"]:
+    target = launcher_wait(sys.stdin.buffer.read())
+    if target:
+        print(*target)
+    sys.exit(0)
 
 if __name__ == "__main__":
     raw = sys.stdin.buffer.read()
