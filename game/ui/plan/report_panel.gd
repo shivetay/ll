@@ -92,6 +92,8 @@ func draw(p: CanvasLayer) -> void:
 	var r: Dictionary = p._report
 	_box(p, Rect2(0, 0, 1280, 720), p.Board.INK)
 	var place: String = p.tr("LOG_YARD" if r.courtyard else "LOG_CASTLE")
+	if r.has("stage"):
+		place = p.tr("K4_TITLE")+" · "+str(r.weight)+"%"
 	var day: Dictionary = p.World.at(r.return_min)
 	p._label(Rect2(36, 12, 1208, 58), "%s   /   %s   ·   %s   /   %s" % [
 		place, p.tr("LOG_VISIT") % r.number, p.tr("LOG_BACK") % [day.day, day.clock / 60, day.clock % 60],
@@ -112,7 +114,7 @@ func draw(p: CanvasLayer) -> void:
 			_balance(p, r)
 		"Timeline":
 			_timeline(p)
-	p._button("Notebook", Rect2(40, 590, 338, 100), p.tr("REC_TITLE"), p._back, p.DARK, 26)
+	p._button("Notebook", Rect2(40, 590, 338, 100), p.tr("K4_TITLE" if r.has("stage") else "REC_TITLE"), p._back, p.DARK, 26)
 	if not r.get("track", []).is_empty():
 		p._button("Route", Rect2(398, 590, 378, 100), p.tr("LOG_ROUTE"), p._show_route.bind(true), p.GREEN, 25)
 	else:
@@ -139,6 +141,8 @@ func _result(p: CanvasLayer, r: Dictionary) -> void:
 		detail = p.tr("LOG_DISCRETION")
 	elif r.contract == "FAILED":
 		detail = p.tr("LOG_LIMIT" if r.number == 2 else "LOG_LATE")
+	if r.has("stage"):
+		detail = p.tr("K4_RESULT_"+r.contract) % r.vigilance
 	p._label(Rect2(52, 464, 486, 82), detail, 21, p.GOLD).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if reasons.is_empty():
 		p._label(Rect2(576, 263, 660, 160), p.tr("LOG_QUIET"), 26, color)
@@ -157,6 +161,8 @@ func _balance(p: CanvasLayer, r: Dictionary) -> void:
 		p._label(Rect2(40, 210 + i * 86, 640, 78), lines[i], 23, p.GOLD if i % 2 == 0 else p.PAPER)
 	_box(p, Rect2(710, 208, 530, 350), Color("19262b"))
 	p._label(Rect2(724, 222, 502, 68), p.tr("LOG_NOTES"), 28, p.GOLD)
+	if r.has("seal"):
+		p._label(Rect2(723,484,504,64),p.tr("K4_INTACT" if r.seal else "K4_BROKEN"),21,p.GOLD)
 	if r.knowledge.is_empty():
 		p._label(Rect2(724, 320, 502, 70), p.tr("LOG_NONE"), 23)
 	for i in r.knowledge.size():

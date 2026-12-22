@@ -292,7 +292,9 @@ func _history(h: Control) -> void:
 
 func _schedule(h: Control) -> void:
 	var deadline: String = tr("HUB_EMPTY")
-	if h.run != null and not h._closed_contract():
+	if City.Contract.active(h.state):
+		deadline = tr("K4_TITLE")+"  ·  "+_time(h.state.contract.deadline)
+	elif h.run != null and not h._closed_contract():
 		deadline = _t("deadline") % _time(h.run.panel().deadline)
 	h.label(Rect2(40,137,1200,68),deadline,24,h.GOLD).name = "Deadline"
 	var names := Data.SHIFTS.keys()

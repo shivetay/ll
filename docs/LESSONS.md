@@ -184,6 +184,7 @@ Podczas testu dotyku publikacja wyniku prognozy usuwała przycisk między naciś
 - **Błąd i przyczyna** — po publikacji zapisu utrata odpowiedzi zostawiała ekran ze starym saldem. Planer odtwarzał sam szkic klienta. Kontrola danych wejściowych pomijała wznowienie i górną granicę czasu przed dodawaniem.
 - **Reguła** — odczytaj dziennik dla tego samego profilu i żądania. Zweryfikuj konfigurację, wpisy i ślad przed użyciem. Prognozę i próbę buduj z tych samych jawnych obserwacji. Rozmiary dotykowe sprawdzaj także poniżej 568 × 320 dp.
 - **Kontrola** — [wznowienie](../game/tests/gut/test_recon_resume.gd), [granice czasu](../game/tests/gut/test_recon_rules.gd) i [saldo oraz przewijanie](../game/tests/gut/test_recon_screen.gd).
+- **Review [#136](https://github.com/shivetay/ll/pull/136) · LL-038** — Zwiad zachowuje szkic K4 i przesuwa wyłącznie nieaktualne wejście. Po potwierdzeniu dyżuru sprawdzaj całą rozmowę. Bez potwierdzenia używaj jawnie oznaczonych wariantów dyżuru w próbie i prognozie. [Regresje K4](../game/tests/gut/test_signature_regressions.gd).
 - **Stan** — aktywna.
 
 ## L-018 · Karty · Granice kroku i warty
@@ -282,6 +283,7 @@ Podczas testu dotyku publikacja wyniku prognozy usuwała przycisk między naciś
 - **Błąd i przyczyna** — po utracie odpowiedzi zapisany zamiar M1 wyglądał w pamięci jak szkic. Przycisk otwierał M0, gdy odliczanie dobiegło końca przed obsługą dotknięcia. Błąd zapisu przy zerze blokował ponowienie, a błąd profilu M0 zatrzymywał wznowienie M1.
 - **Reguła** — blokuj drugi skok do wyjaśnienia stanu zapisu. Zapamiętaj identyfikator wizyty przy dotknięciu. Po błędzie pozwól ponowić ujawnienie tego samego wyniku. Sprawdzaj niezależne profile osobno.
 - **Kontrola** — [regresje licznika](../game/tests/gut/test_countdown_regressions.gd). Cztery przypadki zawiodły przed poprawką. Dodatkowe testy obejmują ponowienie przyciskiem oraz dostępność paska przy uszkodzonym indeksie M0.
+- **Review [#136](https://github.com/shivetay/ll/pull/136) · LL-038** — W K4 wszystkie ekrany wyliczają powrót od początku doby wizyty. Odliczanie wynika z jawnej osi planu, bo faktyczny czas do odwrotu zdradza wynik. [Regresje K4](../game/tests/gut/test_signature_regressions.gd).
 - **Stan** — aktywna.
 
 ## L-028 · Raport · Powiązanie zdarzenia z krokiem
@@ -405,5 +407,6 @@ Podczas testu dotyku publikacja wyniku prognozy usuwała przycisk między naciś
 - **Błąd i przyczyna** — plan Samuela odziedziczył mnożnik informatora. Komunikat błędu zastępował wycenę, a przycisk zwrotu zajmował miejsce wypożyczenia. Kalendarz pomijał ponowną dostępność po porażce.
 - **Reguła** — sprawdzaj progi cen dla każdego sprzedawcy, zachowaj aktualną cenę obok komunikatu i rozdziel pola dotyku przeciwnych działań. Pokazuj zarówno koniec blokady, jak i pierwszy możliwy dyżur z tej samej reguły co oferta.
 - **Review #134** — rozdziel także nawigację i płatny zakup. Wznów zamiar M0 z datą zakupu późniejszą niż powrót ze scenariusza. Sprawdź osobno status wybranej relacji i wynik całego tematu, rzeczywistą ważność na obu ekranach zakupu oraz powrót do zaznaczonej notatki.
+- **Review #135** — powiąż potwierdzenie z ekranem i jego rewizją. Sam token profilu nie zmienia się po anulowaniu. [Testy karty](../game/tests/gut/test_contract_ui.gd) sprawdzają rozłączne pola dotyku, stary przycisk po ponownym wejściu i termin aktywnej umowy w kalendarzu. [Test budżetu](../game/tests/gut/test_contract_rules.gd) rezerwuje czas na kolejne obowiązkowe wizyty i porównuje dokładny termin z brakiem jednej minuty.
 - **Kontrola** — [zapis M0, zakupy i powrót do mapy](../game/tests/gut/test_study_regressions.gd), [ceny, ponowienie, dotyk i terminy PL/EN](../game/tests/gut/test_library_regressions.gd).
 - **Stan** — aktywna.

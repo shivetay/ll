@@ -286,6 +286,7 @@ func _reveal(next: Dictionary, entry: Dictionary, trace: String) -> Error:
 			notes.append_array(ReconSave.discoveries(result, notes.size()))
 		## Powrót z niezależnego M0 nie może cofnąć kalendarza profilu.
 		next.state.minute = result.return_min if next.state.has("recon") else maxi(next.state.minute,result.return_min)
+		Player.Contract.expire(next.state)
 		next.state.fatigue = result.fatigue
 	if timed and not ReconSave.valid(next.state, next.state.scenario, visit):
 		return ERR_FILE_CORRUPT

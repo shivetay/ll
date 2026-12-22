@@ -3008,3 +3008,141 @@ msgstr "Silverleaf, ink and 5 gold."
 
 msgid "ST_PRICE"
 msgstr "M1 map now %d, after research %d."
+
+msgid "K4_TITLE"
+msgstr "Guild signature"
+
+msgid "K4_OFFER"
+msgstr "Offer"
+
+msgid "K4_ACTIVE"
+msgstr "Active"
+
+msgid "K4_EXPIRED"
+msgstr "Expired"
+
+msgid "K4_DONE"
+msgstr "Complete"
+
+msgid "K4_ABANDONED"
+msgstr "Abandoned"
+
+msgid "K4_CLIENT"
+msgstr "Helena  ·  Cartographers’ Hall  ·  06–15  ·  Two 24 h visits"
+
+msgid "K4_DUE"
+msgstr "Due  ·  %s  ·  60 h"
+
+msgid "K4_HUGO"
+msgstr "Hugo  ·  %s"
+
+msgid "K4_LATE"
+msgstr "No time for a visit"
+
+msgid "K4_GOALS"
+msgstr "1. Verify the signature  ·  50%\n2. Deliver a copy and return the key  ·  50%\nOptional goal — keep the seal."
+
+msgid "K4_TERMS"
+msgstr "Base  ·  154 gold  ·  86 XP  ·  17 R\nReturn Helena’s key.\n12 h available for scouting."
+
+msgid "K4_BUDGET"
+msgstr "Progress %d%%  ·  Margin %d min\nHolding Helena’s key"
+
+msgid "K4_HOURS"
+msgstr "Talk to N20 from 13 to 14"
+
+msgid "K4_RECEIPT"
+msgstr "Progress %d%%  ·  Key returned\n%s"
+
+msgid "K4_PREVIEW"
+msgstr "Choose a layout after accepting. Scouting takes 12 h. This contract blocks other main heists. Rewards are pending."
+
+msgid "K4_OCCUPIED"
+msgstr "Finish your current contract first."
+
+msgid "K4_BUSY"
+msgstr "Guild signature occupies the main contract slot. Return to the hideout table."
+
+msgid "K4_WARNING"
+msgstr "You will return the key and lose this offer. No reward or penalty. Go back to keep the contract."
+
+msgid "K4_COST"
+msgstr "Scouting reveals interview hours and takes 12 h on the shared clock. Fatigue increases by 6. No time remains for waiting."
+
+msgid "K4_CLOSED"
+msgstr "Contract closed. Return to the other offers."
+
+msgid "K4_ACCEPT"
+msgstr "Accept"
+
+msgid "K4_DECLINE"
+msgstr "Decline"
+
+msgid "K4_ABANDON"
+msgstr "Abandon"
+
+msgid "K4_SCOUT"
+msgstr "Scout  ·  12 h"
+
+msgid "K4_CONFIRM"
+msgstr "Confirm"
+
+msgid "K4_FAILED"
+msgstr "Failed"
+
+msgid "K4_CHOOSE"
+msgstr "Choose the Cartographers’ Hall layout for both visits. This choice is final."
+
+msgid "K4_SIGNATURE"
+msgstr "%s  ·  Vigilance %d  ·  Verify the signature with Leon at the desk and leave."
+
+msgid "K4_COPY"
+msgstr "%s  ·  Vigilance %d  ·  Make a copy and leave. Delivery returns the key."
+
+msgid "K4_REPORT"
+msgstr "Report %d"
+
+msgid "K4_PLAN"
+msgstr "Plan visit %d"
+
+msgid "K4_STALE"
+msgstr "Service hours expired"
+
+msgid "K4_USE"
+msgstr "Talk to Leon"
+
+msgid "K4_DESK"
+msgstr "Leon"
+
+msgid "K4_A13"
+msgstr "Make a copy"
+
+msgid "K4_LEDGER"
+msgstr "Copy"
+
+msgid "K4_E_USE"
+msgstr "Leon must be at the desk for the entire conversation."
+
+msgid "K4_E_A13"
+msgstr "Bring the copy to Helena. Preserve the seal."
+
+msgid "K4_RESULT_ACTIVE"
+msgstr "Signature verified. The copy is still due. Vigilance %d."
+
+msgid "K4_RESULT_FAILED"
+msgstr "Both stages could not be completed. Key returned. Vigilance %d."
+
+msgid "K4_RESULT_DONE"
+msgstr "Copy delivered and key returned. Vigilance %d."
+
+msgid "K4_INTACT"
+msgstr "Seal intact"
+
+msgid "K4_BROKEN"
+msgstr "Seal broken"
+
+msgid "PLAN_K4_SHIFT"
+msgstr "Talk must fit within 13:00–14:00"
+
+msgid "PLAN_F_K4_BLIND"
+msgstr "Leon’s shift unknown · simulation"

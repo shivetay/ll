@@ -79,7 +79,7 @@ func draw(p: CanvasLayer) -> void:
 
 func _time(p: CanvasLayer) -> void:
 	var low: int = p.board.view.minute
-	var high: int = p.board.view.deadline - World.DAY
+	var high: int = low + World.DAY - 1 if p.board.view.rules.has("k4") else p.board.view.deadline - World.DAY
 	p._label(Rect2(40, 20, 1200, 76), p._text("DATE") + "   " + _date(p, minute), 38, p.GOLD)
 	for i in 3:
 		var step: int = [1440, 60, 1][i]
@@ -88,7 +88,7 @@ func _time(p: CanvasLayer) -> void:
 		var x := 76 + 384 * i
 		p._button(key + "Minus", Rect2(x, 134, 360, 106), "−  " + title, _adjust.bind(-step, low, high), p.DARK, 28)
 		p._button(key + "Plus", Rect2(x, 262, 360, 106), "+  " + title, _adjust.bind(step, low, high), p.GREEN, 28)
-	p._label(Rect2(40, 402, 1200, 60), p._text("RETURN") + "   " + _date(p, minute + World.DAY), 30)
+	p._label(Rect2(40, 402, 1200, 60), p._text("RETURN") + "   " + _date(p, p.board.view.return_minute(minute)), 30)
 	p._label(Rect2(40, 466, 1200, 60), p._text("DUE") + "   " + _date(p, p.board.view.deadline), 30, p.GOLD)
 	p._button("Cancel", Rect2(76, 564, 540, 108), p._text("CANCEL"), close, p.DARK, 28)
 	if minute >= low and minute <= high:
