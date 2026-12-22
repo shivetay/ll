@@ -224,6 +224,7 @@ Podczas testu dotyku publikacja wyniku prognozy usuwała przycisk między naciś
 - **Błąd i przyczyna** — jednorazowy sygnał A13 docierał tylko do cywilów. Pamięć straży pomijała własną obserwację po zgłoszeniu z tym samym identyfikatorem. Priorytet hałasu wykluczał sprawdzenie miejsca. Aktywacja Dziedzińca zależała od opcjonalnej płyty.
 - **Reguła** — sprawdzaj widoczność przez cały czas czynności przy stałym identyfikatorze próby. Rozróżniaj zgłoszenie i własne rozpoznanie. Przydzielaj sprawdzenie niezależnie od punktacji podejrzeń. Sprawdzaj profil również po usunięciu opcjonalnego obiektu.
 - **Kontrola** — [regresje Dziedzińca](../game/tests/gut/test_courtyard_regressions.gd). Pięć testów wykryło błędy przed poprawką. Wszystkie sześć przeszło po zmianie, w tym porównanie świadka przy ostatniej sekundzie A13 i sekundę po zakończeniu.
+- **LL-039 · A19** — zapamiętana odmowa przesłaniała późniejsze potwierdzenie tożsamości. Sprawdź rozpoznanie przed zwróceniem wyniku rozmowy i zachowaj pamięć obserwatora po zmianie roli. [Test rozpoznania](../game/tests/gut/test_effect_disguise.gd).
 - **Stan** — aktywna.
 
 ## Szablon nowej lekcji

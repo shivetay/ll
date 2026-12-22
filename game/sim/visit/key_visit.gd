@@ -2,11 +2,13 @@ extends RefCounted
 
 ## Scenariusz symulacyjny LL-039. Stan miejsca i torby przechodzi do następnej
 ## wizyty. Harmonogram, reakcje, próby i plan B należą do jednej wizyty.
+const Effects = preload("visit_effects.gd")
 const Cards = preload("res://data/key_actions.gd")
 const Solo = preload("res://sim/time/solo_time.gd")
 const Backup = preload("res://sim/plan/backup.gd")
 const RNG = preload("res://sim/event_rng.gd")
 
+var effects: Effects
 var state: Dictionary
 var hero: Dictionary
 var position := Vector2i.ZERO
@@ -27,6 +29,7 @@ var _retry := {}
 func _init(world: Dictionary, profile: Dictionary, seed_hex: String) -> void:
 	state = world.duplicate(true)
 	hero = profile.duplicate(true)
+	effects = Effects.new(state,hero,trace)
 	if RegEx.create_from_string(r"\A[0-9a-f]{16}\z").search(seed_hex) != null:
 		_seed = seed_hex
 	for actor: Dictionary in state.holders.values():
@@ -67,6 +70,30 @@ func _inspect_now() -> void:
 		inspect_key(check.item,check.chance)
 
 
+func violate_no_trace() -> bool:
+	return effects.violate(tick)
+
+
+func assess_role(actor: String, scene: Dictionary) -> Dictionary:
+	if _seed.is_empty() or not _pending.is_empty() or control.returning:
+		return {"code":"BLOCKED"}
+	return effects.assess(actor,scene,tick,_roll)
+
+
+## Czas między kartami, bez pomijania kontroli i końców efektów.
+func wait_until(at: int) -> bool:
+	if at < tick or not _pending.is_empty() or control.returning or _seed.is_empty():
+		return false
+	if tick == 0:
+		_inspect_now()
+	while tick < at:
+		tick += 1
+		effects.expire(tick)
+		if checks.has(tick):
+			_inspect_now()
+	return true
+
+
 ## Kontrola gotowości przy każdym tiku, także przy przerwaniu.
 ## Harmonogram może przesunąć aktora między wywołaniami advance_to.
 func advance_to(at: int) -> Dictionary:
@@ -74,7 +101,8 @@ func advance_to(at: int) -> Dictionary:
 		return {"code":"INVALID_TIME"}
 	while tick < at:
 		tick += 1
-		var error := _contact(_pending.target)
+		effects.expire(tick)
+		var error := effects.contact(_pending) if Effects.Cards.ROWS.has(_pending.action) else _contact(_pending.target)
 		if error != "":
 			var lost := _pending
 			_pending = {}
@@ -106,6 +134,10 @@ func _contact(target: String) -> String:
 	var cell := Vector2i(actor.cell[0],actor.cell[1])
 	if position.distance_squared_to(cell) > (1 if npc else 0):
 		return "RANGE"
+	if npc and not hero.get("sneaking",true):
+		var disguised := effects.role() != "" if state.has("outfits") else bool(hero.get("disguised",false))
+		if not disguised or not actor.get("crowd",false):
+			return "EXPOSED"
 	return ""
 
 
@@ -128,8 +160,6 @@ func _check(q: Dictionary, starting: bool) -> String:
 	if npc:
 		if hero.get("dexterity",0) < 1:
 			return "SKILL"
-		if not hero.get("sneaking",true) and not (hero.get("disguised",false) and actor.get("crowd",false)):
-			return "EXPOSED"
 	var bag: Dictionary = state.bag
 	match q.action:
 		"A15","A16":
@@ -137,7 +167,7 @@ func _check(q: Dictionary, starting: bool) -> String:
 				return "TARGET"
 			if bag.free < 1:
 				return "FULL"
-			if bag.mass + item.mass > bag.capacity:
+			if bag.mass + item.mass > effects.capacity():
 				return "HEAVY"
 		"A17":
 			if not item.get("printable",false) or not item.has("lock"):
@@ -151,7 +181,7 @@ func _check(q: Dictionary, starting: bool) -> String:
 			if not replace and bag.free < 1 and not (starting and bag.wax == 1):
 				return "FULL"
 			var extra := 0 if replace else Cards.PATTERN_MASS
-			if bag.mass + extra - (Cards.WAX_MASS if starting else 0) > bag.capacity:
+			if bag.mass + extra - (Cards.WAX_MASS if starting else 0) > effects.capacity():
 				return "HEAVY"
 			if starting:
 				q.lock = item.lock
@@ -168,7 +198,10 @@ func _chance(base: int, actor: Dictionary, penalty: int) -> int:
 		chance += 1000
 	if actor.get("crowd",false):
 		chance += 1000
-	if hero.get("servant",false):
+	if effects.active.has("tonic"):
+		chance += Effects.Cards.POTIONS.tonic.bonus
+	var servant := effects.role() == "servant" if state.has("outfits") else bool(hero.get("servant",false))
+	if servant:
 		chance += 500
 	if actor.get("suspicious",false):
 		chance -= 2500
@@ -176,7 +209,8 @@ func _chance(base: int, actor: Dictionary, penalty: int) -> int:
 
 
 func begin(action: String, target: String, item: String) -> Dictionary:
-	if _seed.is_empty() or not _pending.is_empty() or control.returning or not Cards.ROWS.has(action):
+	if _seed.is_empty() or not _pending.is_empty() or control.returning \
+			or not (Cards.ROWS.has(action) or Effects.Cards.ROWS.has(action)):
 		return {"code":"BLOCKED"}
 	if tick == 0:
 		_inspect_now()
@@ -184,15 +218,21 @@ func begin(action: String, target: String, item: String) -> Dictionary:
 		if _retry.card != [action,target,item]:
 			return {"code":"BLOCKED"}
 		_retry.left -= 1
-	var row: Dictionary = Cards.ROWS[action]
 	var q := {"action":action,"target":target,"item":item,"start_s":tick,"end_s":tick,
 		"noise":0,"chance":0,"step":_step}
+	if Effects.Cards.ROWS.has(action):
+		var status := effects.begin(q)
+		if status != "":
+			return _record(q,status)
+		_pending = q
+		return q.duplicate(true)
+	var row: Dictionary = Cards.ROWS[action]
 	var error := _check(q,true)
 	if error != "":
 		return _record(q,error)
 	var actor: Dictionary = state.holders[target]
 	var seconds: int = Cards.FAST_SECONDS if action == "A17" and hero.get("fast_imprint",false) else row.seconds
-	var mod := Solo.new(0,hero.get("fatigue",0)).physical(seconds,hero.get("strong",false),tick,hero.get("potion_end",0))
+	var mod := Solo.new(0,hero.get("fatigue",0)).physical(seconds,hero.get("strong",false),tick,effects.dragon_end())
 	q.end_s = tick + mod[2]
 	q.noise = row.noise
 	if actor.kind == "npc":
@@ -241,6 +281,8 @@ func finish() -> Dictionary:
 func _complete() -> Dictionary:
 	var q := _pending
 	_pending = {}
+	if Effects.Cards.ROWS.has(q.action):
+		return _record(q,effects.finish(q))
 	var error := _check(q,false)
 	if error != "":
 		return _record(q,error)
@@ -273,7 +315,7 @@ func _alternative(q: Dictionary, code: String) -> Dictionary:
 	if not _retry.is_empty() or not Backup.allowed(backup,hero):
 		return {}
 	var reasons := [code]
-	if code in ["RANGE","UNAVAILABLE"] and q.end_s > q.start_s:
+	if code in ["RANGE","UNAVAILABLE","EXPOSED"] and q.end_s > q.start_s:
 		## Nie zużywaj reguły ponowienia po odejściu celu.
 		var available: Array = backup.rules.filter(func(rule: Dictionary) -> bool:
 			return rule.action[0] != "retry")
