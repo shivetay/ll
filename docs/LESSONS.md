@@ -209,6 +209,7 @@ Podczas testu dotyku publikacja wyniku prognozy usuwała przycisk między naciś
 - **Reguła** — rozpatrz sygnały kończącej się karty przed przesunięciem indeksu. Oddziel wynik testu od zakończenia wizyty. Po decyzji o odwrocie licz tylko drogę z osiągniętego pola, zachowując rozpoczęte koszty i ukończone efekty.
 - **Kontrola** — [granice planu B](../game/tests/gut/test_plan_b_boundaries.gd) i [oś czasu](../game/tests/gut/test_plan_b_screen.gd). Sprawdź wykrycie przed dojściem, w jego chwili i po nim, porażkę A03 oraz zgodność czasu i zasobów prognozy z wykonaniem.
 - **Review [#137](https://github.com/shivetay/ll/pull/137) · LL-039** — Sprawdź limit slotów i prób profilu przed wyborem reguły. Po utracie kontaktu wybierz wykonalną alternatywę i zapisz rzeczywisty czas przerwania. [Regresje kluczy](../game/tests/gut/test_key_regressions.gd).
+- **LL-039 · A22–A26** — Odmowa punktu I38 pomijała plan B. Sprawdź wykonalną regułę po odmowie bez częściowego transferu i bez ponowienia niedostępnej akcji. [Testy granic](../game/tests/gut/test_interaction_limits.gd).
 - **Stan** — aktywna.
 
 ## L-020 · Zabezpieczenia · Trasa, role straży i równoczesne zdarzenia
@@ -227,6 +228,7 @@ Podczas testu dotyku publikacja wyniku prognozy usuwała przycisk między naciś
 - **Kontrola** — [regresje Dziedzińca](../game/tests/gut/test_courtyard_regressions.gd). Pięć testów wykryło błędy przed poprawką. Wszystkie sześć przeszło po zmianie, w tym porównanie świadka przy ostatniej sekundzie A13 i sekundę po zakończeniu.
 - **LL-039 · A19** — zapamiętana odmowa przesłaniała późniejsze potwierdzenie tożsamości. Sprawdź rozpoznanie przed zwróceniem wyniku rozmowy i zachowaj pamięć obserwatora po zmianie roli. [Test rozpoznania](../game/tests/gut/test_effect_disguise.gd).
 - **Review [#138](https://github.com/shivetay/ll/pull/138) · LL-039** — Ocena roli pomijała odległość, a przynęta śledziła tylko ID. Sprawdzaj zasięg przed użyciem pamięci, a przy trwającej interakcji także tożsamość aktora do ostatniego tiku. [Regresje A19–A21](../game/tests/gut/test_effect_regressions.gd).
+- **LL-039 · A22–A26** — Otwarta kwestia pozwalała podać wymówkę po odmowie z powodu braku oryginału. Po ocenie roli unieważnij poprzednią kwestię i sprawdź także próbę ponownego otwarcia. [Testy granic](../game/tests/gut/test_interaction_limits.gd).
 - **Stan** — aktywna.
 
 ## Szablon nowej lekcji

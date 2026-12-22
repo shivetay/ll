@@ -127,6 +127,12 @@ func assess(actor: String, scene: Dictionary, position: Vector2i, tick: int, rol
 	return r
 
 
+func resolve_doubt(actor: String, scene: String, identity: String, version: int, answer: String) -> void:
+	var key := [actor,scene,identity,version]
+	if _encounters.has(key) and _encounters[key].code == "DOUBT":
+		_encounters[key].code = answer
+
+
 func expire(tick: int) -> void:
 	if not outfit.is_empty() and _outfit_error(outfit,tick) != "":
 		_trace.append({"tick":tick,"event":"role_end","item":outfit})
