@@ -23,7 +23,7 @@ func test_all_sites_have_reachable_unique_posts_and_continuous_shifts() -> void:
 			posts.append(a.post)
 			actors.append(a.id)
 			assert_true(w.objects.has(a.object))
-			assert_eq(w.objects[a.object].cell,a.post)
+			assert_eq(a.post.distance_squared_to(w.objects[a.object].cell),1)
 			var last: int = a.blocks[0].start
 			for b: Dictionary in a.blocks:
 				assert_eq(b.start,last)
@@ -71,10 +71,10 @@ func test_required_posts_survive_weekend_and_walk_across_midnight() -> void:
 func test_all_archetypes_can_appear_in_generated_sites() -> void:
 	var samples := {
 		"market":[[1,0],[1,1],[3,0],[11,0],[11,7]],
-		"inn":[[1,0],[2,7],[7,41]],"warehouse":[[1,0]],
+		"inn":[[1,0],[2,7],[7,41]],"warehouse":[[1,0],[1,41]],
 		"guild":[[6,0],[6,7],[6,41],[7,0],[14,1]],"manor":[[6,0]],
-		"townhall":[[11,0],[12,7]],"exchange":[[6,0],[8,0]],
-		"castle":[[11,0],[11,41],[13,41]],"tavern":[[3,7]],"workshop":[[1,0],[1,7]]}
+		"townhall":[[11,0],[12,7],[16,1]],"exchange":[[6,0],[8,0]],
+		"castle":[[11,0],[11,41],[13,41]],"tavern":[[3,7],[2,1]],"workshop":[[1,0],[1,7]]}
 	var gen := Maps.new()
 	var seen := {}
 	for family: String in samples:

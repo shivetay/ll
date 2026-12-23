@@ -7,11 +7,11 @@ const DAY := 86400
 
 
 ## Jedno przejście BFS dla całej obsady. Stanowiska są końcami tras, nigdy skrótami.
-static func paths(map: Dictionary) -> Dictionary:
+static func paths(map: Dictionary, reserved: Dictionary = {}) -> Dictionary:
 	var start: Vector2i = map.routes[0][0]
 	var gate: Vector2i = start*12+Kit.rotate(Vector2i(5,0),map.rooms[start].ports.find("X"))
 	var floor_cells := {}
-	var posts := {}
+	var posts := reserved.duplicate()
 	for p: Vector2i in map.rooms:
 		var room: Dictionary = map.rooms[p]
 		for y in 12:
