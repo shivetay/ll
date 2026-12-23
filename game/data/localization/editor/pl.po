@@ -737,3 +737,15 @@ msgstr "Brak czasu"
 
 msgid "ED_MAP_NO_PLAN"
 msgstr "Brak przejścia"
+
+msgid "ED_MAP_TRIAL_HEADER"
+msgstr "Przedmiot po zwiadzie · brama / sukcesy / min. zapas"
+
+msgid "ED_MAP_TRIAL_LIMIT"
+msgstr "Próg %d/%d · zapas ≥ %d min"
+
+msgid "ED_MAP_TRIAL_ELIGIBLE"
+msgstr "Zaliczone podejścia %d · wymagane %d"
+
+msgid "ED_MAP_TRIAL_MISSING"
+msgstr "Brakuje podejść %d"

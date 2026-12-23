@@ -65,6 +65,7 @@ func trace(w: Dictionary, entry: Vector2i, order: Array, target: Vector2i,
 	var path := []
 	var held := {}
 	var tick := 0
+	var events := []
 	var stages := order.duplicate()
 	if not contact.is_empty():
 		stages.append(contact)
@@ -78,12 +79,16 @@ func trace(w: Dictionary, entry: Vector2i, order: Array, target: Vector2i,
 		tick += (leg.size()-1)*Schedule.STEP
 		if stage.has("lock"):
 			held[stage.id] = path.size()-1
+			events.append({"at":path.size()-1,"kind":"key","data":stage})
 		elif stage.has("start"):
+			events.append({"at":path.size()-1,"kind":"contact","data":stage})
 			tick = maxi(tick,stage.start-start_s)
 			var state := World.at(w.staff.front(),start_s+tick)
 			if state.get("kind") != "work" or state.cell != w.staff.front().post \
 					or start_s+tick+ACTION > mini(state.until,stage.end):
 				return {"code":"NPC_UNAVAILABLE"}
+		else:
+			events.append({"at":path.size()-1,"kind":"take","data":stage})
 		tick += ACTION
 	var returns := {}
 	var at := path.size()-1
@@ -93,6 +98,7 @@ func trace(w: Dictionary, entry: Vector2i, order: Array, target: Vector2i,
 		tick += (at-index)*Schedule.STEP+ACTION
 		if tick > key.due_s:
 			return {"code":"KEY_LATE","object":key.id}
+		events.append({"at":2*(path.size()-1)-index,"kind":"return","data":key})
 		returns[key.id] = tick
 		at = index
 	tick += at*Schedule.STEP
@@ -102,4 +108,4 @@ func trace(w: Dictionary, entry: Vector2i, order: Array, target: Vector2i,
 	back.reverse()
 	path.append_array(back.slice(1))
 	return {"code":"OK","entry":entry,"path":path,"elapsed_s":tick,
-		"margin_s":window-tick,"returns":returns}
+		"margin_s":window-tick,"returns":returns,"events":events}
