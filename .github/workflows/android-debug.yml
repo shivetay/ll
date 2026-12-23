@@ -121,7 +121,7 @@ jobs:
           grep -F "package: name='pl.shivetay.lockpicklords.debug' versionCode='$GITHUB_RUN_NUMBER'" "$RUNNER_TEMP/badging.txt"
           grep -E "^native-code: 'arm64-v8a'[[:space:]]*$" "$RUNNER_TEMP/badging.txt"
           unzip -Z1 "$apk" > "$RUNNER_TEMP/apk-files.txt"
-          if grep -E 'addons/ll_levels/|data/localization/editor/|assets/solver/|assets/tests/' "$RUNNER_TEMP/apk-files.txt"; then
+          if grep -E 'addons/ll_levels/|assets/sim/maps/|assets/data/maps/|data/localization/editor/|assets/solver/|assets/tests/' "$RUNNER_TEMP/apk-files.txt"; then
             echo "::error::Editor or test data found in Android build"
             exit 1
           fi

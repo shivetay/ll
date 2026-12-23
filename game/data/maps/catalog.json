@@ -1,0 +1,1127 @@
+{
+ "B01": {
+  "masksA": [
+   "---I",
+   "--I-",
+   "--II",
+   "-I--",
+   "-I-I",
+   "-II-",
+   "-III",
+   "I---",
+   "I--I",
+   "I-I-",
+   "I-II",
+   "II--",
+   "II-I",
+   "III-",
+   "IIII"
+  ],
+  "masksB": [
+   "---I",
+   "--I-",
+   "--II",
+   "-I--",
+   "-I-I",
+   "-II-",
+   "-III",
+   "I---",
+   "I--I",
+   "I-I-",
+   "I-II",
+   "II--",
+   "II-I",
+   "III-",
+   "IIII"
+  ],
+  "min": 1,
+  "ports": "IIII",
+  "props": "CV.H"
+ },
+ "B02": {
+  "masksA": [
+   "-I--",
+   "I---",
+   "II--"
+  ],
+  "masksB": [
+   "-I--",
+   "I---",
+   "II--"
+  ],
+  "min": 1,
+  "ports": "II--",
+  "props": "VVCV"
+ },
+ "B03": {
+  "masksA": [
+   "--PR",
+   "-I-R",
+   "-IPR",
+   "P--R",
+   "P-PR",
+   "PI-R",
+   "PIPR"
+  ],
+  "masksB": [
+   "--PR",
+   "-IP-",
+   "-IPR",
+   "P--R",
+   "P-P-",
+   "P-PR",
+   "PI--",
+   "PI-R",
+   "PIP-",
+   "PIPR"
+  ],
+  "min": 2,
+  "ports": "PIPR",
+  "props": "VH.H"
+ },
+ "B04": {
+  "masksA": [
+   "--II",
+   "-I-I",
+   "-II-",
+   "-III",
+   "I--I",
+   "I-I-",
+   "I-II",
+   "II--",
+   "II-I",
+   "III-",
+   "IIII"
+  ],
+  "masksB": [
+   "--II",
+   "-I-I",
+   "-II-",
+   "-III",
+   "I--I",
+   "I-I-",
+   "I-II",
+   "II--",
+   "II-I",
+   "III-",
+   "IIII"
+  ],
+  "min": 2,
+  "ports": "IIII",
+  "props": "CB.C"
+ },
+ "B05": {
+  "masksA": [
+   "---I",
+   "--I-",
+   "--II",
+   "-I--",
+   "-I-I",
+   "-II-",
+   "-III",
+   "I---",
+   "I--I",
+   "I-I-",
+   "I-II",
+   "II--",
+   "II-I",
+   "III-",
+   "IIII"
+  ],
+  "masksB": [
+   "---I",
+   "--I-",
+   "--II",
+   "-I--",
+   "-I-I",
+   "-II-",
+   "-III",
+   "I---",
+   "I--I",
+   "I-I-",
+   "I-II",
+   "II--",
+   "II-I",
+   "III-",
+   "IIII"
+  ],
+  "min": 1,
+  "ports": "IIII",
+  "props": "CVCV"
+ },
+ "B06": {
+  "masksA": [
+   "-R-R",
+   "-RPR",
+   "PR-R",
+   "PRPR"
+  ],
+  "masksB": [
+   "--PR",
+   "-RP-",
+   "-RPR",
+   "P--R",
+   "P-PR",
+   "PR--",
+   "PR-R",
+   "PRP-",
+   "PRPR"
+  ],
+  "min": 2,
+  "ports": "PRPR",
+  "props": "V.BV"
+ },
+ "B07": {
+  "masksA": [
+   "---I",
+   "-I--",
+   "-I-I",
+   "I---",
+   "I--I",
+   "II--",
+   "II-I"
+  ],
+  "masksB": [
+   "---I",
+   "-I--",
+   "-I-I",
+   "I---",
+   "I--I",
+   "II--",
+   "II-I"
+  ],
+  "min": 1,
+  "ports": "II-I",
+  "props": "HV.C"
+ },
+ "B08": {
+  "masksA": [
+   "---I",
+   "I---",
+   "I--I"
+  ],
+  "masksB": [
+   "---I",
+   "I---",
+   "I--I"
+  ],
+  "min": 1,
+  "ports": "I--I",
+  "props": "BH.V"
+ },
+ "D01": {
+  "masksA": [
+   "---I",
+   "I---",
+   "I--I"
+  ],
+  "masksB": [
+   "---I",
+   "I---",
+   "I--I"
+  ],
+  "min": 1,
+  "ports": "I--I",
+  "props": "HV.."
+ },
+ "D02": {
+  "masksA": [
+   "-I--",
+   "I---",
+   "II--"
+  ],
+  "masksB": [
+   "-I--",
+   "I---",
+   "II--"
+  ],
+  "min": 1,
+  "ports": "II--",
+  "props": "VH.."
+ },
+ "D03": {
+  "masksA": [
+   "-AI-",
+   "IA--"
+  ],
+  "masksB": [
+   "IAI-"
+  ],
+  "min": 2,
+  "ports": "IAI-",
+  "props": ".C.C"
+ },
+ "D04": {
+  "masksA": [
+   "-I-P",
+   "-IP-",
+   "-IPP",
+   "PI--",
+   "PI-P",
+   "PIP-",
+   "PIPP"
+  ],
+  "masksB": [
+   "-IPP",
+   "PI-P",
+   "PIP-",
+   "PIPP"
+  ],
+  "min": 2,
+  "ports": "PIPP",
+  "props": ".H.V"
+ },
+ "E01": {
+  "masksA": [
+   "-I-X",
+   "I--X",
+   "II-X"
+  ],
+  "masksB": [
+   "-I-X",
+   "I--X",
+   "II-X"
+  ],
+  "min": 2,
+  "ports": "II-X",
+  "props": "HB.."
+ },
+ "E02": {
+  "masksA": [
+   "--RX",
+   "-PRX",
+   "P-RX",
+   "PPRX"
+  ],
+  "masksB": [
+   "-P-X",
+   "-PRX",
+   "P--X",
+   "P-RX",
+   "PP-X",
+   "PPRX"
+  ],
+  "min": 2,
+  "ports": "PPRX",
+  "props": "CV.C"
+ },
+ "E03": {
+  "masksA": [
+   "-P-X",
+   "P--X",
+   "PP-X"
+  ],
+  "masksB": [
+   "-P-X",
+   "P--X",
+   "PP-X"
+  ],
+  "min": 2,
+  "ports": "PP-X",
+  "props": "V..V"
+ },
+ "E04": {
+  "masksA": [
+   "--RX",
+   "-PRX",
+   "P-RX",
+   "PPRX"
+  ],
+  "masksB": [
+   "-P-X",
+   "-PRX",
+   "P--X",
+   "P-RX",
+   "PP-X",
+   "PPRX"
+  ],
+  "min": 2,
+  "ports": "PPRX",
+  "props": "BH.V"
+ },
+ "E05": {
+  "masksA": [
+   "-I-X",
+   "I--X",
+   "II-X"
+  ],
+  "masksB": [
+   "-I-X",
+   "I--X",
+   "II-X"
+  ],
+  "min": 2,
+  "ports": "II-X",
+  "props": "HB.H"
+ },
+ "E06": {
+  "masksA": [
+   "--RX",
+   "-P-X",
+   "-PRX",
+   "P--X",
+   "P-RX",
+   "PP-X",
+   "PPRX"
+  ],
+  "masksB": [
+   "--RX",
+   "-P-X",
+   "-PRX",
+   "P--X",
+   "P-RX",
+   "PP-X",
+   "PPRX"
+  ],
+  "min": 2,
+  "ports": "PPRX",
+  "props": "HC.C"
+ },
+ "L01": {
+  "masksA": [
+   "-I-I"
+  ],
+  "masksB": [
+   "-I-I"
+  ],
+  "min": 2,
+  "ports": "-I-I",
+  "props": "..HH"
+ },
+ "L02": {
+  "masksA": [
+   "II--"
+  ],
+  "masksB": [
+   "II--"
+  ],
+  "min": 2,
+  "ports": "II--",
+  "props": ".C.."
+ },
+ "L03": {
+  "masksA": [
+   "II-I"
+  ],
+  "masksB": [
+   "II-I"
+  ],
+  "min": 3,
+  "ports": "II-I",
+  "props": ".BV."
+ },
+ "L04": {
+  "masksA": [
+   "IIII"
+  ],
+  "masksB": [
+   "IIII"
+  ],
+  "min": 4,
+  "ports": "IIII",
+  "props": "...."
+ },
+ "L05": {
+  "masksA": [
+   "--PP",
+   "-P-P",
+   "-PP-",
+   "-PPP",
+   "P--P",
+   "P-P-",
+   "P-PP",
+   "PP--",
+   "PP-P",
+   "PPP-",
+   "PPPP"
+  ],
+  "masksB": [
+   "--PP",
+   "-P-P",
+   "-PP-",
+   "-PPP",
+   "P--P",
+   "P-P-",
+   "P-PP",
+   "PP--",
+   "PP-P",
+   "PPP-",
+   "PPPP"
+  ],
+  "min": 2,
+  "ports": "PPPP",
+  "props": "V.V."
+ },
+ "L06": {
+  "masksA": [
+   "--II",
+   "-P-I",
+   "-PI-",
+   "-PII",
+   "I--I",
+   "I-I-",
+   "I-II",
+   "IP--",
+   "IP-I",
+   "IPI-",
+   "IPII"
+  ],
+  "masksB": [
+   "-P-I",
+   "-PI-",
+   "-PII",
+   "IP--",
+   "IP-I",
+   "IPI-",
+   "IPII"
+  ],
+  "min": 2,
+  "ports": "IPII",
+  "props": "H.VH"
+ },
+ "L07": {
+  "masksA": [
+   "-A-A",
+   "-AIA",
+   "IA-A",
+   "IAIA"
+  ],
+  "masksB": [
+   "--IA",
+   "-AI-",
+   "-AIA",
+   "I--A",
+   "I-IA",
+   "IA--",
+   "IA-A",
+   "IAI-",
+   "IAIA"
+  ],
+  "min": 2,
+  "ports": "IAIA",
+  "props": ".H.H"
+ },
+ "L08": {
+  "masksA": [
+   "-R-R",
+   "-RPR",
+   "PR-R",
+   "PRPR"
+  ],
+  "masksB": [
+   "--PR",
+   "-RP-",
+   "-RPR",
+   "P--R",
+   "P-PR",
+   "PR--",
+   "PR-R",
+   "PRP-",
+   "PRPR"
+  ],
+  "min": 2,
+  "ports": "PRPR",
+  "props": "C.C."
+ },
+ "P01": {
+  "masksA": [
+   "---P",
+   "--P-",
+   "--PP",
+   "-P--",
+   "-P-P",
+   "-PP-",
+   "-PPP",
+   "P---",
+   "P--P",
+   "P-P-",
+   "P-PP",
+   "PP--",
+   "PP-P",
+   "PPP-",
+   "PPPP"
+  ],
+  "masksB": [
+   "---P",
+   "--P-",
+   "--PP",
+   "-P--",
+   "-P-P",
+   "-PP-",
+   "-PPP",
+   "P---",
+   "P--P",
+   "P-P-",
+   "P-PP",
+   "PP--",
+   "PP-P",
+   "PPP-",
+   "PPPP"
+  ],
+  "min": 1,
+  "ports": "PPPP",
+  "props": "HB.."
+ },
+ "P02": {
+  "masksA": [
+   "-P-P",
+   "-PRP",
+   "P--P",
+   "P-RP",
+   "PP--",
+   "PP-P",
+   "PPR-",
+   "PPRP"
+  ],
+  "masksB": [
+   "--RP",
+   "-PR-",
+   "-PRP",
+   "P-R-",
+   "P-RP",
+   "PPR-",
+   "PPRP"
+  ],
+  "min": 2,
+  "ports": "PPRP",
+  "props": "HHHV"
+ },
+ "P03": {
+  "masksA": [
+   "--PP",
+   "-P-P",
+   "-PP-",
+   "-PPP",
+   "P--P",
+   "P-P-",
+   "P-PP",
+   "PP--",
+   "PP-P",
+   "PPP-",
+   "PPPP"
+  ],
+  "masksB": [
+   "--PP",
+   "-P-P",
+   "-PP-",
+   "-PPP",
+   "P--P",
+   "P-P-",
+   "P-PP",
+   "PP--",
+   "PP-P",
+   "PPP-",
+   "PPPP"
+  ],
+  "min": 2,
+  "ports": "PPPP",
+  "props": "V..C"
+ },
+ "P04": {
+  "masksA": [
+   "P-P-",
+   "P-PR",
+   "PRP-",
+   "PRPR"
+  ],
+  "masksB": [
+   "--PR",
+   "-RP-",
+   "-RPR",
+   "P--R",
+   "P-PR",
+   "PR--",
+   "PR-R",
+   "PRP-",
+   "PRPR"
+  ],
+  "min": 2,
+  "ports": "PRPR",
+  "props": "C.V."
+ },
+ "P05": {
+  "masksA": [
+   "---P",
+   "-P--",
+   "-P-P",
+   "P---",
+   "P--P",
+   "PP--",
+   "PP-P"
+  ],
+  "masksB": [
+   "---P",
+   "-P--",
+   "-P-P",
+   "P---",
+   "P--P",
+   "PP--",
+   "PP-P"
+  ],
+  "min": 1,
+  "ports": "PP-P",
+  "props": "BV.."
+ },
+ "P06": {
+  "masksA": [
+   "-R-R",
+   "-RPR",
+   "PR-R",
+   "PRPR"
+  ],
+  "masksB": [
+   "--PR",
+   "-RP-",
+   "-RPR",
+   "P--R",
+   "P-PR",
+   "PR--",
+   "PR-R",
+   "PRP-",
+   "PRPR"
+  ],
+  "min": 2,
+  "ports": "PRPR",
+  "props": "CC.H"
+ },
+ "S01": {
+  "masksA": [
+   "--II",
+   "-I-I",
+   "-II-",
+   "-III",
+   "I--I",
+   "I-I-",
+   "I-II",
+   "II--",
+   "II-I",
+   "III-",
+   "IIII"
+  ],
+  "masksB": [
+   "--II",
+   "-I-I",
+   "-II-",
+   "-III",
+   "I--I",
+   "I-I-",
+   "I-II",
+   "II--",
+   "II-I",
+   "III-",
+   "IIII"
+  ],
+  "min": 2,
+  "ports": "IIII",
+  "props": "BHBB"
+ },
+ "S02": {
+  "masksA": [
+   "--II",
+   "-I-I",
+   "-II-",
+   "-III",
+   "I--I",
+   "I-I-",
+   "I-II",
+   "II--",
+   "II-I",
+   "III-",
+   "IIII"
+  ],
+  "masksB": [
+   "--II",
+   "-I-I",
+   "-II-",
+   "-III",
+   "I--I",
+   "I-I-",
+   "I-II",
+   "II--",
+   "II-I",
+   "III-",
+   "IIII"
+  ],
+  "min": 2,
+  "ports": "IIII",
+  "props": "H.BH"
+ },
+ "S03": {
+  "masksA": [
+   "--II",
+   "-A-I",
+   "-AI-",
+   "-AII",
+   "I--I",
+   "I-I-",
+   "I-II",
+   "IA--",
+   "IA-I",
+   "IAI-",
+   "IAII"
+  ],
+  "masksB": [
+   "--II",
+   "-A-I",
+   "-AI-",
+   "-AII",
+   "I--I",
+   "I-I-",
+   "I-II",
+   "IA--",
+   "IA-I",
+   "IAI-",
+   "IAII"
+  ],
+  "min": 2,
+  "ports": "IAII",
+  "props": "HVVH"
+ },
+ "S04": {
+  "masksA": [
+   "--IA",
+   "-AI-",
+   "-AIA",
+   "I--A",
+   "I-IA",
+   "IA--",
+   "IA-A",
+   "IAI-",
+   "IAIA"
+  ],
+  "masksB": [
+   "--IA",
+   "-AI-",
+   "-AIA",
+   "I--A",
+   "I-I-",
+   "I-IA",
+   "IA--",
+   "IA-A",
+   "IAI-",
+   "IAIA"
+  ],
+  "min": 2,
+  "ports": "IAIA",
+  "props": "V.VV"
+ },
+ "S05": {
+  "masksA": [
+   "--II",
+   "-I-I",
+   "-II-",
+   "-III",
+   "I--I",
+   "I-I-",
+   "I-II",
+   "II--",
+   "II-I",
+   "III-",
+   "IIII"
+  ],
+  "masksB": [
+   "--II",
+   "-I-I",
+   "-II-",
+   "-III",
+   "I--I",
+   "I-I-",
+   "I-II",
+   "II--",
+   "II-I",
+   "III-",
+   "IIII"
+  ],
+  "min": 2,
+  "ports": "IIII",
+  "props": "BB.H"
+ },
+ "S06": {
+  "masksA": [
+   "--IA",
+   "-A-A",
+   "-AI-",
+   "-AIA",
+   "I--A",
+   "I-IA",
+   "IA--",
+   "IA-A",
+   "IAI-",
+   "IAIA"
+  ],
+  "masksB": [
+   "--IA",
+   "-A-A",
+   "-AI-",
+   "-AIA",
+   "I--A",
+   "I-I-",
+   "I-IA",
+   "IA--",
+   "IA-A",
+   "IAI-",
+   "IAIA"
+  ],
+  "min": 2,
+  "ports": "IAIA",
+  "props": ".VV."
+ },
+ "S07": {
+  "masksA": [
+   "--II",
+   "-I-I",
+   "-II-",
+   "-III",
+   "I--I",
+   "I-I-",
+   "I-II",
+   "II--",
+   "II-I",
+   "III-",
+   "IIII"
+  ],
+  "masksB": [
+   "--II",
+   "-I-I",
+   "-II-",
+   "-III",
+   "I--I",
+   "I-I-",
+   "I-II",
+   "II--",
+   "II-I",
+   "III-",
+   "IIII"
+  ],
+  "min": 2,
+  "ports": "IIII",
+  "props": "HH.C"
+ },
+ "S08": {
+  "masksA": [
+   "--II",
+   "-A-I",
+   "-AI-",
+   "-AII",
+   "I--I",
+   "I-I-",
+   "I-II",
+   "IA--",
+   "IA-I",
+   "IAI-",
+   "IAII"
+  ],
+  "masksB": [
+   "--II",
+   "-A-I",
+   "-AI-",
+   "-AII",
+   "I--I",
+   "I-I-",
+   "I-II",
+   "IA--",
+   "IA-I",
+   "IAI-",
+   "IAII"
+  ],
+  "min": 2,
+  "ports": "IAII",
+  "props": "H.CV"
+ },
+ "T01": {
+  "masksA": [
+   "---I",
+   "-I--",
+   "-I-I",
+   "I---",
+   "I--I",
+   "II--",
+   "II-I"
+  ],
+  "masksB": [
+   "---I",
+   "-I--",
+   "-I-I",
+   "I---",
+   "I--I",
+   "II--",
+   "II-I"
+  ],
+  "min": 1,
+  "ports": "II-I",
+  "props": "VVVH"
+ },
+ "T02": {
+  "masksA": [
+   "---I",
+   "--I-",
+   "--II",
+   "-I--",
+   "-I-I",
+   "-II-",
+   "-III",
+   "I---",
+   "I--I",
+   "I-I-",
+   "I-II",
+   "II--",
+   "II-I",
+   "III-",
+   "IIII"
+  ],
+  "masksB": [
+   "---I",
+   "--I-",
+   "--II",
+   "-I--",
+   "-I-I",
+   "-II-",
+   "-III",
+   "I---",
+   "I--I",
+   "I-I-",
+   "I-II",
+   "II--",
+   "II-I",
+   "III-",
+   "IIII"
+  ],
+  "min": 1,
+  "ports": "IIII",
+  "props": "B.CV"
+ },
+ "T03": {
+  "masksA": [
+   "I---"
+  ],
+  "masksB": [
+   "I---"
+  ],
+  "min": 1,
+  "ports": "I---",
+  "props": "HHH."
+ },
+ "T04": {
+  "masksA": [
+   "---I",
+   "--I-",
+   "--II",
+   "-I--",
+   "-I-I",
+   "-II-",
+   "-III",
+   "I---",
+   "I--I",
+   "I-I-",
+   "I-II",
+   "II--",
+   "II-I",
+   "III-",
+   "IIII"
+  ],
+  "masksB": [
+   "---I",
+   "--I-",
+   "--II",
+   "-I--",
+   "-I-I",
+   "-II-",
+   "-III",
+   "I---",
+   "I--I",
+   "I-I-",
+   "I-II",
+   "II--",
+   "II-I",
+   "III-",
+   "IIII"
+  ],
+  "min": 1,
+  "ports": "IIII",
+  "props": "HBHB"
+ },
+ "T05": {
+  "masksA": [
+   "---I",
+   "-I--",
+   "-I-I",
+   "I---",
+   "I--I",
+   "II--",
+   "II-I"
+  ],
+  "masksB": [
+   "---I",
+   "-I--",
+   "-I-I",
+   "I---",
+   "I--I",
+   "II--",
+   "II-I"
+  ],
+  "min": 1,
+  "ports": "II-I",
+  "props": "B.VH"
+ },
+ "T06": {
+  "masksA": [
+   "---I",
+   "I---",
+   "I--I"
+  ],
+  "masksB": [
+   "---I",
+   "I---",
+   "I--I"
+  ],
+  "min": 1,
+  "ports": "I--I",
+  "props": "C..C"
+ },
+ "T07": {
+  "masksA": [
+   "-I--",
+   "I---",
+   "II--"
+  ],
+  "masksB": [
+   "-I--",
+   "I---",
+   "II--"
+  ],
+  "min": 1,
+  "ports": "II--",
+  "props": "CCCC"
+ },
+ "T08": {
+  "masksA": [
+   "--II",
+   "-I-I",
+   "-II-",
+   "-III",
+   "I--I",
+   "I-I-",
+   "I-II",
+   "II--",
+   "II-I",
+   "III-",
+   "IIII"
+  ],
+  "masksB": [
+   "--II",
+   "-I-I",
+   "-II-",
+   "-III",
+   "I--I",
+   "I-I-",
+   "I-II",
+   "II--",
+   "II-I",
+   "III-",
+   "IIII"
+  ],
+  "min": 2,
+  "ports": "IIII",
+  "props": "C.HB"
+ }
+}

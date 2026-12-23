@@ -368,6 +368,7 @@ Podczas testu dotyku publikacja wyniku prognozy usuwała przycisk między naciś
 - **Źródło** — przegląd PR #126, LL-032.
 - **Błąd i przyczyna** — metadane mogły opisywać inną wersję AAB, lista przebiegów mogła się zdezaktualizować w trakcie pobierania, a aktywny proces mógł wyświetlać błąd wczytania profilu.
 - **Reguła** — sprawdzaj manifest pobranego pakietu i odśwież stan źródła przed akceptacją. W wersji bez diagnostyki potwierdź odczyt profilu przez zapis konkretnej zmiany z interfejsu.
+- **PR #142** — Gdy emulator nie odnajduje wejścia, sprawdź zrzut LL032-emulator-screen pod kątem okna systemowego. Dla AAB uruchom nowy przebieg zamiast ponawiać zużyty numer wersji. [Test wykluczeń](../scripts/android/test_bundle.py) obejmuje moduł bazowy i paczkę zasobów instalowaną z grą.
 - **Kontrola** — [testy akceptacji](../scripts/android/test_acceptance.py), [testy profilu](../scripts/android/test_update.py) oraz [próba na emulatorze](../scripts/android/update.sh).
 - **Stan** — aktywna.
 
@@ -425,3 +426,13 @@ Podczas testu dotyku publikacja wyniku prognozy usuwała przycisk między naciś
 - **Review #135** — powiąż potwierdzenie z ekranem i jego rewizją. Sam token profilu nie zmienia się po anulowaniu. [Testy karty](../game/tests/gut/test_contract_ui.gd) sprawdzają rozłączne pola dotyku, stary przycisk po ponownym wejściu i termin aktywnej umowy w kalendarzu. [Test budżetu](../game/tests/gut/test_contract_rules.gd) rezerwuje czas na kolejne obowiązkowe wizyty i porównuje dokładny termin z brakiem jednej minuty.
 - **Kontrola** — [zapis M0, zakupy i powrót do mapy](../game/tests/gut/test_study_regressions.gd), [ceny, ponowienie, dotyk i terminy PL/EN](../game/tests/gut/test_library_regressions.gd).
 - **Stan** — aktywna.
+
+## L-043 · Generator · Walidacja mapy po przypisaniu funkcji
+
+- **Źródło** — przegląd PR #142, LL-041.
+- **Przyczyna** — brak pola powodował błąd skryptu i zwrot pustego tekstu traktowanego jak sukces. Zgodne gniazda nie zapewniały wymaganego sąsiedztwa. Wczesny wybór celu pomijał stałe pomieszczenia.
+- **Kontrola** — przed odczytem sąsiadów sprawdź strukturę całej mapy. Porównaj wynik po przestawieniu danych i ponownie oblicz skrót. W [regresjach map](../game/tests/gut/test_map_regressions.gd) zmień typ pomieszczenia bez zmiany przejść i porównaj głębokość celu ze stałą częścią szablonu.
+- **Stan** — aktywna.
+- **Review #143** — powtórz kontrolę dojść po zajęciu sąsiednich pól przez całą obsadę. Sprawdź zgodność funkcji aktora z interakcją oraz wariant bez danych wymaganych przez dodatkowe obiekty. Na granicy doby porównaj wiedzę przy zachowaniu i ponownym utworzeniu instancji. [Regresje obsady i wiedzy](../game/tests/gut/test_world_regressions.gd).
+- **Review #144** — sprawdź oba pola bramy przy granicznym czasie i dostęp do źródła klucza przy wejściu inną bramą. Porównaj trasę po oczekiwaniu z trasą przy obsadzie wygenerowanej w dniu wizyty. Uszkodź również bloki spoza chwili rozmowy oraz obiekt rozmówcy. [Regresje walidatora](../game/tests/gut/test_validation_regressions.gd).
+- **Review #145** — sprawdzaj zajętość pierwszego pola już w sekundzie zero. Porównuj wykonane obowiązki z niezależnym opisem wymagań. Przetestuj wykonawcę z niepełnym planem, a agregator z powtórzeniami i z planami spełniającymi różne części progu. [Regresje prób](../game/tests/gut/test_trial_regressions.gd).

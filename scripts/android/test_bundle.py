@@ -48,6 +48,15 @@ class BundleTest(unittest.TestCase):
                     with self.assertRaises(ValueError):
                         verify_resource(archive, "data/m0.json", b"castle")
 
+    def test_map_preview_is_absent_from_base_and_install_time_pack(self):
+        for module in ("base", "assetPackInstallTime"):
+            for resource in ("sim/maps/generator.gdc", "data/maps/catalog.json",
+                             "addons/ll_levels/maps/plan.gdc", "data/localization/editor/pl.po"):
+                path = f"{module}/assets/{resource}"
+                with self.subTest(path=path), self.assertRaises(ValueError) as error:
+                    validate(ET.fromstring(MANIFEST), FILES + [path], 8)
+                self.assertEqual(str(error.exception), path)
+
     def test_native_libraries_and_exclusions(self):
         for files in ([], FILES + ["base/lib/x86_64/libgodot_android.so"],
                       FILES + ["assetPackInstallTime/assets/tests/golden/plans.json"],

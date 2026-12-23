@@ -114,6 +114,19 @@ for i in {1..15}; do
     continue
   fi
   read -r button x y <<< "$target"
+  # Okno ANR launchera na API 35 przechwytuje dotyk nad uruchomioną grą.
+  if [[ "$button" == plan && ( "$i" == 3 || "$i" == 8 ) ]]; then
+    ui=/data/local/tmp/ll032-$i.xml
+    if timeout 12 adb shell uiautomator dump "$ui" &&
+       wait_xy=$(adb exec-out cat "$ui" | python3 -B scripts/android/screen.py --launcher) &&
+       [[ -n "$wait_xy" ]]; then
+      read -r wx wy <<< "$wait_xy"
+      echo "LL032 Pixel Launcher ANR: Wait"
+      adb shell input tap "$wx" "$wy"
+      sleep 2
+      continue
+    fi
+  fi
   echo "LL032 tap $target"
   adb shell input tap "$x" "$y"
   if [[ "$button" == entry ]]; then break; fi

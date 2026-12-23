@@ -24,3 +24,13 @@ class PlannerScreen(unittest.TestCase):
             self.assertEqual(subprocess.check_output(command, input=header + pixels), b"plan 1088 619\n")
             truncated = subprocess.run(command, input=header + pixels[:-100], capture_output=True)
             self.assertNotEqual(truncated.returncode, 0)
+
+    def test_only_pixel_launcher_wait_button_is_eligible(self):
+        from screen import launcher_wait
+        xml = """<hierarchy><node package="android" text="Pixel Launcher isn't responding"/>
+          <node package="android" text="Close app" bounds="[294,310][1226,400]"/>
+          <node package="android" text="Wait" bounds="[294,400][1226,490]"/></hierarchy>"""
+        self.assertEqual(launcher_wait(xml), (760, 445))
+        self.assertIsNone(launcher_wait(xml.replace("Pixel Launcher", "Lockpick Lords")))
+        self.assertIsNone(launcher_wait(xml.replace('package="android"', 'package="game"')))
+        self.assertIsNone(launcher_wait(xml.replace('text="Wait"', 'text="Other"')))
