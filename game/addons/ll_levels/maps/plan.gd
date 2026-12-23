@@ -6,12 +6,20 @@ const GOLD := Color("ffc366")
 const GREEN := Color("77e1c6")
 const BLUE := Color("94bbff")
 var world := {}
+signal picked(p: Vector2i)
+var scale_px := 0.0
+var offset_px := Vector2.ZERO
+var selected := Vector2i.ZERO
+var people := []
 var route_index := -1
 
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO,size),Color("10191f"))
 	if world.is_empty():
+		return
+	if not world.has("rooms"):
+		_sketch()
 		return
 	var bounds := Rect2i(Vector2i.ZERO,Vector2i.ONE)
 	for pos: Vector2i in world.rooms:
@@ -20,9 +28,12 @@ func _draw() -> void:
 	if unit < 1:
 		return
 	var origin := (size - Vector2(bounds.size)*12*unit)*0.5
+	scale_px = unit
+	offset_px = origin-Vector2(bounds.position)*12*unit
 	for pos: Vector2i in world.rooms:
 		var base := origin + Vector2(pos-bounds.position)*12*unit
 		_room(base,unit,pos,world.rooms[pos])
+	draw_rect(Rect2(offset_px+Vector2(selected)*12*unit,Vector2.ONE*12*unit),Color.WHITE,false,1)
 	if route_index >= 0:
 		var points := PackedVector2Array()
 		for p: Vector2i in world.routes[route_index]:
@@ -30,6 +41,10 @@ func _draw() -> void:
 		draw_polyline(points,GREEN if route_index == 0 else GOLD,maxf(2,unit*0.32))
 		draw_circle(points[0],unit*0.55,GREEN)
 		draw_circle(points[-1],unit*0.55,GOLD)
+	for cell: Vector2i in people:
+		var center := offset_px+(Vector2(cell)+Vector2.ONE*0.5)*unit
+		draw_circle(center,unit*0.75,Color.BLACK)
+		draw_circle(center,unit*0.55,Color("ff8181"))
 
 
 func _room(base: Vector2, unit: float, pos: Vector2i, room: Dictionary) -> void:
@@ -65,3 +80,30 @@ func _room(base: Vector2, unit: float, pos: Vector2i, room: Dictionary) -> void:
 	if font_size >= 8:
 		draw_string(get_theme_default_font(),base+Vector2(0,7.85 if route_index >= 0 else 6.45)*unit,room.id+" · "+room.variant,
 			HORIZONTAL_ALIGNMENT_CENTER,12*unit,font_size,accent)
+
+
+func _gui_input(event: InputEvent) -> void:
+	if not world.has("rooms") or scale_px < 1:
+		return
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		var p := Vector2i(((event.position-offset_px)/(12*scale_px)).floor())
+		if world.rooms.has(p):
+			picked.emit(p)
+
+
+func _sketch() -> void:
+	var bounds := Rect2i(world.target,Vector2i.ONE)
+	for p: Vector2i in world.entries:
+		bounds = bounds.merge(Rect2i(p,Vector2i.ONE))
+	var step := minf(size.x/(bounds.size.x+1),size.y/(bounds.size.y+1))
+	var center := (size-Vector2(bounds.size-Vector2i.ONE)*step)*0.5
+	for x in bounds.size.x:
+		for y in bounds.size.y:
+			var p := Vector2i(x,y)+bounds.position
+			var point := center+Vector2(x,y)*step
+			var box := Vector2.ONE*step*0.8
+			draw_rect(Rect2(point-box*0.5,box),Color("29373b"))
+			if p in world.entries:
+				draw_circle(point,step*0.18,GREEN)
+			elif p == world.target:
+				draw_rect(Rect2(point-box*0.2,box*0.4),GOLD)

@@ -1,11 +1,22 @@
 @tool
 extends RefCounted
 
+const Sites = preload("sites.gd")
 const Kit = preload("catalog.gd")
 const Rng = preload("res://core/rng.gd")
 const Neighbors = preload("neighbors.gd")
 const Audit = preload("audit.gd")
+const LEGACY := ["tavern","merchant","workshop"]
 const FAMILIES := {
+	"market":{"min":1,"limit":15,"goal":"P02"},
+	"inn":{"min":1,"limit":10,"goal":"B01"},
+	"warehouse":{"min":1,"limit":30,"goal":"B05"},
+	"guild":{"min":6,"limit":30,"goal":"T01"},
+	"manor":{"min":6,"limit":30,"goal":"T05"},
+	"townhall":{"min":11,"limit":30,"goal":"T04"},
+	"exchange":{"min":6,"limit":30,"goal":"T08"},
+	"palace":{"min":16,"limit":30,"goal":"T02"},
+	"castle":{"min":11,"limit":30,"goal":"T01"},
 	"tavern":{"limit":10,"goal":"B01","pool":["B01","B05","S01","S07"]},
 	"merchant":{"limit":22,"goal":"T02","pool":["B05","S02","S07","T04"]},
 	"workshop":{"limit":10,"goal":"T08","pool":["B04","B05","S07"]}}
@@ -133,10 +144,12 @@ static func _deepest(rooms: Dictionary, depth: Dictionary, goal: String) -> Arra
 
 
 func build(family: String, k: int, seed_value: int, attempt := 0) -> Dictionary:
-	if not FAMILIES.has(family) or k < 1 or k > FAMILIES[family].limit or attempt < 0 or attempt >= 8:
+	if not FAMILIES.has(family) or k < FAMILIES[family].get("min",1) or k > FAMILIES[family].limit or attempt < 0 or attempt >= 8:
 		return {}
 	var key := "%s/%s/%d/%d/%d" % [VERSION,family,k,seed_value,attempt]
-	var graph := _layout(family,k,stream(key,"graph"))
+	var layout := stream(key,"graph")
+	var site := {} if family in LEGACY else Sites.create(family,k,layout)
+	var graph: Dictionary = _layout(family,k,layout) if site.is_empty() else site.graph
 	var entries := []
 	var edges := 0
 	var positions := graph.keys()
@@ -148,7 +161,7 @@ func build(family: String, k: int, seed_value: int, attempt := 0) -> Dictionary:
 		edges += 4 - ports.count("-") - ports.count("X")
 	var depth := Audit.distances(graph,entries)
 	var rng := stream(key,"prefabs")
-	var ids := _roles(family,graph,depth,rng)
+	var ids: Dictionary = _roles(family,graph,depth,rng) if site.is_empty() else site.ids
 	if ids.is_empty():
 		return {}
 	var rooms := {}
@@ -185,10 +198,13 @@ func check(world: Dictionary) -> String:
 		return problem
 	if world.version != VERSION or world.attempt < 0 or world.attempt >= 8:
 		return "BAD_VERSION"
-	if not FAMILIES.has(world.family) or world.k < 1 or world.k > FAMILIES[world.family].limit:
+	if not FAMILIES.has(world.family) or world.k < FAMILIES[world.family].get("min",1) or world.k > FAMILIES[world.family].limit:
 		return "NO_TEMPLATE"
 	var width := _width(world.k)
 	var count := width*3 if world.family == "merchant" else width*2+3
+	if world.family not in LEGACY:
+		var size := Sites.size_for(world.family,world.k)
+		count = size.x*size.y + (0 if size.y == 3 else (3 if world.k <= 10 else 2))
 	if world.rooms.size() != count or world.entries.size() != (2 if world.k > 10 else 3):
 		return "BAD_SCALE"
 	var goal: String = FAMILIES[world.family].goal

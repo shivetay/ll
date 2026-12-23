@@ -11,7 +11,7 @@ const K1 := {
 
 func test_families_repeat_and_scale() -> void:
 	var g := Maps.new()
-	for family: String in Maps.FAMILIES:
+	for family: String in Maps.LEGACY:
 		for k in [1,5,6,10,11,15,16,22]:
 			if k > Maps.FAMILIES[family].limit:
 				assert_true(g.build(family,k,41).is_empty())
@@ -62,7 +62,7 @@ func test_corrupt_socket_wall_and_goal_are_rejected() -> void:
 
 func test_family_roles_attempts_and_stream_isolation() -> void:
 	var g := Maps.new()
-	for family: String in Maps.FAMILIES:
+	for family: String in Maps.LEGACY:
 		var world := g.build(family,1,41)
 		var rooms: Dictionary = world.rooms
 		assert_eq(rooms.size(),9)
