@@ -905,3 +905,9 @@ msgstr "Invalid parameters"
 
 msgid "ED_MAP_BELOW_THRESHOLD"
 msgstr "Map below K threshold"
+
+msgid "ED_MAP_SEARCHING"
+msgstr "Checked %d/%d layouts"
+
+msgid "ED_MAP_ENTRY_PROOF"
+msgstr "Confirmed entrance · day %d · %s"

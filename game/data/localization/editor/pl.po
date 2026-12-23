@@ -905,3 +905,9 @@ msgstr "Nieprawidłowe parametry"
 
 msgid "ED_MAP_BELOW_THRESHOLD"
 msgstr "Mapa poniżej progu K"
+
+msgid "ED_MAP_SEARCHING"
+msgstr "Sprawdzono %d/%d układów"
+
+msgid "ED_MAP_ENTRY_PROOF"
+msgstr "Potwierdzone wejście · dzień %d · %s"

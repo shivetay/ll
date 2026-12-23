@@ -17,18 +17,32 @@ static func snapshot(s: Dictionary) -> Dictionary:
 		return {}
 	var p := {"level":s.profile.get("level"),"guild":s.hero.get("guild"),"gold":s.profile.get("gold"),
 		"reputation":s.profile.get("reputation"),"minute":s.get("minute"),"fatigue":s.get("fatigue")}
-	for key: String in p:
-		if not p[key] is int:
-			return {}
-	if p.level not in range(1,31) or p.guild not in range(Player.OFFER.size()) or p.gold < 0 \
-			or p.reputation < 0 or Player.guild(p.guild,p.reputation) != p.guild \
-			or p.fatigue not in range(101) or p.minute < 0 or p.minute >= 9999*1440 or not Economy.valid(s):
+	if not _valid_stats(p) or not Economy.valid(s):
 		return {}
 	var stock := Economy.stock(s)
 	p.tool = stock.selected
 	p.kind = "" if stock.selected == "" else stock.tools[stock.selected].kind
 	p.hp = 0 if stock.selected == "" else stock.tools[stock.selected].hp
 	return p
+
+
+static func _valid_stats(p: Dictionary) -> bool:
+	for key in ["level","guild","gold","reputation","minute","fatigue"]:
+		if not p.get(key) is int:
+			return false
+	return p.level in range(1,31) and p.guild in range(Player.OFFER.size()) and p.gold >= 0 \
+		and p.reputation >= 0 and Player.guild(p.guild,p.reputation) == p.guild \
+		and p.fatigue in range(101) and p.minute >= 0 and p.minute < 9999*1440
+
+
+static func _valid_snapshot(p: Dictionary) -> bool:
+	if not _valid_stats(p) or not p.get("tool") is String or not p.get("hp") is int \
+			or not p.get("kind") is String:
+		return false
+	if p.tool.is_empty():
+		return p.kind.is_empty() and p.hp == 0
+	return p.tool.to_int() > 0 and str(p.tool.to_int()) == p.tool \
+		and p.kind in Workshop.RECIPES and p.hp >= 10 and p.hp <= 100
 
 
 static func _try(w: Dictionary, p: Dictionary, gate: Dictionary, deadline: int, scout: bool) -> Dictionary:
@@ -65,7 +79,7 @@ static func _wear(plan: Dictionary, hp: int) -> void:
 
 
 static func _player(w: Dictionary, p: Dictionary, deadline: int, evidence: Dictionary, allow_scout: bool) -> Dictionary:
-	if p.is_empty() or p.minute/1440+1 != w.day:
+	if not _valid_snapshot(p) or p.minute/1440+1 != w.day:
 		return {"code":"BAD_PROFILE"}
 	if w.map.k > Player.OFFER[p.guild]:
 		return {"code":"RANK_LIMIT"}

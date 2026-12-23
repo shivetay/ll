@@ -17,7 +17,7 @@ func test_only_eighth_world_has_valid_proof_and_wins_without_fallback() -> void:
 		assert_eq(result.attempts[i].code,"FACT_UNAVAILABLE")
 	assert_eq(result.code,"SELECTED")
 	assert_eq(result.attempts[7].code,"SELECTED")
-	assert_eq_deep(result.candidate.world,w)
+	assert_eq_deep(result.candidate.world,w.merged({"facts":[fact]},true))
 	assert_eq(result.candidate.comparison.player.finish_min,2400)
 	assert_true(result.reserve.is_empty())
 	assert_eq_deep(fact,C.World.gate_at(w,960))
@@ -71,3 +71,21 @@ func test_second_candidate_stops_search_and_a_foreign_proof_cannot_follow_the_sl
 	var other := C.select(REQUEST.merged({"slot":1},true),STATE,proof)
 	assert_eq(other.code,"RESERVE_REQUIRED")
 	assert_true(other.candidate.is_empty())
+
+
+func test_job_freezes_inputs_and_stops_after_selection() -> void:
+	var request := REQUEST.duplicate()
+	var state := STATE.duplicate(true)
+	var w := C.World.populate(C.Maps.new().build("tavern",1,19292152,7),1)
+	var proof := C.World.gate_at(w,960)
+	var job := C.new(request,state,proof)
+	request.deadline_min = 0
+	state.hero.guild = -1
+	proof.clear()
+	for i in 8:
+		job.advance()
+		assert_eq(job.result.attempts.size(),i+1)
+	job.advance()
+	assert_eq(job.result.attempts.size(),8)
+	assert_eq(job.result.code,"SELECTED")
+	assert_eq_deep(job.result.candidate.world.facts,[C.World.gate_at(w,960)])

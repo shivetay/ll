@@ -15,4 +15,6 @@
 
 W Godocie 4.6 otwórz **LL M1 → Generator map → A08 · Wybór kandydata**. Dla Tawerny K1, dnia 1, ziarna 41, generacji 0 i pozycji 1 naciśnij **Sprawdź pozycję**. Wyłącz darmowy zwiad i ponów. Osiem wierszy wyjaśni brak dowodu. Targowisko zwróci osiem odmów z powodu braku drzwi. Zmiana parametrów czyści wybór. Tylko autor widzi raport. Formularz zaczyna bez gotowego dowodu, a testy wywołują selektor także z dowodem dla konkretnego układu.
 
-[Testy rodzin](../../game/tests/gut/test_map_candidate.gd), [limitu](../../game/tests/gut/test_candidate_limit.gd) i [panelu PL/EN](../../game/tests/gut/test_candidate_preview.gd) działają w CI. Wybór jest synchroniczny w narzędziu autora poza eksportem Androida. Nie tworzymy tablicy, wpisu banku, zapisu ani oceny balansu LL-068.
+[Testy rodzin](../../game/tests/gut/test_map_candidate.gd), [limitu](../../game/tests/gut/test_candidate_limit.gd) i [panelu PL/EN](../../game/tests/gut/test_candidate_preview.gd) działają w CI. Edytor sprawdza jeden układ na klatkę i pokazuje postęp. Zmiana parametrów, opuszczenie widoku autora lub ukrycie panelu anuluje wyszukiwanie. CI wykonuje te same kroki w pętli. Narzędzie pozostaje poza eksportem Androida.
+
+Zwycięzca zawiera świat z dnia wejścia gracza wraz z dowodem bramy użytym podczas próby. Podgląd po zwiadzie uwzględnia ważność tego dowodu w chwili wejścia. Porównanie sprawdza poprawność profilu również przy bezpośrednim przekazaniu migawki. Nie tworzymy tablicy, wpisu banku, zapisu ani oceny balansu LL-068.

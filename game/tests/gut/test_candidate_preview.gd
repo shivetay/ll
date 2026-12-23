@@ -17,6 +17,11 @@ func test_author_search_is_explicit_and_never_displays_rejected_worlds() -> void
 		assert_true(panel.slot_panel.visible)
 		assert_false(panel.profiles.knowledge.visible)
 		panel.slot_panel.search.pressed.emit()
+		for i in 10:
+			await get_tree().process_frame
+			if not panel.slot_panel.search.disabled:
+				break
+		assert_false(panel.slot_panel.search.disabled)
 		assert_eq(panel.selection.code,"SELECTED")
 		if signature.is_empty():
 			signature = panel.world.signature
@@ -34,6 +39,11 @@ func test_author_search_is_explicit_and_never_displays_rejected_worlds() -> void
 		panel.slot_panel.generation.value = 3
 		panel.slot_panel.scout.button_pressed = false
 		panel.slot_panel.search.pressed.emit()
+		for i in 10:
+			await get_tree().process_frame
+			if not panel.slot_panel.search.disabled:
+				break
+		assert_false(panel.slot_panel.search.disabled)
 		assert_eq(panel.selection.reserve.slot,5)
 		assert_eq(panel.selection.code,"RESERVE_REQUIRED")
 		assert_true(panel.notes.text.contains("8/8"))

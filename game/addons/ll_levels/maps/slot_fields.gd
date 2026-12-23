@@ -30,10 +30,10 @@ func setup(lang: Translation) -> void:
 	add_child(search)
 
 
-func run(family: String, k: int, profile_seed: int, state: Dictionary, deadline: int) -> Dictionary:
+func begin(family: String, k: int, profile_seed: int, state: Dictionary, deadline: int) -> Candidate:
 	var request := {"family":family,"k":k,"profile_seed":profile_seed,"generation":int(generation.value),
 		"slot":int(slot.value)-1,"deadline_min":deadline,"allow_scout":scout.button_pressed}
-	return Candidate.select(request,state)
+	return Candidate.new(request,state)
 
 
 func report(result: Dictionary, lang: Translation) -> String:

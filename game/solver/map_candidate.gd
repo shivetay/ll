@@ -36,24 +36,42 @@ static func _reason(pair: Dictionary) -> String:
 	return "SELECTED" if pair.available else pair.player.code
 
 
-## Raport autora. Nie zapisuje stanu gracza ani odrzuconych światów.
-static func select(request: Dictionary, state: Dictionary, evidence: Dictionary = {}) -> Dictionary:
-	var result := {"code":"BAD_REQUEST","version":VERSION,"map_version":Maps.VERSION,
+var result: Dictionary
+var request: Dictionary
+var profile: Dictionary
+var evidence: Dictionary
+var family: String
+var k: int
+var day: int
+var generator := Maps.new()
+
+
+## CI i panel korzystają z tego samego licznika. Edytor wywołuje advance raz na klatkę.
+static func select(input: Dictionary, state: Dictionary, proof: Dictionary = {}) -> Dictionary:
+	var job := new(input,state,proof)
+	while job.result.code == "SEARCHING":
+		job.advance()
+	return job.result
+
+
+func _init(input: Dictionary, state: Dictionary, proof: Dictionary = {}) -> void:
+	result = {"code":"BAD_REQUEST","version":VERSION,"map_version":Maps.VERSION,
 		"variant":VARIANT,"attempts":[],"reserve":{},"candidate":{}}
-	if not _valid(request):
-		return result
-	var family: String = request.family
-	var k: int = request.k
+	if not _valid(input):
+		return
+	request = input.duplicate()
+	family = request.family
+	k = request.k
 	var spec: Dictionary = Maps.FAMILIES.get(family,{})
 	if spec.is_empty() or k < spec.get("min",1) or k > spec.limit:
 		result.code = "NO_TEMPLATE"
-		return result
-	var profile := Profiles.snapshot(state)
+		return
+	profile = Profiles.snapshot(state)
 	if profile.is_empty():
 		result.code = "BAD_PROFILE"
-		return result
-	var day: int = profile.minute/1440+1
-	var generator := Maps.new()
+		return
+	day = profile.minute/1440+1
+	evidence = proof.duplicate(true)
 	result.quest_seed = quest_seed(request)
 	result.data_id = JSON.stringify([World.CATALOG.data,World.DATA.data],"",true).sha256_text()
 	result.trials_version = Profiles.Access.Trials.VERSION
@@ -62,32 +80,45 @@ static func select(request: Dictionary, state: Dictionary, evidence: Dictionary 
 	result.day = day
 	result.family = family
 	result.k = k
-	for attempt in LIMIT:
-		var seed_value := map_seed(result.quest_seed,family,k,attempt)
-		var row := {"attempt":attempt,"seed":seed_value,"code":"MAP_FAILED"}
-		result.attempts.append(row)
-		var map := generator.build(family,k,seed_value,attempt)
-		if map.is_empty():
-			continue
-		row.signature = map.signature
-		var world := World.populate(map,day)
-		if world.is_empty():
-			row.code = "WORLD_FAILED"
-			continue
-		var pair := Profiles.compare_snapshot(world,profile,request.deadline_min,evidence,request.allow_scout)
-		row.code = _reason(pair)
-		row.object = pair.reference.get("object","")
-		row.reference = pair.reference.code
-		row.player = pair.player.code
-		row.map_count = pair.reference.get("threshold",{}).get("eligible",0)
-		row.player_count = pair.player.get("eligible",0)
-		if pair.available:
-			result.code = "SELECTED"
-			result.candidate = {"world":world,"comparison":pair}
-			return result
+	result.code = "SEARCHING"
+
+
+func advance() -> void:
+	if result.code != "SEARCHING":
+		return
+	_attempt(result.attempts.size())
+	if result.code == "SEARCHING" and result.attempts.size() == LIMIT:
+		_reserve()
+
+
+func _attempt(attempt: int) -> void:
+	var seed_value := map_seed(result.quest_seed,family,k,attempt)
+	var row := {"attempt":attempt,"seed":seed_value,"code":"MAP_FAILED"}
+	result.attempts.append(row)
+	var map := generator.build(family,k,seed_value,attempt)
+	if map.is_empty():
+		return
+	row.signature = map.signature
+	var world := World.populate(map,day)
+	if world.is_empty():
+		row.code = "WORLD_FAILED"
+		return
+	var pair := Profiles.compare_snapshot(world,profile,request.deadline_min,evidence,request.allow_scout)
+	row.code = _reason(pair)
+	row.object = pair.reference.get("object","")
+	row.reference = pair.reference.code
+	row.player = pair.player.code
+	row.map_count = pair.reference.get("threshold",{}).get("eligible",0)
+	row.player_count = pair.player.get("eligible",0)
+	if pair.available:
+		result.code = "SELECTED"
+		result.candidate = {"world":pair.player.visit_world,"comparison":pair}
+		pair.player.erase("visit_world")
+
+
+func _reserve() -> void:
 	result.code = "RESERVE_REQUIRED"
 	result.reserve = {"version":VERSION,"map_version":Maps.VERSION,"variant":VARIANT,
 		"data_id":result.data_id,"trials_version":result.trials_version,"generation":request.generation,
 		"quest_seed":result.quest_seed,"slot":request.slot,"family":family,"k":k,
 		"deadline_min":request.deadline_min,"allow_scout":request.allow_scout,"no_purchase":true}
-	return result

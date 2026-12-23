@@ -10,6 +10,8 @@ const Access = preload("res://sim/maps/approaches.gd")
 const NAMES := ["tavern","merchant","workshop","market","inn","warehouse","guild",
 	"manor","townhall","exchange","palace","castle"]
 const SLOT_MODE := 5
+const Candidate = preload("res://solver/map_candidate.gd")
+var job: Candidate
 var slot_panel := preload("slot_fields.gd").new()
 var selection := {}
 var access := OptionButton.new()
@@ -42,6 +44,11 @@ func _t(key: String) -> String:
 
 
 func _ready() -> void:
+	set_process(false)
+	visibility_changed.connect(func() -> void:
+		if not is_visible_in_tree() and job != null:
+			_stop_search()
+			refresh_view())
 	size_flags_vertical = SIZE_EXPAND_FILL
 	var tools := HFlowContainer.new()
 	add_child(tools)
@@ -121,6 +128,7 @@ func _ready() -> void:
 
 
 func generate() -> void:
+	_stop_search()
 	var id: String = NAMES[family.selected]
 	rank.set_block_signals(true)
 	rank.min_value = 1
@@ -162,11 +170,32 @@ func generate() -> void:
 
 
 func _search_slot() -> void:
-	if access.selected != SLOT_MODE:
+	if job != null or access.selected != SLOT_MODE or mode.selected != 0:
 		return
+	generate()
 	var state := profiles.state_for(int(day.value))
-	selection = slot_panel.run(NAMES[family.selected],int(rank.value),int(number.value),
+	job = slot_panel.begin(NAMES[family.selected],int(rank.value),int(number.value),
 		state,state.minute+int(profiles.fields.LEFT.value))
+	slot_panel.search.disabled = true
+	set_process(true)
+	refresh_view()
+
+
+func _stop_search() -> void:
+	set_process(false)
+	job = null
+	slot_panel.search.disabled = false
+
+
+func _process(_delta: float) -> void:
+	if job == null:
+		return
+	job.advance()
+	if job.result.code == "SEARCHING":
+		refresh_view()
+		return
+	selection = job.result
+	_stop_search()
 	instance = selection.candidate.get("world",{})
 	world = instance.get("map",{})
 	comparison = selection.candidate.get("comparison",{})
@@ -174,6 +203,7 @@ func _search_slot() -> void:
 	validation = slot_panel.report(selection,lang)
 	if not instance.is_empty():
 		chosen = world.target
+		clock.set_value_no_signal((comparison.player.start_min%1440)*60)
 		validation += "\n"+_comparison_lines(comparison)
 	refresh_view()
 
@@ -248,6 +278,8 @@ func refresh_view() -> void:
 	var author := mode.selected == 0
 	access.visible = author
 	var slot := access.selected == SLOT_MODE
+	if job != null and (not slot or not author):
+		_stop_search()
 	profiles.visible = author and (access.selected == 4 or slot)
 	profiles.knowledge.visible = not slot
 	slot_panel.visible = author and slot
@@ -263,7 +295,9 @@ func refresh_view() -> void:
 	plan.queue_redraw()
 	legend.text = ""
 	if instance.is_empty():
-		if slot:
+		if job != null:
+			status.text = _t("SEARCHING") % [job.result.attempts.size(),Candidate.LIMIT]
+		elif slot:
 			status.text = _t("RUN_SLOT" if author and selection.is_empty() else "EMPTY_SLOT")
 			if author:
 				notes.text = validation
@@ -271,20 +305,24 @@ func refresh_view() -> void:
 			status.text = _t("ERROR")
 		return
 	var goal := _t(world.family.to_upper()+"_GOAL")
-	var start := (int(day.value)-1)*1440
+	var start: int = (instance.day-1)*1440
 	if not author:
 		var scouted := mode.selected == 2
-		var sketch := World.player(instance,start+(720 if scouted else 0),World.scout(instance) if scouted else [])
+		var minute: int = comparison.player.start_min if slot else start+(720 if scouted else 0)
+		var proof: Array = instance.facts if slot else World.scout(instance)
+		var sketch := World.player(instance,minute,proof if scouted else [])
 		plan.world = sketch
 		status.text = _t("CLIENT") % [goal,sketch.entries.size()]
 		legend.text = _t("PROOF" if scouted else "SKETCH")
+		if slot and scouted:
+			legend.text = _t("ENTRY_PROOF") % [instance.day,_hour(minute*60)]
 		for actor: Dictionary in sketch.staff:
 			notes.text += "%s · %s\n%s – %s\n" % [actor.id,_t(actor.id),_hour(actor.start),_hour(actor.end)]
 		return
 	plan.world = world
 	plan.selected = chosen
 	var now := start*60+int(clock.value)
-	time.text = _hour(now)+" · %02d s" % (now%60)
+	time.text = (_t("DAY")+" "+str(instance.day)+" · " if slot else "")+_hour(now)+" · %02d s" % (now%60)
 	legend.text = _t("LEGEND")+"   "+_t("PICK")
 	status.text = _t("INFO") % [goal,world.rooms.size(),world.edges,world.entries.size(),world.signature.left(16)]
 	var room: Dictionary = world.rooms[chosen]
