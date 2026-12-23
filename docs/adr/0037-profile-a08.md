@@ -20,3 +20,9 @@ W [LL-041](https://github.com/shivetay/ll/issues/41) mapa ma dawać wybór metod
 W Godocie otwórz **LL M1 → Generator map → A08 · Porównaj profile**. Przy Tawernie K1, ziarnie 41 i dniu 1 ustaw stan narzędzia kolejno na 0 i 10. Porównaj metody oraz przewidywany stan po użyciu. Zmniejsz pozostały czas do 1440 minut i przełącz darmowy zwiad na świeży dowód. W trybie wiedzy gracza pola autora i wyniki znikają.
 
 Edytor tworzy przykład z zerowym saldem. Nie otwiera plików gracza. [Testy profili](../../game/tests/gut/test_map_profiles.gd), [wiedzy i czasu](../../game/tests/gut/test_map_profile_time.gd) oraz [panelu](../../game/tests/gut/test_profile_preview.gd) korzystają z tej samej logiki. Raport pozostaje poza eksportem Androida. Nie potwierdza jeszcze balansu, reakcji straży ani pełnej wykonalności innych typów zleceń. Tablica, bank LL-042 i zapis kontraktu nie są tu podłączone.
+
+## Korekta po przeglądzie #147
+
+- Ponowna ocena przypisuje planowi kontekst bieżącej wizyty i usuwa wcześniejszą prognozę trwałości. Zestaw musi dotyczyć tej samej mapy, chwili wejścia, wiedzy i warunków próby. Kontekst osobisty uwzględnia też migawkę parametrów gracza, wyposażone narzędzie, termin i wybór zwiadu.
+- Zapisana ranga musi być zgodna z reputacją według reguły utrzymania rangi. Formularz autora podstawia próg zdobycia wybranej rangi.
+- Każda próba zaczyna z takim samym stanem narzędzia. Zużycie zależy od faktycznego rozpoczęcia otwarcia. Raport pokazuje skrajne wartości, jeśli próby dały różne wyniki.

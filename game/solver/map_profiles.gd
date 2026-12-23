@@ -16,14 +16,17 @@ static func snapshot(s: Dictionary) -> Dictionary:
 			or s.hero.kit.get("picks",0) not in range(Workshop.MAX_STOCK+1):
 		return {}
 	var p := {"level":s.profile.get("level"),"guild":s.hero.get("guild"),"gold":s.profile.get("gold"),
-		"minute":s.get("minute"),"fatigue":s.get("fatigue")}
+		"reputation":s.profile.get("reputation"),"minute":s.get("minute"),"fatigue":s.get("fatigue")}
 	for key: String in p:
 		if not p[key] is int:
 			return {}
 	if p.level not in range(1,31) or p.guild not in range(Player.OFFER.size()) or p.gold < 0 \
+			or p.reputation < 0 or Player.guild(p.guild,p.reputation) != p.guild \
 			or p.fatigue not in range(101) or p.minute < 0 or p.minute >= 9999*1440 or not Economy.valid(s):
 		return {}
 	var stock := Economy.stock(s)
+	p.tool = stock.selected
+	p.kind = "" if stock.selected == "" else stock.tools[stock.selected].kind
 	p.hp = 0 if stock.selected == "" else stock.tools[stock.selected].hp
 	return p
 
@@ -36,16 +39,29 @@ static func _try(w: Dictionary, p: Dictionary, gate: Dictionary, deadline: int, 
 		gate = World.gate_at(w,clock.minute)
 	if gate.is_empty():
 		return {"code":"FACT_UNAVAILABLE","plans":[],"rejected":[]}
+	var profile_key := JSON.stringify([p,scout]).sha256_text()
 	var result := Access.run(w,{"scout":true,"wait_min":clock.minute-gate.from,
-		"deadline_min":deadline,"uses":int(p.hp >= 10),"fatigue":clock.fatigue},gate)
+		"deadline_min":deadline,"uses":int(p.hp >= 10),"fatigue":clock.fatigue},gate,profile_key)
 	result.scout_min = clock.minute-p.minute
 	result.cost = p.gold-clock.gold
 	result.fatigue = clock.fatigue
 	result.eligible = result.get("threshold",{}).get("eligible",0)
 	if result.has("threshold"):
 		for plan: Dictionary in result.plans:
-			plan.hp_after = p.hp-(Workshop.WEAR if plan.method == "force" else 0)
+			_wear(plan,p.hp)
 	return result
+
+
+## Próby są niezależne. Podaj przedział, gdy tylko część prób zużyła sprzęt.
+static func _wear(plan: Dictionary, hp: int) -> void:
+	var uses := int(hp >= 10)
+	plan.hp_after = hp
+	plan.hp_max = 0
+	for sample: Dictionary in plan.samples:
+		var spent: int = uses-sample.get("uses",uses)
+		sample.hp_after = maxi(0,hp-Workshop.WEAR*spent)
+		plan.hp_after = mini(plan.hp_after,sample.hp_after)
+		plan.hp_max = maxi(plan.hp_max,sample.hp_after)
 
 
 static func _player(w: Dictionary, p: Dictionary, deadline: int, evidence: Dictionary, allow_scout: bool) -> Dictionary:

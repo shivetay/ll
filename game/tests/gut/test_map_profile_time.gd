@@ -5,7 +5,7 @@ const World = preload("res://sim/maps/world.gd")
 
 
 func _state() -> Dictionary:
-	return {"profile":{"level":2,"gold":0},"hero":{"guild":0,"kit":{}},"minute":960,"fatigue":0}
+	return {"profile":{"level":2,"gold":0,"reputation":0},"hero":{"guild":0,"kit":{}},"minute":960,"fatigue":0}
 
 
 func test_deadline_is_inclusive_and_existing_fact_saves_scout_time() -> void:

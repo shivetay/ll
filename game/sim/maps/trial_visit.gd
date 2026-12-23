@@ -15,6 +15,7 @@ var target: Vector2i
 var required_contact := {}
 var required_keys := {}
 var door: Door
+var profile_key := ""
 var locks := {}
 var rooms := {}
 var moving := {}

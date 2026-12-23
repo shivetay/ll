@@ -159,6 +159,8 @@ func _comparison_lines(report: Dictionary) -> String:
 				plan.hits,str(plan.margin_s)+" s" if plan.hits else "—"]
 			if plan.method == "force":
 				text += " · "+_t("AFTER") % plan.hp_after
+				if plan.hp_max != plan.hp_after:
+					text += "–%d" % plan.hp_max
 			text += "\n"
 		text += _rejections(player)
 	return text+"\n"+_t("REFERENCE")+"\n"+_door_lines(report.reference)

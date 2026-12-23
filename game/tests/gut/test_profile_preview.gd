@@ -42,3 +42,30 @@ func test_author_can_compare_profiles_without_exposing_results_to_player() -> vo
 		assert_eq(panel.world.signature,signature)
 		assert_false(panel.profiles.visible)
 		assert_true(panel.comparison.is_empty())
+
+
+func test_profile_labels_and_maximum_values_fit_in_both_languages() -> void:
+	for lang in ["pl","en"]:
+		var panel := PanelMaps.new()
+		panel.lang = load("res://data/localization/editor/%s.po" % lang)
+		add_child_autofree(panel)
+		panel.size = Vector2(1280,720)
+		panel.access.select(4)
+		panel.generate()
+		for field: SpinBox in panel.profiles.fields.values():
+			field.set_value_no_signal(field.max_value)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		for field: SpinBox in panel.profiles.fields.values():
+			var label := field.get_parent().get_child(0) as Label
+			assert_not_null(label)
+			if label != null:
+				assert_false(label.text.is_empty())
+				assert_gte(label.size.x,label.get_minimum_size().x)
+			var line := field.get_line_edit()
+			var width := line.get_theme_font("font").get_string_size(line.text,
+				HORIZONTAL_ALIGNMENT_LEFT,-1,line.get_theme_font_size("font")).x
+			assert_gte(line.size.x-line.get_theme_stylebox("normal").get_minimum_size().x,width,line.text)
+		panel.profiles.guild.select(5)
+		panel.profiles.fields.NOW.value = 960
+		assert_true(panel.comparison.available)

@@ -5,7 +5,7 @@ const World = preload("res://sim/maps/world.gd")
 
 
 func _state() -> Dictionary:
-	return {"profile":{"level":2,"gold":0},"hero":{"guild":0,"kit":{}},"minute":960,"fatigue":0}
+	return {"profile":{"level":2,"gold":0,"reputation":0},"hero":{"guild":0,"kit":{}},"minute":960,"fatigue":0}
 
 
 func test_every_family_keeps_reference_separate_from_free_player_path() -> void:
@@ -17,6 +17,7 @@ func test_every_family_keeps_reference_separate_from_free_player_path() -> void:
 		var s := _state()
 		s.profile.level = k
 		s.hero.guild = 5
+		s.profile.reputation = 3000
 		s.fatigue = 100
 		s.profile.heat = 100
 		var copy := s.duplicate(true)

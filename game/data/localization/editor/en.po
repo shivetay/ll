@@ -859,7 +859,7 @@ msgid "ED_MAP_ONE_PLAN"
 msgstr "Eligible approaches %d · required 1"
 
 msgid "ED_MAP_AFTER"
-msgstr "After use %d"
+msgstr "After trial %d"
 
 msgid "ED_MAP_REFERENCE"
 msgstr "Map · reference equipment"

@@ -12,15 +12,19 @@ static func summary(plans: Array, k: int, personal := false) -> Dictionary:
 	# Najpierw oceń każdy plan osobno, potem policz różne pary bramy i metody.
 	var eligible := {}
 	var variant := ""
+	var context := ""
 	for plan: Dictionary in plans:
 		var method: String = plan.get("method","walk")
 		var expected := VERSION if method == "walk" else ACCESS_VERSION
-		if plan.get("personal",false) != personal or (personal and method == "walk") \
+		var key: String = plan.get("context_id","")
+		if (personal and key.is_empty()) or (variant != "" and context != key) \
+				or plan.get("personal",false) != personal or (personal and method == "walk") \
 				or method not in ["walk","key","force"] or plan.get("variant",VERSION) != expected \
 				or (variant != "" and variant != expected):
 			eligible.clear()
 			break
 		variant = expected
+		context = key
 		if plan.get("entry") is Vector2i and Evidence.threshold([plan],k).eligible == 1:
 			eligible[[plan.entry,method]] = plan
 	var threshold := Evidence.threshold(eligible.values(),k)
@@ -45,9 +49,18 @@ static func run(w: Dictionary, request: Dictionary) -> Dictionary:
 
 static func evaluate(plan: Dictionary, visit: Visit, signature: String, start_min: int) -> void:
 	plan.variant = VERSION if visit.door == null else ACCESS_VERSION
+	# Dane poprzedniego wykonania nie mogą przejść do nowej oceny.
+	plan.personal = not visit.profile_key.is_empty()
+	var context := [signature,start_min,visit.window,visit.gate_from,visit.gate_until,visit.profile_key]
+	if visit.door != null:
+		var door := visit.door
+		context.append_array([door.uses,door.key_version,door.due_s,door.discreet])
+	plan.context_id = JSON.stringify(context).sha256_text()
+	plan.erase("hp_after")
+	plan.erase("hp_max")
 	plan.samples = []
 	plan.hits = 0
-	plan.route_margin_s = plan.margin_s
+	plan.route_margin_s = plan.get("route_margin_s",plan.margin_s)
 	plan.margin_s = -1
 	plan.failures = {}
 	for i in Evidence.COUNT:

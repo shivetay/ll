@@ -8,7 +8,7 @@ const MAX_PLANS := 5
 
 
 static func _candidate(w: Dictionary, request: Dictionary, door: Door, entry: Vector2i,
-		known: Dictionary, start_min: int) -> Dictionary:
+		known: Dictionary, start_min: int, profile_key: String) -> Dictionary:
 	var reason := door.reason()
 	if reason != "":
 		return {"code":reason}
@@ -28,11 +28,15 @@ static func _candidate(w: Dictionary, request: Dictionary, door: Door, entry: Ve
 	scenario.keys = door.keys()
 	var visit := Trials.Visit.new(w,scenario,start_min)
 	visit.door = door
+	visit.profile_key = profile_key
 	Trials.evaluate(plan,visit,w.map.signature,start_min)
 	return plan
 
 
-static func run(w: Dictionary, options: Dictionary, gate: Dictionary = {}) -> Dictionary:
+static func run(w: Dictionary, options: Dictionary, gate: Dictionary = {},
+		profile_key := "") -> Dictionary:
+	if gate.is_empty() and not profile_key.is_empty():
+		return {"code":"BAD_REQUEST","plans":[],"rejected":[]}
 	var request := options.duplicate()
 	for field in ["uses","key_version","discreet","due_s","fatigue"]:
 		if options.has(field) and typeof(options[field]) != (TYPE_BOOL if field == "discreet" else TYPE_INT):
@@ -59,6 +63,8 @@ static func run(w: Dictionary, options: Dictionary, gate: Dictionary = {}) -> Di
 	result.source = door.source
 	result.crossing = door.crossing
 	var personal := not gate.is_empty()
+	if personal:
+		profile_key = JSON.stringify([profile_key,options.get("fatigue",0),request.get("deadline_min")]).sha256_text()
 	for entry: Vector2i in known.entries:
 		if request.has("entry") and request.entry != entry:
 			continue
@@ -66,12 +72,10 @@ static func run(w: Dictionary, options: Dictionary, gate: Dictionary = {}) -> Di
 			var variant := Door.new(w.map,options,method)
 			var plan := {"code":"SEARCH_LIMIT"}
 			if result.plans.size() < MAX_PLANS:
-				plan = _candidate(context.world,request,variant,entry,known,result.start_min)
+				plan = _candidate(context.world,request,variant,entry,known,result.start_min,profile_key)
 			if plan.code != "OK":
 				result.rejected.append({"entry":entry,"method":method,"reason":plan.code})
 				continue
-			if personal:
-				plan.personal = true
 			result.plans.append(plan)
 			if Trials.Evidence.threshold([plan],w.map.k).eligible == 0:
 				result.rejected.append({"entry":entry,"method":method,
