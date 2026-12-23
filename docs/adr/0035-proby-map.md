@@ -17,3 +17,9 @@ Część czwarta [LL-041](https://github.com/shivetay/ll/issues/41) sprawdza pow
 W Godocie 4.6 otwórz **LL M1 → Generator map** w widoku autora. Porównaj Tawernę K1 i Zamek K30 dla ziarna 41, dzień 1. Pierwsze trzy wiersze pokazują statyczną kontrolę. Poniżej są wyniki prób po zwiadzie dla poszczególnych bram, zapas w sekundach i brakujące podejścia. Raport jest przeliczany przy generowaniu, poza widokiem wiedzy gracza. CI wypisuje wiersze LL041 trials z [testów rodzin](../../game/tests/gut/test_map_trials.gd). [Testy zdarzeń](../../game/tests/gut/test_map_trial_events.gd) sprawdzają też rozrzut dyżuru, wygasanie faktu oraz spóźniony zwrot.
 
 THRESHOLD_MET dotyczy powyższych progów. Ocena trudności wymaga kalibracji LL-068. Straż, pełna talia M1, bank ziaren i grywalna tablica pozostają poza tym etapem. Eksport Androida nadal pomija generator, narzędzia autora i solver.
+
+## Korekta po przeglądzie #145
+
+- Próba zaczyna się przed bramą. Zajęte pole startowe wymusza czekanie od sekundy zero. Czas ten wchodzi do terminów wizyty i czynności. Pole entry_tick zapisuje faktyczną sekundę wejścia lub −1, jeśli do niego nie doszło.
+- Wykonawca porównuje zdarzenia z wymaganiami zapisanymi przy tworzeniu wizyty. Pobranie wszystkich wymaganych kluczy i wymagana rozmowa poprzedzają podjęcie celu. Każdy klucz trzeba oddać do jego źródła z zachowaniem pierwotnego terminu, również gdy droga ominęła zamek.
+- Progi sukcesów i zapasu sprawdzamy łącznie dla każdego planu przed usunięciem powtórzeń. W obsługiwanej metodzie pieszej liczymy jedną zaliczoną próbę podejścia na bramę, bez względu na kolejność wyników. [Regresje](../../game/tests/gut/test_trial_regressions.gd) obejmują także bezpośrednie wywołania wykonawcy i podsumowania.
