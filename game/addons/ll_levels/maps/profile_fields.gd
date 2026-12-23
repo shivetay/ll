@@ -3,6 +3,7 @@ extends HFlowContainer
 
 signal changed
 const Profiles = preload("res://solver/map_profiles.gd")
+var lure := CheckBox.new()
 var fields := {}
 var guild := OptionButton.new()
 var knowledge := OptionButton.new()
@@ -22,6 +23,9 @@ func setup(lang: Translation) -> void:
 		field.value = {"LEVEL":2,"HP":0,"TIRED":0,"NOW":960,"LEFT":2880}[key]
 		field.value_changed.connect(func(_value: float) -> void: changed.emit())
 		fields[key] = field
+	lure.text = lang.get_message("ED_MAP_LURE")
+	add_child(lure)
+	lure.toggled.connect(func(_on: bool) -> void: changed.emit())
 	for item: String in lang.get_message("ED_MAP_GUILDS").split("|"):
 		guild.add_item(item)
 	for key in ["NEW_SCOUT","KNOWN_GATE","NO_SCOUT"]:
@@ -37,6 +41,8 @@ func state_for(day: int) -> Dictionary:
 	var state := {"minute":now,"fatigue":int(fields.TIRED.value),
 		"profile":{"level":int(fields.LEVEL.value),"gold":0,"reputation":Profiles.Player.GUILD[guild.selected]},
 		"hero":{"guild":guild.selected,"kit":{"picks":int(hp > 0)}}}
+	if lure.visible and lure.button_pressed:
+		state.hero.kit.lure = 1
 	if hp > 0:
 		state.goods = Profiles.Economy.stock(state)
 		state.goods.tools["1"].hp = hp

@@ -25,6 +25,7 @@ var time := Label.new()
 var legend := Label.new()
 var notes := RichTextLabel.new()
 var instance := {}
+var entry_min := -1
 var validation := ""
 var chosen := Vector2i.ZERO
 var generator := Maps.new()
@@ -130,11 +131,14 @@ func _ready() -> void:
 func generate() -> void:
 	_stop_search()
 	var id: String = NAMES[family.selected]
+	profiles.lure.visible = id == "market"
+	access.set_item_text(1,_t("OPEN" if id == "market" else "DOOR"))
 	rank.set_block_signals(true)
 	rank.min_value = 1
 	rank.max_value = Maps.FAMILIES[id].limit
 	rank.min_value = Maps.FAMILIES[id].get("min",1)
 	rank.set_block_signals(false)
+	entry_min = -1
 	validation = ""
 	door_report = {}
 	comparison = {}
@@ -153,8 +157,7 @@ func generate() -> void:
 		validation = _comparison_lines(comparison)
 	elif not instance.is_empty() and access.selected > 0:
 		chosen = world.target
-		door_report = Access.run(instance,{"scout":true,"uses":0 if access.selected == 3 else 1,
-			"discreet":access.selected == 2})
+		door_report = Access.run_reference(instance,access.selected != 3,access.selected == 2)
 		validation = _door_lines(door_report)
 	elif not instance.is_empty():
 		chosen = world.target
@@ -166,6 +169,13 @@ func generate() -> void:
 		validation += _line(_t("CONTACT_CHECK") % contact,Check.run(instance,{"scout":true,"contact":contact}))
 		if report.has("threshold"):
 			validation += _trial_lines(report)
+	if id == "market" and door_report.has("visit_world"):
+		var view: Dictionary = comparison.get("player",{})
+		if not view.has("visit_world"):
+			view = door_report
+		instance = view.visit_world
+		entry_min = view.start_min
+		clock.set_value_no_signal((entry_min%1440)*60)
 	refresh_view()
 
 
@@ -203,7 +213,8 @@ func _process(_delta: float) -> void:
 	validation = slot_panel.report(selection,lang)
 	if not instance.is_empty():
 		chosen = world.target
-		clock.set_value_no_signal((comparison.player.start_min%1440)*60)
+		entry_min = comparison.player.start_min
+		clock.set_value_no_signal((entry_min%1440)*60)
 		validation += "\n"+_comparison_lines(comparison)
 	refresh_view()
 
@@ -218,6 +229,8 @@ func _comparison_lines(report: Dictionary) -> String:
 		for plan: Dictionary in player.plans:
 			text += _t(plan.method.to_upper())+" "+str(plan.entry)+" · %d/32 · %s" % [
 				plan.hits,str(plan.margin_s)+" s" if plan.hits else "—"]
+			if plan.failures.get("NPC_UNAVAILABLE",0) > 0:
+				text += " · "+_t("NPC_UNAVAILABLE")
 			if plan.method == "force":
 				text += " · "+_t("AFTER") % plan.hp_after
 				if plan.hp_max != plan.hp_after:
@@ -229,7 +242,9 @@ func _comparison_lines(report: Dictionary) -> String:
 
 func _door_lines(report: Dictionary) -> String:
 	if not report.has("threshold"):
-		return _line("A08",report)
+		return _line("A04" if family.selected == NAMES.find("market") else "A08",report)
+	if report.version == Access.Market.VERSION:
+		return _t("STALL") % [report.start_min/1440+1,_hour(report.start_min*60)]+"\n"+_trial_lines(report)+_rejections(report)
 	var text := _t("DOOR_SOURCE") % [report.source,report.crossing.values().front()]+"\n"
 	text += _t("DOOR_COST")+"\n"+_trial_lines(report)
 	return text+_rejections(report)
@@ -240,7 +255,10 @@ func _rejections(report: Dictionary) -> String:
 	if not report.rejected.is_empty():
 		text += "\n"+_t("REJECTED")+"\n"
 	for item: Dictionary in report.rejected:
-		text += "%s · %s · %s\n" % [item.entry,_t(item.method.to_upper()),_t(item.reason)]
+		var reason: String = item.reason
+		if item.method == "distract" and reason == "DISCRETION":
+			reason = "NO_NOISE"
+		text += "%s · %s · %s\n" % [item.entry,_t(item.method.to_upper()),_t(reason)]
 	return text
 
 
@@ -308,13 +326,18 @@ func refresh_view() -> void:
 	var start: int = (instance.day-1)*1440
 	if not author:
 		var scouted := mode.selected == 2
-		var minute: int = comparison.player.start_min if slot else start+(720 if scouted else 0)
-		var proof: Array = instance.facts if slot else World.scout(instance)
-		var sketch := World.player(instance,minute,proof if scouted else [])
+		# Autor może nadal ocenić wzorzec, ale jego dowód nie należy do profilu.
+		if access.selected == 4 and world.family == "market" and not comparison.player.has("visit_world"):
+			scouted = false
+		var minute: int = entry_min if entry_min >= 0 else start+(720 if scouted else 0)
+		var proof: Array = []
+		if scouted:
+			proof = instance.facts if slot else World.scout(instance)
+		var sketch := World.player(instance,minute,proof)
 		plan.world = sketch
 		status.text = _t("CLIENT") % [goal,sketch.entries.size()]
 		legend.text = _t("PROOF" if scouted else "SKETCH")
-		if slot and scouted:
+		if entry_min >= 0 and scouted:
 			legend.text = _t("ENTRY_PROOF") % [instance.day,_hour(minute*60)]
 		for actor: Dictionary in sketch.staff:
 			notes.text += "%s · %s\n%s – %s\n" % [actor.id,_t(actor.id),_hour(actor.start),_hour(actor.end)]
@@ -322,7 +345,7 @@ func refresh_view() -> void:
 	plan.world = world
 	plan.selected = chosen
 	var now := start*60+int(clock.value)
-	time.text = (_t("DAY")+" "+str(instance.day)+" · " if slot else "")+_hour(now)+" · %02d s" % (now%60)
+	time.text = (_t("DAY")+" "+str(instance.day)+" · " if entry_min >= 0 else "")+_hour(now)+" · %02d s" % (now%60)
 	legend.text = _t("LEGEND")+"   "+_t("PICK")
 	status.text = _t("INFO") % [goal,world.rooms.size(),world.edges,world.entries.size(),world.signature.left(16)]
 	var room: Dictionary = world.rooms[chosen]

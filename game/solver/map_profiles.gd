@@ -17,6 +17,7 @@ static func snapshot(s: Dictionary) -> Dictionary:
 		return {}
 	var p := {"level":s.profile.get("level"),"guild":s.hero.get("guild"),"gold":s.profile.get("gold"),
 		"reputation":s.profile.get("reputation"),"minute":s.get("minute"),"fatigue":s.get("fatigue")}
+	p.lures = s.hero.kit.get("lure",0)
 	if not _valid_stats(p) or not Economy.valid(s):
 		return {}
 	var stock := Economy.stock(s)
@@ -27,11 +28,12 @@ static func snapshot(s: Dictionary) -> Dictionary:
 
 
 static func _valid_stats(p: Dictionary) -> bool:
-	for key in ["level","guild","gold","reputation","minute","fatigue"]:
+	for key in ["level","guild","gold","reputation","minute","fatigue","lures"]:
 		if not p.get(key) is int:
 			return false
 	return p.level in range(1,31) and p.guild in range(Player.OFFER.size()) and p.gold >= 0 \
 		and p.reputation >= 0 and Player.guild(p.guild,p.reputation) == p.guild \
+		and p.lures in range(Access.Market.MAX_LURES+1) \
 		and p.fatigue in range(101) and p.minute >= 0 and p.minute < 9999*1440
 
 
@@ -55,7 +57,7 @@ static func _try(w: Dictionary, p: Dictionary, gate: Dictionary, deadline: int, 
 		return {"code":"FACT_UNAVAILABLE","plans":[],"rejected":[]}
 	var profile_key := JSON.stringify([p,scout]).sha256_text()
 	var result := Access.run(w,{"scout":true,"wait_min":clock.minute-gate.from,
-		"deadline_min":deadline,"uses":int(p.hp >= 10),"fatigue":clock.fatigue},gate,profile_key)
+		"deadline_min":deadline,"lures":p.lures,"uses":int(p.hp >= 10),"fatigue":clock.fatigue},gate,profile_key)
 	result.scout_min = clock.minute-p.minute
 	result.cost = p.gold-clock.gold
 	result.fatigue = clock.fatigue
@@ -104,7 +106,7 @@ static func compare(w: Dictionary, state: Dictionary, deadline: int, evidence: D
 
 static func compare_snapshot(w: Dictionary, profile: Dictionary, deadline: int, evidence: Dictionary,
 		allow_scout: bool) -> Dictionary:
-	var reference := Access.run(w,{"scout":true,"uses":1})
+	var reference := Access.run_reference(w)
 	var player := {"code":reference.code}
 	if reference.has("threshold"):
 		player = _player(w,profile,deadline,evidence,allow_scout)
