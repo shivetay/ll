@@ -8,14 +8,15 @@ const VERSION := "trials-1"
 const ACCESS_VERSION := "a08-1"
 
 
-static func summary(plans: Array, k: int) -> Dictionary:
+static func summary(plans: Array, k: int, personal := false) -> Dictionary:
 	# Najpierw oceń każdy plan osobno, potem policz różne pary bramy i metody.
 	var eligible := {}
 	var variant := ""
 	for plan: Dictionary in plans:
 		var method: String = plan.get("method","walk")
 		var expected := VERSION if method == "walk" else ACCESS_VERSION
-		if method not in ["walk","key","force"] or plan.get("variant",VERSION) != expected \
+		if plan.get("personal",false) != personal or (personal and method == "walk") \
+				or method not in ["walk","key","force"] or plan.get("variant",VERSION) != expected \
 				or (variant != "" and variant != expected):
 			eligible.clear()
 			break
@@ -23,6 +24,9 @@ static func summary(plans: Array, k: int) -> Dictionary:
 		if plan.get("entry") is Vector2i and Evidence.threshold([plan],k).eligible == 1:
 			eligible[[plan.entry,method]] = plan
 	var threshold := Evidence.threshold(eligible.values(),k)
+	if personal:
+		threshold.methods = 1
+		threshold.met = threshold.eligible >= 1
 	return {"threshold":threshold,"missing":maxi(0,threshold.methods-threshold.eligible)}
 
 

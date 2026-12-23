@@ -110,7 +110,7 @@ static func _valid_staff(w: Dictionary) -> bool:
 
 
 ## Wspólna kontrola świata i wiedzy. Wybór metody i trasy należy do wywołującego.
-static func prepare_visit(w: Dictionary, request: Dictionary, context: Dictionary) -> Dictionary:
+static func prepare_visit(w: Dictionary, request: Dictionary, context: Dictionary, gate: Dictionary = {}) -> Dictionary:
 	context.clear()
 	var report := {"code":"BAD_WORLD","plans":[],"version":"check-1"}
 	if not w.get("map") is Dictionary or not w.get("objects") is Dictionary \
@@ -137,6 +137,16 @@ static func prepare_visit(w: Dictionary, request: Dictionary, context: Dictionar
 	var wait_min: int = request.get("wait_min",0)
 	var window: int = request.get("window_s",1800)
 	var start := base+(720 if scout else 0)+wait_min
+	if not gate.is_empty():
+		if not scout or not gate.get("from") is int or gate != World.gate_at(w,gate.from):
+			report.code = "FACT_UNAVAILABLE"
+			return report
+		start = gate.from+wait_min
+		if start < base or start >= base+2160:
+			report.code = "TIME_WINDOW"
+			return report
+		w = w.duplicate()
+		w.facts = [gate]
 	report.start_min = start
 	report.finish_min = start+1440
 	if wait_min < 0 or window <= 0 or report.finish_min > request.get("deadline_min",base+2880):

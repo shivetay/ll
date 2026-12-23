@@ -129,7 +129,7 @@ func _event(event: Dictionary, path: Array) -> String:
 		if door.method == "force":
 			result.uses -= 1
 		result.noise = Door.NOISE[door.method]
-		if not _advance(Door.SECONDS[door.method]):
+		if not _advance(door.seconds):
 			return "TIME_WINDOW"
 		if not _knows_gate():
 			return "FACT_UNAVAILABLE"

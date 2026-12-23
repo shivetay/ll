@@ -800,3 +800,69 @@ msgstr "Insufficient spare time"
 
 msgid "ED_MAP_SEARCH_LIMIT"
 msgstr "5-approach limit"
+
+msgid "ED_MAP_PROFILES"
+msgstr "A08 · Compare profiles"
+
+msgid "ED_MAP_LEVEL"
+msgstr "Level"
+
+msgid "ED_MAP_HP"
+msgstr "Tool condition"
+
+msgid "ED_MAP_TIRED"
+msgstr "Fatigue"
+
+msgid "ED_MAP_NOW"
+msgstr "Min since dawn"
+
+msgid "ED_MAP_LEFT"
+msgstr "Minutes left"
+
+msgid "ED_MAP_GUILDS"
+msgstr "Runt|Pickpocket|Burglar|Robber|Shadow master|Legend"
+
+msgid "ED_MAP_NEW_SCOUT"
+msgstr "Free scouting"
+
+msgid "ED_MAP_KNOWN_GATE"
+msgstr "Fresh evidence"
+
+msgid "ED_MAP_NO_SCOUT"
+msgstr "No facts or scouting"
+
+msgid "ED_MAP_AVAILABLE"
+msgstr "Available in A08 trial"
+
+msgid "ED_MAP_BLOCKED"
+msgstr "Unavailable in A08 trial"
+
+msgid "ED_MAP_PERSONAL"
+msgstr "Player · 0 gold"
+
+msgid "ED_MAP_PLAN_OK"
+msgstr "Plan verified"
+
+msgid "ED_MAP_RANK_LIMIT"
+msgstr "Rank too low"
+
+msgid "ED_MAP_LEVEL_LIMIT"
+msgstr "Above level + 3"
+
+msgid "ED_MAP_BAD_PROFILE"
+msgstr "Invalid profile or day"
+
+msgid "ED_MAP_PREP"
+msgstr "Scout %d min · cost %d · fatigue %d"
+
+msgid "ED_MAP_ONE_PLAN"
+msgstr "Eligible approaches %d · required 1"
+
+msgid "ED_MAP_AFTER"
+msgstr "After use %d"
+
+msgid "ED_MAP_REFERENCE"
+msgstr "Map · reference equipment"
+
+msgid "ED_MAP_NO_ELIGIBLE"
+msgstr "No plan meets the thresholds"

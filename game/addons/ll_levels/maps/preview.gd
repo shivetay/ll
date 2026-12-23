@@ -11,6 +11,8 @@ const NAMES := ["tavern","merchant","workshop","market","inn","warehouse","guild
 	"manor","townhall","exchange","palace","castle"]
 var access := OptionButton.new()
 var door_report := {}
+var comparison := {}
+var profiles := preload("profile_fields.gd").new()
 var mode := OptionButton.new()
 var clock := HSlider.new()
 var day := SpinBox.new()
@@ -71,7 +73,7 @@ func _ready() -> void:
 		mode.add_item(_t(key))
 	tools.add_child(mode)
 	mode.item_selected.connect(func(_i: int) -> void: refresh_view())
-	for key in ["BASE_MAP","DOOR","DISCREET","NO_KIT"]:
+	for key in ["BASE_MAP","DOOR","DISCREET","NO_KIT","PROFILES"]:
 		access.add_item(_t(key))
 	tools.add_child(access)
 	access.item_selected.connect(func(_i: int) -> void: generate())
@@ -80,6 +82,9 @@ func _ready() -> void:
 	day.min_value = 1
 	tools.add_child(day)
 	day.value_changed.connect(func(_n: float) -> void: generate())
+	profiles.setup(lang)
+	add_child(profiles)
+	profiles.changed.connect(generate)
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(status)
 	var body := HBoxContainer.new()
@@ -118,7 +123,13 @@ func generate() -> void:
 	instance = World.populate(world,int(day.value))
 	validation = ""
 	door_report = {}
-	if not instance.is_empty() and access.selected > 0:
+	comparison = {}
+	if not instance.is_empty() and access.selected == 4:
+		chosen = world.target
+		comparison = profiles.compare(instance)
+		door_report = comparison.reference
+		validation = _comparison_lines(comparison)
+	elif not instance.is_empty() and access.selected > 0:
 		chosen = world.target
 		door_report = Access.run(instance,{"scout":true,"uses":0 if access.selected == 3 else 1,
 			"discreet":access.selected == 2})
@@ -136,11 +147,33 @@ func generate() -> void:
 	refresh_view()
 
 
+func _comparison_lines(report: Dictionary) -> String:
+	var player: Dictionary = report.player
+	var text := _t("AVAILABLE" if report.available else "BLOCKED")+"\n"
+	text += _t("PERSONAL")+" · "+_t(player.code)+"\n"
+	if player.has("threshold"):
+		text += _t("PREP") % [player.scout_min,player.cost,player.fatigue]+"\n"
+		text += _t("ONE_PLAN") % player.eligible+"\n"
+		for plan: Dictionary in player.plans:
+			text += _t(plan.method.to_upper())+" "+str(plan.entry)+" · %d/32 · %s" % [
+				plan.hits,str(plan.margin_s)+" s" if plan.hits else "—"]
+			if plan.method == "force":
+				text += " · "+_t("AFTER") % plan.hp_after
+			text += "\n"
+		text += _rejections(player)
+	return text+"\n"+_t("REFERENCE")+"\n"+_door_lines(report.reference)
+
+
 func _door_lines(report: Dictionary) -> String:
 	if not report.has("threshold"):
 		return _line("A08",report)
 	var text := _t("DOOR_SOURCE") % [report.source,report.crossing.values().front()]+"\n"
 	text += _t("DOOR_COST")+"\n"+_trial_lines(report)
+	return text+_rejections(report)
+
+
+func _rejections(report: Dictionary) -> String:
+	var text := ""
 	if not report.rejected.is_empty():
 		text += "\n"+_t("REJECTED")+"\n"
 	for item: Dictionary in report.rejected:
@@ -181,6 +214,7 @@ static func _hour(seconds: int) -> String:
 func refresh_view() -> void:
 	var author := mode.selected == 0
 	access.visible = author
+	profiles.visible = author and access.selected == 4
 	route.visible = author and access.selected == 0
 	plan.route_index = route.selected-1 if route.visible else -1
 	plan.door_cells = door_report.get("crossing",{}).values() if author else []
