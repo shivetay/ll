@@ -1,6 +1,7 @@
 @tool
 extends RefCounted
 
+const Solo = preload("res://sim/time/solo_time.gd")
 const Kit = preload("catalog.gd")
 const VERSION := 1
 const KEY := "a08"
@@ -11,6 +12,7 @@ var target: Vector2i
 var source: Vector2i
 var crossing := {}
 var method: String
+var seconds: int
 var uses: int
 var discreet: bool
 var key_version: int
@@ -19,6 +21,7 @@ var due_s: int
 
 func _init(map: Dictionary, options: Dictionary, choice: String) -> void:
 	method = choice
+	seconds = Solo.new(0,options.get("fatigue",0)).physical(SECONDS.get(method,0))[2]
 	target = map.target
 	source = map.routes[0][0]
 	# Nie zostawiaj klucza w ślepej sieni odciętej po zamknięciu bocznych przejść.

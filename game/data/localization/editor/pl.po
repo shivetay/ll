@@ -800,3 +800,69 @@ msgstr "Za mały zapas"
 
 msgid "ED_MAP_SEARCH_LIMIT"
 msgstr "Limit 5 podejść"
+
+msgid "ED_MAP_PROFILES"
+msgstr "A08 · Porównaj profile"
+
+msgid "ED_MAP_LEVEL"
+msgstr "Poziom"
+
+msgid "ED_MAP_HP"
+msgstr "Stan narzędzia"
+
+msgid "ED_MAP_TIRED"
+msgstr "Zmęczenie"
+
+msgid "ED_MAP_NOW"
+msgstr "Min od świtu"
+
+msgid "ED_MAP_LEFT"
+msgstr "Pozostało min"
+
+msgid "ED_MAP_GUILDS"
+msgstr "Pętak|Kieszonkowiec|Włamywacz|Rabuś|Mistrz cienia|Legenda"
+
+msgid "ED_MAP_NEW_SCOUT"
+msgstr "Darmowy zwiad"
+
+msgid "ED_MAP_KNOWN_GATE"
+msgstr "Świeży zwiad"
+
+msgid "ED_MAP_NO_SCOUT"
+msgstr "Bez wiedzy i zwiadu"
+
+msgid "ED_MAP_AVAILABLE"
+msgstr "Dostępne w próbie A08"
+
+msgid "ED_MAP_BLOCKED"
+msgstr "Niedostępne w próbie A08"
+
+msgid "ED_MAP_PERSONAL"
+msgstr "Gracz · 0 złota"
+
+msgid "ED_MAP_PLAN_OK"
+msgstr "Plan potwierdzony"
+
+msgid "ED_MAP_RANK_LIMIT"
+msgstr "Za niska ranga"
+
+msgid "ED_MAP_LEVEL_LIMIT"
+msgstr "Powyżej poziomu + 3"
+
+msgid "ED_MAP_BAD_PROFILE"
+msgstr "Nieprawidłowy profil lub dzień"
+
+msgid "ED_MAP_PREP"
+msgstr "Zwiad %d min · koszt %d · zmęczenie %d"
+
+msgid "ED_MAP_ONE_PLAN"
+msgstr "Zaliczone podejścia %d · wymagane 1"
+
+msgid "ED_MAP_AFTER"
+msgstr "Stan po próbie %d"
+
+msgid "ED_MAP_REFERENCE"
+msgstr "Mapa · sprzęt referencyjny"
+
+msgid "ED_MAP_NO_ELIGIBLE"
+msgstr "Brak planu spełniającego progi"

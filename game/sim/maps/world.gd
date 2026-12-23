@@ -205,6 +205,17 @@ static func _shift(w: Dictionary) -> Dictionary:
 	return {"id":actor.id,"start":actor.blocks[1].start,"end":actor.blocks[1].end}
 
 
+## Fakt A08 ma własny czas uzyskania, niezależny od porannej zmiany obsady.
+static func gate_at(w: Dictionary, minute: int) -> Dictionary:
+	if minute < 720 or minute >= 9999*1440:
+		return {}
+	for fact: Dictionary in w.facts:
+		if fact.topic == "gate":
+			return {"topic":"gate","source":"scout","owner":w.map.signature,"value":w.map.hidden,
+				"from":minute,"until":minute+1440,"invalidated_by":"layout"}
+	return {}
+
+
 static func scout(w: Dictionary) -> Array:
 	var result: Array = w.facts.duplicate(true)
 	for fact: Dictionary in result:

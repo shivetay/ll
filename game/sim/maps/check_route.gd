@@ -88,7 +88,7 @@ func trace(w: Dictionary, entry: Vector2i, order: Array, target: Vector2i,
 			if index < 0 or door.crossing.get(path[index]) != path[index+1]:
 				return {"code":"NO_PLAN"}
 			events.append({"at":index,"kind":"open","data":{"cell":path[index],"inside":path[index+1]}})
-			tick += door.SECONDS[door.method]
+			tick += door.seconds
 		if stage.has("lock"):
 			held[stage.id] = path.size()-1
 			events.append({"at":path.size()-1,"kind":"key","data":stage})
