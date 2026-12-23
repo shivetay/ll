@@ -26,11 +26,15 @@ func _init(w: Dictionary, keys: Array) -> void:
 
 
 ## Nie dzielimy współrzędnych przez 12. Zachodnie wejścia mają ujemne współrzędne.
-func _path(start: Vector2i, goal: Vector2i, held: Dictionary) -> Array:
-	if not floor_cells.has(start) or not floor_cells.has(goal):
+func _path(starts: Array, goal: Vector2i, held: Dictionary) -> Array:
+	if not floor_cells.has(goal):
 		return []
-	var parent := {start:start}
-	var queue := [start]
+	var parent := {}
+	var queue := []
+	for start: Vector2i in starts:
+		if floor_cells.has(start):
+			parent[start] = start
+			queue.append(start)
 	var head := 0
 	while head < queue.size():
 		var p: Vector2i = queue[head]
@@ -54,8 +58,11 @@ func trace(w: Dictionary, entry: Vector2i, order: Array, target: Vector2i,
 		contact: Dictionary, start_s: int, window: int) -> Dictionary:
 	if locks.has(entry):
 		return {"code":"NO_PLAN"}
-	var gate := entry*Kit.SIZE+Kit.rotate(Vector2i(5,0),w.map.rooms[entry].ports.find("X"))
-	var path := [gate]
+	# Oba pola gniazda X rozpoczynają ten sam BFS. Remis wygrywa pole 5.
+	var starts := []
+	for x in [5,6]:
+		starts.append(entry*Kit.SIZE+Kit.rotate(Vector2i(x,0),w.map.rooms[entry].ports.find("X")))
+	var path := []
 	var held := {}
 	var tick := 0
 	var stages := order.duplicate()
@@ -63,10 +70,11 @@ func trace(w: Dictionary, entry: Vector2i, order: Array, target: Vector2i,
 		stages.append(contact)
 	stages.append({"cell":target})
 	for stage: Dictionary in stages:
-		var leg := _path(path.back(),stage.cell,held)
+		var leg := _path(starts,stage.cell,held)
 		if leg.is_empty():
 			return {"code":"NO_PLAN"}
-		path.append_array(leg.slice(1))
+		path.append_array(leg if path.is_empty() else leg.slice(1))
+		starts = [stage.cell]
 		tick += (leg.size()-1)*Schedule.STEP
 		if stage.has("lock"):
 			held[stage.id] = path.size()-1

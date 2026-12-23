@@ -15,3 +15,11 @@ W trzeciej części [LL-041](https://github.com/shivetay/ll/issues/41) sprawdzam
 ## Sprawdzenie
 
 W Godocie 4.6 otwórz **LL M1 → Generator map** i wybierz Pałac, K16, ziarno 0, dzień 1. Porównaj szkic, zwiad i rozmowę w raporcie autora. Suwak czasu przesuwa podgląd aktorów, a trzy scenariusze mają stałe godziny startu. Po przełączeniu na widok gracza raport znika. [Testy](../../game/tests/gut/test_map_validation.gd) wypisują w logu CI wiersze LL041 dla 12 rodzin. Generator i walidator pozostają poza eksportem Android. Bank ziaren i grywalna tablica pozostają w #41.
+
+## Korekta po przeglądzie #144
+
+Oba pola gniazda X rozpoczynają wspólne przeszukiwanie. Wybieramy krótsze dojście do pierwszego etapu, przy remisie pierwszeństwo ma pole 5. Powrót kończy się na wybranym polu. W raporcie pozostaje jedno podejście na bramę.
+
+Wariant testowy wskazuje strefę pobrania klucza. Gdy źródłem jest strefa wejścia, musi ono być znane w chwili rozpoczęcia wizyty. Po oczekiwaniu do następnej doby obsadę wyliczamy z tego samego układu na dzień wejścia. Dowody ze zwiadu zachowują czas pozyskania i własne terminy ważności.
+
+Przed odczytem pozycji porównujemy obsadę, obiekty stanowisk i wszystkie bloki z ponownie wygenerowanym wzorcem tego dnia. Przerwa zastępująca pracę na tym samym stanowisku i w tych samych godzinach oznacza niedostępność rozmówcy. Uszkodzone dane dają BAD_WORLD. [Testy regresji](../../game/tests/gut/test_validation_regressions.gd) obejmują obie sytuacje.

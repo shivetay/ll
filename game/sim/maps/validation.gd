@@ -37,7 +37,7 @@ static func _orders(keys: Array, locks: Dictionary, held: Dictionary, order: Arr
 		held.erase(key.id)
 
 
-static func _prepare(w: Dictionary, keys: Array, orders: Array) -> String:
+static func _prepare(w: Dictionary, keys: Array, orders: Array, known: Dictionary) -> String:
 	if keys.size() > MAX_KEYS:
 		return "SEARCH_LIMIT"
 	var ids := {}
@@ -48,6 +48,8 @@ static func _prepare(w: Dictionary, keys: Array, orders: Array) -> String:
 		if not key.get("source") is Vector2i or not key.get("lock") is Vector2i \
 				or not key.get("due_s") is int or key.due_s < 0:
 			return "BAD_KEY"
+		if key.source in w.map.entries and key.source not in known.entries:
+			return "FACT_UNAVAILABLE"
 		var obj := _station(w,key.source)
 		if obj.is_empty() or not w.map.rooms.has(key.lock) or locks.has(key.lock):
 			return "BAD_KEY"
@@ -82,14 +84,29 @@ static func _valid_sources(w: Dictionary) -> bool:
 				or fact.get("source") != "scout" or fact.get("owner") != w.map.signature \
 				or fact.get("from") != start+720 or fact.get("until") != start+(2160 if fact.topic=="gate" else 1440):
 			return false
-	for actor: Variant in w.staff:
-		if not actor is Dictionary or not actor.get("post") is Vector2i or not actor.get("id") is String:
-			return false
-	var lead: Dictionary = w.staff.front()
-	if not lead.get("blocks") is Array or lead.blocks.size() < 2 or not lead.blocks[1] is Dictionary:
+	return true
+
+
+## Porównaj z katalogiem i rozkładem z tego samego ziarna przed World.at().
+## Przerwa w miejsce pracy oznacza nieobecność, o ile pozycja i czasy się zgadzają.
+static func _valid_staff(w: Dictionary) -> bool:
+	var expected := World.populate(w.map,w.day)
+	if expected.is_empty() or w.staff.size() != expected.staff.size():
 		return false
-	var block: Dictionary = lead.blocks[1]
-	return block.get("start") is int and block.get("end") is int
+	for i in w.staff.size():
+		var actor: Variant = w.staff[i]
+		var reference: Dictionary = expected.staff[i]
+		if not actor is Dictionary or not actor.get("blocks") is Array \
+				or actor.blocks.size() != reference.blocks.size():
+			return false
+		if w.objects.get(reference.object) != expected.objects[reference.object]:
+			return false
+		for j in [1,3]:
+			if actor.blocks[j] is Dictionary and actor.blocks[j].get("kind") == "break":
+				reference.blocks[j].kind = "break"
+		if actor != reference:
+			return false
+	return true
 
 
 ## Raport autora. Weryfikuje drogi na pełnej mapie, nie przekazuje ich do szkicu gracza.
@@ -112,7 +129,7 @@ static func run(w: Dictionary, request: Dictionary = {}) -> Dictionary:
 	if target.is_empty():
 		report.code = "MISSING_TARGET"
 		return report
-	if not _valid_sources(w):
+	if not _valid_sources(w) or not _valid_staff(w):
 		return report
 	var base: int = (w.day-1)*1440
 	var scout: bool = request.get("scout",false)
@@ -125,6 +142,19 @@ static func run(w: Dictionary, request: Dictionary = {}) -> Dictionary:
 		report.code = "TIME_WINDOW"
 		return report
 	var evidence := World.scout(w) if scout else []
+	# Zwiad pozostaje z dnia pozyskania. Obsada zależy od dnia wejścia.
+	var visit_day := start/1440+1
+	if visit_day != w.day:
+		var visit := World.populate(map,visit_day)
+		if visit.is_empty():
+			report.code = "TIME_WINDOW"
+			return report
+		for actor: Dictionary in visit.staff:
+			if w.objects.get(actor.object) != visit.objects[actor.object]:
+				return report
+		w = w.duplicate()
+		w.staff = visit.staff
+		w.day = visit_day
 	var known := World.player(w,start,evidence)
 	if (map.k > 3 and map.hidden not in known.entries) or (request.has("entry") and request.entry not in known.entries):
 		report.code = "FACT_UNAVAILABLE"
@@ -146,7 +176,7 @@ static func run(w: Dictionary, request: Dictionary = {}) -> Dictionary:
 		contact.cell = w.objects[actor.object].cell
 	var orders := []
 	var keys: Array = request.get("keys",[]).duplicate(true)
-	report.code = _prepare(w,keys,orders)
+	report.code = _prepare(w,keys,orders,known)
 	if report.code != "":
 		return report
 	var grid := Route.new(w,keys)
