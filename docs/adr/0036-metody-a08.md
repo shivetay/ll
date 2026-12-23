@@ -17,3 +17,10 @@ W [próbach jednej wizyty](0035-proby-map.md) 276 z 454 instancji brakowało jed
 W Godocie 4.6 otwórz **LL M1 → Generator map**. Wybierz Tawernę K1, ziarno 41, dzień 1 i wariant A08. Złoty okrąg oznacza klucz, pomarańczowe pola oznaczają drzwi. Porównaj liczbę podejść po włączeniu dyskrecji i po odebraniu narzędzia. Wróć do zwykłej mapy i porównaj skrót. [Testy wariantów](../../game/tests/gut/test_map_access.gd) wypisują wyniki LL041 A08, a [testy wykonania](../../game/tests/gut/test_door_methods.gd) obejmują m.in. zużycie, termin zwrotu i próbę pominięcia otwarcia.
 
 Nie pobieramy sprzętu z profilu. Hałas jest wynikiem próby, reakcja straży pozostaje do wdrożenia. Model nie symuluje jeszcze pełnej talii, metody precyzyjnej ani oceny trudności LL-068. Generator pozostaje poza eksportem Androida. Bank ziaren i grywalna tablica są odrębnymi etapami.
+
+## Korekta po przeglądzie #146
+
+- Zdarzenie otwarcia wymaga przejścia z bieżącego pola na kolejne pole planu przez wskazane drzwi. Błąd współrzędnych przerywa próbę przed hałasem i zużyciem sprzętu.
+- Pobranie klucza, A08 i zwrot wymagają wiedzy od chwili pozyskania do końca czynności, również przy jawnej bramie. Koniec ważności jest wyłączny. Zapas uwzględnia ważność wiedzy podczas zwrotu niezależnie od terminu oddania klucza.
+- Próby zapisują wariant. Połączenie zwykłej mapy i A08 unieważnia cały zestaw przy liczeniu progów.
+- Po sprawdzeniu świata i wiedzy każda metoda samodzielnie ocenia trasę. Nawet przy oknie 1 s raport wymienia przyczyny odmowy dla każdej pary bramy i metody. [Testy regresji](../../game/tests/gut/test_access_regressions.gd).

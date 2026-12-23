@@ -5,16 +5,23 @@ const Check = preload("validation.gd")
 const Visit = preload("trial_visit.gd")
 const Evidence = preload("res://solver/evidence.gd")
 const VERSION := "trials-1"
+const ACCESS_VERSION := "a08-1"
 
 
 static func summary(plans: Array, k: int) -> Dictionary:
 	# Najpierw oceń każdy plan osobno, potem policz różne pary bramy i metody.
 	var eligible := {}
+	var variant := ""
 	for plan: Dictionary in plans:
+		var method: String = plan.get("method","walk")
+		var expected := VERSION if method == "walk" else ACCESS_VERSION
+		if method not in ["walk","key","force"] or plan.get("variant",VERSION) != expected \
+				or (variant != "" and variant != expected):
+			eligible.clear()
+			break
+		variant = expected
 		if plan.get("entry") is Vector2i and Evidence.threshold([plan],k).eligible == 1:
-			var method: String = plan.get("method","walk")
-			if method in ["walk","key","force"]:
-				eligible[[plan.entry,method]] = plan
+			eligible[[plan.entry,method]] = plan
 	var threshold := Evidence.threshold(eligible.values(),k)
 	return {"threshold":threshold,"missing":maxi(0,threshold.methods-threshold.eligible)}
 
@@ -33,6 +40,7 @@ static func run(w: Dictionary, request: Dictionary) -> Dictionary:
 
 
 static func evaluate(plan: Dictionary, visit: Visit, signature: String, start_min: int) -> void:
+	plan.variant = VERSION if visit.door == null else ACCESS_VERSION
 	plan.samples = []
 	plan.hits = 0
 	plan.route_margin_s = plan.margin_s

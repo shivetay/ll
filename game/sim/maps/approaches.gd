@@ -3,7 +3,6 @@ extends RefCounted
 
 const Trials = preload("trials.gd")
 const Door = preload("door.gd")
-const World = preload("world.gd")
 const Check = preload("validation.gd")
 const MAX_PLANS := 5
 
@@ -41,29 +40,23 @@ static func run(w: Dictionary, options: Dictionary) -> Dictionary:
 		request.erase(field)
 	if request.has("keys") or request.has("contact") or options.get("uses",0) < 0:
 		return {"code":"BAD_REQUEST","plans":[],"rejected":[]}
-	var result := Check.run(w,request)
+	var context := {}
+	var result := Check.prepare_visit(w,request,context)
 	result.rejected = []
-	result.version = "a08-1"
+	result.version = Trials.ACCESS_VERSION
 	if result.code != "OK":
 		return result
-	result.plans = []
 	var door := Door.new(w.map,options,"key")
 	if door.crossing.is_empty():
 		result.code = "NO_DOOR"
 		return result
 	# Wariant ujawnia przejście i miejsce klucza podczas tego samego zwiadu co dodatkową bramę.
-	var facts := World.scout(w) if request.get("scout",false) else []
-	var known := World.player(w,result.start_min,facts)
+	var known: Dictionary = context.known
 	if w.map.hidden not in known.entries:
 		result.code = "FACT_UNAVAILABLE"
 		return result
 	result.source = door.source
 	result.crossing = door.crossing
-	var day: int = result.start_min/1440+1
-	var current := w.duplicate()
-	if day != w.day:
-		current.staff = World.populate(w.map,day).staff
-		current.day = day
 	for entry: Vector2i in known.entries:
 		if request.has("entry") and request.entry != entry:
 			continue
@@ -71,7 +64,7 @@ static func run(w: Dictionary, options: Dictionary) -> Dictionary:
 			var variant := Door.new(w.map,options,method)
 			var plan := {"code":"SEARCH_LIMIT"}
 			if result.plans.size() < MAX_PLANS:
-				plan = _candidate(current,request,variant,entry,known,result.start_min)
+				plan = _candidate(context.world,request,variant,entry,known,result.start_min)
 			if plan.code != "OK":
 				result.rejected.append({"entry":entry,"method":method,"reason":plan.code})
 				continue

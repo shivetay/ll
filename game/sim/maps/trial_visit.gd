@@ -8,6 +8,7 @@ const Route = preload("check_route.gd")
 var start_s: int
 var window: int
 var hidden: Vector2i
+var gate_from: int
 var gate_until: int
 var staff: Array
 var target: Vector2i
@@ -31,6 +32,7 @@ func _init(w: Dictionary, request: Dictionary, start_min: int) -> void:
 	if request.get("scout",false):
 		for fact: Dictionary in w.facts:
 			if fact.topic == "gate":
+				gate_from = fact.from*60-start_s
 				gate_until = fact.until*60-start_s
 	target = w.map.target*12+w.map.rooms[w.map.target].stations[0]
 	var day := start_min/1440+1
@@ -103,17 +105,24 @@ func _move(next: Vector2i) -> String:
 	return "" if _enter(next) else "TIME_WINDOW"
 
 
-func _event(event: Dictionary) -> String:
+func _knows_gate() -> bool:
+	return gate_from <= result.tick and result.tick < gate_until
+
+
+func _event(event: Dictionary, path: Array) -> String:
 	var data: Dictionary = event.data
-	if result.cell != data.cell:
+	if result.cell != data.get("cell"):
 		return "NO_PLAN"
 	if event.kind == "open":
-		if door == null or result.opened or door.crossing.get(result.cell) != data.get("inside"):
+		var next: int = event.at+1
+		if door == null or result.opened or not door.crossing.has(result.cell) \
+				or next >= path.size() or not data.get("inside") is Vector2i \
+				or door.crossing[result.cell] != data.inside or path[next] != data.inside:
 			return "NO_PLAN"
 		var reason := door.reason()
 		if reason != "":
 			return reason
-		if result.tick >= gate_until:
+		if not _knows_gate():
 			return "FACT_UNAVAILABLE"
 		if door.method == "key" and not held.has(Door.KEY):
 			return "BAD_KEY"
@@ -122,7 +131,7 @@ func _event(event: Dictionary) -> String:
 		result.noise = Door.NOISE[door.method]
 		if not _advance(Door.SECONDS[door.method]):
 			return "TIME_WINDOW"
-		if result.tick >= gate_until:
+		if not _knows_gate():
 			return "FACT_UNAVAILABLE"
 		result.margin_s = mini(result.margin_s,gate_until-result.tick)
 		result.opened = true
@@ -134,14 +143,17 @@ func _event(event: Dictionary) -> String:
 		var begin := maxi(lead_start,data.start-start_s)
 		if not _advance(maxi(0,begin-result.tick)):
 			return "TIME_WINDOW"
+	var needs_proof: bool = event.kind in ["key","return"] and (door != null or data.get("source") == hidden)
+	if needs_proof and not _knows_gate():
+		return "FACT_UNAVAILABLE"
 	if not _advance(Route.ACTION):
 		return "TIME_WINDOW"
 	match event.kind:
 		"key","return":
 			if required_keys.get(data.get("id")) != data or result.returns.has(data.id):
 				return "BAD_KEY"
-			if data.source == hidden:
-				if result.tick >= gate_until:
+			if needs_proof:
+				if not _knows_gate():
 					return "FACT_UNAVAILABLE"
 				result.margin_s = mini(result.margin_s,gate_until-result.tick)
 			if event.kind == "key":
@@ -195,13 +207,13 @@ func sample(plan: Dictionary, seed_key: String) -> Dictionary:
 			if result.code != "":
 				return result
 		while cursor < plan.events.size() and plan.events[cursor].at == i:
-			result.code = _event(plan.events[cursor])
+			result.code = _event(plan.events[cursor],plan.path)
 			if result.code != "":
 				return result
 			cursor += 1
 	if door != null and not result.opened:
 		result.code = "LOCKED"
-	elif plan.entry == hidden and result.tick >= gate_until:
+	elif plan.entry == hidden and not _knows_gate():
 		result.code = "FACT_UNAVAILABLE"
 	elif cursor != plan.events.size() or not held.is_empty() or not result.taken or result.cell != plan.path.front() \
 			or result.returns.size() != required_keys.size() or result.contact != required_contact.get("id",""):
