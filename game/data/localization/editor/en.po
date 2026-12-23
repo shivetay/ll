@@ -710,3 +710,42 @@ msgstr "Rest alcove"
 
 msgid "ED_MAP_I40"
 msgstr "Lamp"
+
+msgid "ED_MAP_FEASIBILITY"
+msgstr "Feasibility · route check"
+
+msgid "ED_MAP_CLIENT_CHECK"
+msgstr "Sketch"
+
+msgid "ED_MAP_SCOUT_CHECK"
+msgstr "After scouting"
+
+msgid "ED_MAP_CONTACT_CHECK"
+msgstr "Scout and meet %s"
+
+msgid "ED_MAP_ROUTES_OK"
+msgstr "Routes %d · up to %d s spare"
+
+msgid "ED_MAP_FACT_UNAVAILABLE"
+msgstr "Missing evidence"
+
+msgid "ED_MAP_NPC_UNAVAILABLE"
+msgstr "Outside confirmed shift"
+
+msgid "ED_MAP_TIME_WINDOW"
+msgstr "Out of time"
+
+msgid "ED_MAP_NO_PLAN"
+msgstr "No route"
+
+msgid "ED_MAP_TRIAL_HEADER"
+msgstr "Item after scouting · gate / hits / min. spare time"
+
+msgid "ED_MAP_TRIAL_LIMIT"
+msgstr "Threshold %d/%d · spare time ≥ %d min"
+
+msgid "ED_MAP_TRIAL_ELIGIBLE"
+msgstr "Eligible approaches %d · required %d"
+
+msgid "ED_MAP_TRIAL_MISSING"
+msgstr "Approaches missing %d"

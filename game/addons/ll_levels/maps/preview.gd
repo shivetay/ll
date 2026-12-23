@@ -4,6 +4,8 @@ extends VBoxContainer
 const Maps = preload("res://sim/maps/generator.gd")
 const Canvas = preload("plan.gd")
 const World = preload("res://sim/maps/world.gd")
+const Check = preload("res://sim/maps/validation.gd")
+const Trials = preload("res://sim/maps/trials.gd")
 const NAMES := ["tavern","merchant","workshop","market","inn","warehouse","guild",
 	"manor","townhall","exchange","palace","castle"]
 var mode := OptionButton.new()
@@ -13,6 +15,7 @@ var time := Label.new()
 var legend := Label.new()
 var notes := RichTextLabel.new()
 var instance := {}
+var validation := ""
 var chosen := Vector2i.ZERO
 var generator := Maps.new()
 var family := OptionButton.new()
@@ -106,9 +109,41 @@ func generate() -> void:
 	rank.set_block_signals(false)
 	world = generator.build(id,int(rank.value),int(number.value))
 	instance = World.populate(world,int(day.value))
+	validation = ""
 	if not instance.is_empty():
 		chosen = world.target
+		validation = _t("FEASIBILITY")+"\n"
+		validation += _line(_t("CLIENT_CHECK"),Check.run(instance))
+		var report := Trials.run(instance,{"scout":true})
+		validation += _line(_t("SCOUT_CHECK"),report)
+		var contact: String = instance.staff[0].id
+		validation += _line(_t("CONTACT_CHECK") % contact,Check.run(instance,{"scout":true,"contact":contact}))
+		if report.has("threshold"):
+			validation += _trial_lines(report)
 	refresh_view()
+
+
+func _trial_lines(report: Dictionary) -> String:
+	var limit: Dictionary = report.threshold
+	var text := "\n"+_t("TRIAL_HEADER")+"\n"
+	text += _t("TRIAL_LIMIT") % [Trials.Evidence.REQUIRED,Trials.Evidence.COUNT,limit.minutes]+"\n"
+	for plan: Dictionary in report.plans:
+		var margin := "%d s" % plan.margin_s if plan.hits > 0 else "—"
+		text += "%s · %d/%d · %s\n" % [plan.entry,plan.hits,Trials.Evidence.COUNT,margin]
+	text += _t("TRIAL_ELIGIBLE") % [limit.eligible,limit.methods]+"\n"
+	return text+_t("TRIAL_MISSING") % report.missing+"\n"
+
+
+func _line(label: String, result: Dictionary) -> String:
+	if result.plans.is_empty():
+		var reason: String = result.code
+		if reason in ["FACT_UNAVAILABLE","NPC_UNAVAILABLE","TIME_WINDOW","NO_PLAN"]:
+			reason = _t(reason)
+		return label+" · "+reason+"\n"
+	var best := 0
+	for plan: Dictionary in result.plans:
+		best = maxi(best,plan.route_margin_s if plan.has("route_margin_s") else plan.margin_s)
+	return label+" · "+_t("ROUTES_OK") % [result.plans.size(),best]+"\n"
 
 
 static func _hour(seconds: int) -> String:
@@ -146,7 +181,7 @@ func refresh_view() -> void:
 	legend.text = _t("LEGEND")+"   "+_t("PICK")
 	status.text = _t("INFO") % [goal,world.rooms.size(),world.edges,world.entries.size(),world.signature.left(16)]
 	var room: Dictionary = world.rooms[chosen]
-	notes.text = "%s  ·  %s %s\n" % [_t("ITEMS"),room.id,room.variant]
+	notes.text = validation+"\n%s  ·  %s %s\n" % [_t("ITEMS"),room.id,room.variant]
 	for ref: String in instance.objects:
 		var item: Dictionary = instance.objects[ref]
 		if item.room == chosen:
