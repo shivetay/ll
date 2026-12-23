@@ -749,3 +749,54 @@ msgstr "Zaliczone podejścia %d · wymagane %d"
 
 msgid "ED_MAP_TRIAL_MISSING"
 msgstr "Brakuje podejść %d"
+
+msgid "ED_MAP_BASE_MAP"
+msgstr "Zwykła mapa"
+
+msgid "ED_MAP_DOOR"
+msgstr "A08 · Klucz lub siła"
+
+msgid "ED_MAP_DISCREET"
+msgstr "A08 · Dyskrecja"
+
+msgid "ED_MAP_NO_KIT"
+msgstr "A08 · Bez narzędzia"
+
+msgid "ED_MAP_DOOR_SOURCE"
+msgstr "A08 · Klucz w strefie %s, drzwi przy %s"
+
+msgid "ED_MAP_DOOR_COST"
+msgstr "Klucz 30 s · zwrot do 1200 s. Siła 60 s · 1 użycie i ślad."
+
+msgid "ED_MAP_REJECTED"
+msgstr "Odrzucone lub pominięte"
+
+msgid "ED_MAP_KEY"
+msgstr "Klucz"
+
+msgid "ED_MAP_FORCE"
+msgstr "Siła"
+
+msgid "ED_MAP_NO_DOOR"
+msgstr "Brak wewnętrznych drzwi do celu"
+
+msgid "ED_MAP_NO_TOOL"
+msgstr "Brak sprawnego narzędzia"
+
+msgid "ED_MAP_BAD_KEY"
+msgstr "Niezgodny klucz"
+
+msgid "ED_MAP_DISCRETION"
+msgstr "Pozostawia ślad"
+
+msgid "ED_MAP_KEY_LATE"
+msgstr "Spóźniony zwrot"
+
+msgid "ED_MAP_HITS"
+msgstr "Za mało sukcesów"
+
+msgid "ED_MAP_MARGIN"
+msgstr "Za mały zapas"
+
+msgid "ED_MAP_SEARCH_LIMIT"
+msgstr "Limit 5 podejść"

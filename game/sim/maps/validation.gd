@@ -109,8 +109,9 @@ static func _valid_staff(w: Dictionary) -> bool:
 	return true
 
 
-## Raport autora. Weryfikuje drogi na pełnej mapie, nie przekazuje ich do szkicu gracza.
-static func run(w: Dictionary, request: Dictionary = {}) -> Dictionary:
+## Wspólna kontrola świata i wiedzy. Wybór metody i trasy należy do wywołującego.
+static func prepare_visit(w: Dictionary, request: Dictionary, context: Dictionary) -> Dictionary:
+	context.clear()
 	var report := {"code":"BAD_WORLD","plans":[],"version":"check-1"}
 	if not w.get("map") is Dictionary or not w.get("objects") is Dictionary \
 			or not w.get("staff") is Array or w.staff.is_empty() or not w.get("day") is int:
@@ -159,6 +160,21 @@ static func run(w: Dictionary, request: Dictionary = {}) -> Dictionary:
 	if (map.k > 3 and map.hidden not in known.entries) or (request.has("entry") and request.entry not in known.entries):
 		report.code = "FACT_UNAVAILABLE"
 		return report
+	report.code = "OK"
+	context.merge({"world":w,"known":known,"target":target})
+	return report
+
+
+static func run(w: Dictionary, request: Dictionary = {}) -> Dictionary:
+	var context := {}
+	var report := prepare_visit(w,request,context)
+	if report.code != "OK":
+		return report
+	w = context.world
+	var known: Dictionary = context.known
+	var target: Dictionary = context.target
+	var start: int = report.start_min
+	var window: int = request.get("window_s",1800)
 	var contact := {}
 	if request.has("contact"):
 		var actor: Dictionary = w.staff.front()

@@ -6,8 +6,11 @@ const Canvas = preload("plan.gd")
 const World = preload("res://sim/maps/world.gd")
 const Check = preload("res://sim/maps/validation.gd")
 const Trials = preload("res://sim/maps/trials.gd")
+const Access = preload("res://sim/maps/approaches.gd")
 const NAMES := ["tavern","merchant","workshop","market","inn","warehouse","guild",
 	"manor","townhall","exchange","palace","castle"]
+var access := OptionButton.new()
+var door_report := {}
 var mode := OptionButton.new()
 var clock := HSlider.new()
 var day := SpinBox.new()
@@ -68,6 +71,10 @@ func _ready() -> void:
 		mode.add_item(_t(key))
 	tools.add_child(mode)
 	mode.item_selected.connect(func(_i: int) -> void: refresh_view())
+	for key in ["BASE_MAP","DOOR","DISCREET","NO_KIT"]:
+		access.add_item(_t(key))
+	tools.add_child(access)
+	access.item_selected.connect(func(_i: int) -> void: generate())
 	day.prefix = _t("DAY")
 	day.max_value = 9999
 	day.min_value = 1
@@ -110,7 +117,13 @@ func generate() -> void:
 	world = generator.build(id,int(rank.value),int(number.value))
 	instance = World.populate(world,int(day.value))
 	validation = ""
-	if not instance.is_empty():
+	door_report = {}
+	if not instance.is_empty() and access.selected > 0:
+		chosen = world.target
+		door_report = Access.run(instance,{"scout":true,"uses":0 if access.selected == 3 else 1,
+			"discreet":access.selected == 2})
+		validation = _door_lines(door_report)
+	elif not instance.is_empty():
 		chosen = world.target
 		validation = _t("FEASIBILITY")+"\n"
 		validation += _line(_t("CLIENT_CHECK"),Check.run(instance))
@@ -123,12 +136,26 @@ func generate() -> void:
 	refresh_view()
 
 
+func _door_lines(report: Dictionary) -> String:
+	if not report.has("threshold"):
+		return _line("A08",report)
+	var text := _t("DOOR_SOURCE") % [report.source,report.crossing.values().front()]+"\n"
+	text += _t("DOOR_COST")+"\n"+_trial_lines(report)
+	if not report.rejected.is_empty():
+		text += "\n"+_t("REJECTED")+"\n"
+	for item: Dictionary in report.rejected:
+		text += "%s · %s · %s\n" % [item.entry,_t(item.method.to_upper()),_t(item.reason)]
+	return text
+
+
 func _trial_lines(report: Dictionary) -> String:
 	var limit: Dictionary = report.threshold
 	var text := "\n"+_t("TRIAL_HEADER")+"\n"
 	text += _t("TRIAL_LIMIT") % [Trials.Evidence.REQUIRED,Trials.Evidence.COUNT,limit.minutes]+"\n"
 	for plan: Dictionary in report.plans:
 		var margin := "%d s" % plan.margin_s if plan.hits > 0 else "—"
+		if plan.has("method"):
+			text += _t(plan.method.to_upper())+" "
 		text += "%s · %d/%d · %s\n" % [plan.entry,plan.hits,Trials.Evidence.COUNT,margin]
 	text += _t("TRIAL_ELIGIBLE") % [limit.eligible,limit.methods]+"\n"
 	return text+_t("TRIAL_MISSING") % report.missing+"\n"
@@ -137,7 +164,7 @@ func _trial_lines(report: Dictionary) -> String:
 func _line(label: String, result: Dictionary) -> String:
 	if result.plans.is_empty():
 		var reason: String = result.code
-		if reason in ["FACT_UNAVAILABLE","NPC_UNAVAILABLE","TIME_WINDOW","NO_PLAN"]:
+		if reason in ["FACT_UNAVAILABLE","NPC_UNAVAILABLE","TIME_WINDOW","NO_PLAN","NO_DOOR"]:
 			reason = _t(reason)
 		return label+" · "+reason+"\n"
 	var best := 0
@@ -153,7 +180,11 @@ static func _hour(seconds: int) -> String:
 
 func refresh_view() -> void:
 	var author := mode.selected == 0
-	route.visible = author
+	access.visible = author
+	route.visible = author and access.selected == 0
+	plan.route_index = route.selected-1 if route.visible else -1
+	plan.door_cells = door_report.get("crossing",{}).values() if author else []
+	plan.key_zone = door_report.get("source") if author else null
 	clock.get_parent().visible = author
 	notes.text = ""
 	plan.people.clear()
