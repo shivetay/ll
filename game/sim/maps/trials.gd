@@ -9,6 +9,27 @@ const VERSION := "trials-1"
 const ACCESS_VERSION := "a08-1"
 
 
+## Wyniki Targowiska muszą pochodzić z tego samego podejścia i poziomu K.
+static func _market_evidence(plan: Dictionary, k: int) -> bool:
+	if not plan.get("samples") is Array or plan.samples.size() != Evidence.COUNT:
+		return false
+	var seeds := {}
+	var hits := 0
+	var margin := -1
+	for sample: Variant in plan.samples:
+		if not sample is Dictionary or not sample.get("seed") is String or seeds.has(sample.seed) \
+				or sample.get("entry") != plan.get("entry") or sample.get("method") != plan.method \
+				or sample.get("k") != k or sample.get("context_id") != plan.context_id:
+			return false
+		seeds[sample.seed] = true
+		if sample.get("code") == "SUCCESS":
+			if not sample.get("margin_s") is int:
+				return false
+			hits += 1
+			margin = sample.margin_s if hits == 1 else mini(margin,sample.margin_s)
+	return hits == plan.get("hits") and margin == plan.get("margin_s")
+
+
 static func summary(plans: Array, k: int, personal := false) -> Dictionary:
 	# Najpierw oceń każdy plan osobno, potem policz różne pary bramy i metody.
 	var eligible := {}
@@ -29,6 +50,8 @@ static func summary(plans: Array, k: int, personal := false) -> Dictionary:
 			break
 		variant = expected
 		context = key
+		if method in Market.METHODS and (key.is_empty() or not _market_evidence(plan,k)):
+			continue
 		if plan.get("entry") is Vector2i and Evidence.threshold([plan],k).eligible == 1:
 			eligible[[plan.entry,method]] = plan
 	var threshold := Evidence.threshold(eligible.values(),k)
@@ -74,6 +97,8 @@ static func evaluate(plan: Dictionary, visit: Visit, signature: String, start_mi
 	for i in Evidence.COUNT:
 		var key := "%s/%s/%d/%d" % [VERSION,signature,start_min/1440,i]
 		var sample := visit.sample(plan,key.sha256_text())
+		if visit.market != null:
+			sample.context_id = plan.context_id
 		plan.samples.append(sample)
 		if sample.code == "SUCCESS":
 			plan.hits += 1

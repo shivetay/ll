@@ -45,3 +45,20 @@ func test_market_author_can_check_lure_and_slot_without_disclosing_methods() -> 
 		panel.generate()
 		assert_false(panel.profiles.lure.visible)
 		assert_eq(panel.access.get_item_text(1),panel._t("DOOR"))
+
+
+func test_unavailable_profile_cannot_borrow_reference_gate_or_visit_time() -> void:
+	var panel := PanelMaps.new()
+	panel.lang = load("res://data/localization/editor/pl.po")
+	add_child_autofree(panel)
+	panel.family.select(PanelMaps.NAMES.find("market"))
+	panel.access.select(4)
+	panel.profiles.knowledge.select(2)
+	panel.generate()
+	assert_eq(panel.comparison.player.code,"FACT_UNAVAILABLE")
+	panel.mode.select(2)
+	panel.refresh_view()
+	assert_false(panel.plan.world.entries.has(panel.world.hidden))
+	assert_true(panel.plan.world.staff.is_empty())
+	assert_eq(panel.legend.text,panel._t("SKETCH"))
+	assert_true(panel.notes.text.is_empty())

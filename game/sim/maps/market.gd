@@ -10,6 +10,7 @@ const VERSION := "market-a04-1"
 const METHODS := ["quiet","distract"]
 const EFFECT_S := 60
 
+var k: int
 var gates := {}
 var grid: Route
 var lead: Dictionary
@@ -22,6 +23,7 @@ var seconds: int
 
 
 func _init(w: Dictionary, options: Dictionary) -> void:
+	k = w.map.k
 	grid = Route.new(w,[])
 	for entry: Vector2i in w.map.entries:
 		var direction: int = w.map.rooms[entry].ports.find("X")
@@ -51,16 +53,33 @@ func reason(method: String) -> String:
 	return "" if lures > 0 else "NO_LURE"
 
 
+## Wariant jednej wizyty wymaga jednego dojścia i dokładnie odwrotnej drogi powrotnej.
+func valid_route(plan: Dictionary) -> bool:
+	var path: Array = plan.path
+	if not plan.get("entry") is Vector2i or gates.get(path.front()) != plan.entry:
+		return false
+	var at := path.size()/2
+	if at < 1 or path.size()%2 == 0 or path[at] != target:
+		return false
+	for i in at:
+		if path[i] != path[-1-i] or grid.stations.has(path[i]):
+			return false
+	return true
+
+
 ## Dyżur w próbie zastępuje odchylenie autora, również po przerwie.
-func working(start_s: int, sample: Dictionary) -> bool:
+func _work_left(start_s: int, sample: Dictionary) -> int:
 	var nominal := (start_s/86400)*86400+int(World.DATA.data.shifts[lead.shift])*60
 	var shift: int = nominal+sample.offsets[lead.id]-lead.blocks[1].start
-	var state := World.at(lead,start_s+sample.tick-shift)
-	return state.get("kind") == "work" and state.cell == lead.post
+	var now: int = start_s+sample.tick-shift
+	var state := World.at(lead,now)
+	if state.get("kind") != "work" or state.cell != lead.post:
+		return 0
+	return state.until-now
 
 
 func react(start_s: int, sample: Dictionary) -> String:
-	if not working(start_s,sample):
+	if _work_left(start_s,sample) <= 0:
 		return "NPC_UNAVAILABLE"
 	sample.distracted = lead.id
 	sample.until_s = sample.tick+EFFECT_S
@@ -72,4 +91,8 @@ func take(start_s: int, sample: Dictionary) -> String:
 		return "" if sample.previous == rear else "NO_PLAN"
 	if sample.previous != side or sample.distracted != lead.id or sample.tick >= sample.until_s:
 		return "NO_PLAN"
-	return "" if working(start_s,sample) else "NPC_UNAVAILABLE"
+	var left := _work_left(start_s,sample)
+	if left <= 0:
+		return "NPC_UNAVAILABLE"
+	sample.margin_s = mini(sample.margin_s,left)
+	return ""

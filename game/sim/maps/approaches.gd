@@ -70,21 +70,24 @@ static func _open_plan(w: Dictionary, request: Dictionary, market: Market, metho
 
 static func run(w: Dictionary, options: Dictionary, gate: Dictionary = {},
 		profile_key := "") -> Dictionary:
+	var open_site: bool = w.get("map") is Dictionary and w.map.get("family") == "market"
+	var version := Market.VERSION if open_site else Trials.ACCESS_VERSION
+	var invalid := {"code":"BAD_REQUEST","plans":[],"rejected":[],"version":version}
 	if gate.is_empty() and not profile_key.is_empty():
-		return {"code":"BAD_REQUEST","plans":[],"rejected":[]}
+		return invalid
 	var request := options.duplicate()
 	for field in ["uses","lures","key_version","discreet","due_s","fatigue"]:
 		if options.has(field) and typeof(options[field]) != (TYPE_BOOL if field == "discreet" else TYPE_INT):
-			return {"code":"BAD_REQUEST","plans":[],"rejected":[]}
+			return invalid
 		request.erase(field)
 	if request.has("keys") or request.has("contact") or options.get("uses",0) < 0 \
 			or options.get("lures",0) not in range(Market.MAX_LURES+1) \
 			or options.get("fatigue",0) not in range(101):
-		return {"code":"BAD_REQUEST","plans":[],"rejected":[]}
+		return invalid
 	var context := {}
 	var result := Check.prepare_visit(w,request,context,gate)
 	result.rejected = []
-	result.version = Trials.ACCESS_VERSION
+	result.version = version
 	if result.code != "OK":
 		return result
 	var known: Dictionary = context.known
@@ -93,10 +96,9 @@ static func run(w: Dictionary, options: Dictionary, gate: Dictionary = {},
 		return result
 	var methods := ["key","force"]
 	var market: Market
-	if w.map.family == "market":
+	if open_site:
 		market = Market.new(context.world,options)
 		methods = Market.METHODS
-		result.version = Market.VERSION
 		if gate.is_empty():
 			result.visit_world = context.world
 	else:

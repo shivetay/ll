@@ -221,7 +221,8 @@ func sample(plan: Dictionary, seed_key: String) -> Dictionary:
 		if error != "":
 			result.code = error
 			return result
-		result.merge({"method":method,"lures":market.lures,"noise":0,"distracted":"","until_s":0})
+		result.merge({"method":method,"entry":plan.get("entry"),"k":market.k,
+			"lures":market.lures,"noise":0,"distracted":"","until_s":0})
 	elif plan.get("method","") in Market.METHODS:
 		return result
 	if door != null:
@@ -230,7 +231,7 @@ func sample(plan: Dictionary, seed_key: String) -> Dictionary:
 		result.merge({"opened":false,"trace":false,"noise":0,"uses":door.uses})
 	if not plan.get("path") is Array or plan.path.is_empty() or not plan.get("events") is Array:
 		return result
-	if market != null and (not plan.get("entry") is Vector2i or market.gates.get(plan.path.front()) != plan.entry):
+	if market != null and not market.valid_route(plan):
 		return result
 	_schedule(seed_key)
 	if not _enter(plan.path.front()):

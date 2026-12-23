@@ -326,9 +326,14 @@ func refresh_view() -> void:
 	var start: int = (instance.day-1)*1440
 	if not author:
 		var scouted := mode.selected == 2
+		# Autor może nadal ocenić wzorzec, ale jego dowód nie należy do profilu.
+		if access.selected == 4 and world.family == "market" and not comparison.player.has("visit_world"):
+			scouted = false
 		var minute: int = entry_min if entry_min >= 0 else start+(720 if scouted else 0)
-		var proof: Array = instance.facts if slot else World.scout(instance)
-		var sketch := World.player(instance,minute,proof if scouted else [])
+		var proof: Array = []
+		if scouted:
+			proof = instance.facts if slot else World.scout(instance)
+		var sketch := World.player(instance,minute,proof)
 		plan.world = sketch
 		status.text = _t("CLIENT") % [goal,sketch.entries.size()]
 		legend.text = _t("PROOF" if scouted else "SKETCH")
