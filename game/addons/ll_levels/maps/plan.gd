@@ -10,6 +10,8 @@ signal picked(p: Vector2i)
 var scale_px := 0.0
 var offset_px := Vector2.ZERO
 var selected := Vector2i.ZERO
+var door_cells := []
+var key_zone: Variant
 var people := []
 var route_index := -1
 
@@ -41,6 +43,11 @@ func _draw() -> void:
 		draw_polyline(points,GREEN if route_index == 0 else GOLD,maxf(2,unit*0.32))
 		draw_circle(points[0],unit*0.55,GREEN)
 		draw_circle(points[-1],unit*0.55,GOLD)
+	if key_zone != null:
+		var source: Vector2i = key_zone*12+world.rooms[key_zone].stations[0]
+		draw_arc(offset_px+(Vector2(source)+Vector2.ONE*0.5)*unit,unit*1.1,0,TAU,24,GOLD,maxf(1,unit*0.35))
+	for cell: Vector2i in door_cells:
+		draw_rect(Rect2(offset_px+Vector2(cell)*unit,Vector2.ONE*unit),Color("ff7847"))
 	for cell: Vector2i in people:
 		var center := offset_px+(Vector2(cell)+Vector2.ONE*0.5)*unit
 		draw_circle(center,unit*0.75,Color.BLACK)
@@ -63,6 +70,10 @@ func _room(base: Vector2, unit: float, pos: Vector2i, room: Dictionary) -> void:
 		for x in 12:
 			var point := base+Vector2(x,y)*unit
 			if room.rows[y][x] == ".":
+				var border := x == 0 or y == 0 or x == 11 or y == 11
+				if border and pos == world.target and not door_cells.is_empty() \
+						and pos*12+Vector2i(x,y) not in door_cells:
+					continue
 				draw_rect(Rect2(point,tile),floor_color)
 			elif x in range(1,11) and y in range(1,11):
 				draw_rect(Rect2(point,tile),Color("826655"))

@@ -749,3 +749,54 @@ msgstr "Eligible approaches %d · required %d"
 
 msgid "ED_MAP_TRIAL_MISSING"
 msgstr "Approaches missing %d"
+
+msgid "ED_MAP_BASE_MAP"
+msgstr "Standard map"
+
+msgid "ED_MAP_DOOR"
+msgstr "A08 · Key or force"
+
+msgid "ED_MAP_DISCREET"
+msgstr "A08 · Discretion"
+
+msgid "ED_MAP_NO_KIT"
+msgstr "A08 · No tool"
+
+msgid "ED_MAP_DOOR_SOURCE"
+msgstr "A08 · Key in room %s, door at %s"
+
+msgid "ED_MAP_DOOR_COST"
+msgstr "Key 30 s · return by 1200 s. Force 60 s · 1 use and a trace."
+
+msgid "ED_MAP_REJECTED"
+msgstr "Rejected or skipped"
+
+msgid "ED_MAP_KEY"
+msgstr "Key"
+
+msgid "ED_MAP_FORCE"
+msgstr "Force"
+
+msgid "ED_MAP_NO_DOOR"
+msgstr "No interior door to target"
+
+msgid "ED_MAP_NO_TOOL"
+msgstr "No usable tool"
+
+msgid "ED_MAP_BAD_KEY"
+msgstr "Key mismatch"
+
+msgid "ED_MAP_DISCRETION"
+msgstr "Leaves a trace"
+
+msgid "ED_MAP_KEY_LATE"
+msgstr "Late return"
+
+msgid "ED_MAP_HITS"
+msgstr "Too few successes"
+
+msgid "ED_MAP_MARGIN"
+msgstr "Insufficient spare time"
+
+msgid "ED_MAP_SEARCH_LIMIT"
+msgstr "5-approach limit"

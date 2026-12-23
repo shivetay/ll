@@ -4,10 +4,12 @@ extends RefCounted
 const World = preload("world.gd")
 const Kit = preload("catalog.gd")
 const Schedule = preload("schedule.gd")
+const Door = preload("door.gd")
 const ACTION := 1
 var floor_cells := {}
 var stations := {}
 var locks := {}
+var door: Door
 
 
 func _init(w: Dictionary, keys: Array) -> void:
@@ -46,6 +48,8 @@ func _path(starts: Array, goal: Vector2i, held: Dictionary) -> Array:
 			if parent.has(q) or not floor_cells.has(q) or (stations.has(q) and q != goal):
 				continue
 			var room: Vector2i = floor_cells[q]
+			if door != null and floor_cells[p] != floor_cells[q] and door.blocks(p,q):
+				continue
 			if locks.has(room) and not held.has(locks[room]):
 				continue
 			parent[q] = p
@@ -77,6 +81,14 @@ func trace(w: Dictionary, entry: Vector2i, order: Array, target: Vector2i,
 		path.append_array(leg if path.is_empty() else leg.slice(1))
 		starts = [stage.cell]
 		tick += (leg.size()-1)*Schedule.STEP
+		if door != null and stage.cell == target:
+			var index := path.size()-2
+			while index >= 0 and door.contains(path[index]):
+				index -= 1
+			if index < 0 or door.crossing.get(path[index]) != path[index+1]:
+				return {"code":"NO_PLAN"}
+			events.append({"at":index,"kind":"open","data":{"cell":path[index],"inside":path[index+1]}})
+			tick += door.SECONDS[door.method]
 		if stage.has("lock"):
 			held[stage.id] = path.size()-1
 			events.append({"at":path.size()-1,"kind":"key","data":stage})

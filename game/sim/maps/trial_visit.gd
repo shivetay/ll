@@ -2,6 +2,7 @@
 extends RefCounted
 
 const World = preload("world.gd")
+const Door = preload("door.gd")
 const Route = preload("check_route.gd")
 
 var start_s: int
@@ -12,6 +13,7 @@ var staff: Array
 var target: Vector2i
 var required_contact := {}
 var required_keys := {}
+var door: Door
 var locks := {}
 var rooms := {}
 var moving := {}
@@ -90,6 +92,8 @@ func _enter(cell: Vector2i) -> bool:
 func _move(next: Vector2i) -> String:
 	if result.cell.distance_squared_to(next) != 1:
 		return "NO_PLAN"
+	if door != null and (door.blocks(result.cell,next) or (door.contains(next) and not result.opened)):
+		return "LOCKED"
 	if not locks.is_empty():
 		var room: Vector2i = rooms[next]
 		if locks.has(room) and not held.has(locks[room]):
@@ -103,6 +107,27 @@ func _event(event: Dictionary) -> String:
 	var data: Dictionary = event.data
 	if result.cell != data.cell:
 		return "NO_PLAN"
+	if event.kind == "open":
+		if door == null or result.opened or door.crossing.get(result.cell) != data.get("inside"):
+			return "NO_PLAN"
+		var reason := door.reason()
+		if reason != "":
+			return reason
+		if result.tick >= gate_until:
+			return "FACT_UNAVAILABLE"
+		if door.method == "key" and not held.has(Door.KEY):
+			return "BAD_KEY"
+		if door.method == "force":
+			result.uses -= 1
+		result.noise = Door.NOISE[door.method]
+		if not _advance(Door.SECONDS[door.method]):
+			return "TIME_WINDOW"
+		if result.tick >= gate_until:
+			return "FACT_UNAVAILABLE"
+		result.margin_s = mini(result.margin_s,gate_until-result.tick)
+		result.opened = true
+		result.trace = door.method == "force"
+		return ""
 	if event.kind == "contact":
 		if data != required_contact or result.contact != "" or result.taken:
 			return "NPC_UNAVAILABLE"
@@ -152,6 +177,10 @@ func sample(plan: Dictionary, seed_key: String) -> Dictionary:
 	held.clear()
 	result = {"code":"NO_PLAN","seed":seed_key,"tick":0,"cell":null,"entry_tick":-1,
 		"offsets":{},"taken":false,"returns":{},"contact":"","margin_s":window}
+	if door != null:
+		if plan.get("method") != door.method:
+			return result
+		result.merge({"opened":false,"trace":false,"noise":0,"uses":door.uses})
 	if not plan.get("path") is Array or plan.path.is_empty() or not plan.get("events") is Array:
 		return result
 	_schedule(seed_key)
@@ -170,7 +199,9 @@ func sample(plan: Dictionary, seed_key: String) -> Dictionary:
 			if result.code != "":
 				return result
 			cursor += 1
-	if plan.entry == hidden and result.tick >= gate_until:
+	if door != null and not result.opened:
+		result.code = "LOCKED"
+	elif plan.entry == hidden and result.tick >= gate_until:
 		result.code = "FACT_UNAVAILABLE"
 	elif cursor != plan.events.size() or not held.is_empty() or not result.taken or result.cell != plan.path.front() \
 			or result.returns.size() != required_keys.size() or result.contact != required_contact.get("id",""):
