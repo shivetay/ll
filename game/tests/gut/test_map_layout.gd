@@ -4,9 +4,9 @@ const Maps = preload("res://sim/maps/generator.gd")
 
 
 const K1 := {
-	"tavern":"830661283d15dda07112d741f37f02d4d79b111101f65f3c8556ea5201f2f7bb",
-	"merchant":"ff7283fec3e232bbdcf6fb3ebfcae0759976c7102501ec01d1ca62c703cb35ce",
-	"workshop":"f9781d3633b7846f187e20271d3d63afba6b50901847ca090db89f10afe9d1ae"}
+	"tavern":"71e1bc97ec3ea423aadc2981878c89f8f564d4c015f8d27971738c4f82d16ebc",
+	"merchant":"165a28410f6816662dd44c417665d211a77134c6f8d699209f157ce88d138384",
+	"workshop":"ba5704b64214155145b29951105c9eba0b1aac4f6d788e37bd8db42117b73a75"}
 
 
 func test_families_repeat_and_scale() -> void:

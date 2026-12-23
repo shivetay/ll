@@ -426,3 +426,10 @@ Podczas testu dotyku publikacja wyniku prognozy usuwała przycisk między naciś
 - **Review #135** — powiąż potwierdzenie z ekranem i jego rewizją. Sam token profilu nie zmienia się po anulowaniu. [Testy karty](../game/tests/gut/test_contract_ui.gd) sprawdzają rozłączne pola dotyku, stary przycisk po ponownym wejściu i termin aktywnej umowy w kalendarzu. [Test budżetu](../game/tests/gut/test_contract_rules.gd) rezerwuje czas na kolejne obowiązkowe wizyty i porównuje dokładny termin z brakiem jednej minuty.
 - **Kontrola** — [zapis M0, zakupy i powrót do mapy](../game/tests/gut/test_study_regressions.gd), [ceny, ponowienie, dotyk i terminy PL/EN](../game/tests/gut/test_library_regressions.gd).
 - **Stan** — aktywna.
+
+## L-043 · Generator · Walidacja mapy po przypisaniu funkcji
+
+- **Źródło** — przegląd PR #142, LL-041.
+- **Przyczyna** — brak pola powodował błąd skryptu i zwrot pustego tekstu traktowanego jak sukces. Zgodne gniazda nie zapewniały wymaganego sąsiedztwa. Wczesny wybór celu pomijał stałe pomieszczenia.
+- **Kontrola** — przed odczytem sąsiadów sprawdź strukturę całej mapy. Porównaj wynik po przestawieniu danych i ponownie oblicz skrót. W [regresjach map](../game/tests/gut/test_map_regressions.gd) zmień typ pomieszczenia bez zmiany przejść i porównaj głębokość celu ze stałą częścią szablonu.
+- **Stan** — aktywna.

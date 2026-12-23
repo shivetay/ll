@@ -18,3 +18,12 @@ Otwórz **LL M1 → Generator map**. Wybierz rodzinę, K i ziarno. Dla ziarna 41
 ## Konsekwencje
 
 Generator i dane robocze pozostają poza APK i AAB. Nie zmieniamy profili, ofert, ręcznych map ani zasad M1. Obsada, źródła wiedzy, czas zwrotu kluczy, bank zatwierdzonych ziaren, pełne testy bota i włączenie do gry pozostają w #41. [Testy katalogu](../../game/tests/gut/test_map_catalog.gd), [układów](../../game/tests/gut/test_map_layout.gd) i [podglądu](../../game/tests/gut/test_map_preview.gd) działają niezależnie.
+
+## Korekta po przeglądzie PR #142 · rooms-2
+
+Wersja rooms-2 zastępuje rooms-1 w podglądzie autora. Ten sam numer ziarna może dać inny układ niż we wcześniejszej wersji PR. Zmiana nie dotyczy zapisów M0 i M1.
+
+- Dobór funkcji pomieszczeń sprawdza wymagane sąsiedztwo przez otwarte przejścia. Przy konflikcie generator cofa wybór i sprawdza kolejnego kandydata z wcześniej ustalonej listy. W Warsztacie zachowuje miejsce z dwoma przejściami dla izby wagi.
+- Po przypisaniu funkcji generator porównuje odległość od najbliższego wejścia dla wszystkich pomieszczeń odpowiedniego typu, także stałych. Losowanie rozstrzyga remis.
+- Walidacja zaczyna się od struktury i typów. Sprawdza też sąsiedztwo, głębokość celu, wersję, numer próby oraz liczbę stref i wejść dla rodziny i K. Skrót uwzględnia teraz ziarno i numer próby. Kolejność współrzędnych jest stała, najpierw według X, następnie Y. Zmiana kolejności wpisów słownika ani listy wejść nie zmienia oceny mapy.
+- [Regresje](../../game/tests/gut/test_map_regressions.gd) obejmują m.in. brak pól interakcji, zamianę sąsiadów izby wagi, pominięcie stałej kuchni, duplikat wejścia i podmianę K lub skrótu.

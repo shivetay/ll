@@ -1,6 +1,7 @@
 @tool
 extends RefCounted
 
+const Neighbors = preload("neighbors.gd")
 const Kit = preload("catalog.gd")
 
 
@@ -50,16 +51,58 @@ static func reachable(room: Dictionary) -> bool:
 	return true
 
 
+## Najpierw sprawdź wszystkie rekordy. Sąsiad może wystąpić przed własną walidacją.
+static func well_formed(w: Dictionary) -> bool:
+	for key in ["family","signature","version"]:
+		if not w.get(key) is String:
+			return false
+	for key in ["k","seed","attempt","edges"]:
+		if not w.get(key) is int:
+			return false
+	if not w.get("rooms") is Dictionary or not w.get("entries") is Array or not w.get("routes") is Array \
+			or not w.get("target") is Vector2i or not w.get("hidden") is Vector2i:
+		return false
+	for entry: Variant in w.entries:
+		if not entry is Vector2i:
+			return false
+	for route: Variant in w.routes:
+		if not route is Array:
+			return false
+		for point: Variant in route:
+			if not point is Vector2i:
+				return false
+	for p: Variant in w.rooms:
+		var r: Variant = w.rooms[p]
+		if not p is Vector2i or not r is Dictionary:
+			return false
+		if not r.get("id") is String or not r.get("variant") is String or not r.get("turns") is int \
+				or not r.get("ports") is String or not r.get("rows") is Array or not r.get("stations") is Array:
+			return false
+		for row: Variant in r.rows:
+			if not row is String:
+				return false
+		for station: Variant in r.stations:
+			if not station is Vector2i:
+				return false
+	return true
+
+
 static func check(world: Dictionary, kit: Kit) -> String:
+	if not well_formed(world):
+		return "BAD_DATA"
 	var rooms: Dictionary = world.rooms
 	if not rooms.has(world.target) or world.target in world.entries:
 		return "MISSING_TARGET"
+	var ids := {}
 	var graph := {}
 	var entries := []
 	var edges := 0
 	for p: Vector2i in rooms:
 		var r: Dictionary = rooms[p]
 		if r.id in ["D01","D02"] or not kit.fits(r.id,r.variant,r.turns,r.ports):
+			return "BAD_SOCKET"
+		ids[p] = r.id
+		if r.id == "L06" and ("I" not in r.ports or (r.variant == "B" and "P" not in r.ports)):
 			return "BAD_SOCKET"
 		graph[p] = r.ports
 		var expected := kit.room(r.id,r.variant,r.turns,r.ports)
@@ -79,10 +122,15 @@ static func check(world: Dictionary, kit: Kit) -> String:
 						or (r.id.begins_with("E") and other.id.begins_with("E")):
 					return "BAD_SOCKET"
 				edges += 1
-	if entries.size() < 2 or entries != world.entries or world.hidden not in entries:
+	entries.sort()
+	var supplied: Array = world.entries.duplicate()
+	supplied.sort()
+	if entries.size() < 2 or entries != supplied or world.hidden not in entries:
 		return "BAD_ENTRY"
 	if edges != 2*world.edges or world.edges < rooms.size() or distances(graph,[entries[0]]).size() != rooms.size():
 		return "DISCONNECTED"
+	if not Neighbors.valid(ids,Neighbors.links(graph)):
+		return "BAD_NEIGHBOR"
 	var start: Vector2i = entries[1] if entries[0] == world.hidden else entries[0]
 	var expected_routes := routes(graph,start,world.target)
 	if expected_routes.is_empty() or expected_routes != world.get("routes",[]):
