@@ -9,6 +9,9 @@ const Trials = preload("res://sim/maps/trials.gd")
 const Access = preload("res://sim/maps/approaches.gd")
 const NAMES := ["tavern","merchant","workshop","market","inn","warehouse","guild",
 	"manor","townhall","exchange","palace","castle"]
+const SLOT_MODE := 5
+var slot_panel := preload("slot_fields.gd").new()
+var selection := {}
 var access := OptionButton.new()
 var door_report := {}
 var comparison := {}
@@ -55,6 +58,7 @@ func _ready() -> void:
 	number.max_value = 2147483647
 	number.value = 41
 	number.custom_minimum_size.x = 205
+	number.get_line_edit().expand_to_text_length = true
 	tools.add_child(number)
 	var next := Button.new()
 	next.text = _t("NEXT")
@@ -73,7 +77,7 @@ func _ready() -> void:
 		mode.add_item(_t(key))
 	tools.add_child(mode)
 	mode.item_selected.connect(func(_i: int) -> void: refresh_view())
-	for key in ["BASE_MAP","DOOR","DISCREET","NO_KIT","PROFILES"]:
+	for key in ["BASE_MAP","DOOR","DISCREET","NO_KIT","PROFILES","SLOT_MODE"]:
 		access.add_item(_t(key))
 	tools.add_child(access)
 	access.item_selected.connect(func(_i: int) -> void: generate())
@@ -85,6 +89,10 @@ func _ready() -> void:
 	profiles.setup(lang)
 	add_child(profiles)
 	profiles.changed.connect(generate)
+	slot_panel.setup(lang)
+	add_child(slot_panel)
+	slot_panel.changed.connect(generate)
+	slot_panel.search.pressed.connect(_search_slot)
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(status)
 	var body := HBoxContainer.new()
@@ -119,11 +127,17 @@ func generate() -> void:
 	rank.max_value = Maps.FAMILIES[id].limit
 	rank.min_value = Maps.FAMILIES[id].get("min",1)
 	rank.set_block_signals(false)
-	world = generator.build(id,int(rank.value),int(number.value))
-	instance = World.populate(world,int(day.value))
 	validation = ""
 	door_report = {}
 	comparison = {}
+	selection = {}
+	if access.selected == SLOT_MODE:
+		world = {}
+		instance = {}
+		refresh_view()
+		return
+	world = generator.build(id,int(rank.value),int(number.value))
+	instance = World.populate(world,int(day.value))
 	if not instance.is_empty() and access.selected == 4:
 		chosen = world.target
 		comparison = profiles.compare(instance)
@@ -144,6 +158,23 @@ func generate() -> void:
 		validation += _line(_t("CONTACT_CHECK") % contact,Check.run(instance,{"scout":true,"contact":contact}))
 		if report.has("threshold"):
 			validation += _trial_lines(report)
+	refresh_view()
+
+
+func _search_slot() -> void:
+	if access.selected != SLOT_MODE:
+		return
+	var state := profiles.state_for(int(day.value))
+	selection = slot_panel.run(NAMES[family.selected],int(rank.value),int(number.value),
+		state,state.minute+int(profiles.fields.LEFT.value))
+	instance = selection.candidate.get("world",{})
+	world = instance.get("map",{})
+	comparison = selection.candidate.get("comparison",{})
+	door_report = comparison.get("reference",{})
+	validation = slot_panel.report(selection,lang)
+	if not instance.is_empty():
+		chosen = world.target
+		validation += "\n"+_comparison_lines(comparison)
 	refresh_view()
 
 
@@ -216,7 +247,11 @@ static func _hour(seconds: int) -> String:
 func refresh_view() -> void:
 	var author := mode.selected == 0
 	access.visible = author
-	profiles.visible = author and access.selected == 4
+	var slot := access.selected == SLOT_MODE
+	profiles.visible = author and (access.selected == 4 or slot)
+	profiles.knowledge.visible = not slot
+	slot_panel.visible = author and slot
+	number.prefix = _t("PROFILE_SEED" if slot else "SEED")
 	route.visible = author and access.selected == 0
 	plan.route_index = route.selected-1 if route.visible else -1
 	plan.door_cells = door_report.get("crossing",{}).values() if author else []
@@ -228,7 +263,12 @@ func refresh_view() -> void:
 	plan.queue_redraw()
 	legend.text = ""
 	if instance.is_empty():
-		status.text = _t("ERROR")
+		if slot:
+			status.text = _t("RUN_SLOT" if author and selection.is_empty() else "EMPTY_SLOT")
+			if author:
+				notes.text = validation
+		else:
+			status.text = _t("ERROR")
 		return
 	var goal := _t(world.family.to_upper()+"_GOAL")
 	var start := (int(day.value)-1)*1440

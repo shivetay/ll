@@ -866,3 +866,42 @@ msgstr "Map · reference equipment"
 
 msgid "ED_MAP_NO_ELIGIBLE"
 msgstr "No plan meets the thresholds"
+
+msgid "ED_MAP_SLOT_MODE"
+msgstr "A08 · Candidate selection"
+
+msgid "ED_MAP_GENERATION"
+msgstr "Generation"
+
+msgid "ED_MAP_SLOT"
+msgstr "Slot"
+
+msgid "ED_MAP_PROFILE_SEED"
+msgstr "Profile seed"
+
+msgid "ED_MAP_RUN_SLOT"
+msgstr "Check slot"
+
+msgid "ED_MAP_EMPTY_SLOT"
+msgstr "No layout selected"
+
+msgid "ED_MAP_RESERVE_REQUIRED"
+msgstr "Reserve required from LL-042"
+
+msgid "ED_MAP_SELECTED"
+msgstr "Layout selected"
+
+msgid "ED_MAP_NO_TEMPLATE"
+msgstr "No compatible template"
+
+msgid "ED_MAP_MAP_FAILED"
+msgstr "Layout rejected"
+
+msgid "ED_MAP_WORLD_FAILED"
+msgstr "World generation failed"
+
+msgid "ED_MAP_BAD_REQUEST"
+msgstr "Invalid parameters"
+
+msgid "ED_MAP_BELOW_THRESHOLD"
+msgstr "Map below K threshold"

@@ -85,9 +85,14 @@ static func _player(w: Dictionary, p: Dictionary, deadline: int, evidence: Dicti
 ## Jedna wizyta po przedmiot. Oba warianty bez zakupów, eliksirów i premii pochodzenia.
 static func compare(w: Dictionary, state: Dictionary, deadline: int, evidence: Dictionary = {},
 		allow_scout := true) -> Dictionary:
+	return compare_snapshot(w,snapshot(state),deadline,evidence,allow_scout)
+
+
+static func compare_snapshot(w: Dictionary, profile: Dictionary, deadline: int, evidence: Dictionary,
+		allow_scout: bool) -> Dictionary:
 	var reference := Access.run(w,{"scout":true,"uses":1})
 	var player := {"code":reference.code}
 	if reference.has("threshold"):
-		player = _player(w,snapshot(state),deadline,evidence,allow_scout)
+		player = _player(w,profile,deadline,evidence,allow_scout)
 	return {"reference":reference,"player":player,
 		"available":reference.code == "THRESHOLD_MET" and player.code == "PLAN_OK"}

@@ -31,8 +31,8 @@ func setup(lang: Translation) -> void:
 		menu.item_selected.connect(func(_index: int) -> void: changed.emit())
 
 
-func compare(w: Dictionary) -> Dictionary:
-	var now: int = (w.day-1)*1440+int(fields.NOW.value)
+func state_for(day: int) -> Dictionary:
+	var now: int = (day-1)*1440+int(fields.NOW.value)
 	var hp := int(fields.HP.value)
 	var state := {"minute":now,"fatigue":int(fields.TIRED.value),
 		"profile":{"level":int(fields.LEVEL.value),"gold":0,"reputation":Profiles.Player.GUILD[guild.selected]},
@@ -42,5 +42,11 @@ func compare(w: Dictionary) -> Dictionary:
 		state.goods.tools["1"].hp = hp
 		if hp >= 10:
 			state.goods.selected = "1"
+	return state
+
+
+func compare(w: Dictionary) -> Dictionary:
+	var state := state_for(w.day)
+	var now: int = state.minute
 	var proof := Profiles.World.gate_at(w,now) if knowledge.selected == 1 else {}
 	return Profiles.compare(w,state,now+int(fields.LEFT.value),proof,knowledge.selected == 0)

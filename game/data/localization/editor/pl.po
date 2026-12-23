@@ -866,3 +866,42 @@ msgstr "Mapa · sprzęt referencyjny"
 
 msgid "ED_MAP_NO_ELIGIBLE"
 msgstr "Brak planu spełniającego progi"
+
+msgid "ED_MAP_SLOT_MODE"
+msgstr "A08 · Wybór kandydata"
+
+msgid "ED_MAP_GENERATION"
+msgstr "Generacja"
+
+msgid "ED_MAP_SLOT"
+msgstr "Pozycja"
+
+msgid "ED_MAP_PROFILE_SEED"
+msgstr "Ziarno profilu"
+
+msgid "ED_MAP_RUN_SLOT"
+msgstr "Sprawdź pozycję"
+
+msgid "ED_MAP_EMPTY_SLOT"
+msgstr "Brak wybranego układu"
+
+msgid "ED_MAP_RESERVE_REQUIRED"
+msgstr "Potrzebna rezerwa LL-042"
+
+msgid "ED_MAP_SELECTED"
+msgstr "Wybrano układ"
+
+msgid "ED_MAP_NO_TEMPLATE"
+msgstr "Brak zgodnego szablonu"
+
+msgid "ED_MAP_MAP_FAILED"
+msgstr "Odrzucony układ"
+
+msgid "ED_MAP_WORLD_FAILED"
+msgstr "Nie udało się utworzyć świata"
+
+msgid "ED_MAP_BAD_REQUEST"
+msgstr "Nieprawidłowe parametry"
+
+msgid "ED_MAP_BELOW_THRESHOLD"
+msgstr "Mapa poniżej progu K"

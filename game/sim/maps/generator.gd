@@ -21,6 +21,7 @@ const FAMILIES := {
 	"merchant":{"limit":22,"goal":"T02","pool":["B05","S02","S07","T04"]},
 	"workshop":{"limit":10,"goal":"T08","pool":["B04","B05","S07"]}}
 const VERSION := "rooms-2"
+const ATTEMPTS := 8
 var kit := Kit.new()
 
 
@@ -144,7 +145,7 @@ static func _deepest(rooms: Dictionary, depth: Dictionary, goal: String) -> Arra
 
 
 func build(family: String, k: int, seed_value: int, attempt := 0) -> Dictionary:
-	if not FAMILIES.has(family) or k < FAMILIES[family].get("min",1) or k > FAMILIES[family].limit or attempt < 0 or attempt >= 8:
+	if not FAMILIES.has(family) or k < FAMILIES[family].get("min",1) or k > FAMILIES[family].limit or attempt < 0 or attempt >= ATTEMPTS:
 		return {}
 	var key := "%s/%s/%d/%d/%d" % [VERSION,family,k,seed_value,attempt]
 	var layout := stream(key,"graph")
@@ -196,7 +197,7 @@ func check(world: Dictionary) -> String:
 	var problem := Audit.check(world,kit)
 	if problem != "":
 		return problem
-	if world.version != VERSION or world.attempt < 0 or world.attempt >= 8:
+	if world.version != VERSION or world.attempt < 0 or world.attempt >= ATTEMPTS:
 		return "BAD_VERSION"
 	if not FAMILIES.has(world.family) or world.k < FAMILIES[world.family].get("min",1) or world.k > FAMILIES[world.family].limit:
 		return "NO_TEMPLATE"
