@@ -8,7 +8,13 @@ const VERSION := "trials-1"
 
 
 static func summary(plans: Array, k: int) -> Dictionary:
-	var threshold := Evidence.threshold(plans,k)
+	# W tym wariancie jedyną metodą jest piesze dojście po przedmiot.
+	# Najpierw oceń każdy plan osobno, potem policz różne bramy.
+	var eligible := {}
+	for plan: Dictionary in plans:
+		if plan.get("entry") is Vector2i and Evidence.threshold([plan],k).eligible == 1:
+			eligible[plan.entry] = plan
+	var threshold := Evidence.threshold(eligible.values(),k)
 	return {"threshold":threshold,"missing":maxi(0,threshold.methods-threshold.eligible)}
 
 

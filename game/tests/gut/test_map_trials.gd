@@ -50,6 +50,8 @@ func test_sampling_repeats_and_restricting_entry_preserves_results() -> void:
 func test_threshold_never_pools_hits_and_margin_is_in_seconds() -> void:
 	var plans := [{"hits":22,"margin_s":900},{"hits":22,"margin_s":900},
 		{"hits":23,"margin_s":239},{"hits":23,"margin_s":240}]
+	for i in plans.size():
+		plans[i].entry = Vector2i(i,0)
 	var summary := Trials.summary(plans,10)
 	assert_eq(summary.threshold.eligible,1)
 	assert_eq(summary.missing,2)

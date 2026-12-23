@@ -10,6 +10,8 @@ var hidden: Vector2i
 var gate_until: int
 var staff: Array
 var target: Vector2i
+var required_contact := {}
+var required_keys := {}
 var locks := {}
 var rooms := {}
 var moving := {}
@@ -31,7 +33,15 @@ func _init(w: Dictionary, request: Dictionary, start_min: int) -> void:
 	target = w.map.target*12+w.map.rooms[w.map.target].stations[0]
 	var day := start_min/1440+1
 	staff = w.staff if day == w.day else World.populate(w.map,day).staff
+	if request.has("contact"):
+		var lead: Dictionary = staff.front()
+		var block: Dictionary = lead.blocks[1]
+		required_contact = {"id":request.contact,"cell":w.objects[lead.object].cell,
+			"start":block.start,"end":block.end}
 	for key: Dictionary in request.get("keys",[]):
+		var expected := key.duplicate(true)
+		expected.cell = key.source*12+w.map.rooms[key.source].stations[0]
+		required_keys[key.id] = expected
 		locks[key.lock] = key.id
 	if not locks.is_empty():
 		for p: Vector2i in w.map.rooms:
@@ -69,6 +79,14 @@ func _advance(seconds: int) -> bool:
 	return true
 
 
+func _enter(cell: Vector2i) -> bool:
+	while moving.has(result.tick) and cell in moving[result.tick]:
+		if not _advance(1):
+			return false
+	result.cell = cell
+	return true
+
+
 func _move(next: Vector2i) -> String:
 	if result.cell.distance_squared_to(next) != 1:
 		return "NO_PLAN"
@@ -78,11 +96,7 @@ func _move(next: Vector2i) -> String:
 			return "LOCKED"
 	if not _advance(World.STEP):
 		return "TIME_WINDOW"
-	while moving.has(result.tick) and next in moving[result.tick]:
-		if not _advance(1):
-			return "TIME_WINDOW"
-	result.cell = next
-	return ""
+	return "" if _enter(next) else "TIME_WINDOW"
 
 
 func _event(event: Dictionary) -> String:
@@ -90,6 +104,8 @@ func _event(event: Dictionary) -> String:
 	if result.cell != data.cell:
 		return "NO_PLAN"
 	if event.kind == "contact":
+		if data != required_contact or result.contact != "" or result.taken:
+			return "NPC_UNAVAILABLE"
 		var begin := maxi(lead_start,data.start-start_s)
 		if not _advance(maxi(0,begin-result.tick)):
 			return "TIME_WINDOW"
@@ -97,14 +113,18 @@ func _event(event: Dictionary) -> String:
 		return "TIME_WINDOW"
 	match event.kind:
 		"key","return":
+			if required_keys.get(data.get("id")) != data or result.returns.has(data.id):
+				return "BAD_KEY"
 			if data.source == hidden:
 				if result.tick >= gate_until:
 					return "FACT_UNAVAILABLE"
 				result.margin_s = mini(result.margin_s,gate_until-result.tick)
 			if event.kind == "key":
+				if held.has(data.id) or result.taken:
+					return "BAD_KEY"
 				held[data.id] = result.cell
 			else:
-				if held.get(data.id) != result.cell:
+				if not result.taken or held.get(data.id) != result.cell:
 					return "BAD_KEY"
 				if result.tick > data.due_s:
 					return "KEY_LATE"
@@ -118,17 +138,27 @@ func _event(event: Dictionary) -> String:
 			result.contact = data.id
 			result.margin_s = mini(result.margin_s,end-result.tick)
 		"take":
-			if result.cell != target:
+			if result.cell != target or result.taken:
 				return "MISSING_TARGET"
+			if held.size() != required_keys.size() or result.contact != required_contact.get("id",""):
+				return "NO_PLAN"
 			result.taken = true
+		_:
+			return "NO_PLAN"
 	return ""
 
 
 func sample(plan: Dictionary, seed_key: String) -> Dictionary:
 	held.clear()
-	result = {"code":"NO_PLAN","seed":seed_key,"tick":0,"cell":plan.path.front(),
+	result = {"code":"NO_PLAN","seed":seed_key,"tick":0,"cell":null,"entry_tick":-1,
 		"offsets":{},"taken":false,"returns":{},"contact":"","margin_s":window}
+	if not plan.get("path") is Array or plan.path.is_empty() or not plan.get("events") is Array:
+		return result
 	_schedule(seed_key)
+	if not _enter(plan.path.front()):
+		result.code = "TIME_WINDOW"
+		return result
+	result.entry_tick = result.tick
 	var cursor := 0
 	for i in plan.path.size():
 		if i > 0:
@@ -142,7 +172,8 @@ func sample(plan: Dictionary, seed_key: String) -> Dictionary:
 			cursor += 1
 	if plan.entry == hidden and result.tick >= gate_until:
 		result.code = "FACT_UNAVAILABLE"
-	elif cursor != plan.events.size() or not held.is_empty() or not result.taken or result.cell != plan.path.front():
+	elif cursor != plan.events.size() or not held.is_empty() or not result.taken or result.cell != plan.path.front() \
+			or result.returns.size() != required_keys.size() or result.contact != required_contact.get("id",""):
 		result.code = "NO_PLAN"
 	else:
 		result.code = "SUCCESS"
