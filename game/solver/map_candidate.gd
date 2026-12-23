@@ -25,8 +25,12 @@ static func quest_seed(request: Dictionary) -> String:
 	return JSON.stringify([VERSION,request.profile_seed,request.generation,request.slot]).sha256_text()
 
 
+static func _variant(id: String) -> String:
+	return Profiles.Access.Market.VERSION if id == "market" else VARIANT
+
+
 static func map_seed(quest: String, family: String, k: int, attempt: int) -> int:
-	var parts := [quest,Maps.VERSION,VARIANT,family,k,attempt]
+	var parts := [quest,Maps.VERSION,_variant(family),family,k,attempt]
 	return JSON.stringify(parts).sha256_text().left(8).hex_to_int() & 0x7fffffff
 
 
@@ -61,6 +65,7 @@ func _init(input: Dictionary, state: Dictionary, proof: Dictionary = {}) -> void
 		return
 	request = input.duplicate()
 	family = request.family
+	result.variant = _variant(family)
 	k = request.k
 	var spec: Dictionary = Maps.FAMILIES.get(family,{})
 	if spec.is_empty() or k < spec.get("min",1) or k > spec.limit:
@@ -114,11 +119,12 @@ func _attempt(attempt: int) -> void:
 		result.code = "SELECTED"
 		result.candidate = {"world":pair.player.visit_world,"comparison":pair}
 		pair.player.erase("visit_world")
+		pair.reference.erase("visit_world")
 
 
 func _reserve() -> void:
 	result.code = "RESERVE_REQUIRED"
-	result.reserve = {"version":VERSION,"map_version":Maps.VERSION,"variant":VARIANT,
+	result.reserve = {"version":VERSION,"map_version":Maps.VERSION,"variant":result.variant,
 		"data_id":result.data_id,"trials_version":result.trials_version,"generation":request.generation,
 		"quest_seed":result.quest_seed,"slot":request.slot,"family":family,"k":k,
 		"deadline_min":request.deadline_min,"allow_scout":request.allow_scout,"no_purchase":true}

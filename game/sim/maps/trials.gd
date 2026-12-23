@@ -3,6 +3,7 @@ extends RefCounted
 
 const Check = preload("validation.gd")
 const Visit = preload("trial_visit.gd")
+const Market = Visit.Market
 const Evidence = preload("res://solver/evidence.gd")
 const VERSION := "trials-1"
 const ACCESS_VERSION := "a08-1"
@@ -17,9 +18,12 @@ static func summary(plans: Array, k: int, personal := false) -> Dictionary:
 		var method: String = plan.get("method","walk")
 		var expected := VERSION if method == "walk" else ACCESS_VERSION
 		var key: String = plan.get("context_id","")
+		if method in Market.METHODS:
+			expected = Market.VERSION
 		if (personal and key.is_empty()) or (variant != "" and context != key) \
 				or plan.get("personal",false) != personal or (personal and method == "walk") \
-				or method not in ["walk","key","force"] or plan.get("variant",VERSION) != expected \
+				or (method not in ["walk","key","force"] and method not in Market.METHODS) \
+				or plan.get("variant",VERSION) != expected \
 				or (variant != "" and variant != expected):
 			eligible.clear()
 			break
@@ -52,6 +56,10 @@ static func evaluate(plan: Dictionary, visit: Visit, signature: String, start_mi
 	# Dane poprzedniego wykonania nie mogą przejść do nowej oceny.
 	plan.personal = not visit.profile_key.is_empty()
 	var context := [signature,start_min,visit.window,visit.gate_from,visit.gate_until,visit.profile_key]
+	if visit.market != null:
+		plan.variant = Market.VERSION
+		var market := visit.market
+		context.append_array([Market.VERSION,market.lures,market.discreet,market.seconds,market.lead])
 	if visit.door != null:
 		var door := visit.door
 		context.append_array([door.uses,door.key_version,door.due_s,door.discreet])

@@ -2,6 +2,7 @@
 extends RefCounted
 
 const World = preload("world.gd")
+const Market = preload("market.gd")
 const Door = preload("door.gd")
 const Route = preload("check_route.gd")
 
@@ -15,6 +16,7 @@ var target: Vector2i
 var required_contact := {}
 var required_keys := {}
 var door: Door
+var market: Market
 var profile_key := ""
 var locks := {}
 var rooms := {}
@@ -88,11 +90,15 @@ func _enter(cell: Vector2i) -> bool:
 	while moving.has(result.tick) and cell in moving[result.tick]:
 		if not _advance(1):
 			return false
+	if market != null:
+		result.previous = result.cell
 	result.cell = cell
 	return true
 
 
 func _move(next: Vector2i) -> String:
+	if market != null and not market.grid.floor_cells.has(next):
+		return "NO_PLAN"
 	if result.cell.distance_squared_to(next) != 1:
 		return "NO_PLAN"
 	if door != null and (door.blocks(result.cell,next) or (door.contains(next) and not result.opened)):
@@ -114,6 +120,18 @@ func _event(event: Dictionary, path: Array) -> String:
 	var data: Dictionary = event.data
 	if result.cell != data.get("cell"):
 		return "NO_PLAN"
+	if event.kind == "distract":
+		var next: int = event.at+1
+		if market == null or result.method != "distract" or result.cell != market.side \
+				or result.taken or result.noise != 0 or next >= path.size() or path[next] != target:
+			return "NO_PLAN"
+		if not _knows_gate():
+			return "FACT_UNAVAILABLE"
+		result.lures -= Market.A04[7]
+		result.noise = Market.A04[3]
+		if not _advance(market.seconds):
+			return "TIME_WINDOW"
+		return market.react(start_s,result)
 	if event.kind == "open":
 		var next: int = event.at+1
 		if door == null or result.opened or not door.crossing.has(result.cell) \
@@ -180,6 +198,13 @@ func _event(event: Dictionary, path: Array) -> String:
 				return "MISSING_TARGET"
 			if held.size() != required_keys.size() or result.contact != required_contact.get("id",""):
 				return "NO_PLAN"
+			if market != null:
+				if not _knows_gate():
+					return "FACT_UNAVAILABLE"
+				result.margin_s = mini(result.margin_s,gate_until-result.tick)
+				var failure := market.take(start_s,result)
+				if failure != "":
+					return failure
 			result.taken = true
 		_:
 			return "NO_PLAN"
@@ -190,17 +215,31 @@ func sample(plan: Dictionary, seed_key: String) -> Dictionary:
 	held.clear()
 	result = {"code":"NO_PLAN","seed":seed_key,"tick":0,"cell":null,"entry_tick":-1,
 		"offsets":{},"taken":false,"returns":{},"contact":"","margin_s":window}
+	if market != null:
+		var method: String = plan.get("method","")
+		var error := market.reason(method)
+		if error != "":
+			result.code = error
+			return result
+		result.merge({"method":method,"lures":market.lures,"noise":0,"distracted":"","until_s":0})
+	elif plan.get("method","") in Market.METHODS:
+		return result
 	if door != null:
 		if plan.get("method") != door.method:
 			return result
 		result.merge({"opened":false,"trace":false,"noise":0,"uses":door.uses})
 	if not plan.get("path") is Array or plan.path.is_empty() or not plan.get("events") is Array:
 		return result
+	if market != null and (not plan.get("entry") is Vector2i or market.gates.get(plan.path.front()) != plan.entry):
+		return result
 	_schedule(seed_key)
 	if not _enter(plan.path.front()):
 		result.code = "TIME_WINDOW"
 		return result
 	result.entry_tick = result.tick
+	if market != null and plan.entry == hidden and not _knows_gate():
+		result.code = "FACT_UNAVAILABLE"
+		return result
 	var cursor := 0
 	for i in plan.path.size():
 		if i > 0:

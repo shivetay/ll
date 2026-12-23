@@ -757,10 +757,10 @@ msgid "ED_MAP_DOOR"
 msgstr "A08 · Klucz lub siła"
 
 msgid "ED_MAP_DISCREET"
-msgstr "A08 · Dyskrecja"
+msgstr "A08 / A04 · Dyskrecja"
 
 msgid "ED_MAP_NO_KIT"
-msgstr "A08 · Bez narzędzia"
+msgstr "A08 / A04 · Bez narzędzia"
 
 msgid "ED_MAP_DOOR_SOURCE"
 msgstr "A08 · Klucz w strefie %s, drzwi przy %s"
@@ -802,7 +802,7 @@ msgid "ED_MAP_SEARCH_LIMIT"
 msgstr "Limit 5 podejść"
 
 msgid "ED_MAP_PROFILES"
-msgstr "A08 · Porównaj profile"
+msgstr "A08 / A04 · Porównaj profile"
 
 msgid "ED_MAP_LEVEL"
 msgstr "Poziom"
@@ -832,10 +832,10 @@ msgid "ED_MAP_NO_SCOUT"
 msgstr "Bez wiedzy i zwiadu"
 
 msgid "ED_MAP_AVAILABLE"
-msgstr "Dostępne w próbie A08"
+msgstr "Dostępne w próbie"
 
 msgid "ED_MAP_BLOCKED"
-msgstr "Niedostępne w próbie A08"
+msgstr "Niedostępne w próbie"
 
 msgid "ED_MAP_PERSONAL"
 msgstr "Gracz · 0 złota"
@@ -868,7 +868,7 @@ msgid "ED_MAP_NO_ELIGIBLE"
 msgstr "Brak planu spełniającego progi"
 
 msgid "ED_MAP_SLOT_MODE"
-msgstr "A08 · Wybór kandydata"
+msgstr "A08 / A04 · Wybór kandydata"
 
 msgid "ED_MAP_GENERATION"
 msgstr "Generacja"
@@ -911,3 +911,24 @@ msgstr "Sprawdzono %d/%d układów"
 
 msgid "ED_MAP_ENTRY_PROOF"
 msgstr "Potwierdzone wejście · dzień %d · %s"
+
+msgid "ED_MAP_OPEN"
+msgstr "A04 · Targowisko"
+
+msgid "ED_MAP_QUIET"
+msgstr "Cicho"
+
+msgid "ED_MAP_DISTRACT"
+msgstr "Odwróć uwagę"
+
+msgid "ED_MAP_LURE"
+msgstr "1 wabik"
+
+msgid "ED_MAP_NO_LURE"
+msgstr "Brak wabika"
+
+msgid "ED_MAP_NO_NOISE"
+msgstr "Hałas wyklucza dyskrecję"
+
+msgid "ED_MAP_STALL"
+msgstr "Dzień %d · %s. Cicho od tyłu lub z boku z A04. A04 zużywa 1 wabik. Czas bazowy 6 s, hałas 600/1000."
