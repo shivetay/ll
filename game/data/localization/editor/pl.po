@@ -311,3 +311,402 @@ msgstr "Najkrótsza trasa"
 
 msgid "ED_MAP_DETOUR"
 msgstr "Alternatywna trasa"
+
+msgid "ED_MAP_MARKET"
+msgstr "Targowisko"
+
+msgid "ED_MAP_INN"
+msgstr "Gospoda"
+
+msgid "ED_MAP_WAREHOUSE"
+msgstr "Magazyn"
+
+msgid "ED_MAP_GUILD"
+msgstr "Dom cechowy"
+
+msgid "ED_MAP_MANOR"
+msgstr "Dwór"
+
+msgid "ED_MAP_TOWNHALL"
+msgstr "Ratusz"
+
+msgid "ED_MAP_EXCHANGE"
+msgstr "Kantor"
+
+msgid "ED_MAP_PALACE"
+msgstr "Pałac"
+
+msgid "ED_MAP_CASTLE"
+msgstr "Zamek"
+
+msgid "ED_MAP_MARKET_GOAL"
+msgstr "Puchar"
+
+msgid "ED_MAP_INN_GOAL"
+msgstr "Kufer"
+
+msgid "ED_MAP_WAREHOUSE_GOAL"
+msgstr "Skrzynka"
+
+msgid "ED_MAP_GUILD_GOAL"
+msgstr "Relikwiarz"
+
+msgid "ED_MAP_MANOR_GOAL"
+msgstr "Miniatura"
+
+msgid "ED_MAP_TOWNHALL_GOAL"
+msgstr "Pieczęć"
+
+msgid "ED_MAP_EXCHANGE_GOAL"
+msgstr "Sakiewka"
+
+msgid "ED_MAP_PALACE_GOAL"
+msgstr "Diadem"
+
+msgid "ED_MAP_CASTLE_GOAL"
+msgstr "Regalia"
+
+msgid "ED_MAP_AUTHOR"
+msgstr "Autor"
+
+msgid "ED_MAP_PLAYER"
+msgstr "Gracz"
+
+msgid "ED_MAP_SCOUT"
+msgstr "Po zwiadzie"
+
+msgid "ED_MAP_DAY"
+msgstr "Dzień"
+
+msgid "ED_MAP_CLIENT"
+msgstr "Cel: %s    ·    Znane wejścia: %d"
+
+msgid "ED_MAP_SKETCH"
+msgstr "Szkic klienta • Zieleń – znane wejście • Złoto – cel"
+
+msgid "ED_MAP_PROOF"
+msgstr "Zwiad 12 h • Potwierdzone wejście i godziny pracy"
+
+msgid "ED_MAP_WORK"
+msgstr "Praca"
+
+msgid "ED_MAP_BREAK"
+msgstr "Przerwa"
+
+msgid "ED_MAP_IN"
+msgstr "Dojście"
+
+msgid "ED_MAP_OUT"
+msgstr "Powrót"
+
+msgid "ED_MAP_ABSENT"
+msgstr "Poza mapą"
+
+msgid "ED_MAP_CAST"
+msgstr "Obsada"
+
+msgid "ED_MAP_ITEMS"
+msgstr "Obiekty"
+
+msgid "ED_MAP_PICK"
+msgstr "Wybierz strefę, aby sprawdzić wyposażenie."
+
+msgid "ED_MAP_N01"
+msgstr "Praczka"
+
+msgid "ED_MAP_N02"
+msgstr "Tragarz"
+
+msgid "ED_MAP_N03"
+msgstr "Woźny"
+
+msgid "ED_MAP_N04"
+msgstr "Kramarka"
+
+msgid "ED_MAP_N05"
+msgstr "Kupiec hurtowy"
+
+msgid "ED_MAP_N06"
+msgstr "Rzeczoznawczyni"
+
+msgid "ED_MAP_N07"
+msgstr "Złotniczka"
+
+msgid "ED_MAP_N08"
+msgstr "Introligator"
+
+msgid "ED_MAP_N09"
+msgstr "Cieśla"
+
+msgid "ED_MAP_N10"
+msgstr "Karczmarz"
+
+msgid "ED_MAP_N11"
+msgstr "Kucharka"
+
+msgid "ED_MAP_N12"
+msgstr "Ochmistrz"
+
+msgid "ED_MAP_N13"
+msgstr "Dziedziczka"
+
+msgid "ED_MAP_N14"
+msgstr "Rajca"
+
+msgid "ED_MAP_N15"
+msgstr "Dworzanin"
+
+msgid "ED_MAP_N16"
+msgstr "Kronikarz"
+
+msgid "ED_MAP_N17"
+msgstr "Opiekunka kaplicy"
+
+msgid "ED_MAP_N18"
+msgstr "Kantor chóru"
+
+msgid "ED_MAP_N19"
+msgstr "Pisarz miejski"
+
+msgid "ED_MAP_N20"
+msgstr "Archiwistka"
+
+msgid "ED_MAP_N21"
+msgstr "Herold"
+
+msgid "ED_MAP_N22"
+msgstr "Strażnik miejski"
+
+msgid "ED_MAP_N23"
+msgstr "Dozorczyni bramy"
+
+msgid "ED_MAP_N24"
+msgstr "Starszy strażnik"
+
+msgid "ED_MAP_N25"
+msgstr "Kwatermistrz"
+
+msgid "ED_MAP_N26"
+msgstr "Pisarz obozowy"
+
+msgid "ED_MAP_N27"
+msgstr "Goniec"
+
+msgid "ED_MAP_N28"
+msgstr "Woźnica"
+
+msgid "ED_MAP_N29"
+msgstr "Pątniczka"
+
+msgid "ED_MAP_N30"
+msgstr "Muzykant"
+
+msgid "ED_MAP_N31"
+msgstr "Paser"
+
+msgid "ED_MAP_N32"
+msgstr "Informatorka"
+
+msgid "ED_MAP_N33"
+msgstr "Pośrednik"
+
+msgid "ED_MAP_N34"
+msgstr "Zielarka"
+
+msgid "ED_MAP_N35"
+msgstr "Alchemik"
+
+msgid "ED_MAP_N36"
+msgstr "Organizatorka turnieju"
+
+msgid "ED_MAP_M01"
+msgstr "Ława"
+
+msgid "ED_MAP_M02"
+msgstr "Lada"
+
+msgid "ED_MAP_M03"
+msgstr "Stół roboczy"
+
+msgid "ED_MAP_M04"
+msgstr "Regał"
+
+msgid "ED_MAP_M05"
+msgstr "Przegroda"
+
+msgid "ED_MAP_M06"
+msgstr "Balustrada"
+
+msgid "ED_MAP_M07"
+msgstr "Kram"
+
+msgid "ED_MAP_M08"
+msgstr "Żywopłot"
+
+msgid "ED_MAP_M09"
+msgstr "Ława chórowa"
+
+msgid "ED_MAP_M10"
+msgstr "Stół obrad"
+
+msgid "ED_MAP_M11"
+msgstr "Szafa depozytowa"
+
+msgid "ED_MAP_M12"
+msgstr "Obrzeże drogi"
+
+msgid "ED_MAP_M13"
+msgstr "Kufer podróżny"
+
+msgid "ED_MAP_M14"
+msgstr "Biurko"
+
+msgid "ED_MAP_M15"
+msgstr "Stół biesiadny"
+
+msgid "ED_MAP_M16"
+msgstr "Stos skrzyń"
+
+msgid "ED_MAP_M17"
+msgstr "Łoże"
+
+msgid "ED_MAP_M18"
+msgstr "Warsztat mistrza"
+
+msgid "ED_MAP_M19"
+msgstr "Beczka"
+
+msgid "ED_MAP_M20"
+msgstr "Słupek"
+
+msgid "ED_MAP_M21"
+msgstr "Postument"
+
+msgid "ED_MAP_M22"
+msgstr "Kaseta"
+
+msgid "ED_MAP_M23"
+msgstr "Waga szalkowa"
+
+msgid "ED_MAP_M24"
+msgstr "Kosz"
+
+msgid "ED_MAP_I01"
+msgstr "Znak depozytu"
+
+msgid "ED_MAP_I02"
+msgstr "Księga wpisów"
+
+msgid "ED_MAP_I03"
+msgstr "Znak taboru"
+
+msgid "ED_MAP_I04"
+msgstr "Drogowskaz"
+
+msgid "ED_MAP_I05"
+msgstr "Zaproszenie"
+
+msgid "ED_MAP_I06"
+msgstr "Znak właściciela"
+
+msgid "ED_MAP_I07"
+msgstr "Tuba posłańca"
+
+msgid "ED_MAP_I08"
+msgstr "Numer petenta"
+
+msgid "ED_MAP_I09"
+msgstr "Lista nazwisk"
+
+msgid "ED_MAP_I10"
+msgstr "Pakunek"
+
+msgid "ED_MAP_I11"
+msgstr "List przewozowy"
+
+msgid "ED_MAP_I12"
+msgstr "Tabliczka sali"
+
+msgid "ED_MAP_I13"
+msgstr "Rejestr dyżuru"
+
+msgid "ED_MAP_I14"
+msgstr "Plan pomieszczeń"
+
+msgid "ED_MAP_I15"
+msgstr "Znak zbiórki"
+
+msgid "ED_MAP_I16"
+msgstr "Obwieszczenie"
+
+msgid "ED_MAP_I17"
+msgstr "Znacznik sprzedawcy"
+
+msgid "ED_MAP_I18"
+msgstr "Tablica zamówień"
+
+msgid "ED_MAP_I19"
+msgstr "Kronika"
+
+msgid "ED_MAP_I20"
+msgstr "Punkt obserwacji"
+
+msgid "ED_MAP_I21"
+msgstr "Portret"
+
+msgid "ED_MAP_I22"
+msgstr "Znak świadka"
+
+msgid "ED_MAP_I23"
+msgstr "Rachunek"
+
+msgid "ED_MAP_I24"
+msgstr "Protokół"
+
+msgid "ED_MAP_I25"
+msgstr "Tablica fundacyjna"
+
+msgid "ED_MAP_I26"
+msgstr "Arkusz ugody"
+
+msgid "ED_MAP_I27"
+msgstr "Lista uczestników"
+
+msgid "ED_MAP_I28"
+msgstr "Taca wydawcza"
+
+msgid "ED_MAP_I29"
+msgstr "Etykieta partii"
+
+msgid "ED_MAP_I30"
+msgstr "Próbnik"
+
+msgid "ED_MAP_I31"
+msgstr "Spis wartości"
+
+msgid "ED_MAP_I32"
+msgstr "Pamiątka"
+
+msgid "ED_MAP_I33"
+msgstr "Katalog sygnatur"
+
+msgid "ED_MAP_I34"
+msgstr "Pokwitowanie skrytki"
+
+msgid "ED_MAP_I35"
+msgstr "Znacznik wyceny"
+
+msgid "ED_MAP_I36"
+msgstr "Oznaczenie przejścia"
+
+msgid "ED_MAP_I37"
+msgstr "Para miniatur"
+
+msgid "ED_MAP_I38"
+msgstr "Tacka na przesyłkę"
+
+msgid "ED_MAP_I39"
+msgstr "Wnęka wypoczynkowa"
+
+msgid "ED_MAP_I40"
+msgstr "Kaganek"

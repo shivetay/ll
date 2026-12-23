@@ -311,3 +311,402 @@ msgstr "Shortest route"
 
 msgid "ED_MAP_DETOUR"
 msgstr "Alternative route"
+
+msgid "ED_MAP_MARKET"
+msgstr "Market"
+
+msgid "ED_MAP_INN"
+msgstr "Roadside inn"
+
+msgid "ED_MAP_WAREHOUSE"
+msgstr "Warehouse"
+
+msgid "ED_MAP_GUILD"
+msgstr "Guildhall"
+
+msgid "ED_MAP_MANOR"
+msgstr "Manor"
+
+msgid "ED_MAP_TOWNHALL"
+msgstr "Town hall"
+
+msgid "ED_MAP_EXCHANGE"
+msgstr "Exchange"
+
+msgid "ED_MAP_PALACE"
+msgstr "Palace"
+
+msgid "ED_MAP_CASTLE"
+msgstr "Castle"
+
+msgid "ED_MAP_MARKET_GOAL"
+msgstr "Cup"
+
+msgid "ED_MAP_INN_GOAL"
+msgstr "Trunk"
+
+msgid "ED_MAP_WAREHOUSE_GOAL"
+msgstr "Crate"
+
+msgid "ED_MAP_GUILD_GOAL"
+msgstr "Reliquary"
+
+msgid "ED_MAP_MANOR_GOAL"
+msgstr "Miniature"
+
+msgid "ED_MAP_TOWNHALL_GOAL"
+msgstr "Seal"
+
+msgid "ED_MAP_EXCHANGE_GOAL"
+msgstr "Purse"
+
+msgid "ED_MAP_PALACE_GOAL"
+msgstr "Diadem"
+
+msgid "ED_MAP_CASTLE_GOAL"
+msgstr "Regalia"
+
+msgid "ED_MAP_AUTHOR"
+msgstr "Author"
+
+msgid "ED_MAP_PLAYER"
+msgstr "Player"
+
+msgid "ED_MAP_SCOUT"
+msgstr "After scouting"
+
+msgid "ED_MAP_DAY"
+msgstr "Day"
+
+msgid "ED_MAP_CLIENT"
+msgstr "Target: %s    ·    Known entries: %d"
+
+msgid "ED_MAP_SKETCH"
+msgstr "Client sketch • Green – known entrance • Gold – goal"
+
+msgid "ED_MAP_PROOF"
+msgstr "12 h scouting • Confirmed entry and working hours"
+
+msgid "ED_MAP_WORK"
+msgstr "Work"
+
+msgid "ED_MAP_BREAK"
+msgstr "Break"
+
+msgid "ED_MAP_IN"
+msgstr "Arrival"
+
+msgid "ED_MAP_OUT"
+msgstr "Departure"
+
+msgid "ED_MAP_ABSENT"
+msgstr "Off site"
+
+msgid "ED_MAP_CAST"
+msgstr "Cast"
+
+msgid "ED_MAP_ITEMS"
+msgstr "Objects"
+
+msgid "ED_MAP_PICK"
+msgstr "Select a zone to inspect its contents."
+
+msgid "ED_MAP_N01"
+msgstr "Washerwoman"
+
+msgid "ED_MAP_N02"
+msgstr "Porter"
+
+msgid "ED_MAP_N03"
+msgstr "Usher"
+
+msgid "ED_MAP_N04"
+msgstr "Stallholder"
+
+msgid "ED_MAP_N05"
+msgstr "Wholesaler"
+
+msgid "ED_MAP_N06"
+msgstr "Appraiser"
+
+msgid "ED_MAP_N07"
+msgstr "Goldsmith"
+
+msgid "ED_MAP_N08"
+msgstr "Bookbinder"
+
+msgid "ED_MAP_N09"
+msgstr "Carpenter"
+
+msgid "ED_MAP_N10"
+msgstr "Innkeeper"
+
+msgid "ED_MAP_N11"
+msgstr "Cook"
+
+msgid "ED_MAP_N12"
+msgstr "Steward"
+
+msgid "ED_MAP_N13"
+msgstr "Heiress"
+
+msgid "ED_MAP_N14"
+msgstr "Councillor"
+
+msgid "ED_MAP_N15"
+msgstr "Courtier"
+
+msgid "ED_MAP_N16"
+msgstr "Chronicler"
+
+msgid "ED_MAP_N17"
+msgstr "Chapel keeper"
+
+msgid "ED_MAP_N18"
+msgstr "Cantor"
+
+msgid "ED_MAP_N19"
+msgstr "Town clerk"
+
+msgid "ED_MAP_N20"
+msgstr "Archivist"
+
+msgid "ED_MAP_N21"
+msgstr "Herald"
+
+msgid "ED_MAP_N22"
+msgstr "City guard"
+
+msgid "ED_MAP_N23"
+msgstr "Gatekeeper"
+
+msgid "ED_MAP_N24"
+msgstr "Senior guard"
+
+msgid "ED_MAP_N25"
+msgstr "Quartermaster"
+
+msgid "ED_MAP_N26"
+msgstr "Camp clerk"
+
+msgid "ED_MAP_N27"
+msgstr "Courier"
+
+msgid "ED_MAP_N28"
+msgstr "Coachman"
+
+msgid "ED_MAP_N29"
+msgstr "Pilgrim"
+
+msgid "ED_MAP_N30"
+msgstr "Musician"
+
+msgid "ED_MAP_N31"
+msgstr "Fence"
+
+msgid "ED_MAP_N32"
+msgstr "Informant"
+
+msgid "ED_MAP_N33"
+msgstr "Broker"
+
+msgid "ED_MAP_N34"
+msgstr "Herbalist"
+
+msgid "ED_MAP_N35"
+msgstr "Alchemist"
+
+msgid "ED_MAP_N36"
+msgstr "Tournament organizer"
+
+msgid "ED_MAP_M01"
+msgstr "Bench"
+
+msgid "ED_MAP_M02"
+msgstr "Counter"
+
+msgid "ED_MAP_M03"
+msgstr "Workbench"
+
+msgid "ED_MAP_M04"
+msgstr "Shelf"
+
+msgid "ED_MAP_M05"
+msgstr "Partition"
+
+msgid "ED_MAP_M06"
+msgstr "Railing"
+
+msgid "ED_MAP_M07"
+msgstr "Stall"
+
+msgid "ED_MAP_M08"
+msgstr "Hedge"
+
+msgid "ED_MAP_M09"
+msgstr "Choir stall"
+
+msgid "ED_MAP_M10"
+msgstr "Council table"
+
+msgid "ED_MAP_M11"
+msgstr "Deposit cabinet"
+
+msgid "ED_MAP_M12"
+msgstr "Road edge"
+
+msgid "ED_MAP_M13"
+msgstr "Travel chest"
+
+msgid "ED_MAP_M14"
+msgstr "Desk"
+
+msgid "ED_MAP_M15"
+msgstr "Banquet table"
+
+msgid "ED_MAP_M16"
+msgstr "Crates"
+
+msgid "ED_MAP_M17"
+msgstr "Bed"
+
+msgid "ED_MAP_M18"
+msgstr "Master bench"
+
+msgid "ED_MAP_M19"
+msgstr "Barrel"
+
+msgid "ED_MAP_M20"
+msgstr "Post"
+
+msgid "ED_MAP_M21"
+msgstr "Pedestal"
+
+msgid "ED_MAP_M22"
+msgstr "Casket"
+
+msgid "ED_MAP_M23"
+msgstr "Scales"
+
+msgid "ED_MAP_M24"
+msgstr "Basket"
+
+msgid "ED_MAP_I01"
+msgstr "Deposit token"
+
+msgid "ED_MAP_I02"
+msgstr "Register"
+
+msgid "ED_MAP_I03"
+msgstr "Caravan token"
+
+msgid "ED_MAP_I04"
+msgstr "Signpost"
+
+msgid "ED_MAP_I05"
+msgstr "Invitation"
+
+msgid "ED_MAP_I06"
+msgstr "Owner token"
+
+msgid "ED_MAP_I07"
+msgstr "Courier tube"
+
+msgid "ED_MAP_I08"
+msgstr "Queue ticket"
+
+msgid "ED_MAP_I09"
+msgstr "Guest list"
+
+msgid "ED_MAP_I10"
+msgstr "Parcel"
+
+msgid "ED_MAP_I11"
+msgstr "Waybill"
+
+msgid "ED_MAP_I12"
+msgstr "Room sign"
+
+msgid "ED_MAP_I13"
+msgstr "Duty roster"
+
+msgid "ED_MAP_I14"
+msgstr "Floor plan"
+
+msgid "ED_MAP_I15"
+msgstr "Meeting sign"
+
+msgid "ED_MAP_I16"
+msgstr "Notice"
+
+msgid "ED_MAP_I17"
+msgstr "Seller token"
+
+msgid "ED_MAP_I18"
+msgstr "Orders"
+
+msgid "ED_MAP_I19"
+msgstr "Chronicle"
+
+msgid "ED_MAP_I20"
+msgstr "Lookout"
+
+msgid "ED_MAP_I21"
+msgstr "Portrait"
+
+msgid "ED_MAP_I22"
+msgstr "Witness token"
+
+msgid "ED_MAP_I23"
+msgstr "Bill"
+
+msgid "ED_MAP_I24"
+msgstr "Minutes"
+
+msgid "ED_MAP_I25"
+msgstr "Plaque"
+
+msgid "ED_MAP_I26"
+msgstr "Agreement"
+
+msgid "ED_MAP_I27"
+msgstr "Attendance list"
+
+msgid "ED_MAP_I28"
+msgstr "Tray"
+
+msgid "ED_MAP_I29"
+msgstr "Batch label"
+
+msgid "ED_MAP_I30"
+msgstr "Sample"
+
+msgid "ED_MAP_I31"
+msgstr "Inventory"
+
+msgid "ED_MAP_I32"
+msgstr "Memento"
+
+msgid "ED_MAP_I33"
+msgstr "Archive index"
+
+msgid "ED_MAP_I34"
+msgstr "Receipt"
+
+msgid "ED_MAP_I35"
+msgstr "Appraisal"
+
+msgid "ED_MAP_I36"
+msgstr "Passage"
+
+msgid "ED_MAP_I37"
+msgstr "Miniatures"
+
+msgid "ED_MAP_I38"
+msgstr "Parcel tray"
+
+msgid "ED_MAP_I39"
+msgstr "Rest alcove"
+
+msgid "ED_MAP_I40"
+msgstr "Lamp"

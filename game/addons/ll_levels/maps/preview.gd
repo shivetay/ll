@@ -3,7 +3,17 @@ extends VBoxContainer
 
 const Maps = preload("res://sim/maps/generator.gd")
 const Canvas = preload("plan.gd")
-const NAMES := ["tavern","merchant","workshop"]
+const World = preload("res://sim/maps/world.gd")
+const NAMES := ["tavern","merchant","workshop","market","inn","warehouse","guild",
+	"manor","townhall","exchange","palace","castle"]
+var mode := OptionButton.new()
+var clock := HSlider.new()
+var day := SpinBox.new()
+var time := Label.new()
+var legend := Label.new()
+var notes := RichTextLabel.new()
+var instance := {}
+var chosen := Vector2i.ZERO
 var generator := Maps.new()
 var family := OptionButton.new()
 var route := OptionButton.new()
@@ -51,12 +61,37 @@ func _ready() -> void:
 	family.item_selected.connect(func(_i: int) -> void: generate())
 	for field in [rank,number]:
 		field.value_changed.connect(func(_n: float) -> void: generate())
+	for key in ["AUTHOR","PLAYER","SCOUT"]:
+		mode.add_item(_t(key))
+	tools.add_child(mode)
+	mode.item_selected.connect(func(_i: int) -> void: refresh_view())
+	day.prefix = _t("DAY")
+	day.max_value = 9999
+	day.min_value = 1
+	tools.add_child(day)
+	day.value_changed.connect(func(_n: float) -> void: generate())
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(status)
-	add_child(plan)
-	plan.size_flags_vertical = SIZE_EXPAND_FILL
-	var legend := Label.new()
-	legend.text = _t("LEGEND")
+	var body := HBoxContainer.new()
+	body.size_flags_vertical = SIZE_EXPAND_FILL
+	add_child(body)
+	body.add_child(plan)
+	plan.size_flags_horizontal = SIZE_EXPAND_FILL
+	plan.picked.connect(func(p: Vector2i) -> void:
+		chosen = p
+		refresh_view())
+	body.add_child(notes)
+	notes.custom_minimum_size.x = 280
+	notes.selection_enabled = true
+	var bar := HBoxContainer.new()
+	add_child(bar)
+	bar.add_child(time)
+	bar.add_child(clock)
+	clock.size_flags_horizontal = SIZE_EXPAND_FILL
+	clock.max_value = 86399
+	clock.step = 1
+	clock.value = 18000
+	clock.value_changed.connect(func(_n: float) -> void: refresh_view())
 	legend.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(legend)
 	generate()
@@ -64,12 +99,67 @@ func _ready() -> void:
 
 func generate() -> void:
 	var id: String = NAMES[family.selected]
+	rank.set_block_signals(true)
+	rank.min_value = 1
 	rank.max_value = Maps.FAMILIES[id].limit
+	rank.min_value = Maps.FAMILIES[id].get("min",1)
+	rank.set_block_signals(false)
 	world = generator.build(id,int(rank.value),int(number.value))
-	plan.world = world
+	instance = World.populate(world,int(day.value))
+	if not instance.is_empty():
+		chosen = world.target
+	refresh_view()
+
+
+static func _hour(seconds: int) -> String:
+	var minutes := (seconds/60+300)%1440
+	return "%02d:%02d" % [minutes/60,minutes%60]
+
+
+func refresh_view() -> void:
+	var author := mode.selected == 0
+	route.visible = author
+	clock.get_parent().visible = author
+	notes.text = ""
+	plan.people.clear()
+	plan.world = {}
 	plan.queue_redraw()
-	if world.is_empty():
+	legend.text = ""
+	if instance.is_empty():
 		status.text = _t("ERROR")
 		return
-	status.text = _t("INFO") % [_t(id.to_upper()+"_GOAL"),world.rooms.size(),world.edges,
-		world.entries.size(),world.signature.left(16)]
+	var goal := _t(world.family.to_upper()+"_GOAL")
+	var start := (int(day.value)-1)*1440
+	if not author:
+		var scouted := mode.selected == 2
+		var sketch := World.player(instance,start+(720 if scouted else 0),World.scout(instance) if scouted else [])
+		plan.world = sketch
+		status.text = _t("CLIENT") % [goal,sketch.entries.size()]
+		legend.text = _t("PROOF" if scouted else "SKETCH")
+		for actor: Dictionary in sketch.staff:
+			notes.text += "%s · %s\n%s – %s\n" % [actor.id,_t(actor.id),_hour(actor.start),_hour(actor.end)]
+		return
+	plan.world = world
+	plan.selected = chosen
+	var now := start*60+int(clock.value)
+	time.text = _hour(now)+" · %02d s" % (now%60)
+	legend.text = _t("LEGEND")+"   "+_t("PICK")
+	status.text = _t("INFO") % [goal,world.rooms.size(),world.edges,world.entries.size(),world.signature.left(16)]
+	var room: Dictionary = world.rooms[chosen]
+	notes.text = "%s  ·  %s %s\n" % [_t("ITEMS"),room.id,room.variant]
+	for ref: String in instance.objects:
+		var item: Dictionary = instance.objects[ref]
+		if item.room == chosen:
+			notes.text += "%s %s  %s\n" % [item.type,_t(item.type),item.cell-chosen*12]
+	notes.text += "\n"+_t("CAST")+"\n"
+	for actor: Dictionary in instance.staff:
+		var state := World.at(actor,now)
+		if not state.is_empty():
+			plan.people.append(state.cell)
+		var post: Dictionary = instance.objects[actor.object]
+		notes.text += "%s · %s  /  %s %s\n" % [actor.id,_t(actor.id),post.type,post.room]
+		notes.text += "%s – %s   %s\n" % [_hour(actor.blocks[1].start),_hour(actor.blocks[3].end),
+			_t(state.get("kind","absent").to_upper())]
+		if post.room == chosen:
+			for block: Dictionary in actor.blocks:
+				notes.text += "  %s · %s · %d s\n" % [_hour(block.start),_t(block.kind.to_upper()),block.end-block.start]
