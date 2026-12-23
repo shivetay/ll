@@ -146,7 +146,7 @@ static func prepare_visit(w: Dictionary, request: Dictionary, context: Dictionar
 			report.code = "TIME_WINDOW"
 			return report
 		w = w.duplicate()
-		w.facts = [gate]
+		w.facts = [gate.duplicate(true)]
 	report.start_min = start
 	report.finish_min = start+1440
 	if wait_min < 0 or window <= 0 or report.finish_min > request.get("deadline_min",base+2880):

@@ -83,6 +83,8 @@ static func run(w: Dictionary, options: Dictionary, gate: Dictionary = {},
 	result.merge(Trials.summary(result.plans,w.map.k,personal))
 	if personal:
 		result.code = "PLAN_OK" if result.threshold.met else "NO_ELIGIBLE"
+		if result.threshold.met:
+			result.visit_world = context.world
 	else:
 		result.code = "THRESHOLD_MET" if result.threshold.met else "BELOW_THRESHOLD"
 	return result
