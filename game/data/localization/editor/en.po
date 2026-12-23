@@ -737,3 +737,15 @@ msgstr "Out of time"
 
 msgid "ED_MAP_NO_PLAN"
 msgstr "No route"
+
+msgid "ED_MAP_TRIAL_HEADER"
+msgstr "Item after scouting · gate / hits / min. spare time"
+
+msgid "ED_MAP_TRIAL_LIMIT"
+msgstr "Threshold %d/%d · spare time ≥ %d min"
+
+msgid "ED_MAP_TRIAL_ELIGIBLE"
+msgstr "Eligible approaches %d · required %d"
+
+msgid "ED_MAP_TRIAL_MISSING"
+msgstr "Approaches missing %d"
