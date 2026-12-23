@@ -710,3 +710,30 @@ msgstr "Wnęka wypoczynkowa"
 
 msgid "ED_MAP_I40"
 msgstr "Kaganek"
+
+msgid "ED_MAP_FEASIBILITY"
+msgstr "Wykonalność · kontrola tras"
+
+msgid "ED_MAP_CLIENT_CHECK"
+msgstr "Szkic"
+
+msgid "ED_MAP_SCOUT_CHECK"
+msgstr "Po zwiadzie"
+
+msgid "ED_MAP_CONTACT_CHECK"
+msgstr "Zwiad i rozmowa z %s"
+
+msgid "ED_MAP_ROUTES_OK"
+msgstr "Trasy %d · zapas do %d s"
+
+msgid "ED_MAP_FACT_UNAVAILABLE"
+msgstr "Brak potwierdzenia"
+
+msgid "ED_MAP_NPC_UNAVAILABLE"
+msgstr "Poza potwierdzonym dyżurem"
+
+msgid "ED_MAP_TIME_WINDOW"
+msgstr "Brak czasu"
+
+msgid "ED_MAP_NO_PLAN"
+msgstr "Brak przejścia"

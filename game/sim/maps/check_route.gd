@@ -1,0 +1,97 @@
+@tool
+extends RefCounted
+
+const World = preload("world.gd")
+const Kit = preload("catalog.gd")
+const Schedule = preload("schedule.gd")
+const ACTION := 1
+var floor_cells := {}
+var stations := {}
+var locks := {}
+
+
+func _init(w: Dictionary, keys: Array) -> void:
+	for key: Dictionary in keys:
+		locks[key.lock] = key.id
+	for p: Vector2i in w.map.rooms:
+		var room: Dictionary = w.map.rooms[p]
+		for y in Kit.SIZE:
+			for x in Kit.SIZE:
+				if room.rows[y][x] == ".":
+					floor_cells[p*Kit.SIZE+Vector2i(x,y)] = p
+		for point: Vector2i in room.stations:
+			stations[p*Kit.SIZE+point] = true
+	for actor: Dictionary in w.staff:
+		floor_cells.erase(actor.post)
+
+
+## Nie dzielimy współrzędnych przez 12. Zachodnie wejścia mają ujemne współrzędne.
+func _path(start: Vector2i, goal: Vector2i, held: Dictionary) -> Array:
+	if not floor_cells.has(start) or not floor_cells.has(goal):
+		return []
+	var parent := {start:start}
+	var queue := [start]
+	var head := 0
+	while head < queue.size():
+		var p: Vector2i = queue[head]
+		head += 1
+		if p == goal:
+			return Schedule.path(parent,goal)
+		for direction: Vector2i in Kit.DIR:
+			var q := p+direction
+			if parent.has(q) or not floor_cells.has(q) or (stations.has(q) and q != goal):
+				continue
+			var room: Vector2i = floor_cells[q]
+			if locks.has(room) and not held.has(locks[room]):
+				continue
+			parent[q] = p
+			queue.append(q)
+	return []
+
+
+## Każdy odcinek pokonujemy również wstecz, z tym samym zestawem kluczy.
+func trace(w: Dictionary, entry: Vector2i, order: Array, target: Vector2i,
+		contact: Dictionary, start_s: int, window: int) -> Dictionary:
+	if locks.has(entry):
+		return {"code":"NO_PLAN"}
+	var gate := entry*Kit.SIZE+Kit.rotate(Vector2i(5,0),w.map.rooms[entry].ports.find("X"))
+	var path := [gate]
+	var held := {}
+	var tick := 0
+	var stages := order.duplicate()
+	if not contact.is_empty():
+		stages.append(contact)
+	stages.append({"cell":target})
+	for stage: Dictionary in stages:
+		var leg := _path(path.back(),stage.cell,held)
+		if leg.is_empty():
+			return {"code":"NO_PLAN"}
+		path.append_array(leg.slice(1))
+		tick += (leg.size()-1)*Schedule.STEP
+		if stage.has("lock"):
+			held[stage.id] = path.size()-1
+		elif stage.has("start"):
+			tick = maxi(tick,stage.start-start_s)
+			var state := World.at(w.staff.front(),start_s+tick)
+			if state.get("kind") != "work" or state.cell != w.staff.front().post \
+					or start_s+tick+ACTION > mini(state.until,stage.end):
+				return {"code":"NPC_UNAVAILABLE"}
+		tick += ACTION
+	var returns := {}
+	var at := path.size()-1
+	for i in range(order.size()-1,-1,-1):
+		var key: Dictionary = order[i]
+		var index: int = held[key.id]
+		tick += (at-index)*Schedule.STEP+ACTION
+		if tick > key.due_s:
+			return {"code":"KEY_LATE","object":key.id}
+		returns[key.id] = tick
+		at = index
+	tick += at*Schedule.STEP
+	if tick >= window:
+		return {"code":"TIME_WINDOW"}
+	var back := path.duplicate()
+	back.reverse()
+	path.append_array(back.slice(1))
+	return {"code":"OK","entry":entry,"path":path,"elapsed_s":tick,
+		"margin_s":window-tick,"returns":returns}
