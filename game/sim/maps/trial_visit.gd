@@ -211,10 +211,12 @@ func _event(event: Dictionary, path: Array) -> String:
 	return ""
 
 
-func sample(plan: Dictionary, seed_key: String) -> Dictionary:
+func sample(plan: Dictionary, seed_key: String, record := false) -> Dictionary:
 	held.clear()
 	result = {"code":"NO_PLAN","seed":seed_key,"tick":0,"cell":null,"entry_tick":-1,
 		"offsets":{},"taken":false,"returns":{},"contact":"","margin_s":window}
+	if record:
+		result.journal = []
 	if market != null:
 		var method: String = plan.get("method","")
 		var error := market.reason(method)
@@ -248,9 +250,12 @@ func sample(plan: Dictionary, seed_key: String) -> Dictionary:
 			if result.code != "":
 				return result
 		while cursor < plan.events.size() and plan.events[cursor].at == i:
+			var started: int = result.tick
 			result.code = _event(plan.events[cursor],plan.path)
 			if result.code != "":
 				return result
+			if record:
+				result.journal.append([plan.events[cursor].kind,started,result.tick])
 			cursor += 1
 	if door != null and not result.opened:
 		result.code = "LOCKED"

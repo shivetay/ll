@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Playback = preload("zone_playback.gd")
 const Plan = preload("zone_plan.gd")
 const Sketch = preload("sketch.gd")
 const REASONS := ["NO_PLAN","TIME_WINDOW","NPC_UNAVAILABLE","KEY_LATE","BAD_KEY",
@@ -23,6 +24,8 @@ static func valid(card: Dictionary) -> bool:
 			var result: Variant = row.get(method)
 			if not result is Dictionary or result.get("id") != identity(card.source_id,points[i],method):
 				return false
+			if not result.has("blocked") and not Playback.valid(result.get("run"),result.id,method,REASONS):
+				return false
 			if not _valid_result(result,int(card.k)):
 				return false
 	return true
@@ -33,7 +36,7 @@ static func _valid_result(r: Variant, k: int) -> bool:
 		return false
 	if r.has("blocked"):
 		return r.size() == 2 and r.blocked in REASONS
-	if r.size() != 8 or not r.get("failures") is Dictionary or not r.get("passed") is bool:
+	if r.size() != 9 or not r.get("failures") is Dictionary or not r.get("passed") is bool:
 		return false
 	for field in ["hits","fast","slow","margin","required"]:
 		if not Plan.Recon._integer(r.get(field),-1,1800):
@@ -97,5 +100,7 @@ static func draw(h: Control, board: RefCounted, plan: Plan, result: Dictionary) 
 			causes.append("%s × %d" % [board.text("WHY_"+code),result.failures[code]])
 		if not causes.is_empty():
 			h.label(Rect2(108,430,1064,112),"   ·   ".join(causes),20).name = "Cause"
-	h.label(Rect2(100,554,660,110),board.text("REPORT_NOTE"),22,h.MUTED)
-	h.button("Back",Rect2(798,554,380,110),board.text("EDIT"),h._back,h.TEAL)
+	h.label(Rect2(92,554,358,110),board.text("REPORT_NOTE"),18,h.MUTED)
+	h.button("Execute",Rect2(462,554,376,110),board.text("EXECUTE"),h._go.bind("SampleRun"),
+		h.RED,25).disabled = not result.has("run")
+	h.button("Back",Rect2(852,554,326,110),board.text("EDIT"),h._back,h.TEAL)

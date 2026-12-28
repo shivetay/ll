@@ -476,3 +476,63 @@ msgstr "Locked door"
 
 msgid "DEMO_WHY_MISSING_TARGET"
 msgstr "Target missing"
+
+msgid "DEMO_EXECUTE"
+msgstr "Run practice heist"
+
+msgid "DEMO_RUN_CLOCK"
+msgstr "Elapsed  %s"
+
+msgid "DEMO_RUN_PROGRESS"
+msgstr "Practice heist"
+
+msgid "DEMO_RUN_SUCCESS"
+msgstr "Heist successful"
+
+msgid "DEMO_RUN_FAILURE"
+msgstr "Heist interrupted"
+
+msgid "DEMO_RUN_TAKEN"
+msgstr "Item taken"
+
+msgid "DEMO_RUN_EMPTY"
+msgstr "Item not taken"
+
+msgid "DEMO_RUN_RETURNED"
+msgstr "Key returned"
+
+msgid "DEMO_RUN_HELD"
+msgstr "Key not returned"
+
+msgid "DEMO_RUN_NO_KEY"
+msgstr "Key not collected"
+
+msgid "DEMO_RUN_TOOL"
+msgstr "Tool used once"
+
+msgid "DEMO_RUN_LURE"
+msgstr "One lure spent"
+
+msgid "DEMO_RUN_UNUSED"
+msgstr "No gear used"
+
+msgid "DEMO_RUN_ESCAPED"
+msgstr "Escaped"
+
+msgid "DEMO_RUN_NO_ESCAPE"
+msgstr "Did not escape"
+
+msgid "DEMO_RUN_HELP"
+msgstr "This heist is separate from the 32 forecast runs. Times are minutes and seconds from entry. Gaps include travel and waiting."
+
+msgid "DEMO_RUN_REPORT"
+msgstr "Forecast"
+
+msgid "DEMO_NEXT_STEP"
+msgstr "Next step"
+
+msgid "DEMO_REPLAY"
+msgstr "Replay"
+
+msgid "DEMO_STOP"
+msgstr "Interrupted"

@@ -476,3 +476,63 @@ msgstr "Zamknięte drzwi"
 
 msgid "DEMO_WHY_MISSING_TARGET"
 msgstr "Brak celu"
+
+msgid "DEMO_EXECUTE"
+msgstr "Wykonaj skok próbny"
+
+msgid "DEMO_RUN_CLOCK"
+msgstr "Czas skoku  %s"
+
+msgid "DEMO_RUN_PROGRESS"
+msgstr "Skok próbny"
+
+msgid "DEMO_RUN_SUCCESS"
+msgstr "Udany skok"
+
+msgid "DEMO_RUN_FAILURE"
+msgstr "Skok przerwany"
+
+msgid "DEMO_RUN_TAKEN"
+msgstr "Przedmiot zdobyty"
+
+msgid "DEMO_RUN_EMPTY"
+msgstr "Bez przedmiotu"
+
+msgid "DEMO_RUN_RETURNED"
+msgstr "Klucz zwrócony"
+
+msgid "DEMO_RUN_HELD"
+msgstr "Klucz niezwrócony"
+
+msgid "DEMO_RUN_NO_KEY"
+msgstr "Klucz niepobrany"
+
+msgid "DEMO_RUN_TOOL"
+msgstr "Narzędzie użyte raz"
+
+msgid "DEMO_RUN_LURE"
+msgstr "Zużyto jeden wabik"
+
+msgid "DEMO_RUN_UNUSED"
+msgstr "Bez zużycia sprzętu"
+
+msgid "DEMO_RUN_ESCAPED"
+msgstr "Ucieczka udana"
+
+msgid "DEMO_RUN_NO_ESCAPE"
+msgstr "Brak ucieczki"
+
+msgid "DEMO_RUN_HELP"
+msgstr "To jeden skok poza 32 próbami prognozy. Czasy podano od wejścia w minutach i sekundach. Przerwy między czynnościami obejmują dojście i oczekiwanie."
+
+msgid "DEMO_RUN_REPORT"
+msgstr "Prognoza"
+
+msgid "DEMO_NEXT_STEP"
+msgstr "Następny krok"
+
+msgid "DEMO_REPLAY"
+msgstr "Odtwórz ponownie"
+
+msgid "DEMO_STOP"
+msgstr "Przerwanie"
