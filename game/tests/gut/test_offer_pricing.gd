@@ -60,3 +60,9 @@ func test_storm_is_limited_to_help_and_urgent_excludes_grand_heist() -> void:
 	assert_true(Price.quote("documents",7,10,3,"storm").is_empty())
 	assert_true(Price.quote("grand_heist",16,16,4,"urgent").is_empty())
 	assert_eq(Price.quote("theft",7,10,3,"storm").reward,[194,114,20])
+
+
+func test_event_cannot_be_urgent_even_at_eligible_rank_and_level() -> void:
+	assert_true(Price.quote("event",6,6,3,"urgent").is_empty())
+	assert_eq(Price.quote("event",6,6,3).reward,[209,122,22])
+	assert_eq(Price.quote("theft",6,6,3,"urgent").reward,[219,102,18])

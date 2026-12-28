@@ -16,7 +16,8 @@ func test_author_can_compare_profiles_without_exposing_results_to_player() -> vo
 		assert_true(panel.comparison.available)
 		for key in ["PROFILES","REFERENCE","PERSONAL","PLAN_OK","NO_TOOL","PREP","AFTER"]:
 			assert_false(panel._t(key).is_empty())
-		for key in ["REFERENCE","PERSONAL","PLAN_OK","NO_TOOL"]:
+		assert_true(panel.notes.text.contains(panel._t("PERSONAL") % 0))
+		for key in ["REFERENCE","PLAN_OK","NO_TOOL"]:
 			assert_true(panel.notes.text.contains(panel._t(key)))
 		panel.profiles.fields.HP.value = 10
 		assert_true(panel.notes.text.contains(panel._t("AFTER") % 5))

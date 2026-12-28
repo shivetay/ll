@@ -101,6 +101,13 @@ func _terms(item: Dictionary) -> String:
 	lines.append(_t("PROTECTED" if p.protected else "UNPROTECTED"))
 	lines.append(_t("CAUGHT") % [p.caught.fine,p.caught.loss,p.caught.heat])
 	lines.append(_t("ABANDON") % p.abandoned.loss)
+	var limited: Dictionary = p.limited
+	if limited.loss != p.caught.loss or limited.heat != p.caught.heat or limited.abandon != p.abandoned.loss:
+		lines.append(_t("CURRENT_LIMITS"))
+		var loss := "−%d" % limited.loss if limited.loss else "0"
+		var heat_change := "+%d" % limited.heat if limited.heat else "0"
+		lines.append(_t("AFTER_CAPTURE") % [loss,heat_change])
+		lines.append(_t("AFTER_ABANDON") % ("−%d" % limited.abandon if limited.abandon else "0"))
 	return "\n".join(lines)+"\n"
 
 

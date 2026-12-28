@@ -17,7 +17,7 @@ static func quote(kind: String, k: int, level: int, guild: int, modifier := "nor
 		return {}
 	if modifier in ["urgent","rush"] and k < 6:
 		return {}
-	if modifier == "urgent" and (guild < 3 or kind == "grand_heist"):
+	if modifier == "urgent" and (guild < 3 or kind in ["event","grand_heist"]):
 		return {}
 	if modifier == "storm" and (k != Settlement.help_level(level,guild) or kind not in ["theft","recovery","recon"]):
 		return {}

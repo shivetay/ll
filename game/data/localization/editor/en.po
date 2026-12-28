@@ -838,7 +838,7 @@ msgid "ED_MAP_BLOCKED"
 msgstr "Unavailable in trial"
 
 msgid "ED_MAP_PERSONAL"
-msgstr "Player · 0 gold"
+msgstr "Player · %d gold"
 
 msgid "ED_MAP_PLAN_OK"
 msgstr "Plan verified"
@@ -1030,7 +1030,16 @@ msgid "ED_MAP_UNPROTECTED"
 msgstr "No protection"
 
 msgid "ED_MAP_CAUGHT"
-msgstr "Capture · fine up to %d gold · up to −%d R · up to +%d H"
+msgstr "Capture · fine up to %d gold · nominal penalty −%d R · +%d H"
 
 msgid "ED_MAP_ABANDON"
-msgstr "Abandonment · lose up to %d R"
+msgstr "Abandonment · nominal loss of %d R"
+
+msgid "ED_MAP_CURRENT_LIMITS"
+msgstr "With current balance limits"
+
+msgid "ED_MAP_AFTER_CAPTURE"
+msgstr "After capture · %s R · %s H"
+
+msgid "ED_MAP_AFTER_ABANDON"
+msgstr "After abandonment · %s R"

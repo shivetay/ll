@@ -55,3 +55,18 @@ func test_older_profile_and_invalid_pricing_inputs() -> void:
 	state.billing.accepted_random = 0
 	state.profile.gold = 9223372036854775807
 	assert_eq(Board.new(REQUEST,state).result.code,"BAD_PROFILE")
+
+
+func test_penalty_preview_caps_loss_and_heat_without_changing_nominal_penalties() -> void:
+	var state := _state()
+	state.hero.guild = 0
+	state.billing = {"losses":0,"accepted_random":3}
+	state.profile.level = 2
+	for row in [[0,100,0,0,0],[2,97,2,3,2],[5,75,4,20,3]]:
+		state.profile.reputation = row[0]
+		state.profile.heat = row[1]
+		var price: Dictionary = Board.select(REQUEST,state).cards[0].price
+		assert_eq(price.caught.loss,4)
+		assert_eq(price.caught.heat,20)
+		assert_eq(price.abandoned.loss,3)
+		assert_eq_deep(price.get("limited",{}),{"loss":row[2],"heat":row[3],"abandon":row[4]})

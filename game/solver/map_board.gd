@@ -166,10 +166,16 @@ func _price(item: Dictionary) -> Dictionary:
 	var storm: bool = item.storm >= 3
 	var wallet: int = _state.profile.gold
 	var price := Price.quote("theft",item.k,_state.profile.level,_state.hero.guild,"storm" if storm else "normal")
+	price.wallet = wallet
 	price.minutes = item.request.deadline_min-_state.minute
 	price.protected = _protected
 	price.caught = Settlement.penalty("caught",item.k,wallet,_protected)
 	price.abandoned = Settlement.penalty("waived" if storm else "abandoned",item.k,wallet,_protected)
+	# Stan z chwili wyceny, przed upływem czasu i innymi operacjami na profilu.
+	var reputation: int = _state.profile.reputation
+	price.limited = {"loss":mini(price.caught.loss,reputation),
+		"heat":mini(price.caught.heat,100-_state.profile.heat),
+		"abandon":mini(price.abandoned.loss,reputation)}
 	return price
 
 
