@@ -253,6 +253,8 @@ func sample(plan: Dictionary, seed_key: String, record := false) -> Dictionary:
 			var started: int = result.tick
 			result.code = _event(plan.events[cursor],plan.path)
 			if result.code != "":
+				if record:
+					result.interrupted_at = started
 				return result
 			if record:
 				result.journal.append([plan.events[cursor].kind,started,result.tick])

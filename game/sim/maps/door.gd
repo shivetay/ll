@@ -5,7 +5,8 @@ const Solo = preload("res://sim/time/solo_time.gd")
 const Kit = preload("catalog.gd")
 const VERSION := 1
 const KEY := "a08"
-const SECONDS := {"key":30,"force":60}
+const Timing = preload("res://sim/time/zone_timing.gd")
+const SECONDS := Timing.DOOR
 const NOISE := {"key":200,"force":700}
 
 var target: Vector2i
@@ -37,7 +38,7 @@ func _init(map: Dictionary, options: Dictionary, choice: String) -> void:
 	uses = options.get("uses",0)
 	discreet = options.get("discreet",false)
 	key_version = options.get("key_version",VERSION)
-	due_s = options.get("due_s",1200)
+	due_s = options.get("due_s",Timing.KEY_DUE)
 	# Jedne drzwi dla wszystkich podejść. Dwa kafle tego samego gniazda.
 	var side: int = map.rooms[target].ports.find("I")
 	for i in 4:

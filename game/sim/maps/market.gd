@@ -8,7 +8,8 @@ const A04 = preload("res://data/actions.gd").ROWS.A04
 const MAX_LURES = preload("res://data/loadout.gd").STOCK.lure
 const VERSION := "market-a04-1"
 const METHODS := ["quiet","distract"]
-const EFFECT_S := 60
+const Timing = preload("res://sim/time/zone_timing.gd")
+const EFFECT_S := Timing.EFFECT
 
 var k: int
 var gates := {}

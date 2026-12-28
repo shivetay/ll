@@ -68,6 +68,15 @@ static func _time(seconds: int) -> String:
 	return "%d:%02d" % [seconds/60,seconds%60]
 
 
+static func _control(h: Control, sheet_id: int, execute: bool) -> void:
+	if h.page != "SampleReport" or not h.is_visible_in_tree() or h.sheet.get_instance_id() != sheet_id:
+		return
+	if execute:
+		h._go("SampleRun")
+	else:
+		h._back()
+
+
 static func draw(h: Control, board: RefCounted, plan: Plan, result: Dictionary) -> void:
 	h.panel(Rect2(54,24,1172,672),Color("10191cf5"))
 	var title: String = board.text(board.current().family)+"   ·   "+board.text("ENTER")+" "+Sketch.cell_name(plan.entry)
@@ -101,6 +110,6 @@ static func draw(h: Control, board: RefCounted, plan: Plan, result: Dictionary) 
 		if not causes.is_empty():
 			h.label(Rect2(108,430,1064,112),"   ·   ".join(causes),20).name = "Cause"
 	h.label(Rect2(92,554,358,110),board.text("REPORT_NOTE"),18,h.MUTED)
-	h.button("Execute",Rect2(462,554,376,110),board.text("EXECUTE"),h._go.bind("SampleRun"),
+	h.button("Execute",Rect2(462,554,376,110),board.text("EXECUTE"),_control.bind(h,h.sheet.get_instance_id(),true),
 		h.RED,25).disabled = not result.has("run")
-	h.button("Back",Rect2(852,554,326,110),board.text("EDIT"),h._back,h.TEAL)
+	h.button("Back",Rect2(852,554,326,110),board.text("EDIT"),_control.bind(h,h.sheet.get_instance_id(),false),h.TEAL)

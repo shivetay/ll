@@ -1,40 +1,78 @@
 extends RefCounted
 
+const Timing = preload("res://sim/time/zone_timing.gd")
 const Plan = preload("zone_plan.gd")
 const Sketch = preload("sketch.gd")
 var cursor := 0
 var active := {}
 
 
-static func valid(run: Variant, id: String, method: String, reasons: Array) -> bool:
-	if not run is Dictionary or run.size() != 4 or run.get("id") != id or not run.get("spent") is bool \
+## Przykładowe profile po zwiadzie pozostają poniżej progu wydłużenia akcji.
+const SECONDS := {"GET_KEY":Timing.ACTION,"GIVE_BACK":Timing.ACTION,"TAKE":Timing.ACTION,
+	"OPEN":Timing.DOOR.key,"FORCE":Timing.DOOR.force,"DISTRACT":Timing.DISTRACT}
+
+
+static func valid(run: Variant, id: String, method: String, reasons: Array, window := 1800) -> bool:
+	if not run is Dictionary or run.get("id") != id or not run.get("spent") is bool \
 			or not run.get("steps") is Array or run.steps.is_empty() or not run.get("code") is String:
 		return false
 	var expected := Plan.sequence(method)
 	var success: bool = run.code == "SUCCESS"
-	if run.steps.size() > expected.size() or (success and run.steps.size() != expected.size()) \
+	if run.size() != 4+int(run.has("interrupted_at")) or run.steps.size() > expected.size() \
+			or (success and (run.steps.size() != expected.size() or run.has("interrupted_at"))) \
 			or (not success and run.code not in reasons):
 		return false
 	var previous := 0
+	var used := false
 	for i in run.steps.size():
 		var step: Variant = run.steps[i]
 		var terminal: bool = i == run.steps.size()-1
 		var label: String = "STOP" if terminal and not success else expected[i]
 		if not step is Array or step.size() != 3 or step[0] != label \
-				or not Plan.Recon._integer(step[1],previous,1799) \
-				or not Plan.Recon._integer(step[2],step[1],1800 if label == "STOP" else 1799):
+				or not Plan.Recon._integer(step[1],previous,window-1) \
+				or not Plan.Recon._integer(step[2],step[1],window if label == "STOP" else window-1):
 			return false
 		if label in ["ENTER","EXIT","STOP","QUIET"] and step[1] != previous:
 			return false
-		if label not in ["ENTER","STOP"] and step[1] == step[2]:
+		if label == "STOP":
+			return _interruption(run,method,expected[i],previous,int(step[2]),window,used)
+		if label != "ENTER" and step[1] == step[2]:
 			return false
+		if label in SECONDS and step[2]-step[1] != SECONDS[label]:
+			return false
+		if label == "GIVE_BACK" and step[2] > Timing.KEY_DUE:
+			return false
+		if method == "quiet" and label == "TAKE" and step[1] != previous:
+			return false
+		if method == "distract" and label == "TAKE" and step[2] >= previous+Timing.EFFECT:
+			return false
+		used = used or label in ["DISTRACT","FORCE"]
 		previous = int(step[2])
-	if method not in ["force","distract"]:
-		return not run.spent
-	# Przerwana czynność może zużyć sprzęt przed nieudaną reakcją NPC lub końcem okna.
-	if run.steps.size() == 2 and not success:
-		return true
-	return run.spent == (run.steps.size() > 2)
+	return run.spent == used
+
+
+## STOP obejmuje również dojście. Tylko przerwanie wewnątrz akcji ma chwilę rozpoczęcia.
+static func _interruption(run: Dictionary, method: String, action: String, previous: int,
+		end: int, window: int, used: bool) -> bool:
+	if (run.code == "TIME_WINDOW") != (end == window):
+		return false
+	if method == "quiet" and action == "TAKE" and run.get("interrupted_at") != previous:
+		return false
+	if not run.has("interrupted_at"):
+		return run.spent == used and run.code == "TIME_WINDOW"
+	if not SECONDS.has(action) or not Plan.Recon._integer(run.interrupted_at,previous,window-1):
+		return false
+	var elapsed := end-int(run.interrupted_at)
+	if elapsed <= 0 or elapsed > SECONDS[action] or (elapsed < SECONDS[action] and end != window):
+		return false
+	if run.spent != (used or action in ["DISTRACT","FORCE"]):
+		return false
+	match run.code:
+		"TIME_WINDOW": return true
+		"KEY_LATE": return action == "GIVE_BACK" and end > Timing.KEY_DUE
+		"NPC_UNAVAILABLE": return method == "distract" and (action == "DISTRACT" or (action == "TAKE" and end < previous+Timing.EFFECT))
+		"NO_PLAN": return method == "distract" and action == "TAKE" and end >= previous+Timing.EFFECT
+	return false
 
 
 func begin(board: RefCounted) -> bool:
@@ -44,15 +82,20 @@ func begin(board: RefCounted) -> bool:
 	return not active.is_empty()
 
 
-func _next(h: Control, expected: int, id: String) -> void:
-	if not h.is_visible_in_tree() or h.page != "SampleRun" or h.running or not h._has_samples() \
-			or cursor != expected or active.get("id") != id:
+## Każde rysowanie ma własny arkusz, również po restarcie tego samego skoku.
+func _control(h: Control, sheet_id: int, action: String) -> void:
+	if not h.is_visible_in_tree() or h.page != "SampleRun" or h.running \
+			or h.sheet.get_instance_id() != sheet_id or not h._has_samples():
 		return
 	if h.sample_board.planner.report(h.sample_board).get("run") != active:
 		h._back()
 		return
-	cursor = (cursor+1)%active.steps.size()
-	h.draw_page()
+	match action:
+		"Back": h._back()
+		"Edit": h._go("SamplePlan")
+		"Continue":
+			cursor = (cursor+1)%active.steps.size()
+			h.draw_page()
 
 
 static func _clock(tick: int) -> String:
@@ -103,7 +146,8 @@ func draw(h: Control, board: RefCounted) -> void:
 		h.label(Rect2(720,410,504,115),note,21,h.MUTED).name = "Reason"
 	else:
 		h.label(Rect2(729,198,486,258),board.text("RUN_HELP"),25,h.MUTED)
-	h.button("Back",Rect2(48,557,335,112),board.text("RUN_REPORT"),h._back)
-	h.button("Edit",Rect2(398,557,359,112),board.text("EDIT"),h._go.bind("SamplePlan"),h.TEAL)
+	var sheet_id: int = h.sheet.get_instance_id()
+	h.button("Back",Rect2(48,557,335,112),board.text("RUN_REPORT"),_control.bind(h,sheet_id,"Back"))
+	h.button("Edit",Rect2(398,557,359,112),board.text("EDIT"),_control.bind(h,sheet_id,"Edit"),h.TEAL)
 	h.button("Continue",Rect2(772,557,458,112),board.text("REPLAY" if last else "NEXT_STEP"),
-		_next.bind(h,cursor,active.id),h.RED)
+		_control.bind(h,sheet_id,"Continue"),h.RED)

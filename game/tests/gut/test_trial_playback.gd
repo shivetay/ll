@@ -128,6 +128,7 @@ func test_interrupted_return_shows_only_completed_effects() -> void:
 	var pack: Dictionary = board.packs[0]
 	var run: Dictionary = pack.cards[0].reports[0].key.run
 	run.code = "KEY_LATE"
+	run.interrupted_at = 1200
 	run.steps.resize(4)
 	run.steps.append(["STOP",run.steps.back()[2],1201])
 	pack.checksum = board.checksum(0,pack)
@@ -184,3 +185,30 @@ func test_touch_navigation_and_old_button_cannot_advance_changed_plan() -> void:
 	assert_false(hub.sheet.has_node("Action1"))
 	_tap("Continue")
 	assert_eq(hub.sheet.get_node("Action1").text,hub.sample_board.text("FORCE"))
+
+
+func test_all_old_controls_are_inert_after_reopening_identical_run() -> void:
+	_start(false,false)
+	var controls: Control = hub.sheet
+	_tap("Back")
+	var report: Control = hub.sheet
+	_tap("Execute")
+	for id in ["Continue","Edit","Back"]:
+		controls.get_node(id).pressed.emit()
+		assert_eq(hub.page,"SampleRun",id)
+		assert_eq(hub.sample_board.playback.cursor,0,id)
+		if hub.page != "SampleRun":
+			return
+	_tap("Back")
+	report.get_node("Execute").pressed.emit()
+	assert_eq(hub.page,"SampleReport")
+
+
+func test_previous_loop_cannot_advance_replay() -> void:
+	_start(false,false)
+	var stale: Button = hub.sheet.get_node("Continue")
+	for i in 6:
+		_tap("Continue")
+	assert_eq(hub.sample_board.playback.cursor,0)
+	stale.pressed.emit()
+	assert_eq(hub.sample_board.playback.cursor,0)

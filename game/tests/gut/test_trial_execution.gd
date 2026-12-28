@@ -60,7 +60,7 @@ func test_independent_execution_repeats_and_records_partial_outcome() -> void:
 		assert_eq(failure.steps.back()[0],"STOP")
 		assert_eq(failure.steps[-2][0],"TAKE" if method == "key" else "ENTER")
 		assert_eq(failure.spent,method == "distract")
-		assert_true(Report.Playback.valid(failure,id,method,Report.REASONS))
+		assert_true(Report.Playback.valid(failure,id,method,Report.REASONS,options.window_s))
 		plan.samples[0].seed = ("single-1/"+id+"/1680").sha256_text()
 		assert_eq(Generator.execute(world,options,gate,plan,id),{})
 

@@ -18,3 +18,9 @@ Do Debug trafia identyfikator planu, uporządkowana lista jawnych czynności z c
 4. Na Targowisku porównaj ciche podejście z odwróceniem uwagi po dodaniu wabika. Sprawdź Wstecz, saldo, czas i wyposażenie po powrocie do kryjówki.
 
 [Testy wykonania](../../game/tests/gut/test_trial_execution.gd) sprawdzają także przerwanie przy zwrocie klucza i po zużyciu wabika. [Testy ekranu](../../game/tests/gut/test_trial_playback.gd) obejmują PL/EN, dotyk, powrót, skutki porażki i niezmieniony profil.
+
+## Korekta po review #159
+
+Generator porównuje zapas właściwego zasobu przed akcją i po niej. Dla przerwania w trakcie czynności zapisuje też sekundę jej rozpoczęcia. Dzięki temu raport rozróżnia koniec czasu podczas dojścia i po zużyciu zasobu. Jeśli ciche podejście zakończyło się przed przerwanym zabraniem, pozostaje w historii.
+
+Przy odczycie sprawdzamy kolejność, czas czynności, granicę 1200 s zwrotu klucza, działanie wabika i zgodność powodu przerwania z etapem. Czasy dotyczą obecnych przykładów bez spowolnienia zmęczeniem. Podgląd i symulator współdzielą [parametry czasu](../../game/sim/time/zone_timing.gd). Przycisk działa wyłącznie w instancji ekranu, na której powstał. Dotyczy to także ponownego odtworzenia tego samego planu.
