@@ -283,9 +283,13 @@ func _show_contract() -> void:
 	entry_min = contract.entry
 	clock.set_value_no_signal((entry_min%1440)*60)
 	board.archive.close.show()
+	board.archive.execute.visible = board.archive.vault.Signed.technical(board.archive.vault.store.path)
+	board.archive.lock(false)
 	board.archive.message.text = _t("SIGNED_TRIAL") % [contract.slot+1,contract.deadline]
 	validation = board.archive.message.text+"\n"+_t("REWARD") % contract.offer.price.reward
 	validation += "\n"+_t("PROTECTED" if contract.protected else "UNPROTECTED")
+	if not board.archive.vault.execution.is_empty():
+		validation = board.archive.describe()+"\n\n"+validation
 	refresh_view()
 
 

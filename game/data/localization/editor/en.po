@@ -1142,3 +1142,72 @@ msgstr "Kept"
 
 msgid "ED_MAP_STALE_TRIAL"
 msgstr "Save changed. Load the trial or compare again."
+
+msgid "ED_MAP_EXECUTE_SIGNED"
+msgstr "Run signed contract"
+
+msgid "ED_MAP_SIGNED_UNAVAILABLE"
+msgstr "Check gear, intel and deadline for the signed contract."
+
+msgid "ED_MAP_SIGNED_RELOAD"
+msgstr "Reload the editor profile to check the saved result."
+
+msgid "ED_MAP_SIGNED_SUCCESS"
+msgstr "Result saved · successful heist"
+
+msgid "ED_MAP_SIGNED_FAILURE"
+msgstr "Result saved · interrupted heist"
+
+msgid "ED_MAP_SIGNED_PLAN"
+msgstr "%s · entry (%d, %d) · fatigue %d"
+
+msgid "ED_MAP_SIGNED_TIME"
+msgstr "Visit from minute %d to %d · heist %d s"
+
+msgid "ED_MAP_SIGNED_ENTER"
+msgstr "Enter"
+
+msgid "ED_MAP_SIGNED_GET_KEY"
+msgstr "Collect key"
+
+msgid "ED_MAP_SIGNED_OPEN"
+msgstr "Unlock"
+
+msgid "ED_MAP_SIGNED_FORCE"
+msgstr "Force door"
+
+msgid "ED_MAP_SIGNED_TAKE"
+msgstr "Take item"
+
+msgid "ED_MAP_SIGNED_GIVE_BACK"
+msgstr "Return key"
+
+msgid "ED_MAP_SIGNED_QUIET"
+msgstr "Quiet approach"
+
+msgid "ED_MAP_SIGNED_DISTRACT"
+msgstr "Distract"
+
+msgid "ED_MAP_SIGNED_EXIT"
+msgstr "Escape"
+
+msgid "ED_MAP_SIGNED_STOP"
+msgstr "Interrupted"
+
+msgid "ED_MAP_SIGNED_LURE"
+msgstr "One lure used."
+
+msgid "ED_MAP_SIGNED_TRAINING"
+msgstr "Training tool used."
+
+msgid "ED_MAP_SIGNED_TOOL"
+msgstr "Personal tool used."
+
+msgid "ED_MAP_SIGNED_PENDING"
+msgstr "Editor profile · no settlement or inventory changes."
+
+msgid "ED_MAP_LOCKED"
+msgstr "Locked passage"
+
+msgid "ED_MAP_MISSING_TARGET"
+msgstr "Target missing"

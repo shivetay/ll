@@ -1142,3 +1142,72 @@ msgstr "Zachowana"
 
 msgid "ED_MAP_STALE_TRIAL"
 msgstr "Zapis zmienił się. Wczytaj próbę lub porównaj ponownie."
+
+msgid "ED_MAP_EXECUTE_SIGNED"
+msgstr "Wykonaj podpisaną umowę"
+
+msgid "ED_MAP_SIGNED_UNAVAILABLE"
+msgstr "Sprawdź sprzęt, wiedzę i termin podpisanej umowy."
+
+msgid "ED_MAP_SIGNED_RELOAD"
+msgstr "Wczytaj profil techniczny, aby sprawdzić wynik zapisu."
+
+msgid "ED_MAP_SIGNED_SUCCESS"
+msgstr "Wynik zapisany · udany skok"
+
+msgid "ED_MAP_SIGNED_FAILURE"
+msgstr "Wynik zapisany · skok przerwany"
+
+msgid "ED_MAP_SIGNED_PLAN"
+msgstr "%s · wejście (%d, %d) · zmęczenie %d"
+
+msgid "ED_MAP_SIGNED_TIME"
+msgstr "Wizyta od minuty %d do %d · skok %d s"
+
+msgid "ED_MAP_SIGNED_ENTER"
+msgstr "Wejście"
+
+msgid "ED_MAP_SIGNED_GET_KEY"
+msgstr "Pobranie klucza"
+
+msgid "ED_MAP_SIGNED_OPEN"
+msgstr "Otwarcie zamka"
+
+msgid "ED_MAP_SIGNED_FORCE"
+msgstr "Wyważenie"
+
+msgid "ED_MAP_SIGNED_TAKE"
+msgstr "Zdobycie przedmiotu"
+
+msgid "ED_MAP_SIGNED_GIVE_BACK"
+msgstr "Zwrot klucza"
+
+msgid "ED_MAP_SIGNED_QUIET"
+msgstr "Ciche podejście"
+
+msgid "ED_MAP_SIGNED_DISTRACT"
+msgstr "Odwrócenie uwagi"
+
+msgid "ED_MAP_SIGNED_EXIT"
+msgstr "Ucieczka"
+
+msgid "ED_MAP_SIGNED_STOP"
+msgstr "Przerwanie"
+
+msgid "ED_MAP_SIGNED_LURE"
+msgstr "Użyto jednego wabika."
+
+msgid "ED_MAP_SIGNED_TRAINING"
+msgstr "Użyto narzędzia szkoleniowego."
+
+msgid "ED_MAP_SIGNED_TOOL"
+msgstr "Użyto własnego narzędzia."
+
+msgid "ED_MAP_SIGNED_PENDING"
+msgstr "Profil techniczny · bez rozliczenia i zmian ekwipunku."
+
+msgid "ED_MAP_LOCKED"
+msgstr "Zablokowane przejście"
+
+msgid "ED_MAP_MISSING_TARGET"
+msgstr "Brak celu"

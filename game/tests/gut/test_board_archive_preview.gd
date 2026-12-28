@@ -24,7 +24,7 @@ func test_separate_editor_slot_round_trip_and_closure_in_both_languages() -> voi
 		panel.generate()
 		var board := panel.board
 		var bar := board.archive
-		bar.slots.root = "user://board_panel_%d/v2" % Time.get_ticks_usec()
+		bar.slots.root = "user://ll_levels/offer_preview/panel_%d" % Time.get_ticks_usec()
 		board.wallet.value = 375
 		board.losses.value = 5
 		board.accepted.value = 2
@@ -58,6 +58,23 @@ func test_separate_editor_slot_round_trip_and_closure_in_both_languages() -> voi
 		assert_eq(bar.vault.active.offer.price.reward,[99,90,20])
 		assert_eq(bar.vault.active.offer.quest_seed,pin)
 		assert_true(board.result.is_empty())
+		assert_true(bar.execute.visible)
+		assert_false(bar.execute.disabled)
+		var rev := bar.slots.store.rev
+		bar.execute.pressed.emit()
+		assert_true(bar.execute.disabled)
+		assert_eq(bar.slots.store.rev,rev+1)
+		assert_string_contains(panel.notes.text,panel._t("SIGNED_SUCCESS"))
+		assert_string_contains(panel.notes.text,panel._t("SIGNED_EXIT"))
+		assert_string_contains(panel.notes.text,panel._t("SIGNED_PENDING"))
+		var report := bar.vault.execution.duplicate(true)
+		panel.generate()
+		bar.read.pressed.emit()
+		assert_eq_deep(bar.vault.execution,report)
+		assert_true(bar.execute.disabled)
+		bar.execute.pressed.emit()
+		assert_eq(bar.slots.store.rev,rev+1)
+		assert_eq(board.wallet.value,175.0)
 		bar.close.pressed.emit()
 		await _finish(panel)
 		assert_eq(board.generation.value,12000000002.0)

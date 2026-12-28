@@ -1,6 +1,7 @@
 @tool
 extends RefCounted
 
+const Signed = preload("signed_visit.gd")
 const Session = preload("board_session.gd")
 const Store = preload("res://core/offline/store.gd")
 const Record = Store.BoardRecord
@@ -9,6 +10,7 @@ var _session: Session
 var session: Session:
 	get: return _session
 var active := {}
+var execution := {}
 var reserve := {}
 var _base := {}
 var _operation := ""
@@ -33,6 +35,7 @@ func _load() -> Error:
 	_error = OK
 	_base = store.token()
 	active = {}
+	execution = {}
 	_session = null
 	return OK
 
@@ -78,6 +81,10 @@ func _read_active(saved: Dictionary) -> Error:
 			or world.map.get("family") != saved.offer.family or world.map.get("k") != saved.offer.k \
 			or world.map.get("attempt") != saved.offer.attempt or world.get("day") != saved.entry/1440+1:
 		return ERR_FILE_CORRUPT
+	if Signed.technical(store.path):
+		var status := Signed.restore(store.data.ledger,saved,execution)
+		if status != OK:
+			return status
 	active = saved.duplicate(true)
 	active.world = world
 	return OK
@@ -141,6 +148,7 @@ func _complete(operation: String) -> Error:
 	var status := _commit(next,operation,b.generation)
 	if status == OK:
 		active = {}
+		execution = {}
 	return status
 
 
@@ -186,6 +194,30 @@ func accept(index: int) -> Error:
 	if status == OK:
 		_session = null
 		return _read_active(board.active)
+	return status
+
+
+## Powtórzenie zwraca opublikowany raport, bez drugiej symulacji i rewizji.
+func execute_preview(id: String) -> Error:
+	if not Signed.technical(store.path):
+		return ERR_UNAUTHORIZED
+	if not _operation.is_empty() or store.token() != _base or store.reload_current() != OK:
+		return ERR_BUSY
+	var next := store.snapshot()
+	if not Record.active(next.state) or next.state.board.active.id != id:
+		return ERR_INVALID_PARAMETER
+	var saved: Dictionary = next.state.board.active
+	var status := _read_active(saved)
+	if status != OK or not execution.is_empty():
+		return status
+	var report := Signed.resolve(next.state,active.world)
+	if report.is_empty():
+		return ERR_UNAVAILABLE
+	var receipt := {"signed_visit":id,"report":report,"checksum":Store.Disk.hash_of([saved,report])}
+	status = store.commit(next.ledger.seq+1,Signed.request(id),next,receipt)
+	if status == OK:
+		_base = store.token()
+		return _read_active(store.data.state.board.active)
 	return status
 
 

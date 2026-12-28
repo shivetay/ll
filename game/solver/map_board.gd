@@ -205,11 +205,11 @@ static func _family(key: String, k: int, used: Dictionary, role: String) -> Stri
 	return pool[Maps.stream(key,"family").next_u32()%pool.size()]
 
 
-func _visit_state(item: Dictionary) -> Dictionary:
-	if not item.training_kit:
-		return _state
+static func visit_state(state: Dictionary, training_kit: bool) -> Dictionary:
+	if not training_kit:
+		return state
 	# Wytrych tylko w kopii wizyty. Nie zużywamy narzędzia właściciela.
-	var visit := _state.duplicate(true)
+	var visit := state.duplicate(true)
 	visit.hero.kit.picks = 1
 	visit.erase("goods")
 	visit.goods = Profiles.Economy.stock(visit)
@@ -223,7 +223,7 @@ func advance() -> void:
 		return
 	var item: Dictionary = _slots[_pending.size()]
 	if _current == null:
-		_current = Candidate.new(item.request,_visit_state(item))
+		_current = Candidate.new(item.request,visit_state(_state,item.training_kit))
 	if _current.result.code == "SEARCHING":
 		if _retained.has(item.slot):
 			var pin: Dictionary = _retained[item.slot]
