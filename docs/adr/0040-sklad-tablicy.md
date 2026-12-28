@@ -31,3 +31,9 @@ Przy rozgłosie od 75 pozostają pierwsze trzy pozycje po uwzględnieniu pomocy 
 W Godocie 4.6 otwórz **LL M1 → Generator map → Tablica zleceń**. Wybierz Mistrza cienia, Gabinet informatora II, rozgłos 74 i przycisk **Sprawdź tablicę**. Przejrzyj sześć map. Ustaw rozgłos 75 i serię pięciu porażek. Ponów sprawdzenie. Zostaną trzy oferty, pierwsza z zestawem szkoleniowym i wskazówką Borysa. Po zmianie pozostałego czasu na 1440 min brakuje czasu na zwiad i wizytę. Panel pokaże potrzebę rezerwy. Zmiana parametrów lub ukrycie panelu anuluje pracę. Wybór gotowej karty nie powtarza symulacji.
 
 Testy obejmują [skład](../../game/tests/gut/test_board_composition.gd), [weryfikację wszystkich pozycji](../../game/tests/gut/test_board_selection.gd) i [panel PL/EN](../../game/tests/gut/test_board_preview.gd). Narzędzie pozostaje poza APK. Parametr generacji służy do sprawdzania kolejnych zestawów. Płatne odświeżanie z zachowaniem pomocy, zapis, przyjmowanie ofert, ochrona pierwszych umów, wyceny, pełne typy i interfejs gracza pozostają do kolejnych etapów.
+
+## Kontrola po przeglądzie PR #150
+
+Migawka zachowuje badania biblioteki potrzebne do walidacji rozpoczętego treningu mistrzowskiego. Przy odmowie generator przypisuje numer sprawdzanej pozycji również przed pierwszą próbą. Panel potrafi pokazać sam powód, gdy numeru brakuje. Bez mapy ukrywa zegar i usuwa czas poprzedniej wizyty.
+
+Na każdej karcie autor widzi metodę z zaliczonego planu gracza. Na trzeciej pozycji preferujemy metodę inną od zalecanej na drugiej. Jeżeli dostępna jest tylko ta sama metoda, opis i podpowiedź wskazują zmianę miejsca oraz brak drugiej potwierdzonej metody. Nie zmieniamy K, ziaren, progów ani liczby prób.

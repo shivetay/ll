@@ -43,6 +43,10 @@ func test_complete_board_in_both_languages_has_selectable_verified_maps() -> voi
 			assert_true(panel.notes.text.contains(panel._t("ROLE_"+card.role.to_upper())))
 			assert_eq(panel.world.signature,card.selection.candidate.world.map.signature)
 			assert_eq(panel.world.k,card.k)
+			if i == 2:
+				assert_ne(card.method,panel.board.result.cards[1].method)
+				assert_false(panel._t("OTHER_METHOD").is_empty())
+				assert_true(panel.notes.text.contains(panel._t("OTHER_METHOD")))
 			assert_true(panel.comparison.available)
 		panel.board.cards.get_child(0).pressed.emit()
 		assert_eq(panel.world.signature,first)
@@ -86,3 +90,43 @@ func test_edit_and_hide_cancel_search_and_failure_shows_no_card() -> void:
 	assert_true(panel.family.visible)
 	assert_true(panel.rank.visible)
 	assert_false(panel.board.visible)
+
+
+func test_board_clock_is_cleared_on_edit_and_stays_hidden_after_failure() -> void:
+	var panel := _panel("pl")
+	await _run(panel)
+	assert_true(panel.time.is_visible_in_tree())
+	assert_false(panel.time.text.is_empty())
+	panel.profiles.fields.LEFT.value = 1440
+	assert_false(panel.time.is_visible_in_tree())
+	assert_true(panel.time.text.is_empty())
+	await _run(panel)
+	assert_eq(panel.board.result.code,"RESERVE_REQUIRED")
+	assert_false(panel.clock.is_visible_in_tree())
+	assert_true(panel.time.text.is_empty())
+	panel.profiles.fields.LEFT.value = 2880
+	await _run(panel)
+	assert_true(panel.clock.is_visible_in_tree())
+	assert_eq(int(panel.clock.value),(panel.entry_min%1440)*60)
+
+
+func test_early_rejection_without_position_shows_reason_without_inventing_a_slot() -> void:
+	var panel := _panel("pl")
+	panel.board.search.pressed.emit()
+	panel.board_job.result.merge({"code":"BAD_PROFILE","failed":{"code":"BAD_PROFILE","attempts":[]}},true)
+	panel._advance_board()
+	assert_true(panel.notes.text.contains(panel._t("BAD_PROFILE")))
+	assert_false(panel.notes.text.contains(panel._t("SLOT")+" 1"))
+	assert_false(panel.board.search.disabled)
+
+
+func test_high_rank_location_only_is_explicit_in_both_languages() -> void:
+	for lang in ["pl","en"]:
+		var panel := _panel(lang)
+		panel.profiles.guild.select(4)
+		panel.profiles.fields.LEVEL.value = 20
+		await _run(panel)
+		panel.board.cards.get_child(2).pressed.emit()
+		assert_false(panel._t("LOCATION_ONLY").is_empty())
+		assert_true(panel.notes.text.contains(panel._t("LOCATION_ONLY")))
+		assert_true(panel.board.cards.get_child(2).tooltip_text.contains(panel._t("LOCATION_ONLY")))

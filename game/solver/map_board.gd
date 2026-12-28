@@ -45,8 +45,10 @@ func _init(input: Dictionary, state: Dictionary) -> void:
 		return
 	_state = {"profile":state.profile.duplicate(true),"minute":p.minute,"fatigue":p.fatigue,
 		"hero":{"guild":p.guild,"kit":state.hero.kit.duplicate(true)}}
-	if state.has("goods"):
-		_state.goods = state.goods.duplicate(true)
+	# Aktywna sesja mistrzowska sprawdza badanie 6 również przy kolejnych pozycjach.
+	for field in ["goods","study"]:
+		if state.get(field) is Dictionary:
+			_state[field] = state[field].duplicate(true)
 	var cap: int = Profiles.Player.OFFER[p.guild]
 	var storm := mini(5,billing.losses) if billing.losses >= 3 else 0
 	var roles := ["storm" if storm else "easy","rank_cap" if p.level > cap else "standard","alternative"]
@@ -133,24 +135,36 @@ func advance() -> void:
 		return
 	if checked.code != "SELECTED":
 		result.code = checked.code
-		result.failed = checked
+		result.failed = checked.merged({"slot":item.slot},true)
 		if checked.code == "RESERVE_REQUIRED":
 			result.reserve = checked.reserve.merged({"storm":item.storm,"role":item.role,
 				"guaranteed":item.guaranteed,"board_version":VERSION})
 		_pending.clear()
 		_current = null
 		return
-	var hint := ""
-	if item.borys:
-		for plan: Dictionary in checked.candidate.comparison.player.plans:
-			if Profiles.Access.Trials.Evidence.threshold([plan],item.k).eligible == 1:
-				hint = plan.method
-				break
-	_pending.append(item.merged({"selection":checked,"hint":hint}))
+	var previous: String = _pending[1].method if item.role == "alternative" else ""
+	var method := _method(checked.candidate.comparison.player.plans,item.k,previous)
+	var alternative := ""
+	if item.role == "alternative":
+		alternative = "location" if method == previous else "method"
+	_pending.append(item.merged({"selection":checked,"method":method,"alternative":alternative,
+		"hint":method if item.borys else ""}))
 	_current = null
 	if _pending.size() == _slots.size():
 		result.cards = _pending
 		result.code = "BOARD_READY"
+
+
+## Preferuj inną metodę od zalecanej na drugiej karcie. Tylko zaliczone plany gracza.
+static func _method(plans: Array, k: int, previous: String) -> String:
+	var fallback := ""
+	for plan: Dictionary in plans:
+		if not Profiles.Access.Trials.summary([plan],k,true).threshold.met:
+			continue
+		if plan.method != previous:
+			return plan.method
+		fallback = plan.method
+	return fallback
 
 
 func position() -> int:

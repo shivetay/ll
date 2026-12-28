@@ -222,7 +222,10 @@ func _advance_board() -> void:
 		return
 	validation = _t(board.result.code)
 	if board.result.has("failed"):
-		validation = _t("SLOT")+" "+str(board.result.failed.slot+1)+"\n"+slot_panel.report(board.result.failed,lang)
+		var failed: Dictionary = board.result.failed
+		validation = slot_panel.report(failed,lang)
+		if failed.get("slot") is int and failed.slot >= 0:
+			validation = _t("SLOT")+" "+str(failed.slot+1)+"\n"+validation
 	refresh_view()
 
 
@@ -361,13 +364,15 @@ func refresh_view() -> void:
 	plan.route_index = route.selected-1 if route.visible else -1
 	plan.door_cells = door_report.get("crossing",{}).values() if author else []
 	plan.key_zone = door_report.get("source") if author else null
-	clock.get_parent().visible = author
+	clock.get_parent().visible = author and not instance.is_empty()
 	notes.text = ""
 	plan.people.clear()
 	plan.world = {}
 	plan.queue_redraw()
 	legend.text = ""
 	if instance.is_empty():
+		time.text = ""
+		clock.set_value_no_signal(0)
 		if board_job != null:
 			status.text = _t("BOARD_PROGRESS") % [board_job.position(),board_job.slots.size(),board_job.attempts]
 		elif whole and author:

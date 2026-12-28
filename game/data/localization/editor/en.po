@@ -986,3 +986,12 @@ msgstr "Borys suggests getting the key, taking the target, returning the key and
 
 msgid "ED_MAP_BORYS_FORCE"
 msgstr "Borys suggests forcing the door, taking the target and retracing your steps."
+
+msgid "ED_MAP_BOARD_METHOD"
+msgstr "Suggested method"
+
+msgid "ED_MAP_LOCATION_ONLY"
+msgstr "Different location. No other verified method."
+
+msgid "ED_MAP_OTHER_METHOD"
+msgstr "Different method from offer 2."

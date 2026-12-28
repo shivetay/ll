@@ -986,3 +986,12 @@ msgstr "Borys radzi zdobyć klucz, zabrać cel, oddać klucz i wrócić do wejś
 
 msgid "ED_MAP_BORYS_FORCE"
 msgstr "Borys radzi otworzyć drzwi siłą, zabrać cel i wrócić do wejścia."
+
+msgid "ED_MAP_BOARD_METHOD"
+msgstr "Zalecana metoda"
+
+msgid "ED_MAP_LOCATION_ONLY"
+msgstr "Inne miejsce. Brak drugiej potwierdzonej metody."
+
+msgid "ED_MAP_OTHER_METHOD"
+msgstr "Inna metoda niż w ofercie nr 2."

@@ -66,15 +66,25 @@ func display(outcome: Dictionary) -> void:
 		button.toggle_mode = true
 		button.button_group = group
 		button.text = "%d · %s K%d" % [item.slot+1,_t(item.family.to_upper()),item.k]
-		button.tooltip_text = _t("ROLE_"+item.role.to_upper())
+		button.tooltip_text = _description(item)
 		button.pressed.connect(picked.emit.bind(item.slot))
 		cards.add_child(button)
+
+
+func _description(item: Dictionary) -> String:
+	var text := _t("ROLE_"+item.role.to_upper())+" · "+_t(item.family.to_upper()+"_GOAL")+"\n"
+	text += _t("BOARD_METHOD")+" · "+_t(item.method.to_upper())
+	if item.alternative == "location":
+		text += "\n"+_t("LOCATION_ONLY")
+	elif item.alternative == "method":
+		text += "\n"+_t("OTHER_METHOD")
+	return text
 
 
 func details(index: int) -> String:
 	var item: Dictionary = result.cards[index]
 	cards.get_child(index).set_pressed_no_signal(true)
-	var text := _t("ROLE_"+item.role.to_upper())+" · "+_t(item.family.to_upper()+"_GOAL")+"\n"
+	var text := _description(item)+"\n"
 	if item.guaranteed:
 		text += _t("GUARANTEED")+"\n"
 	if item.training_kit:
