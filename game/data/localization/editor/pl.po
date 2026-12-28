@@ -1121,3 +1121,24 @@ msgstr "Wczytano zapisane układy."
 
 msgid "ED_MAP_SIGNED_TRIAL"
 msgstr "Przyjęto kartę %d · termin w minucie %d"
+
+msgid "ED_MAP_COMPARE_TRIAL"
+msgstr "Porównaj z zapisem"
+
+msgid "ED_MAP_REPLACEMENTS"
+msgstr "Wymiany: %d"
+
+msgid "ED_MAP_REPLACED_CARD"
+msgstr "Wymieniona"
+
+msgid "ED_MAP_ADDED_CARD"
+msgstr "Dodana"
+
+msgid "ED_MAP_UPDATED_CARD"
+msgstr "Zaktualizowana"
+
+msgid "ED_MAP_KEPT_CARD"
+msgstr "Zachowana"
+
+msgid "ED_MAP_STALE_TRIAL"
+msgstr "Zapis zmienił się. Wczytaj próbę lub porównaj ponownie."
