@@ -4,7 +4,8 @@ extends VBoxContainer
 signal changed
 signal picked(index: int)
 
-const Board = preload("res://solver/map_board.gd")
+const Session = preload("res://solver/board_session.gd")
+var refresh := preload("refresh_fields.gd").new()
 var generation := SpinBox.new()
 var heat := SpinBox.new()
 var losses := SpinBox.new()
@@ -25,11 +26,13 @@ func setup(language: Translation) -> void:
 	lang = language
 	var inputs := HFlowContainer.new()
 	add_child(inputs)
-	for pair: Array in [[generation,"GENERATION",2147483647],[heat,"BOARD_HEAT",100],[losses,"LOSSES",999],
+	for pair: Array in [[generation,"GENERATION",9007199254740991],[heat,"BOARD_HEAT",100],[losses,"LOSSES",999],
 			[wallet,"WALLET",2147483647],[accepted,"ACCEPTED",999]]:
 		var field: SpinBox = pair[0]
 		field.max_value = pair[2]
 		field.custom_minimum_size.x = 160 if field in [generation,wallet] else 95
+		if field == generation:
+			field.get_line_edit().expand_to_text_length = true
 		var group := HBoxContainer.new()
 		var label := Label.new()
 		label.text = _t(pair[1])
@@ -43,18 +46,23 @@ func setup(language: Translation) -> void:
 	search.text = _t("RUN_BOARD")
 	inputs.add_child(search)
 	add_child(cards)
+	refresh.setup(lang)
+	add_child(refresh)
 
 
-func begin(seed_value: int, state: Dictionary, left: int) -> Board:
+func begin(seed_value: int, state: Dictionary, left: int) -> Session:
 	state.profile.heat = int(heat.value)
 	state.profile.gold = int(wallet.value)
 	state.billing = {"losses":int(losses.value),"accepted_random":int(accepted.value)}
 	search.disabled = true
-	return Board.new({"profile_seed":seed_value,"generation":int(generation.value),
+	return Session.new({"profile_seed":seed_value,"generation":int(generation.value),
 		"office_ii":office.button_pressed,"deadline_min":state.minute+left},state)
 
 
 func clear() -> void:
+	search.text = _t("RUN_BOARD")
+	refresh.hide()
+	refresh.session = null
 	result = {}
 	for button in cards.get_children():
 		cards.remove_child(button)
@@ -64,6 +72,8 @@ func clear() -> void:
 func display(outcome: Dictionary) -> void:
 	clear()
 	result = outcome
+	if outcome.code == "BOARD_READY":
+		search.text = _t("RESET_BOARD")
 	var group := ButtonGroup.new()
 	for item: Dictionary in result.cards:
 		var button := Button.new()

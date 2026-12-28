@@ -17,6 +17,7 @@ var _pending := []
 var _current: Candidate
 var _state: Dictionary
 var _protected: bool
+var _retained := {}
 
 
 static func select(input: Dictionary, state: Dictionary) -> Dictionary:
@@ -35,7 +36,7 @@ static func _valid(input: Dictionary) -> bool:
 	return input.deadline_min <= Profiles.Solo.World.MAX_MINUTE
 
 
-func _init(input: Dictionary, state: Dictionary) -> void:
+func _init(input: Dictionary, state: Dictionary, retained: Dictionary = {}) -> void:
 	if not _valid(input):
 		return
 	result.code = "BAD_PROFILE"
@@ -68,6 +69,19 @@ func _init(input: Dictionary, state: Dictionary) -> void:
 	result.cap = cap
 	result.heat = state.profile.heat
 	var used := {}
+	## Zarezerwuj rodziny przed losowaniem, także gdy zachowujemy ostatnią kartę.
+	for index: Variant in retained:
+		result.code = "INVALID_KEEP"
+		var pin: Variant = retained[index]
+		if not index is int or index not in range(roles.size()) or not pin is Dictionary or pin.get("role") != roles[index]:
+			return
+		var old: Variant = pin.get("request")
+		if not old is Dictionary or not Candidate._valid(old) or old.slot != index or old.profile_seed != input.profile_seed \
+				or old.generation >= input.generation or used.has(old.family) or not old.allow_scout \
+				or not pin.get("attempt") is int or pin.attempt not in range(Candidate.LIMIT) or not pin.get("signature") is String:
+			return
+		used[old.family] = true
+	_retained = retained.duplicate(true)
 	for role: String in roles:
 		var request := {"profile_seed":input.profile_seed,"generation":input.generation,
 			"slot":_slots.size(),"deadline_min":input.deadline_min,"allow_scout":true}
@@ -76,7 +90,11 @@ func _init(input: Dictionary, state: Dictionary) -> void:
 			request.k = Settlement.help_level(p.level,p.guild)
 		else:
 			request.k = clampi(p.level+_offset(role,key),1,cap)
-		request.family = _family(key,request.k,used,role)
+		if _retained.has(request.slot):
+			request = _retained[request.slot].request.duplicate()
+			request.deadline_min = input.deadline_min
+		else:
+			request.family = _family(key,request.k,used,role)
 		if request.family.is_empty():
 			result.code = "NO_TEMPLATE"
 			_slots.clear()
@@ -134,7 +152,11 @@ func advance() -> void:
 	if _current == null:
 		_current = Candidate.new(item.request,_visit_state(item))
 	if _current.result.code == "SEARCHING":
-		_current.advance()
+		if _retained.has(item.slot):
+			var pin: Dictionary = _retained[item.slot]
+			_current.verify_layout(pin.attempt,pin.signature)
+		else:
+			_current.advance()
 		attempts += 1
 	var checked := _current.result
 	if checked.code == "SEARCHING":

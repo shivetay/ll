@@ -1043,3 +1043,48 @@ msgstr "Po schwytaniu · %s R · %s H"
 
 msgid "ED_MAP_AFTER_ABANDON"
 msgstr "Po porzuceniu · %s R"
+
+msgid "ED_MAP_TRUST"
+msgstr "Zaufanie Maurycego"
+
+msgid "ED_MAP_NEXT_DAWN"
+msgstr "Przy następnym świcie (05:00)"
+
+msgid "ED_MAP_SIM_CLOSE"
+msgstr "Symuluj zamknięcie umowy"
+
+msgid "ED_MAP_CANCEL_REFRESH"
+msgstr "Anuluj"
+
+msgid "ED_MAP_MANUAL"
+msgstr "Odśwież za %d złota"
+
+msgid "ED_MAP_REFRESH_INFO"
+msgstr "Generacja %d · Portfel %d · Ręczne odświeżenia %d/3 · Ostatnia opłata %d"
+
+msgid "ED_MAP_NO_KEEP"
+msgstr "Bez dodatkowej rezerwacji"
+
+msgid "ED_MAP_KEEP_CARD"
+msgstr "Zachowaj kartę %d"
+
+msgid "ED_MAP_REFRESH_LIMIT"
+msgstr "Limit do 05:00"
+
+msgid "ED_MAP_NO_FUNDS"
+msgstr "Za mało złota"
+
+msgid "ED_MAP_INVALID_KEEP"
+msgstr "Nie można zachować karty. Tablica bez zmian."
+
+msgid "ED_MAP_STALE_BOARD"
+msgstr "Tablica jest już nieaktualna"
+
+msgid "ED_MAP_ALREADY_CLOSED"
+msgstr "Umowa już zamknięta"
+
+msgid "ED_MAP_REFRESHING"
+msgstr "Sprawdzanie nowego zestawu…"
+
+msgid "ED_MAP_RESET_BOARD"
+msgstr "Nowa próba od zera"

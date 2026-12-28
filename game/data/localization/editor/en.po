@@ -1043,3 +1043,48 @@ msgstr "After capture · %s R · %s H"
 
 msgid "ED_MAP_AFTER_ABANDON"
 msgstr "After abandonment · %s R"
+
+msgid "ED_MAP_TRUST"
+msgstr "Maurycy’s trust"
+
+msgid "ED_MAP_NEXT_DAWN"
+msgstr "At next dawn (05:00)"
+
+msgid "ED_MAP_SIM_CLOSE"
+msgstr "Simulate contract closure"
+
+msgid "ED_MAP_CANCEL_REFRESH"
+msgstr "Cancel"
+
+msgid "ED_MAP_MANUAL"
+msgstr "Refresh for %d gold"
+
+msgid "ED_MAP_REFRESH_INFO"
+msgstr "Generation %d · Wallet %d · Manual refreshes %d/3 · Last fee %d"
+
+msgid "ED_MAP_NO_KEEP"
+msgstr "No extra reservation"
+
+msgid "ED_MAP_KEEP_CARD"
+msgstr "Keep card %d"
+
+msgid "ED_MAP_REFRESH_LIMIT"
+msgstr "Limit reached until 05:00"
+
+msgid "ED_MAP_NO_FUNDS"
+msgstr "Insufficient gold"
+
+msgid "ED_MAP_INVALID_KEEP"
+msgstr "Cannot keep card. Board unchanged."
+
+msgid "ED_MAP_STALE_BOARD"
+msgstr "Board is out of date"
+
+msgid "ED_MAP_ALREADY_CLOSED"
+msgstr "Contract already closed"
+
+msgid "ED_MAP_REFRESHING"
+msgstr "Checking new offers…"
+
+msgid "ED_MAP_RESET_BOARD"
+msgstr "Restart simulation"
