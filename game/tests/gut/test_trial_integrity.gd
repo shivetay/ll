@@ -1,5 +1,7 @@
 extends GutTest
 
+const Reports = preload("res://solver/trial_reports.gd")
+
 const Board = preload("res://debug_board/panel.gd")
 const Recon = preload("res://debug_board/recon.gd")
 const Scout = preload("res://solver/trial_scout.gd")
@@ -68,6 +70,7 @@ func test_alternate_cast_from_review_keeps_valid_boards_available() -> void:
 		card.recon = Scout.project(visit,960,1680)
 		assert_eq(card.recon.role,row[3])
 		card.source_id = JSON.stringify(["test",map.signature]).sha256_text()
+		card.reports = Reports.generate(visit,{"start_min":1680,"fatigue":0},card.recon,3840,card.source_id)
 		var loaded: Dictionary = JSON.parse_string(JSON.stringify(sample))
 		loaded.checksum = Board.checksum(row[0],loaded)
 		board.packs[row[0]] = loaded

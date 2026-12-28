@@ -1,6 +1,7 @@
 extends RefCounted
 
 ## Tylko dane przykładowe. Bez dostępu do profilu, mapy i operacji umowy.
+const Report = preload("zone_report.gd")
 const Recon = preload("recon.gd")
 var recon := Recon.new()
 var planner := preload("zone_panel.gd").new()
@@ -59,7 +60,7 @@ func _valid_card(card: Variant) -> bool:
 		return false
 	if card.scout != 12 or not Recon.valid(card.get("recon"),int(card.k)) or text(card.recon.role).is_empty():
 		return false
-	return card.loss <= card.caught_loss and card.abandon <= card.abandon_loss
+	return Report.valid(card) and card.loss <= card.caught_loss and card.abandon <= card.abandon_loss
 
 
 func available() -> bool:
@@ -119,6 +120,13 @@ func current() -> Dictionary:
 func draw(h: Control) -> void:
 	var sample: Dictionary = packs[pack]
 	var card := current()
+	if h.page == "SampleReport":
+		var result := planner.report(self)
+		if not result.is_empty():
+			Report.draw(h,self,planner.drafts[card.source_id],result)
+		else:
+			h._back()
+		return
 	if h.page == "SamplePlan":
 		planner.draw(h,self,card)
 		return

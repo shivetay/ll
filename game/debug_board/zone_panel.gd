@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Plan = preload("zone_plan.gd")
+const Report = preload("zone_report.gd")
 const Sketch = preload("sketch.gd")
 var drafts := {}
 
@@ -104,6 +105,11 @@ func _sequence(h: Control, board: RefCounted, plan: Plan, data: Dictionary) -> v
 		h.label(Rect2(x+4,498,width-11,54),title,18).name = "Step%d" % i
 
 
+func report(board: RefCounted) -> Dictionary:
+	var card: Dictionary = board.current()
+	return Report.lookup(_find(card),card,board.recon.stage)
+
+
 func draw(h: Control, board: RefCounted, card: Dictionary) -> void:
 	var id: String = card.source_id
 	var plan := _find(card)
@@ -136,4 +142,5 @@ func draw(h: Control, board: RefCounted, card: Dictionary) -> void:
 	var gear := "LURE" if card.family == "market" else "TOOL"
 	h.button("Gear",Rect2(878,478,354,110),board.text(("REMOVE_" if plan.equipped else "ADD_")+gear),
 		_edit.bind(h,id,"gear"),h.TEAL,23)
-	h.label(Rect2(866,590,378,90),board.text("PLAN_NOTE"),19,h.MUTED)
+	h.button("Check",Rect2(878,592,354,110),board.text("CHECK"),h._go.bind("SampleReport"),
+		h.RED,25).disabled = report(board).is_empty()
