@@ -47,7 +47,7 @@ static func visible_at(r: Dictionary, minute: int) -> Dictionary:
 	if minute >= t[1] and minute < t[2]:
 		data.role = r.role
 		data.work = r.work
-	return data
+	return data.duplicate(true)
 
 
 static func _clock(minute: int) -> String:

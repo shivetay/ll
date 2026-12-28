@@ -24,3 +24,9 @@ Wybierz **Kryjówka → Tablica próbna → Magazyn → Rozpoznanie**.
 „Powtórz próbę” przywraca pierwszy widok. Powrót ekranowy i systemowy prowadzą do wybranej karty. Kolejne otwarcie rozpoznania zaczyna od szkicu klienta. Próba nie zmienia czasu, portfela, umów ani zapisu profilu. Wybrany etap żyje tylko w otwartym podglądzie.
 
 [Testy danych](../../game/tests/gut/test_trial_scout.gd) obejmują zmianę dnia, granice minutowe i niejawne fakty. [Testy ekranu](../../game/tests/gut/test_trial_recon.gd) obejmują 15 ofert w PL i EN, powrót, uszkodzone dane, stan i rewizję profilu. Planowanie, wykonanie i trwałe rozpoznanie rzeczywistej umowy pozostają poza tym zakresem.
+
+## Kontrola spójności po review #156
+
+Generator porównuje cel i wejścia klienta z odtworzonym układem oraz sprawdza rodzinę i K. Do karty dodaje identyfikator wyliczony z ziarna zlecenia i podpisu mapy. Surowe ziarno i geometria pozostają poza APK. Suma kontrolna obejmuje pozycję zestawu, poziom, rozgłos i uporządkowane karty razem z identyfikatorami oraz szkicami. Służy do wykrywania niespójności danych. CI dodatkowo odtwarza wszystkie przykłady z generatora.
+
+Podgląd ma nazwy wszystkich 36 ról po polsku i angielsku. Każdy odczyt zwraca niezależną kopię widocznych punktów i godzin. [Testy regresji](../../game/tests/gut/test_trial_integrity.gd) obejmują pięć alternatywnych obsad, podmianę szkicu, zmianę godzin, niezgodność z mapą i modyfikację zagnieżdżonych tablic.

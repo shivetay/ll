@@ -228,11 +228,35 @@ msgstr "Powtórz próbę"
 msgid "DEMO_RETURN"
 msgstr "Wróć do oferty"
 
+msgid "DEMO_N01"
+msgstr "Praczka"
+
+msgid "DEMO_N02"
+msgstr "Tragarz"
+
+msgid "DEMO_N03"
+msgstr "Woźny"
+
+msgid "DEMO_N04"
+msgstr "Kramarka"
+
+msgid "DEMO_N05"
+msgstr "Kupiec hurtowy"
+
 msgid "DEMO_N06"
 msgstr "Rzeczoznawczyni"
 
 msgid "DEMO_N07"
 msgstr "Złotniczka"
+
+msgid "DEMO_N08"
+msgstr "Introligator"
+
+msgid "DEMO_N09"
+msgstr "Cieśla"
+
+msgid "DEMO_N10"
+msgstr "Karczmarz"
 
 msgid "DEMO_N11"
 msgstr "Kucharka"
@@ -246,11 +270,32 @@ msgstr "Dziedziczka"
 msgid "DEMO_N14"
 msgstr "Rajca"
 
+msgid "DEMO_N15"
+msgstr "Dworzanin"
+
+msgid "DEMO_N16"
+msgstr "Kronikarz"
+
+msgid "DEMO_N17"
+msgstr "Opiekunka kaplicy"
+
+msgid "DEMO_N18"
+msgstr "Kantor chóru"
+
+msgid "DEMO_N19"
+msgstr "Pisarz miejski"
+
 msgid "DEMO_N20"
 msgstr "Archiwistka"
 
 msgid "DEMO_N21"
 msgstr "Herold"
+
+msgid "DEMO_N22"
+msgstr "Strażnik miejski"
+
+msgid "DEMO_N23"
+msgstr "Dozorczyni bramy"
 
 msgid "DEMO_N24"
 msgstr "Starszy strażnik"
@@ -258,5 +303,35 @@ msgstr "Starszy strażnik"
 msgid "DEMO_N25"
 msgstr "Kwatermistrz"
 
+msgid "DEMO_N26"
+msgstr "Pisarz obozowy"
+
 msgid "DEMO_N27"
 msgstr "Goniec"
+
+msgid "DEMO_N28"
+msgstr "Woźnica"
+
+msgid "DEMO_N29"
+msgstr "Pątniczka"
+
+msgid "DEMO_N30"
+msgstr "Muzykant"
+
+msgid "DEMO_N31"
+msgstr "Paser"
+
+msgid "DEMO_N32"
+msgstr "Informatorka"
+
+msgid "DEMO_N33"
+msgstr "Pośrednik"
+
+msgid "DEMO_N34"
+msgstr "Zielarka"
+
+msgid "DEMO_N35"
+msgstr "Alchemik"
+
+msgid "DEMO_N36"
+msgstr "Organizatorka turnieju"

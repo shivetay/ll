@@ -30,6 +30,12 @@ static func _count(value: Variant, minimum := 0, maximum := 10000) -> bool:
 	return (value is int or value is float) and value >= minimum and value <= maximum and value == int(value)
 
 
+## Wyliczamy po odczycie JSON, aby liczby miały ten sam typ na obu końcach.
+## Kolejność kart i pozycja zestawu też należą do sprawdzanych danych.
+static func checksum(index: int, sample: Dictionary) -> String:
+	return JSON.stringify([index,sample.level,sample.heat,sample.cards],"",true).sha256_text()
+
+
 func _valid_card(card: Variant) -> bool:
 	if not card is Dictionary or not card.get("family") is String or not card.get("role") is String:
 		return false
@@ -48,6 +54,8 @@ func _valid_card(card: Variant) -> bool:
 	for amount: Variant in card.reward:
 		if not _count(amount):
 			return false
+	if not card.get("source_id") is String or card.source_id.length() != 64 or not card.source_id.is_valid_hex_number(false):
+		return false
 	if card.scout != 12 or not Recon.valid(card.get("recon"),int(card.k)) or text(card.recon.role).is_empty():
 		return false
 	return card.loss <= card.caught_loss and card.abandon <= card.abandon_loss
@@ -56,7 +64,8 @@ func _valid_card(card: Variant) -> bool:
 func available() -> bool:
 	if packs.size() != 4 or pack not in range(packs.size()):
 		return false
-	for sample: Variant in packs:
+	for index in packs.size():
+		var sample: Variant = packs[index]
 		if not sample is Dictionary or not _count(sample.get("level"),1,30) or not _count(sample.get("heat"),0,100):
 			return false
 		if not sample.get("cards") is Array or sample.cards.size() != (3 if sample.heat >= 75 else 4):
@@ -64,6 +73,8 @@ func available() -> bool:
 		for card: Variant in sample.cards:
 			if not _valid_card(card):
 				return false
+		if not sample.get("checksum") is String or sample.checksum != checksum(index,sample):
+			return false
 	return selected in range(packs[pack].cards.size())
 
 

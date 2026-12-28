@@ -18,7 +18,7 @@ static func project(w: Dictionary, start: int, finish: int) -> Dictionary:
 		return {}
 	var evidence := [gate]
 	var visit := World.populate(w.map,w.day)
-	if visit.is_empty():
+	if visit.is_empty() or visit.client != w.client:
 		return {}
 	for fact: Dictionary in World.scout(visit):
 		if fact.topic == "shift":

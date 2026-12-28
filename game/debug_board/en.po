@@ -228,11 +228,35 @@ msgstr "Try again"
 msgid "DEMO_RETURN"
 msgstr "Back to offer"
 
+msgid "DEMO_N01"
+msgstr "Washerwoman"
+
+msgid "DEMO_N02"
+msgstr "Porter"
+
+msgid "DEMO_N03"
+msgstr "Usher"
+
+msgid "DEMO_N04"
+msgstr "Stallholder"
+
+msgid "DEMO_N05"
+msgstr "Wholesaler"
+
 msgid "DEMO_N06"
 msgstr "Appraiser"
 
 msgid "DEMO_N07"
 msgstr "Goldsmith"
+
+msgid "DEMO_N08"
+msgstr "Bookbinder"
+
+msgid "DEMO_N09"
+msgstr "Carpenter"
+
+msgid "DEMO_N10"
+msgstr "Innkeeper"
 
 msgid "DEMO_N11"
 msgstr "Cook"
@@ -246,11 +270,32 @@ msgstr "Heiress"
 msgid "DEMO_N14"
 msgstr "Councillor"
 
+msgid "DEMO_N15"
+msgstr "Courtier"
+
+msgid "DEMO_N16"
+msgstr "Chronicler"
+
+msgid "DEMO_N17"
+msgstr "Chapel keeper"
+
+msgid "DEMO_N18"
+msgstr "Cantor"
+
+msgid "DEMO_N19"
+msgstr "Town clerk"
+
 msgid "DEMO_N20"
 msgstr "Archivist"
 
 msgid "DEMO_N21"
 msgstr "Herald"
+
+msgid "DEMO_N22"
+msgstr "City guard"
+
+msgid "DEMO_N23"
+msgstr "Gatekeeper"
 
 msgid "DEMO_N24"
 msgstr "Senior guard"
@@ -258,5 +303,35 @@ msgstr "Senior guard"
 msgid "DEMO_N25"
 msgstr "Quartermaster"
 
+msgid "DEMO_N26"
+msgstr "Camp clerk"
+
 msgid "DEMO_N27"
 msgstr "Courier"
+
+msgid "DEMO_N28"
+msgstr "Coachman"
+
+msgid "DEMO_N29"
+msgstr "Pilgrim"
+
+msgid "DEMO_N30"
+msgstr "Musician"
+
+msgid "DEMO_N31"
+msgstr "Fence"
+
+msgid "DEMO_N32"
+msgstr "Informant"
+
+msgid "DEMO_N33"
+msgstr "Broker"
+
+msgid "DEMO_N34"
+msgstr "Herbalist"
+
+msgid "DEMO_N35"
+msgstr "Alchemist"
+
+msgid "DEMO_N36"
+msgstr "Tournament organizer"

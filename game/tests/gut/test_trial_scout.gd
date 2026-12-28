@@ -56,6 +56,9 @@ func test_reject_invalid_or_private_sketch_before_opening_board() -> void:
 	for patch in [{"gate":original.target},{"gate":[7,1]},{"entries":[null]},{"role":"N99"},{"role":"NOTICE"},
 			{"work":[1700,1600]},{"work":[1440,1555.5]},{"seed":1},{"rooms":[]},{"start":0}]:
 		card.recon = original.merged(patch,true)
+		# Poprawna suma nie może przesłonić błędu struktury.
+		board.packs.back().checksum = Board.checksum(3,board.packs.back())
 		assert_false(board.available(),str(patch))
 	card.recon = original
+	board.packs.back().checksum = Board.checksum(3,board.packs.back())
 	assert_true(board.available())
