@@ -10,6 +10,10 @@ const Access = preload("res://sim/maps/approaches.gd")
 const NAMES := ["tavern","merchant","workshop","market","inn","warehouse","guild",
 	"manor","townhall","exchange","palace","castle"]
 const SLOT_MODE := 5
+const BOARD_MODE := 6
+const Board = preload("res://solver/map_board.gd")
+var board_job: Board
+var board := preload("board_fields.gd").new()
 const Candidate = preload("res://solver/map_candidate.gd")
 var job: Candidate
 var slot_panel := preload("slot_fields.gd").new()
@@ -47,7 +51,7 @@ func _t(key: String) -> String:
 func _ready() -> void:
 	set_process(false)
 	visibility_changed.connect(func() -> void:
-		if not is_visible_in_tree() and job != null:
+		if not is_visible_in_tree() and (job != null or board_job != null):
 			_stop_search()
 			refresh_view())
 	size_flags_vertical = SIZE_EXPAND_FILL
@@ -85,7 +89,7 @@ func _ready() -> void:
 		mode.add_item(_t(key))
 	tools.add_child(mode)
 	mode.item_selected.connect(func(_i: int) -> void: refresh_view())
-	for key in ["BASE_MAP","DOOR","DISCREET","NO_KIT","PROFILES","SLOT_MODE"]:
+	for key in ["BASE_MAP","DOOR","DISCREET","NO_KIT","PROFILES","SLOT_MODE","BOARD_MODE"]:
 		access.add_item(_t(key))
 	tools.add_child(access)
 	access.item_selected.connect(func(_i: int) -> void: generate())
@@ -101,6 +105,11 @@ func _ready() -> void:
 	add_child(slot_panel)
 	slot_panel.changed.connect(generate)
 	slot_panel.search.pressed.connect(_search_slot)
+	board.setup(lang)
+	add_child(board)
+	board.changed.connect(generate)
+	board.search.pressed.connect(_search_board)
+	board.picked.connect(_show_card)
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(status)
 	var body := HBoxContainer.new()
@@ -131,7 +140,8 @@ func _ready() -> void:
 func generate() -> void:
 	_stop_search()
 	var id: String = NAMES[family.selected]
-	profiles.lure.visible = id == "market"
+	board.clear()
+	profiles.lure.visible = id == "market" or access.selected == BOARD_MODE
 	access.set_item_text(1,_t("OPEN" if id == "market" else "DOOR"))
 	rank.set_block_signals(true)
 	rank.min_value = 1
@@ -143,7 +153,7 @@ func generate() -> void:
 	door_report = {}
 	comparison = {}
 	selection = {}
-	if access.selected == SLOT_MODE:
+	if access.selected in [SLOT_MODE,BOARD_MODE]:
 		world = {}
 		instance = {}
 		refresh_view()
@@ -191,13 +201,53 @@ func _search_slot() -> void:
 	refresh_view()
 
 
+func _search_board() -> void:
+	if board_job != null or access.selected != BOARD_MODE or mode.selected != 0:
+		return
+	generate()
+	board_job = board.begin(int(number.value),profiles.state_for(int(day.value)),int(profiles.fields.LEFT.value))
+	set_process(true)
+	refresh_view()
+
+
+func _advance_board() -> void:
+	board_job.advance()
+	if board_job.result.code == "SEARCHING":
+		refresh_view()
+		return
+	board.display(board_job.result)
+	_stop_search()
+	if board.result.code == "BOARD_READY":
+		_show_card(0)
+		return
+	validation = _t(board.result.code)
+	if board.result.has("failed"):
+		var failed: Dictionary = board.result.failed
+		validation = slot_panel.report(failed,lang)
+		if failed.get("slot") is int and failed.slot >= 0:
+			validation = _t("SLOT")+" "+str(failed.slot+1)+"\n"+validation
+	refresh_view()
+
+
+func _show_card(index: int) -> void:
+	if access.selected != BOARD_MODE or mode.selected != 0 or board.result.get("code") != "BOARD_READY":
+		return
+	selection = board.result.cards[index].selection
+	_show_selection(board.details(index))
+
+
 func _stop_search() -> void:
 	set_process(false)
 	job = null
+	board_job = null
+	board.search.disabled = false
 	slot_panel.search.disabled = false
 
 
 func _process(_delta: float) -> void:
+	if board_job != null:
+		_advance_board()
+		return
 	if job == null:
 		return
 	job.advance()
@@ -206,11 +256,15 @@ func _process(_delta: float) -> void:
 		return
 	selection = job.result
 	_stop_search()
+	_show_selection("")
+
+
+func _show_selection(prefix: String) -> void:
 	instance = selection.candidate.get("world",{})
 	world = instance.get("map",{})
 	comparison = selection.candidate.get("comparison",{})
 	door_report = comparison.get("reference",{})
-	validation = slot_panel.report(selection,lang)
+	validation = prefix+slot_panel.report(selection,lang)
 	if not instance.is_empty():
 		chosen = world.target
 		entry_min = comparison.player.start_min
@@ -295,25 +349,36 @@ static func _hour(seconds: int) -> String:
 func refresh_view() -> void:
 	var author := mode.selected == 0
 	access.visible = author
-	var slot := access.selected == SLOT_MODE
-	if job != null and (not slot or not author):
+	var whole := access.selected == BOARD_MODE
+	var slot := access.selected == SLOT_MODE or whole
+	board.visible = author and whole
+	family.visible = not whole
+	rank.visible = not whole
+	if (job != null and (access.selected != SLOT_MODE or not author)) or (board_job != null and (not whole or not author)):
 		_stop_search()
 	profiles.visible = author and (access.selected == 4 or slot)
 	profiles.knowledge.visible = not slot
-	slot_panel.visible = author and slot
+	slot_panel.visible = author and access.selected == SLOT_MODE
 	number.prefix = _t("PROFILE_SEED" if slot else "SEED")
 	route.visible = author and access.selected == 0
 	plan.route_index = route.selected-1 if route.visible else -1
 	plan.door_cells = door_report.get("crossing",{}).values() if author else []
 	plan.key_zone = door_report.get("source") if author else null
-	clock.get_parent().visible = author
+	clock.get_parent().visible = author and not instance.is_empty()
 	notes.text = ""
 	plan.people.clear()
 	plan.world = {}
 	plan.queue_redraw()
 	legend.text = ""
 	if instance.is_empty():
-		if job != null:
+		time.text = ""
+		clock.set_value_no_signal(0)
+		if board_job != null:
+			status.text = _t("BOARD_PROGRESS") % [board_job.position(),board_job.slots.size(),board_job.attempts]
+		elif whole and author:
+			status.text = _t("RUN_BOARD" if board.result.is_empty() else board.result.code)
+			notes.text = validation
+		elif job != null:
 			status.text = _t("SEARCHING") % [job.result.attempts.size(),Candidate.LIMIT]
 		elif slot:
 			status.text = _t("RUN_SLOT" if author and selection.is_empty() else "EMPTY_SLOT")

@@ -1,0 +1,94 @@
+@tool
+extends VBoxContainer
+
+signal changed
+signal picked(index: int)
+
+const Board = preload("res://solver/map_board.gd")
+var generation := SpinBox.new()
+var heat := SpinBox.new()
+var losses := SpinBox.new()
+var office := CheckBox.new()
+var search := Button.new()
+var cards := HFlowContainer.new()
+var result := {}
+var lang: Translation
+
+
+func _t(key: String) -> String:
+	return lang.get_message("ED_MAP_"+key)
+
+
+func setup(language: Translation) -> void:
+	lang = language
+	var inputs := HFlowContainer.new()
+	add_child(inputs)
+	for pair: Array in [[generation,"GENERATION",2147483647],[heat,"BOARD_HEAT",100],[losses,"LOSSES",999]]:
+		var field: SpinBox = pair[0]
+		field.max_value = pair[2]
+		field.custom_minimum_size.x = 160 if field == generation else 95
+		var group := HBoxContainer.new()
+		var label := Label.new()
+		label.text = _t(pair[1])
+		group.add_child(label)
+		group.add_child(field)
+		inputs.add_child(group)
+		field.value_changed.connect(func(_value: float) -> void: changed.emit())
+	office.text = _t("OFFICE_II")
+	office.toggled.connect(func(_pressed: bool) -> void: changed.emit())
+	inputs.add_child(office)
+	search.text = _t("RUN_BOARD")
+	inputs.add_child(search)
+	add_child(cards)
+
+
+func begin(seed_value: int, state: Dictionary, left: int) -> Board:
+	state.profile.heat = int(heat.value)
+	state.billing = {"losses":int(losses.value)}
+	search.disabled = true
+	return Board.new({"profile_seed":seed_value,"generation":int(generation.value),
+		"office_ii":office.button_pressed,"deadline_min":state.minute+left},state)
+
+
+func clear() -> void:
+	result = {}
+	for button in cards.get_children():
+		cards.remove_child(button)
+		button.queue_free()
+
+
+func display(outcome: Dictionary) -> void:
+	clear()
+	result = outcome
+	var group := ButtonGroup.new()
+	for item: Dictionary in result.cards:
+		var button := Button.new()
+		button.toggle_mode = true
+		button.button_group = group
+		button.text = "%d · %s K%d" % [item.slot+1,_t(item.family.to_upper()),item.k]
+		button.tooltip_text = _description(item)
+		button.pressed.connect(picked.emit.bind(item.slot))
+		cards.add_child(button)
+
+
+func _description(item: Dictionary) -> String:
+	var text := _t("ROLE_"+item.role.to_upper())+" · "+_t(item.family.to_upper()+"_GOAL")+"\n"
+	text += _t("BOARD_METHOD")+" · "+_t(item.method.to_upper())
+	if item.alternative == "location":
+		text += "\n"+_t("LOCATION_ONLY")
+	elif item.alternative == "method":
+		text += "\n"+_t("OTHER_METHOD")
+	return text
+
+
+func details(index: int) -> String:
+	var item: Dictionary = result.cards[index]
+	cards.get_child(index).set_pressed_no_signal(true)
+	var text := _description(item)+"\n"
+	if item.guaranteed:
+		text += _t("GUARANTEED")+"\n"
+	if item.training_kit:
+		text += _t("TRAINING_KIT")+"\n"
+	if item.borys:
+		text += _t("BORYS_"+item.hint.to_upper())+"\n"
+	return text
