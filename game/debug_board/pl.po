@@ -335,3 +335,90 @@ msgstr "Alchemik"
 
 msgid "DEMO_N36"
 msgstr "Organizatorka turnieju"
+
+msgid "DEMO_PLAN"
+msgstr "Zaplanuj skok"
+
+msgid "DEMO_BUDGET"
+msgstr "Do końca %d h   ·   Wizyta 24 h"
+
+msgid "DEMO_LATE"
+msgstr "Za mało czasu na wizytę. Powtórz próbę rozpoznania."
+
+msgid "DEMO_NEED_SCOUT"
+msgstr "Wybierz wejście i metodę. Plan wymaga zwiadu."
+
+msgid "DEMO_PICK_GATE"
+msgstr "Dotknij bramy na mapie, aby wybrać wejście."
+
+msgid "DEMO_PICK_METHOD"
+msgstr "Wybierz sposób podejścia."
+
+msgid "DEMO_DRAFT"
+msgstr "Szkic gotowy. Trasa pozostaje niesprawdzona."
+
+msgid "DEMO_KEY"
+msgstr "Klucz"
+
+msgid "DEMO_FORCE"
+msgstr "Wyważenie"
+
+msgid "DEMO_QUIET"
+msgstr "Cicho"
+
+msgid "DEMO_DISTRACT"
+msgstr "Odwróć uwagę"
+
+msgid "DEMO_NO_TOOL"
+msgstr "Wyważenie wymaga sprawnego narzędzia."
+
+msgid "DEMO_NO_LURE"
+msgstr "Do odwrócenia uwagi potrzebujesz wabika."
+
+msgid "DEMO_NO_WORK"
+msgstr "Brak potwierdzonego dyżuru w oknie skoku."
+
+msgid "DEMO_EQUIPPED"
+msgstr "Sprzęt tylko na potrzeby szkicu."
+
+msgid "DEMO_ADD_TOOL"
+msgstr "Dodaj próbne narzędzie"
+
+msgid "DEMO_REMOVE_TOOL"
+msgstr "Odłóż narzędzie"
+
+msgid "DEMO_ADD_LURE"
+msgstr "Dodaj próbny wabik"
+
+msgid "DEMO_REMOVE_LURE"
+msgstr "Odłóż wabik"
+
+msgid "DEMO_ENTER"
+msgstr "Wejście"
+
+msgid "DEMO_EXIT"
+msgstr "Wyjście"
+
+msgid "DEMO_METHOD"
+msgstr "Metoda"
+
+msgid "DEMO_GET_KEY"
+msgstr "Weź klucz"
+
+msgid "DEMO_OPEN"
+msgstr "Otwórz"
+
+msgid "DEMO_TAKE"
+msgstr "Zabierz"
+
+msgid "DEMO_GIVE_BACK"
+msgstr "Oddaj klucz"
+
+msgid "DEMO_UNDO"
+msgstr "Cofnij"
+
+msgid "DEMO_CLEAR"
+msgstr "Wyczyść"
+
+msgid "DEMO_PLAN_NOTE"
+msgstr "Dotknij bramy, by zmienić wejście. Szkic znika po wyjściu z kryjówki."

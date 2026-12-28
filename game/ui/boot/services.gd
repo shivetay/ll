@@ -68,12 +68,14 @@ func _has_samples() -> bool:
 
 
 func _go(target: String) -> void:
-	if target in ["SampleBoard","SampleRecon"] and (running or not _has_samples()):
+	if target in ["SampleBoard","SampleRecon","SamplePlan"] and (running or not _has_samples()):
 		return
 	if target == "SampleRecon":
 		if page != "SampleBoard":
 			return
-		sample_board.recon.stage = 0
+		sample_board.recon.stage = sample_board.planner.resume(sample_board.current())
+	if target == "SamplePlan" and page != "SampleRecon":
+		return
 	if target == "City" and not is_same(state.get("trained"),true):
 		return
 	## Przejście w obie strony między skrzynią i warsztatem nie tworzy pętli.
@@ -124,7 +126,7 @@ func draw_page() -> void:
 	if ProfileService.Signature.pending(state):
 		signature.countdown(self)
 		return
-	if page in ["SampleBoard","SampleRecon"]:
+	if page in ["SampleBoard","SampleRecon","SamplePlan"]:
 		if not running and _has_samples():
 			sample_board.draw(self)
 			return

@@ -7,6 +7,7 @@ const ENTRY := Color("175351")
 const GOAL := Color("832e22")
 const NEW := Color("2f3759")
 var points: Dictionary
+var chosen := []
 
 
 static func cell_name(p: Array) -> String:
@@ -59,3 +60,8 @@ func _draw() -> void:
 		draw_arc(pos,35,0,TAU,48,NEW,3)
 		_pin(pos,NEW,false)
 	_pin(_center(points.target),GOAL,true)
+	if not chosen.is_empty():
+		var center := _center(chosen)
+		draw_arc(center,39,0,TAU,48,GOAL,4)
+		for dir in [Vector2.LEFT,Vector2.RIGHT]:
+			draw_circle(center+dir*39,5,GOAL)

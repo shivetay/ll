@@ -21,7 +21,7 @@ Wybierz **Kryjówka → Tablica próbna → Magazyn → Rozpoznanie**.
 | Dzień 3, 05:00 | Dyżur wygasł, B3 pozostaje |
 | Dzień 3, 09:00 | Zniknęło B3, pozostały informacje klienta |
 
-„Powtórz próbę” przywraca pierwszy widok. Powrót ekranowy i systemowy prowadzą do wybranej karty. Kolejne otwarcie rozpoznania zaczyna od szkicu klienta. Próba nie zmienia czasu, portfela, umów ani zapisu profilu. Wybrany etap żyje tylko w otwartym podglądzie.
+„Powtórz próbę” przywraca pierwszy widok. Powrót ekranowy i systemowy prowadzą do wybranej karty. Kolejne otwarcie rozpoznania zaczyna od szkicu klienta, chyba że oferta ma [niepusty plan stref](0047-plan-stref.md). Próba nie zmienia czasu, portfela, umów ani zapisu profilu. Etap zapisany razem z planem pozostaje w pamięci otwartej kryjówki.
 
 [Testy danych](../../game/tests/gut/test_trial_scout.gd) obejmują zmianę dnia, granice minutowe i niejawne fakty. [Testy ekranu](../../game/tests/gut/test_trial_recon.gd) obejmują 15 ofert w PL i EN, powrót, uszkodzone dane, stan i rewizję profilu. Planowanie, wykonanie i trwałe rozpoznanie rzeczywistej umowy pozostają poza tym zakresem.
 

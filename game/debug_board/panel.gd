@@ -3,6 +3,7 @@ extends RefCounted
 ## Tylko dane przykładowe. Bez dostępu do profilu, mapy i operacji umowy.
 const Recon = preload("recon.gd")
 var recon := Recon.new()
+var planner := preload("zone_panel.gd").new()
 const PL := preload("pl.po")
 const EN := preload("en.po")
 const PATH := "res://debug_board/offers.json"
@@ -64,6 +65,7 @@ func _valid_card(card: Variant) -> bool:
 func available() -> bool:
 	if packs.size() != 4 or pack not in range(packs.size()):
 		return false
+	var seen := {}
 	for index in packs.size():
 		var sample: Variant = packs[index]
 		if not sample is Dictionary or not _count(sample.get("level"),1,30) or not _count(sample.get("heat"),0,100):
@@ -71,8 +73,9 @@ func available() -> bool:
 		if not sample.get("cards") is Array or sample.cards.size() != (3 if sample.heat >= 75 else 4):
 			return false
 		for card: Variant in sample.cards:
-			if not _valid_card(card):
+			if not _valid_card(card) or seen.has(card.source_id):
 				return false
+			seen[card.source_id] = true
 		if not sample.get("checksum") is String or sample.checksum != checksum(index,sample):
 			return false
 	return selected in range(packs[pack].cards.size())
@@ -109,9 +112,16 @@ func _choose(h: Control, index: int, slot: int) -> void:
 	h.draw_page()
 
 
+func current() -> Dictionary:
+	return packs[pack].cards[selected]
+
+
 func draw(h: Control) -> void:
 	var sample: Dictionary = packs[pack]
-	var card: Dictionary = sample.cards[selected]
+	var card := current()
+	if h.page == "SamplePlan":
+		planner.draw(h,self,card)
+		return
 	if h.page == "SampleRecon":
 		recon.draw(h,self,card)
 		return

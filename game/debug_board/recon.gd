@@ -58,6 +58,8 @@ static func _clock(minute: int) -> String:
 func _advance(h: Control) -> void:
 	if h.is_visible_in_tree() and h.page == "SampleRecon":
 		stage = (stage+1)%STAGES.size()
+		if h._has_samples():
+			h.sample_board.planner.sync(h.sample_board.current(),stage)
 		h.draw_page()
 
 
@@ -83,9 +85,10 @@ func draw(h: Control, board: RefCounted, card: Dictionary) -> void:
 	if data.has("role"):
 		shift = board.text("SHIFT") % [board.text(data.role),_clock(data.work[0]),_clock(data.work[1])]
 	h.label(Rect2(40,594,778,86),shift,22,h.PAPER).name = "Shift"
-	h.label(Rect2(872,40,366,60),board.text("RECON"),34,h.GOLD,true)
-	h.label(Rect2(872,108,366,64),board.text("DAY") % [TimeOfDay.at(minute).day,_clock(minute)],30).name = "Clock"
-	h.label(Rect2(872,174,366,70),board.text(STAGES[stage]),24,h.GOLD,true).name = "Phase"
-	h.label(Rect2(875,250,360,138),board.text("NOTE_"+STAGES[stage]),22,h.MUTED)
-	h.button("Advance",Rect2(878,418,354,116),board.text(ACTIONS[stage]),_advance.bind(h),h.TEAL,25)
-	h.button("Back",Rect2(878,554,354,116),board.text("RETURN"),h._back)
+	h.label(Rect2(872,27,366,49),board.text("RECON"),34,h.GOLD,true)
+	h.label(Rect2(872,76,366,46),board.text("DAY") % [TimeOfDay.at(minute).day,_clock(minute)],30).name = "Clock"
+	h.label(Rect2(872,124,366,48),board.text(STAGES[stage]),24,h.GOLD,true).name = "Phase"
+	h.label(Rect2(875,174,360,142),board.text("NOTE_"+STAGES[stage]),22,h.MUTED)
+	h.button("Advance",Rect2(878,322,354,110),board.text(ACTIONS[stage]),_advance.bind(h),h.TEAL,25)
+	h.button("Plan",Rect2(878,444,354,110),board.text("PLAN"),h._go.bind("SamplePlan"),h.RED,25)
+	h.button("Back",Rect2(878,566,354,110),board.text("RETURN"),h._back)
