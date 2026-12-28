@@ -18,6 +18,7 @@ var delivery := preload("delivery_panel.gd").new()
 var city := preload("city_panel.gd").new()
 var shop := preload("workshop_panel.gd").new()
 var page := "Home"
+var sample_board: RefCounted
 var _trail: Array[String] = []
 var icons := Icons.new(true)
 var state: Dictionary
@@ -26,6 +27,8 @@ var run: Run
 
 
 func _ready() -> void:
+	if OS.is_debug_build() and ResourceLoader.exists("res://debug_board/panel.gd"):
+		sample_board = load("res://debug_board/panel.gd").new()
 	mount()
 	draw_page()
 
@@ -61,6 +64,8 @@ func _route(target: String, path := -1) -> void:
 
 
 func _go(target: String) -> void:
+	if target == "SampleBoard" and (sample_board == null or running):
+		return
 	if target == "City" and not is_same(state.get("trained"),true):
 		return
 	## Przejście w obie strony między skrzynią i warsztatem nie tworzy pętli.
@@ -111,6 +116,9 @@ func draw_page() -> void:
 	if ProfileService.Signature.pending(state):
 		signature.countdown(self)
 		return
+	if page == "SampleBoard" and sample_board != null:
+		sample_board.draw(self)
+		return
 	if page in ["Contract","ReleaseKey","ScoutK4"]:
 		contract.draw(self)
 		return
@@ -141,7 +149,12 @@ func draw_page() -> void:
 	label(Rect2(32,432,346,64), tr("HERO_CURRENCY") % [p.gold,p.skill_points,p.reputation], 22, GOLD).name = "Wallet"
 	label(Rect2(32,496,346,52), _t("UNREAD") % unread(), 20, MUTED)
 	button("Back", Rect2(46,566,318,114), tr("HERO_BACK"), _back)
-	label(Rect2(430,30,808,70), _t(page), 42, GOLD, true)
+	if page == "Home" and sample_board != null:
+		label(Rect2(430,24,490,62),_t(page),40,GOLD,true)
+		button("SampleBoard",Rect2(936,42,302,110),sample_board.text("TITLE"),
+			_go.bind("SampleBoard"),TEAL,25).disabled = running
+	else:
+		label(Rect2(430,30,808,70), _t(page), 42, GOLD, true)
 	match page:
 		"Home": _home()
 		"Chest", "Equipment": _stock()
@@ -156,7 +169,8 @@ func draw_page() -> void:
 
 
 func _home() -> void:
-	label(Rect2(437,100,794,70), _summary(), 22)
+	var summary_box := Rect2(430,86,490,88) if sample_board != null else Rect2(437,100,794,70)
+	label(summary_box, _summary(), 22)
 	var trained := is_same(state.get("trained"), true)
 	for i in ROOMS.size():
 		var id: String = ROOMS[i]

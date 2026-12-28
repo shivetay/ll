@@ -1,0 +1,151 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "DEMO_TITLE"
+msgstr "Trial board"
+
+msgid "DEMO_SET"
+msgstr "Set %d of %d"
+
+msgid "DEMO_SAMPLE"
+msgstr "Sample   ·   Level %d   ·   Heat %d"
+
+msgid "DEMO_NEXT"
+msgstr "Next set"
+
+msgid "DEMO_THEFT"
+msgstr "Item theft"
+
+msgid "DEMO_RISK"
+msgstr "%s   ·   K%d   ·   Risk %d/5"
+
+msgid "DEMO_PREP"
+msgstr "Scout %d h for %d gold   ·   1 visit   ·   Deadline %d h"
+
+msgid "DEMO_GOLD"
+msgstr "Gold"
+
+msgid "DEMO_XP"
+msgstr "Experience"
+
+msgid "DEMO_REPUTATION"
+msgstr "Reputation"
+
+msgid "DEMO_PROTECTED"
+msgstr "First three contracts protected"
+
+msgid "DEMO_NORMAL"
+msgstr "No starter protection"
+
+msgid "DEMO_CAUGHT"
+msgstr "Capture   ·   Fine up to %d gold   ·   %s   ·   +%d heat"
+
+msgid "DEMO_ABANDON"
+msgstr "Abandoning   ·   Reputation loss up to %d"
+
+msgid "DEMO_NOTICE"
+msgstr "Leave the site with the item. Preview only, no signature or fees."
+
+msgid "DEMO_TAVERN"
+msgstr "Tavern"
+
+msgid "DEMO_TAVERN_GOAL"
+msgstr "Silver cup"
+
+msgid "DEMO_MERCHANT"
+msgstr "Merchant house"
+
+msgid "DEMO_MERCHANT_GOAL"
+msgstr "Brooch"
+
+msgid "DEMO_WORKSHOP"
+msgstr "Workshop"
+
+msgid "DEMO_WORKSHOP_GOAL"
+msgstr "Die"
+
+msgid "DEMO_MARKET"
+msgstr "Market"
+
+msgid "DEMO_MARKET_GOAL"
+msgstr "Cup"
+
+msgid "DEMO_INN"
+msgstr "Roadside inn"
+
+msgid "DEMO_INN_GOAL"
+msgstr "Trunk"
+
+msgid "DEMO_WAREHOUSE"
+msgstr "Warehouse"
+
+msgid "DEMO_WAREHOUSE_GOAL"
+msgstr "Crate"
+
+msgid "DEMO_GUILD"
+msgstr "Guildhall"
+
+msgid "DEMO_GUILD_GOAL"
+msgstr "Reliquary"
+
+msgid "DEMO_MANOR"
+msgstr "Manor"
+
+msgid "DEMO_MANOR_GOAL"
+msgstr "Miniature"
+
+msgid "DEMO_TOWNHALL"
+msgstr "Town hall"
+
+msgid "DEMO_TOWNHALL_GOAL"
+msgstr "Seal"
+
+msgid "DEMO_EXCHANGE"
+msgstr "Exchange"
+
+msgid "DEMO_EXCHANGE_GOAL"
+msgstr "Purse"
+
+msgid "DEMO_PALACE"
+msgstr "Palace"
+
+msgid "DEMO_PALACE_GOAL"
+msgstr "Diadem"
+
+msgid "DEMO_CASTLE"
+msgstr "Castle"
+
+msgid "DEMO_CASTLE_GOAL"
+msgstr "Regalia"
+
+msgid "DEMO_STORM"
+msgstr "Stormy night"
+
+msgid "DEMO_STANDARD"
+msgstr "Standard contract"
+
+msgid "DEMO_CHALLENGE"
+msgstr "Challenge"
+
+msgid "DEMO_EASY"
+msgstr "Easy contract"
+
+msgid "DEMO_ALTERNATIVE"
+msgstr "Alternative"
+
+msgid "DEMO_RANK_CAP"
+msgstr "Rank limit contract"
+
+msgid "DEMO_FREE"
+msgstr "Free scouting %d h   ·   1 visit   ·   Deadline %d h"
+
+msgid "DEMO_LOSS"
+msgstr "−%d reputation"
+
+msgid "DEMO_SAFE"
+msgstr "no reputation loss"
+
+msgid "DEMO_ABANDON_SAFE"
+msgstr "Abandoning   ·   No reputation loss"

@@ -1,0 +1,311 @@
+[
+	{
+		"cards": [
+			{
+				"abandon": 0,
+				"cost": 0,
+				"family": "warehouse",
+				"fine": 16,
+				"heat": 10,
+				"hours": 48,
+				"k": 1,
+				"loss": 0,
+				"protected": true,
+				"reward": [
+					65,
+					42,
+					8
+				],
+				"risk": 1,
+				"role": "easy",
+				"scout": 12
+			},
+			{
+				"abandon": 0,
+				"cost": 0,
+				"family": "inn",
+				"fine": 18,
+				"heat": 10,
+				"hours": 48,
+				"k": 2,
+				"loss": 0,
+				"protected": true,
+				"reward": [
+					90,
+					54,
+					10
+				],
+				"risk": 1,
+				"role": "standard",
+				"scout": 12
+			},
+			{
+				"abandon": 0,
+				"cost": 0,
+				"family": "market",
+				"fine": 18,
+				"heat": 10,
+				"hours": 48,
+				"k": 2,
+				"loss": 0,
+				"protected": true,
+				"reward": [
+					90,
+					54,
+					10
+				],
+				"risk": 1,
+				"role": "alternative",
+				"scout": 12
+			},
+			{
+				"abandon": 0,
+				"cost": 0,
+				"family": "merchant",
+				"fine": 18,
+				"heat": 10,
+				"hours": 48,
+				"k": 4,
+				"loss": 0,
+				"protected": true,
+				"reward": [
+					140,
+					78,
+					14
+				],
+				"risk": 1,
+				"role": "challenge",
+				"scout": 12
+			}
+		],
+		"heat": 0,
+		"level": 2
+	},
+	{
+		"cards": [
+			{
+				"abandon": 0,
+				"cost": 0,
+				"family": "workshop",
+				"fine": 37,
+				"heat": 20,
+				"hours": 48,
+				"k": 5,
+				"loss": 8,
+				"protected": false,
+				"reward": [
+					89,
+					90,
+					20
+				],
+				"risk": 1,
+				"role": "storm",
+				"scout": 12
+			},
+			{
+				"abandon": 6,
+				"cost": 0,
+				"family": "tavern",
+				"fine": 37,
+				"heat": 20,
+				"hours": 48,
+				"k": 5,
+				"loss": 8,
+				"protected": false,
+				"reward": [
+					99,
+					90,
+					20
+				],
+				"risk": 1,
+				"role": "rank_cap",
+				"scout": 12
+			},
+			{
+				"abandon": 6,
+				"cost": 0,
+				"family": "market",
+				"fine": 37,
+				"heat": 20,
+				"hours": 48,
+				"k": 5,
+				"loss": 8,
+				"protected": false,
+				"reward": [
+					99,
+					90,
+					20
+				],
+				"risk": 1,
+				"role": "alternative",
+				"scout": 12
+			},
+			{
+				"abandon": 6,
+				"cost": 0,
+				"family": "merchant",
+				"fine": 37,
+				"heat": 20,
+				"hours": 48,
+				"k": 5,
+				"loss": 8,
+				"protected": false,
+				"reward": [
+					99,
+					90,
+					20
+				],
+				"risk": 1,
+				"role": "challenge",
+				"scout": 12
+			}
+		],
+		"heat": 0,
+		"level": 10
+	},
+	{
+		"cards": [
+			{
+				"abandon": 9,
+				"cost": 0,
+				"family": "guild",
+				"fine": 37,
+				"heat": 20,
+				"hours": 48,
+				"k": 10,
+				"loss": 13,
+				"protected": false,
+				"reward": [
+					290,
+					150,
+					26
+				],
+				"risk": 2,
+				"role": "easy",
+				"scout": 12
+			},
+			{
+				"abandon": 11,
+				"cost": 0,
+				"family": "castle",
+				"fine": 37,
+				"heat": 20,
+				"hours": 48,
+				"k": 12,
+				"loss": 15,
+				"protected": false,
+				"reward": [
+					340,
+					174,
+					30
+				],
+				"risk": 3,
+				"role": "standard",
+				"scout": 12
+			},
+			{
+				"abandon": 11,
+				"cost": 0,
+				"family": "market",
+				"fine": 37,
+				"heat": 20,
+				"hours": 48,
+				"k": 12,
+				"loss": 15,
+				"protected": false,
+				"reward": [
+					340,
+					174,
+					30
+				],
+				"risk": 3,
+				"role": "alternative",
+				"scout": 12
+			},
+			{
+				"abandon": 13,
+				"cost": 0,
+				"family": "manor",
+				"fine": 37,
+				"heat": 20,
+				"hours": 48,
+				"k": 15,
+				"loss": 18,
+				"protected": false,
+				"reward": [
+					415,
+					210,
+					36
+				],
+				"risk": 3,
+				"role": "challenge",
+				"scout": 12
+			}
+		],
+		"heat": 0,
+		"level": 12
+	},
+	{
+		"cards": [
+			{
+				"abandon": 22,
+				"cost": 0,
+				"family": "palace",
+				"fine": 37,
+				"heat": 20,
+				"hours": 48,
+				"k": 28,
+				"loss": 31,
+				"protected": false,
+				"reward": [
+					740,
+					366,
+					62
+				],
+				"risk": 5,
+				"role": "easy",
+				"scout": 12
+			},
+			{
+				"abandon": 23,
+				"cost": 0,
+				"family": "exchange",
+				"fine": 37,
+				"heat": 20,
+				"hours": 48,
+				"k": 30,
+				"loss": 33,
+				"protected": false,
+				"reward": [
+					790,
+					390,
+					66
+				],
+				"risk": 5,
+				"role": "standard",
+				"scout": 12
+			},
+			{
+				"abandon": 23,
+				"cost": 0,
+				"family": "townhall",
+				"fine": 37,
+				"heat": 20,
+				"hours": 48,
+				"k": 30,
+				"loss": 33,
+				"protected": false,
+				"reward": [
+					790,
+					390,
+					66
+				],
+				"risk": 5,
+				"role": "alternative",
+				"scout": 12
+			}
+		],
+		"heat": 75,
+		"level": 30
+	}
+]

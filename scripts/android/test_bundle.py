@@ -27,8 +27,11 @@ class BundleTest(unittest.TestCase):
             self.assertEqual(section.getboolean("package/signed"), not i)
             self.assertEqual([k for k in section if k.startswith("architectures/") and section.getboolean(k)],
                              ["architectures/arm64-v8a"])
-        for key in ("include_filter", "exclude_filter"):
-            self.assertEqual(presets["preset.0"][key], presets["preset.1"][key])
+        debug, release = presets["preset.0"], presets["preset.1"]
+        self.assertEqual(debug["include_filter"], '"debug_board/offers.json,' + release["include_filter"][1:])
+        self.assertEqual(release["exclude_filter"], '"debug_board/*,' + debug["exclude_filter"][1:])
+        self.assertNotIn("debug_board", release["include_filter"])
+        self.assertNotIn("debug_board", debug["exclude_filter"])
 
     def test_release_manifest(self):
         validate(ET.fromstring(MANIFEST), FILES, 8)
@@ -50,7 +53,8 @@ class BundleTest(unittest.TestCase):
 
     def test_map_preview_is_absent_from_base_and_install_time_pack(self):
         for module in ("base", "assetPackInstallTime"):
-            for resource in ("sim/maps/generator.gdc", "data/maps/catalog.json",
+            for resource in ("debug_board/panel.gdc", "debug_board/offers.json", "debug_board/pl.po",
+                             "sim/maps/generator.gdc", "data/maps/catalog.json",
                              "addons/ll_levels/maps/plan.gdc", "data/localization/editor/pl.po"):
                 path = f"{module}/assets/{resource}"
                 with self.subTest(path=path), self.assertRaises(ValueError) as error:
