@@ -335,3 +335,90 @@ msgstr "Alchemist"
 
 msgid "DEMO_N36"
 msgstr "Tournament organizer"
+
+msgid "DEMO_PLAN"
+msgstr "Plan heist"
+
+msgid "DEMO_BUDGET"
+msgstr "%d h left   ·   Visit 24 h"
+
+msgid "DEMO_LATE"
+msgstr "Not enough time for a visit. Restart the recon preview."
+
+msgid "DEMO_NEED_SCOUT"
+msgstr "Choose an entrance and method. Scouting required."
+
+msgid "DEMO_PICK_GATE"
+msgstr "Tap a gate on the map to choose an entrance."
+
+msgid "DEMO_PICK_METHOD"
+msgstr "Choose your approach."
+
+msgid "DEMO_DRAFT"
+msgstr "Draft complete. Route not yet checked."
+
+msgid "DEMO_KEY"
+msgstr "Key"
+
+msgid "DEMO_FORCE"
+msgstr "Force"
+
+msgid "DEMO_QUIET"
+msgstr "Quiet"
+
+msgid "DEMO_DISTRACT"
+msgstr "Distract"
+
+msgid "DEMO_NO_TOOL"
+msgstr "Forcing the door requires a working tool."
+
+msgid "DEMO_NO_LURE"
+msgstr "Distraction requires a lure."
+
+msgid "DEMO_NO_WORK"
+msgstr "No confirmed shift during the heist window."
+
+msgid "DEMO_EQUIPPED"
+msgstr "Gear for this draft only."
+
+msgid "DEMO_ADD_TOOL"
+msgstr "Add trial tool"
+
+msgid "DEMO_REMOVE_TOOL"
+msgstr "Remove tool"
+
+msgid "DEMO_ADD_LURE"
+msgstr "Add trial lure"
+
+msgid "DEMO_REMOVE_LURE"
+msgstr "Remove lure"
+
+msgid "DEMO_ENTER"
+msgstr "Enter"
+
+msgid "DEMO_EXIT"
+msgstr "Exit"
+
+msgid "DEMO_METHOD"
+msgstr "Method"
+
+msgid "DEMO_GET_KEY"
+msgstr "Get key"
+
+msgid "DEMO_OPEN"
+msgstr "Unlock"
+
+msgid "DEMO_TAKE"
+msgstr "Take"
+
+msgid "DEMO_GIVE_BACK"
+msgstr "Return key"
+
+msgid "DEMO_UNDO"
+msgstr "Undo"
+
+msgid "DEMO_CLEAR"
+msgstr "Clear"
+
+msgid "DEMO_PLAN_NOTE"
+msgstr "Tap a gate to change your entry. Drafts clear when you leave the hideout."

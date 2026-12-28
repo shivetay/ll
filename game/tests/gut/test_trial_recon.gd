@@ -41,7 +41,7 @@ func _check_screen(stage: int, r: Dictionary) -> void:
 			assert_false(child.text.is_empty() or child.text.contains("DEMO_"))
 			assert_lte(child.get_combined_minimum_size().y,child.size.y,child.text)
 			if child is Button:
-				assert_true(child.name in ["Back","Advance"])
+				assert_true(child.name in ["Back","Advance","Plan"])
 				assert_gte(child.size.y,110.0)
 	var points: Dictionary = hub.sheet.get_node("Sketch").points
 	assert_eq(points.entries,r.entries)

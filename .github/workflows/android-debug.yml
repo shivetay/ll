@@ -126,7 +126,7 @@ jobs:
             echo "::error::Editor or test data found in Android build"
             exit 1
           fi
-          for script in panel recon sketch; do
+          for script in panel recon sketch zone_panel zone_plan; do
             grep -Fx "assets/debug_board/$script.gdc" "$RUNNER_TEMP/apk-files.txt"
           done
           for file in offers.json pl.po en.po; do
