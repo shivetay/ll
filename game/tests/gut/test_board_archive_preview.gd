@@ -1,0 +1,66 @@
+extends GutTest
+
+const PanelMaps = preload("res://addons/ll_levels/maps/preview.gd")
+
+
+func _finish(panel: PanelMaps) -> void:
+	for i in 55:
+		await get_tree().process_frame
+		if panel.board_job == null:
+			return
+	fail_test("Board timed out")
+
+
+func test_separate_editor_slot_round_trip_and_closure_in_both_languages() -> void:
+	for lang in ["pl","en"]:
+		var panel := PanelMaps.new()
+		panel.lang = load("res://data/localization/editor/%s.po" % lang)
+		add_child_autofree(panel)
+		panel.size = Vector2(1280,720)
+		panel.access.select(PanelMaps.BOARD_MODE)
+		panel.profiles.guild.select(1)
+		panel.profiles.fields.LEVEL.value = 10
+		panel.profiles.fields.HP.value = 25
+		panel.generate()
+		var board := panel.board
+		var bar := board.archive
+		bar.slots.root = "user://board_panel_%d/v2" % Time.get_ticks_usec()
+		board.wallet.value = 375
+		board.losses.value = 5
+		board.accepted.value = 2
+		board.heat.value = 75
+		board.generation.value = 12000000000
+		board.search.pressed.emit()
+		await _finish(panel)
+		board.refresh.trust.value = 80
+		board.refresh.keep.select(2)
+		board.refresh.manual.pressed.emit()
+		await _finish(panel)
+		var pin: String = board.result.cards[1].selection.quest_seed
+		bar.save.pressed.emit()
+		assert_eq(bar.message.text,panel._t("TRIAL_SAVED"))
+		board.wallet.value = 0
+		bar.read.pressed.emit()
+		await _finish(panel)
+		assert_eq(board.wallet.value,175.0)
+		assert_eq(board.generation.value,12000000001.0)
+		assert_eq(board.result.cards[1].selection.quest_seed,pin)
+		assert_eq(board.refresh.session.snapshot().used,1)
+		board.cards.get_child(1).pressed.emit()
+		var signature: String = panel.world.signature
+		bar.sign.pressed.emit()
+		assert_true(bar.close.visible)
+		assert_true(panel.notes.text.contains(panel._t("PROTECTED")))
+		assert_eq(board.accepted.value,3.0)
+		panel.generate()
+		bar.read.pressed.emit()
+		assert_eq(panel.world.signature,signature)
+		assert_eq(bar.vault.active.offer.price.reward,[99,90,20])
+		assert_eq(bar.vault.active.offer.quest_seed,pin)
+		assert_true(board.result.is_empty())
+		bar.close.pressed.emit()
+		await _finish(panel)
+		assert_eq(board.generation.value,12000000002.0)
+		assert_eq(board.wallet.value,175.0)
+		assert_false(board.result.cards[0].price.protected)
+		assert_eq(bar.slots.disk.purge(bar.slots.root),OK)

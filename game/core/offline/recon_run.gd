@@ -54,7 +54,8 @@ func storm_offer(yard: bool, cancel := false) -> Dictionary:
 		request.allowed = request.allowed and selected.get("owner") == owner.id and yard == panel().courtyard
 	else:
 		var ready: bool = variant().allowed and slots.store.data.state.scenario.location.has("patrol_version")
-		request.allowed = tier >= 3 and not City.Contract.active(s) and journey.can_edit() and (closed or ready)
+		request.allowed = tier >= 3 and not City.Contract.active(s) and not Slots.Store.BoardRecord.active(s) \
+			and journey.can_edit() and (closed or ready)
 	return request
 
 

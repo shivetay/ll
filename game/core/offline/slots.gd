@@ -1,3 +1,4 @@
+@tool
 extends RefCounted
 
 const Disk = preload("disk.gd")
@@ -19,6 +20,9 @@ var cut := ""
 func _init(source: Save, practice := false) -> void:
 	## Próbka M1 nie może odziedziczyć ani usunąć profilu v1.
 	legacy = null if practice else source
+	if source == null:
+		root = "user://ll_levels/offer_preview/v2"
+		return
 	root = source.directory.path_join("recon/v2" if practice else "v2")
 
 

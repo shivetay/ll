@@ -18,6 +18,10 @@ var _pins := {}
 var _history := []
 var _closed := {}
 var _used := 0
+var _restoring := false
+var _revision := 0
+var revision: int:
+	get: return _revision
 
 
 static func cost(level: int, trust: int, used: int) -> int:
@@ -96,12 +100,14 @@ func _start(expected: int, now: int, trust: int, keep: int, contract: String) ->
 	state.minute = now
 	state.profile.gold -= fee
 	_pending = {"input":input,"state":state,"used":used,"fee":fee,"contract":contract}
+	_revision += 1
 	_job = Board.new(input,state,retained)
 	return "SEARCHING"
 
 
 func cancel() -> void:
 	if _job != null:
+		_revision += 1
 		_result = current() if not _published.is_empty() else {"code":"CANCELLED"}
 	_pending = {}
 	_job = null
@@ -150,7 +156,73 @@ func _publish() -> void:
 		_pins[card.slot] = {"role":card.role,"request":card.request.duplicate(),
 			"attempt":map.attempt,"signature":map.signature}
 		layouts.append(map.signature)
+	if _restoring:
+		_restoring = false
+		_history.back().layouts = layouts
+		return
 	_history.append({"generation":_input.generation,"minute":_state.minute,"paid":fee,
 		"automatic":automatic,"layouts":layouts})
 	if _history.size() > 10:
 		_history.pop_front()
+
+
+## W v2 szerokie numery generacji zapisujemy dziesiętnie poza zakresem liczb czytnika.
+func checkpoint(owner: String) -> Dictionary:
+	if _job != null or _published.is_empty():
+		return {}
+	var cards := []
+	for card: Dictionary in _published.cards:
+		var pin: Dictionary = _pins[card.slot]
+		cards.append({"slot":card.slot,"role":card.role,"k":card.k,"family":card.family,
+			"generation":str(card.request.generation),"signature":pin.signature,"attempt":pin.attempt,
+			"quest_seed":card.selection.quest_seed,"price":card.price.duplicate(true),
+			"storm":card.storm,"method":card.method,"variant":card.selection.variant})
+	var history := _history.duplicate(true)
+	for row: Dictionary in history:
+		row.generation = str(row.generation)
+	return {"format":1,"owner":owner,"version":versions(),"catalog":_published.cards[0].selection.data_id,
+		"seed":_input.profile_seed,"office":_input.office_ii,"generation":str(_input.generation),
+		"duration":_input.deadline_min-_state.minute,"minute":_state.minute,"used":_used,
+		"accepted":_state.get("billing",{}).get("accepted_random",0),"closed":_closed.duplicate(),
+		"history":history,"cards":cards}
+
+
+static func versions() -> String:
+	return "/".join([Board.VERSION,Board.Candidate.VERSION,Board.Maps.VERSION,Board.Profiles.Access.Trials.VERSION])
+
+
+## Sprawdź zapisane układy. Zmiana progu H75 nie zużywa odświeżenia.
+func restore(record: Dictionary) -> void:
+	var pins := {}
+	for card: Dictionary in record.cards:
+		var request := {"slot":card.slot,"generation":card.generation.to_int(),"profile_seed":record.seed,
+			"deadline_min":_input.deadline_min,"family":card.family,"k":card.k,"allow_scout":true}
+		pins[card.slot] = {"role":card.role,"request":request,"signature":card.signature,"attempt":card.attempt}
+	_restore_history(record)
+	_restoring = true
+	_job = Board.new(_input,_state,pins,true)
+
+
+func _restore_history(record: Dictionary) -> void:
+	_revision += 1
+	_history = record.history.duplicate(true)
+	for row: Dictionary in _history:
+		row.generation = row.generation.to_int()
+	_closed = record.closed.duplicate()
+	_used = record.used if Clock.at(record.minute).day == Clock.at(_state.minute).day else 0
+
+
+
+func after_closure(record: Dictionary, id: String) -> void:
+	_restore_history(record)
+	_closed[id] = true
+	# Starsza próba podpisana na granicy licznika. Zaktualizuj ostatni
+	# wpis bez przekroczenia zakresu i bez duplikatu numeru generacji.
+	if record.generation.to_int() == MAX_GENERATION:
+		_restoring = true
+		_history.back().minute = _state.minute
+	_pending = {"input":_input,"state":_state,"fee":0,"used":_used,"contract":id}
+
+
+func profile_snapshot() -> Dictionary:
+	return _state.duplicate(true)

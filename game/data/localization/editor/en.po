@@ -1091,3 +1091,33 @@ msgstr "Restart simulation"
 
 msgid "ED_MAP_REFRESH_UNAVAILABLE"
 msgstr "Refresh unavailable"
+
+msgid "ED_MAP_SAVE_TRIAL"
+msgstr "Save test board"
+
+msgid "ED_MAP_READ_TRIAL"
+msgstr "Load test board"
+
+msgid "ED_MAP_SIGN_TRIAL"
+msgstr "Accept and save"
+
+msgid "ED_MAP_CLOSE_TRIAL"
+msgstr "Close test contract"
+
+msgid "ED_MAP_SAVE_FAILED"
+msgstr "Cannot save or restore the test board."
+
+msgid "ED_MAP_TRIAL_BUSY"
+msgstr "Load and close the active test contract."
+
+msgid "ED_MAP_NO_TRIAL"
+msgstr "No saved test board."
+
+msgid "ED_MAP_TRIAL_SAVED"
+msgstr "Saved in a separate editor profile."
+
+msgid "ED_MAP_TRIAL_LOADED"
+msgstr "Saved layouts restored."
+
+msgid "ED_MAP_SIGNED_TRIAL"
+msgstr "Card %d accepted · due at minute %d"

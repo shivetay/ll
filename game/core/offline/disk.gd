@@ -1,3 +1,4 @@
+@tool
 extends RefCounted
 
 const Reader = preload("res://sim/input/scenario_json.gd")

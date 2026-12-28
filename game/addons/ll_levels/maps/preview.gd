@@ -110,7 +110,10 @@ func _ready() -> void:
 	board.changed.connect(generate)
 	board.search.pressed.connect(_search_board)
 	board.picked.connect(_show_card)
+	board.archive.restored.connect(_load_trial)
+	board.archive.accepted.connect(_show_contract)
 	board.refresh.started.connect(func() -> void:
+		board.archive.lock(true)
 		board_job = board.refresh.session
 		board.search.disabled = true
 		set_process(true))
@@ -210,16 +213,73 @@ func _search_board() -> void:
 	if board_job != null or access.selected != BOARD_MODE or mode.selected != 0:
 		return
 	generate()
+	board.archive.lock(true)
 	board_job = board.begin(int(number.value),profiles.state_for(int(day.value)),int(profiles.fields.LEFT.value))
 	set_process(true)
 	refresh_view()
 
 
+func _sync_trial() -> void:
+	var s: Dictionary = board.archive.vault.store.data.state
+	var b: Dictionary = s.board
+	number.set_value_no_signal(b.seed)
+	day.set_value_no_signal(Session.Clock.at(s.minute).day)
+	board.heat.set_value_no_signal(s.profile.heat)
+	board.losses.set_value_no_signal(s.billing.losses)
+	board.accepted.set_value_no_signal(s.billing.accepted_random)
+	board.wallet.set_value_no_signal(s.profile.gold)
+	board.generation.set_value_no_signal(b.generation.to_int())
+	board.office.set_pressed_no_signal(b.office)
+	profiles.guild.select(s.hero.guild)
+	profiles.lure.set_pressed_no_signal(s.hero.kit.get("lure",0) > 0)
+	var hp: int = s.get("goods",{}).get("tools",{}).get("1",{}).get("hp",0)
+	var values := {"LEVEL":s.profile.level,"HP":hp,"TIRED":s.fatigue,"NOW":s.minute%1440,"LEFT":b.duration}
+	for key: String in values:
+		profiles.fields[key].set_value_no_signal(values[key])
+
+
+func _load_trial() -> void:
+	generate()
+	board_job = board.archive.vault.session
+	board.archive.loading = true
+	board.archive.lock(true)
+	board.search.disabled = true
+	set_process(true)
+	refresh_view()
+
+
+func _show_contract() -> void:
+	generate()
+	_sync_trial()
+	var contract: Dictionary = board.archive.vault.active
+	instance = contract.world
+	world = instance.map
+	chosen = world.target
+	entry_min = contract.entry
+	clock.set_value_no_signal((entry_min%1440)*60)
+	board.archive.close.show()
+	board.archive.message.text = _t("SIGNED_TRIAL") % [contract.slot+1,contract.deadline]
+	validation = board.archive.message.text+"\n"+_t("REWARD") % contract.offer.price.reward
+	validation += "\n"+_t("PROTECTED" if contract.protected else "UNPROTECTED")
+	refresh_view()
+
+
 func _advance_board() -> void:
-	board_job.advance()
+	var loading := board.archive.loading
+	if loading:
+		board.archive.vault.advance()
+	else:
+		board_job.advance()
 	if board_job.result.code == "SEARCHING":
 		refresh_view()
 		return
+	if loading:
+		if board.archive.vault.finish() != OK:
+			_stop_search()
+			board.archive.message.text = _t("SAVE_FAILED")
+			refresh_view()
+			return
+		_sync_trial()
 	var completed := board_job
 	var refreshing := board.refresh.busy
 	_stop_search()
@@ -235,6 +295,8 @@ func _advance_board() -> void:
 		profiles.fields.NOW.set_value_no_signal(s.minute%Session.Clock.DAY)
 		board.refresh.published(completed)
 		_show_card(0)
+		if loading:
+			board.archive.message.text = _t("TRIAL_LOADED")
 		return
 	validation = _t(board.result.code)
 	if board.result.has("failed"):
@@ -249,6 +311,8 @@ func _show_card(index: int) -> void:
 	if access.selected != BOARD_MODE or mode.selected != 0 or board.result.get("code") != "BOARD_READY":
 		return
 	selection = board.result.cards[index].selection
+	board.archive.select(board.refresh.session,index)
+	board.archive.lock(board_job != null)
 	_show_selection(board.details(index),board.result.cards[index].price.wallet)
 
 
@@ -261,6 +325,8 @@ func _stop_search() -> void:
 		board.refresh.busy = false
 		board.refresh.update()
 	board_job = null
+	board.archive.loading = false
+	board.archive.lock(false)
 	board.search.disabled = false
 	slot_panel.search.disabled = false
 

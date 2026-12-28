@@ -1,5 +1,6 @@
 extends RefCounted
 
+const BoardRecord = preload("res://core/offline/board_record.gd")
 const Graph = preload("stage_graph.gd")
 const Solo = preload("res://sim/time/solo_time.gd")
 const World = preload("res://sim/time/world_time.gd")
@@ -31,7 +32,7 @@ static func apply(s: Dictionary, op: String, target: String, id: String) -> bool
 	if not is_same(s.get("trained"),true) or not s.has("hero"):
 		return false
 	if op == "accept":
-		if s.has("contract") or target != TERMS.version or id.is_empty() \
+		if BoardRecord.active(s) or s.has("contract") or target != TERMS.version or id.is_empty() \
 				or s.minute > World.MAX_MINUTE - TERMS.minutes or not Graph.valid(TERMS.graph):
 			return false
 		s.contract = offer(id,s.minute,s.profile.level,s.hero.guild)
