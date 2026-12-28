@@ -93,8 +93,9 @@ func test_only_public_fields_and_example_prices() -> void:
 		assert_eq(pack.keys().size(),3)
 		assert_eq(pack.cards.size(),3 if pack.heat >= 75 else 4)
 		for card: Dictionary in pack.cards:
-			assert_eq(card.keys().size(),13)
-			for key in ["family","k","role","risk","reward","protected","fine","loss","heat","abandon","hours","scout","cost"]:
+			assert_eq(card.keys().size(),18)
+			for key in ["family","k","role","risk","reward","protected","fine","loss","heat","abandon","hours","scout","cost",
+					"low","cap_bonus","storm","caught_loss","abandon_loss"]:
 				assert_has(card,key)
 			assert_eq(int(card.cost),0)
 			assert_eq(int(card.hours),48)
@@ -116,4 +117,64 @@ func test_no_entry_when_debug_module_is_absent_or_countdown_is_running() -> void
 	assert_false(hub.sheet.has_node("SampleBoard"))
 	hub._go("SampleBoard")
 	assert_eq(hub.page,"Home")
+	await get_tree().process_frame
+
+
+func test_invalid_samples_leave_or_restore_home() -> void:
+	var hub: Control = boot.hub
+	var sample: Demo = hub.sample_board
+	var valid := sample.packs.duplicate(true)
+	for source in ["","[","null","{}","[]","[null,null,null,null]"]:
+		sample.packs = Demo._parse(source)
+		assert_false(sample.available())
+	sample.packs = []
+	hub._go("SampleBoard")
+	assert_eq(hub.page,"Home")
+	assert_true(hub.sheet.has_node("Back"))
+	sample.packs = valid
+	hub.draw_page()
+	hub._go("SampleBoard")
+	sample.packs[1].cards[0].reward = [99]
+	hub.draw_page()
+	assert_eq(hub.page,"Home")
+	assert_true(hub.sheet.has_node("Back"))
+	assert_false(hub.sheet.has_node("SampleBoard"))
+	_tap("Back")
+	assert_null(boot.hub)
+	await get_tree().process_frame
+
+
+func _line(id: String) -> String:
+	var node := boot.hub.sheet.get_node_or_null(id) as Label
+	return node.text if node else ""
+
+
+func test_zero_balance_and_waiver_have_distinct_explanations() -> void:
+	_tap("SampleBoard")
+	for locale in ["pl","en"]:
+		TranslationServer.set_locale(locale)
+		boot.hub.draw_page()
+		assert_string_contains(_line("Caught"),"−2")
+		assert_string_contains(_line("Abandon"),"−1")
+		for id in ["Caught","Abandon"]:
+			assert_string_contains(_line(id),"teraz 0" if locale == "pl" else "now 0")
+		_tap("NextSet")
+		assert_string_contains(_line("Abandon"),"Bez utraty" if locale == "pl" else "No reputation loss")
+		assert_string_contains(_line("Caught"),"−8")
+		for i in 3:
+			_tap("NextSet")
+	await get_tree().process_frame
+
+
+func test_modifiers_follow_actual_price_across_roles() -> void:
+	_tap("SampleBoard")
+	_tap("NextSet")
+	for i in 4:
+		_tap("Offer%d" % i)
+		var modifiers := _line("Modifiers")
+		assert_string_contains(modifiers,"−40%")
+		assert_string_contains(modifiers,"+25%")
+		assert_eq(modifiers.contains("−10%"),i == 0)
+	_tap("NextSet")
+	assert_false(_line("Modifiers").contains("+25%"))
 	await get_tree().process_frame

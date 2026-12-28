@@ -26,6 +26,8 @@ func _initialize() -> void:
 			families[item.family] = true
 			cards.append({"family":item.family,"k":item.k,"role":item.role,"risk":price.skulls,
 				"reward":price.reward,"protected":price.protected,"fine":price.caught.fine,
+				"low":price.low,"cap_bonus":price.cap_bonus,"storm":price.modifier == "storm",
+				"caught_loss":price.caught.loss,"abandon_loss":price.abandoned.loss,
 				"loss":price.limited.loss,"heat":price.limited.heat,"abandon":price.limited.abandon,
 				"hours":price.minutes/60,"scout":player.scout_min/60,"cost":player.cost})
 		packs.append({"level":row[1],"heat":row[3],"cards":cards})

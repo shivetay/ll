@@ -26,3 +26,7 @@ W kompilacji debug wybierz **Kryjówka → Tablica próbna**. Dotknij miejsca po
 - [APK debug](../../.github/workflows/android-debug.yml) musi zawierać panel oraz identyczne dane i tłumaczenia. Release wyklucza katalog `debug_board`. [Walidator AAB](../../scripts/android/bundle.py) odrzuca jego obecność również w pakiecie instalacyjnym.
 
 Pozostają rzeczywista tablica profilu, wykonanie skoku, wydarzenia i bank rezerwowy LL-042.
+
+## Kontrola podglądu
+
+Przed wejściem i po zmianie wyboru sprawdzamy wszystkie zestawy. Gdy brakuje danych lub struktura karty jest błędna, kryjówka pozostaje dostępna bez przycisku tablicy. W pierwszym zestawie przy zerowej reputacji karta K1 pokazuje karę 2 pkt za schwytanie i 1 pkt za porzucenie oraz bieżącą stratę 0 pkt. Burzowa noc zwalnia z kary za porzucenie. W drugim zestawie wszystkie cztery karty mają obniżkę złota o 40% i premię reputacji 25% na limicie rangi. Dodatkowe 10% złota odejmujemy tylko za Burzową noc.

@@ -43,7 +43,7 @@ msgid "DEMO_CAUGHT"
 msgstr "Capture   ·   Fine up to %d gold   ·   %s   ·   +%d heat"
 
 msgid "DEMO_ABANDON"
-msgstr "Abandoning   ·   Reputation loss up to %d"
+msgstr "Abandoning   ·   %s"
 
 msgid "DEMO_NOTICE"
 msgstr "Leave the site with the item. Preview only, no signature or fees."
@@ -149,3 +149,21 @@ msgstr "no reputation loss"
 
 msgid "DEMO_ABANDON_SAFE"
 msgstr "Abandoning   ·   No reputation loss"
+
+msgid "DEMO_LIMIT"
+msgstr " (now %s)"
+
+msgid "DEMO_LOW_GOLD"
+msgstr "Gold −40%"
+
+msgid "DEMO_LOW_ALL"
+msgstr "Gold −40%, XP and reputation −50%"
+
+msgid "DEMO_CAP"
+msgstr "Rank cap +25% reputation"
+
+msgid "DEMO_STORM_PRICE"
+msgstr "Storm −10% gold"
+
+msgid "DEMO_BASE"
+msgstr "Rate for two purses"

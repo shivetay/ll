@@ -43,7 +43,7 @@ msgid "DEMO_CAUGHT"
 msgstr "Schwytanie   ·   do %d złota grzywny   ·   %s   ·   +%d rozgłosu"
 
 msgid "DEMO_ABANDON"
-msgstr "Porzucenie   ·   Utrata reputacji do %d pkt"
+msgstr "Porzucenie   ·   %s"
 
 msgid "DEMO_NOTICE"
 msgstr "Wynieś przedmiot i opuść lokację. Tylko podgląd, bez podpisu i opłat."
@@ -149,3 +149,21 @@ msgstr "bez utraty reputacji"
 
 msgid "DEMO_ABANDON_SAFE"
 msgstr "Porzucenie   ·   Bez utraty reputacji"
+
+msgid "DEMO_LIMIT"
+msgstr " (teraz %s)"
+
+msgid "DEMO_LOW_GOLD"
+msgstr "Złoto −40%"
+
+msgid "DEMO_LOW_ALL"
+msgstr "Złoto −40%, XP i reputacja −50%"
+
+msgid "DEMO_CAP"
+msgstr "Limit rangi +25% reputacji"
+
+msgid "DEMO_STORM_PRICE"
+msgstr "Burza −10% złota"
+
+msgid "DEMO_BASE"
+msgstr "Stawka za dwie sakiewki"
