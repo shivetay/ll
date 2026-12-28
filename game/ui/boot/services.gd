@@ -4,6 +4,7 @@ signal navigate(target: String, path: int)
 const Countdown = preload("countdown_panel.gd")
 const Icons = preload("res://ui/art/icons.gd")
 const World = preload("res://sim/time/world_time.gd")
+const SAMPLES := ["SampleBoard","SampleRecon","SamplePlan","SampleReport"]
 const ROOMS := ["Table","Info","Mail","Chest","Training","Workshop","Skills","City","Equipment"]
 const ART := ["U19","U08","U13","A13","U20","A11","U11","U02","A08"]
 const STOCK := ["bag","worn_boots","picks","workshop","boots","scarf","belt","parts","potions","notebook","gloves","herbs"]
@@ -68,12 +69,14 @@ func _has_samples() -> bool:
 
 
 func _go(target: String) -> void:
-	if target in ["SampleBoard","SampleRecon","SamplePlan"] and (running or not _has_samples()):
+	if target in SAMPLES and (running or not _has_samples()):
 		return
 	if target == "SampleRecon":
 		if page != "SampleBoard":
 			return
 		sample_board.recon.stage = sample_board.planner.resume(sample_board.current())
+	if target == "SampleReport" and (page != "SamplePlan" or sample_board.planner.report(sample_board).is_empty()):
+		return
 	if target == "SamplePlan" and page != "SampleRecon":
 		return
 	if target == "City" and not is_same(state.get("trained"),true):
@@ -117,16 +120,28 @@ func _summary() -> String:
 
 
 func draw_page() -> void:
-	for child in sheet.get_children():
-		sheet.remove_child(child)
-		child.queue_free()
+	# Dotyk może nadal przechodzić przez starą bramę lub przycisk raportu.
+	# Pozostaw poprzedni ekran w drzewie do końca obsługi zdarzenia.
+	if page in SAMPLES or sheet.has_meta("sample"):
+		sheet.hide()
+		sheet.queue_free()
+		sheet = Control.new()
+		sheet.size = Vector2(1280,720)
+		if page in SAMPLES:
+			sheet.set_meta("sample",true)
+		add_child(sheet)
+		_layout()
+	else:
+		for child in sheet.get_children():
+			sheet.remove_child(child)
+			child.queue_free()
 	state = ProfileService.slots.store.data.state
 	run = ProfileService.recon
 	running = run != null and run.journey.counting()
 	if ProfileService.Signature.pending(state):
 		signature.countdown(self)
 		return
-	if page in ["SampleBoard","SampleRecon","SamplePlan"]:
+	if page in SAMPLES:
 		if not running and _has_samples():
 			sample_board.draw(self)
 			return

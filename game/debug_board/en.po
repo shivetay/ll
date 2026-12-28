@@ -422,3 +422,57 @@ msgstr "Clear"
 
 msgid "DEMO_PLAN_NOTE"
 msgstr "Tap a gate to change your entry. Drafts clear when you leave the hideout."
+
+msgid "DEMO_CHECK"
+msgstr "Check plan"
+
+msgid "DEMO_PASS"
+msgstr "Plan meets the requirements"
+
+msgid "DEMO_BELOW"
+msgstr "Plan below threshold"
+
+msgid "DEMO_BLOCKED"
+msgstr "No route to simulate"
+
+msgid "DEMO_HITS"
+msgstr "Successful runs"
+
+msgid "DEMO_DURATION"
+msgstr "Time on successful runs"
+
+msgid "DEMO_MARGIN"
+msgstr "Smallest time margin"
+
+msgid "DEMO_LIMITS"
+msgstr "Requires 23 of 32 successes and at least %s to spare (min:s)."
+
+msgid "DEMO_REPORT_NOTE"
+msgstr "Practice only. The same plan gives the same report. Your profile stays unchanged."
+
+msgid "DEMO_EDIT"
+msgstr "Edit draft"
+
+msgid "DEMO_WHY_NO_PLAN"
+msgstr "No path. Try another gate or method."
+
+msgid "DEMO_WHY_TIME_WINDOW"
+msgstr "Out of time"
+
+msgid "DEMO_WHY_NPC_UNAVAILABLE"
+msgstr "NPC away"
+
+msgid "DEMO_WHY_KEY_LATE"
+msgstr "Late key return"
+
+msgid "DEMO_WHY_BAD_KEY"
+msgstr "Wrong key"
+
+msgid "DEMO_WHY_FACT_UNAVAILABLE"
+msgstr "Missing information"
+
+msgid "DEMO_WHY_LOCKED"
+msgstr "Locked door"
+
+msgid "DEMO_WHY_MISSING_TARGET"
+msgstr "Target missing"

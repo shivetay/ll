@@ -82,8 +82,24 @@ func test_each_offer_in_pl_and_en_has_isolated_draft_and_no_profile_writes() -> 
 				assert_true(hub.sheet.get_node(special).disabled)
 				await get_tree().process_frame
 				_layout()
+				_tap("Check")
+				assert_eq(hub.page,"SampleReport")
+				assert_false(hub.sheet.has_node("Sketch"))
+				assert_eq(hub.sheet.get_node("Verdict").text,board.text("BLOCKED" if hub.sheet.has_node("Cause") else "PASS"))
+				await get_tree().process_frame
+				for child in hub.sheet.get_children():
+					assert_true(Rect2(0,0,1280,720).encloses(child.get_rect()))
+					if child is Label:
+						assert_false(child.text.is_empty())
+						assert_lte(child.get_line_count(),child.get_visible_line_count(),child.text)
+				hub._notification(NOTIFICATION_WM_GO_BACK_REQUEST)
+				assert_eq(hub.page,"SamplePlan")
 				_tap("Gear")
 				_tap(special)
+				_tap("Check")
+				assert_eq(hub.page,"SampleReport")
+				_tap("Back")
+				assert_eq(hub.page,"SamplePlan")
 				await get_tree().process_frame
 				_layout()
 				_tap("Undo")
@@ -102,6 +118,8 @@ func test_each_offer_in_pl_and_en_has_isolated_draft_and_no_profile_writes() -> 
 
 
 func test_no_shortcut_hidden_pin_or_undo_after_expiry() -> void:
+	hub._go("SampleReport")
+	assert_eq(hub.page,"Home")
 	hub._go("SamplePlan")
 	assert_eq(hub.page,"Home")
 	_tap("SampleBoard")
@@ -195,3 +213,44 @@ func test_changed_offer_with_same_id_discards_draft_and_history() -> void:
 	assert_true(hub.sheet.get_node("Undo").disabled)
 	assert_false(hub.sheet.has_node("Sketch/GateB3"))
 	await get_tree().process_frame
+
+
+func _touch(id: String) -> void:
+	var btn: Button = hub.sheet.get_node(id)
+	var point := get_viewport().get_final_transform()*btn.get_global_transform_with_canvas()*(btn.size/2)
+	for down in [true,false]:
+		var event := InputEventScreenTouch.new()
+		event.position = point
+		event.pressed = down
+		event.window_id = get_window().get_window_id()
+		Input.parse_input_event(event)
+		await get_tree().process_frame
+		await get_tree().process_frame
+
+
+func test_touch_no_route_then_edit_gate_and_retry() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 129
+	add_child_autofree(layer)
+	hub.reparent(layer,false)
+	_tap("SampleBoard")
+	_tap("Scout")
+	_tap("Advance")
+	_tap("Plan")
+	assert_true(hub.sheet.get_node("Check").disabled)
+	hub._go("SampleReport")
+	assert_eq(hub.page,"SamplePlan")
+	await get_tree().process_frame
+	await _touch("Sketch/GateE2")
+	await _touch("key")
+	await _touch("Check")
+	assert_eq(hub.page,"SampleReport")
+	if hub.page != "SampleReport":
+		return
+	assert_true(hub.sheet.has_node("Cause"))
+	assert_false(hub.sheet.has_node("HITS"))
+	await _touch("Back")
+	await _touch("Sketch/GateA1")
+	await _touch("Check")
+	assert_false(hub.sheet.has_node("Cause"))
+	assert_eq(hub.sheet.get_node("HITS").text,"32 / 32")

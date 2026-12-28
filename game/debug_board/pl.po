@@ -422,3 +422,57 @@ msgstr "Wyczyść"
 
 msgid "DEMO_PLAN_NOTE"
 msgstr "Dotknij bramy, by zmienić wejście. Szkic znika po wyjściu z kryjówki."
+
+msgid "DEMO_CHECK"
+msgstr "Sprawdź plan"
+
+msgid "DEMO_PASS"
+msgstr "Plan spełnia wymagania"
+
+msgid "DEMO_BELOW"
+msgstr "Plan poniżej progu"
+
+msgid "DEMO_BLOCKED"
+msgstr "Brak trasy do symulacji"
+
+msgid "DEMO_HITS"
+msgstr "Udane próby"
+
+msgid "DEMO_DURATION"
+msgstr "Czas udanych prób"
+
+msgid "DEMO_MARGIN"
+msgstr "Najmniejszy zapas"
+
+msgid "DEMO_LIMITS"
+msgstr "Wymagane 23 z 32 sukcesów i co najmniej %s zapasu (min:s)."
+
+msgid "DEMO_REPORT_NOTE"
+msgstr "Wynik próbny. Ten sam plan daje ten sam raport. Profil pozostaje bez zmian."
+
+msgid "DEMO_EDIT"
+msgstr "Wróć do szkicu"
+
+msgid "DEMO_WHY_NO_PLAN"
+msgstr "Brak przejścia. Zmień bramę lub metodę."
+
+msgid "DEMO_WHY_TIME_WINDOW"
+msgstr "Brak czasu"
+
+msgid "DEMO_WHY_NPC_UNAVAILABLE"
+msgstr "Brak NPC na miejscu"
+
+msgid "DEMO_WHY_KEY_LATE"
+msgstr "Spóźniony zwrot klucza"
+
+msgid "DEMO_WHY_BAD_KEY"
+msgstr "Niewłaściwy klucz"
+
+msgid "DEMO_WHY_FACT_UNAVAILABLE"
+msgstr "Brak aktualnych informacji"
+
+msgid "DEMO_WHY_LOCKED"
+msgstr "Zamknięte drzwi"
+
+msgid "DEMO_WHY_MISSING_TARGET"
+msgstr "Brak celu"

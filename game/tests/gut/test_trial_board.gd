@@ -93,9 +93,9 @@ func test_only_public_fields_and_example_prices() -> void:
 		assert_eq(pack.keys().size(),4)
 		assert_eq(pack.cards.size(),3 if pack.heat >= 75 else 4)
 		for card: Dictionary in pack.cards:
-			assert_eq(card.keys().size(),20)
+			assert_eq(card.keys().size(),21)
 			for key in ["family","k","role","risk","reward","protected","fine","loss","heat","abandon","hours","scout","cost",
-					"low","cap_bonus","storm","caught_loss","abandon_loss","recon","source_id"]:
+					"low","cap_bonus","storm","caught_loss","abandon_loss","recon","source_id","reports"]:
 				assert_has(card,key)
 			assert_eq(int(card.cost),0)
 			assert_eq(int(card.hours),48)
