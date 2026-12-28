@@ -1,0 +1,169 @@
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "DEMO_TITLE"
+msgstr "Tablica próbna"
+
+msgid "DEMO_SET"
+msgstr "Zestaw %d z %d"
+
+msgid "DEMO_SAMPLE"
+msgstr "Przykład   ·   Poziom %d   ·   Rozgłos %d"
+
+msgid "DEMO_NEXT"
+msgstr "Następny zestaw"
+
+msgid "DEMO_THEFT"
+msgstr "Kradzież przedmiotu"
+
+msgid "DEMO_RISK"
+msgstr "%s   ·   K%d   ·   Ryzyko %d/5"
+
+msgid "DEMO_PREP"
+msgstr "Zwiad %d h za %d złota   ·   1 wizyta   ·   Termin %d h"
+
+msgid "DEMO_GOLD"
+msgstr "Złoto"
+
+msgid "DEMO_XP"
+msgstr "Doświadczenie"
+
+msgid "DEMO_REPUTATION"
+msgstr "Reputacja"
+
+msgid "DEMO_PROTECTED"
+msgstr "Ochrona pierwszych trzech umów"
+
+msgid "DEMO_NORMAL"
+msgstr "Bez ochrony początkowej"
+
+msgid "DEMO_CAUGHT"
+msgstr "Schwytanie   ·   do %d złota grzywny   ·   %s   ·   +%d rozgłosu"
+
+msgid "DEMO_ABANDON"
+msgstr "Porzucenie   ·   %s"
+
+msgid "DEMO_NOTICE"
+msgstr "Wynieś przedmiot i opuść lokację. Tylko podgląd, bez podpisu i opłat."
+
+msgid "DEMO_TAVERN"
+msgstr "Tawerna"
+
+msgid "DEMO_TAVERN_GOAL"
+msgstr "Srebrny kubek"
+
+msgid "DEMO_MERCHANT"
+msgstr "Dom kupca"
+
+msgid "DEMO_MERCHANT_GOAL"
+msgstr "Brosza"
+
+msgid "DEMO_WORKSHOP"
+msgstr "Warsztat"
+
+msgid "DEMO_WORKSHOP_GOAL"
+msgstr "Matryca"
+
+msgid "DEMO_MARKET"
+msgstr "Targowisko"
+
+msgid "DEMO_MARKET_GOAL"
+msgstr "Puchar"
+
+msgid "DEMO_INN"
+msgstr "Gospoda"
+
+msgid "DEMO_INN_GOAL"
+msgstr "Kufer"
+
+msgid "DEMO_WAREHOUSE"
+msgstr "Magazyn"
+
+msgid "DEMO_WAREHOUSE_GOAL"
+msgstr "Skrzynka"
+
+msgid "DEMO_GUILD"
+msgstr "Dom cechowy"
+
+msgid "DEMO_GUILD_GOAL"
+msgstr "Relikwiarz"
+
+msgid "DEMO_MANOR"
+msgstr "Dwór"
+
+msgid "DEMO_MANOR_GOAL"
+msgstr "Miniatura"
+
+msgid "DEMO_TOWNHALL"
+msgstr "Ratusz"
+
+msgid "DEMO_TOWNHALL_GOAL"
+msgstr "Pieczęć"
+
+msgid "DEMO_EXCHANGE"
+msgstr "Kantor"
+
+msgid "DEMO_EXCHANGE_GOAL"
+msgstr "Sakiewka"
+
+msgid "DEMO_PALACE"
+msgstr "Pałac"
+
+msgid "DEMO_PALACE_GOAL"
+msgstr "Diadem"
+
+msgid "DEMO_CASTLE"
+msgstr "Zamek"
+
+msgid "DEMO_CASTLE_GOAL"
+msgstr "Regalia"
+
+msgid "DEMO_STORM"
+msgstr "Burzowa noc"
+
+msgid "DEMO_STANDARD"
+msgstr "Zwykła umowa"
+
+msgid "DEMO_CHALLENGE"
+msgstr "Wyzwanie"
+
+msgid "DEMO_EASY"
+msgstr "Łatwe zlecenie"
+
+msgid "DEMO_ALTERNATIVE"
+msgstr "Inny wariant"
+
+msgid "DEMO_RANK_CAP"
+msgstr "Umowa na limicie rangi"
+
+msgid "DEMO_FREE"
+msgstr "Bezpłatny zwiad %d h   ·   1 wizyta   ·   Termin %d h"
+
+msgid "DEMO_LOSS"
+msgstr "−%d reputacji"
+
+msgid "DEMO_SAFE"
+msgstr "bez utraty reputacji"
+
+msgid "DEMO_ABANDON_SAFE"
+msgstr "Porzucenie   ·   Bez utraty reputacji"
+
+msgid "DEMO_LIMIT"
+msgstr " (teraz %s)"
+
+msgid "DEMO_LOW_GOLD"
+msgstr "Złoto −40%"
+
+msgid "DEMO_LOW_ALL"
+msgstr "Złoto −40%, XP i reputacja −50%"
+
+msgid "DEMO_CAP"
+msgstr "Limit rangi +25% reputacji"
+
+msgid "DEMO_STORM_PRICE"
+msgstr "Burza −10% złota"
+
+msgid "DEMO_BASE"
+msgstr "Stawka za dwie sakiewki"

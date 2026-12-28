@@ -77,6 +77,7 @@ jobs:
           }
           check_godot --editor --quit
           check_godot --quit-after 2
+          check_godot --script res://solver/trial_boards.gd
 
       - name: Build debug APK
         run: |
@@ -125,6 +126,10 @@ jobs:
             echo "::error::Editor or test data found in Android build"
             exit 1
           fi
+          grep -Fx 'assets/debug_board/panel.gdc' "$RUNNER_TEMP/apk-files.txt"
+          for file in offers.json pl.po en.po; do
+            unzip -p "$apk" "assets/debug_board/$file" | cmp - "../game/debug_board/$file"
+          done
           unzip -p "$apk" assets/data/castles/m0.json | cmp - ../game/data/castles/m0.json
           unzip -p "$apk" assets/data/castles/m1.json | cmp - ../game/data/castles/m1.json
           unzip -p "$apk" assets/data/castles/observations.json | cmp - ../game/data/castles/observations.json
