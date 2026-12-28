@@ -15,6 +15,32 @@
 				"loss": 0,
 				"low": false,
 				"protected": true,
+				"recon": {
+					"entries": [
+						[
+							-1,
+							0
+						],
+						[
+							3,
+							1
+						]
+					],
+					"gate": [
+						0,
+						2
+					],
+					"role": "N25",
+					"start": 960,
+					"target": [
+						2,
+						1
+					],
+					"work": [
+						1468,
+						1633
+					]
+				},
 				"reward": [
 					65,
 					42,
@@ -23,6 +49,7 @@
 				"risk": 1,
 				"role": "easy",
 				"scout": 12,
+				"source_id": "596504c1433df80b27f21d98668bce4123f178814493be97c7ba351a27bd61c6",
 				"storm": false
 			},
 			{
@@ -39,6 +66,32 @@
 				"loss": 0,
 				"low": false,
 				"protected": true,
+				"recon": {
+					"entries": [
+						[
+							0,
+							2
+						],
+						[
+							3,
+							1
+						]
+					],
+					"gate": [
+						-1,
+						0
+					],
+					"role": "N27",
+					"start": 960,
+					"target": [
+						2,
+						1
+					],
+					"work": [
+						1619,
+						1784
+					]
+				},
 				"reward": [
 					90,
 					54,
@@ -47,6 +100,7 @@
 				"risk": 1,
 				"role": "standard",
 				"scout": 12,
+				"source_id": "125e30cd98e2d3758fc652064afc099589e4613ae97c345abf9a1b16fcca3317",
 				"storm": false
 			},
 			{
@@ -63,6 +117,32 @@
 				"loss": 0,
 				"low": false,
 				"protected": true,
+				"recon": {
+					"entries": [
+						[
+							-1,
+							0
+						],
+						[
+							0,
+							2
+						]
+					],
+					"gate": [
+						3,
+						1
+					],
+					"role": "N21",
+					"start": 960,
+					"target": [
+						1,
+						1
+					],
+					"work": [
+						1622,
+						1787
+					]
+				},
 				"reward": [
 					90,
 					54,
@@ -71,6 +151,7 @@
 				"risk": 1,
 				"role": "alternative",
 				"scout": 12,
+				"source_id": "faeca036f8dbe30ec9d92ce2e6115a808aef84e9a56457bceaacf638493937eb",
 				"storm": false
 			},
 			{
@@ -87,6 +168,32 @@
 				"loss": 0,
 				"low": false,
 				"protected": true,
+				"recon": {
+					"entries": [
+						[
+							2,
+							0
+						],
+						[
+							2,
+							2
+						]
+					],
+					"gate": [
+						0,
+						0
+					],
+					"role": "N13",
+					"start": 960,
+					"target": [
+						0,
+						2
+					],
+					"work": [
+						1681,
+						1846
+					]
+				},
 				"reward": [
 					140,
 					78,
@@ -95,9 +202,11 @@
 				"risk": 1,
 				"role": "challenge",
 				"scout": 12,
+				"source_id": "44f463f5e630efe4da794b8ef0b192bd30a4af390cb194e65a0e12826be020db",
 				"storm": false
 			}
 		],
+		"checksum": "8554724dced3f152c2fb1b4112fa6cee6283ac89d94bce8309d0fda813303661",
 		"heat": 0,
 		"level": 2
 	},
@@ -117,6 +226,32 @@
 				"loss": 8,
 				"low": true,
 				"protected": false,
+				"recon": {
+					"entries": [
+						[
+							-1,
+							0
+						],
+						[
+							3,
+							1
+						]
+					],
+					"gate": [
+						1,
+						2
+					],
+					"role": "N07",
+					"start": 960,
+					"target": [
+						0,
+						1
+					],
+					"work": [
+						1469,
+						1634
+					]
+				},
 				"reward": [
 					89,
 					90,
@@ -125,6 +260,7 @@
 				"risk": 1,
 				"role": "storm",
 				"scout": 12,
+				"source_id": "ac9d05825877ae3710e0222b54eb5a5ba28c5042d0ca65860e792e1c6d9b4587",
 				"storm": true
 			},
 			{
@@ -141,6 +277,32 @@
 				"loss": 8,
 				"low": true,
 				"protected": false,
+				"recon": {
+					"entries": [
+						[
+							0,
+							2
+						],
+						[
+							3,
+							0
+						]
+					],
+					"gate": [
+						-1,
+						0
+					],
+					"role": "N11",
+					"start": 960,
+					"target": [
+						2,
+						1
+					],
+					"work": [
+						1621,
+						1786
+					]
+				},
 				"reward": [
 					99,
 					90,
@@ -149,6 +311,7 @@
 				"risk": 1,
 				"role": "rank_cap",
 				"scout": 12,
+				"source_id": "93a1eb3fc379b3a1e1606f929d69d932dc7ca17819c2c913cc75895ec372e30d",
 				"storm": false
 			},
 			{
@@ -165,6 +328,32 @@
 				"loss": 8,
 				"low": true,
 				"protected": false,
+				"recon": {
+					"entries": [
+						[
+							0,
+							2
+						],
+						[
+							3,
+							1
+						]
+					],
+					"gate": [
+						-1,
+						0
+					],
+					"role": "N21",
+					"start": 960,
+					"target": [
+						1,
+						1
+					],
+					"work": [
+						1618,
+						1783
+					]
+				},
 				"reward": [
 					99,
 					90,
@@ -173,6 +362,7 @@
 				"risk": 1,
 				"role": "alternative",
 				"scout": 12,
+				"source_id": "d51877a11df14fdbcd126ad2bd2e26959a7fab05c5b6b8f009c64dd9f06f269b",
 				"storm": false
 			},
 			{
@@ -189,6 +379,32 @@
 				"loss": 8,
 				"low": true,
 				"protected": false,
+				"recon": {
+					"entries": [
+						[
+							0,
+							2
+						],
+						[
+							2,
+							2
+						]
+					],
+					"gate": [
+						2,
+						0
+					],
+					"role": "N13",
+					"start": 960,
+					"target": [
+						0,
+						0
+					],
+					"work": [
+						1682,
+						1847
+					]
+				},
 				"reward": [
 					99,
 					90,
@@ -197,9 +413,11 @@
 				"risk": 1,
 				"role": "challenge",
 				"scout": 12,
+				"source_id": "b9e4c485eaba171865bb411254d8489ed39669dacb5152b955bbc387921eb9da",
 				"storm": false
 			}
 		],
+		"checksum": "f153c2f8cda8b4d1774b263b5ed1fa3e04a3fcec341db7584f1945ef7f0643fb",
 		"heat": 0,
 		"level": 10
 	},
@@ -219,6 +437,32 @@
 				"loss": 13,
 				"low": false,
 				"protected": false,
+				"recon": {
+					"entries": [
+						[
+							0,
+							0
+						],
+						[
+							3,
+							2
+						]
+					],
+					"gate": [
+						0,
+						2
+					],
+					"role": "N20",
+					"start": 960,
+					"target": [
+						1,
+						2
+					],
+					"work": [
+						1682,
+						1847
+					]
+				},
 				"reward": [
 					290,
 					150,
@@ -227,6 +471,7 @@
 				"risk": 2,
 				"role": "easy",
 				"scout": 12,
+				"source_id": "466f71cca85806740d73235637dd2582cc91e2dc7508d28c5ac894e41ecfbbdc",
 				"storm": false
 			},
 			{
@@ -243,6 +488,28 @@
 				"loss": 15,
 				"low": false,
 				"protected": false,
+				"recon": {
+					"entries": [
+						[
+							4,
+							1
+						]
+					],
+					"gate": [
+						-1,
+						0
+					],
+					"role": "N24",
+					"start": 960,
+					"target": [
+						2,
+						1
+					],
+					"work": [
+						1682,
+						1847
+					]
+				},
 				"reward": [
 					340,
 					174,
@@ -251,6 +518,7 @@
 				"risk": 3,
 				"role": "standard",
 				"scout": 12,
+				"source_id": "bb8bbdd3cadc769acf1d8fca2abf3a277c2f5adc5b8b75fcf5dddbbeb749a414",
 				"storm": false
 			},
 			{
@@ -267,6 +535,28 @@
 				"loss": 15,
 				"low": false,
 				"protected": false,
+				"recon": {
+					"entries": [
+						[
+							-1,
+							0
+						]
+					],
+					"gate": [
+						4,
+						1
+					],
+					"role": "N21",
+					"start": 960,
+					"target": [
+						2,
+						1
+					],
+					"work": [
+						1622,
+						1787
+					]
+				},
 				"reward": [
 					340,
 					174,
@@ -275,6 +565,7 @@
 				"risk": 3,
 				"role": "alternative",
 				"scout": 12,
+				"source_id": "d9a49986b24202e9c1b685114f9c46a174a98fd13560a7b11cead567365cf400",
 				"storm": false
 			},
 			{
@@ -291,6 +582,28 @@
 				"loss": 18,
 				"low": false,
 				"protected": false,
+				"recon": {
+					"entries": [
+						[
+							4,
+							1
+						]
+					],
+					"gate": [
+						-1,
+						0
+					],
+					"role": "N13",
+					"start": 960,
+					"target": [
+						1,
+						1
+					],
+					"work": [
+						1682,
+						1847
+					]
+				},
 				"reward": [
 					415,
 					210,
@@ -299,9 +612,11 @@
 				"risk": 3,
 				"role": "challenge",
 				"scout": 12,
+				"source_id": "85b06c0cca353e14694ae8e2744d3953a0ccc69f5abe87749e1ce7771a013ec4",
 				"storm": false
 			}
 		],
+		"checksum": "11385fa55103f593e8622b8845edc0135c7c3cee08bfd6fb8a48baee2c6383eb",
 		"heat": 0,
 		"level": 12
 	},
@@ -321,6 +636,28 @@
 				"loss": 31,
 				"low": false,
 				"protected": false,
+				"recon": {
+					"entries": [
+						[
+							0,
+							0
+						]
+					],
+					"gate": [
+						5,
+						2
+					],
+					"role": "N12",
+					"start": 960,
+					"target": [
+						2,
+						2
+					],
+					"work": [
+						2101,
+						2266
+					]
+				},
 				"reward": [
 					740,
 					366,
@@ -329,6 +666,7 @@
 				"risk": 5,
 				"role": "easy",
 				"scout": 12,
+				"source_id": "57276b44999d0a0e4e4c63e18a2c3473872cad679b75d7da0214302fb12e8650",
 				"storm": false
 			},
 			{
@@ -345,6 +683,28 @@
 				"loss": 33,
 				"low": false,
 				"protected": false,
+				"recon": {
+					"entries": [
+						[
+							-1,
+							0
+						]
+					],
+					"gate": [
+						6,
+						1
+					],
+					"role": "N06",
+					"start": 960,
+					"target": [
+						3,
+						0
+					],
+					"work": [
+						1681,
+						1846
+					]
+				},
 				"reward": [
 					790,
 					390,
@@ -353,6 +713,7 @@
 				"risk": 5,
 				"role": "standard",
 				"scout": 12,
+				"source_id": "47d5dcd1296cf33fbfdf42a1a09d3b94e3ec21f4c0417eead554bace90fa48eb",
 				"storm": false
 			},
 			{
@@ -369,6 +730,28 @@
 				"loss": 33,
 				"low": false,
 				"protected": false,
+				"recon": {
+					"entries": [
+						[
+							-1,
+							0
+						]
+					],
+					"gate": [
+						6,
+						1
+					],
+					"role": "N14",
+					"start": 960,
+					"target": [
+						1,
+						0
+					],
+					"work": [
+						1678,
+						1843
+					]
+				},
 				"reward": [
 					790,
 					390,
@@ -377,9 +760,11 @@
 				"risk": 5,
 				"role": "alternative",
 				"scout": 12,
+				"source_id": "714bb3062b4625df07cfb64901423e57ade4b1873324ff4bf84a412f3db77bf7",
 				"storm": false
 			}
 		],
+		"checksum": "9a1f4f422fb3493b10526439efa651744c609af83bad0c18e99a6136ce614883",
 		"heat": 75,
 		"level": 30
 	}

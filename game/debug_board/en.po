@@ -10,7 +10,7 @@ msgid "DEMO_SET"
 msgstr "Set %d of %d"
 
 msgid "DEMO_SAMPLE"
-msgstr "Sample   ·   Level %d   ·   Heat %d"
+msgstr "Level %d  ·  Heat %d"
 
 msgid "DEMO_NEXT"
 msgstr "Next set"
@@ -167,3 +167,171 @@ msgstr "Storm −10% gold"
 
 msgid "DEMO_BASE"
 msgstr "Rate for two purses"
+
+msgid "DEMO_RECON"
+msgstr "Recon"
+
+msgid "DEMO_DAY"
+msgstr "Day %d  ·  %s"
+
+msgid "DEMO_LEGEND"
+msgstr "Target  %s     ·     Client entrances  %s"
+
+msgid "DEMO_FOG"
+msgstr "Other entrances unknown"
+
+msgid "DEMO_FOUND"
+msgstr "Scouted entrance  %s   ·   valid until 09:00 on day 3"
+
+msgid "DEMO_SHIFT"
+msgstr "%s   ·   first work period  %s–%s"
+
+msgid "DEMO_NO_SHIFT"
+msgstr "No current shift information"
+
+msgid "DEMO_CLIENT"
+msgstr "Client sketch"
+
+msgid "DEMO_SCOUTED"
+msgstr "Scouting complete"
+
+msgid "DEMO_DAWN"
+msgstr "New day"
+
+msgid "DEMO_EXPIRED"
+msgstr "Intel expired"
+
+msgid "DEMO_NOTE_CLIENT"
+msgstr "Scouting takes 12 hours. This preview leaves your time and gold unchanged."
+
+msgid "DEMO_NOTE_SCOUTED"
+msgstr "The double ring marks a new entrance. Shift details expire at 05:00."
+
+msgid "DEMO_NOTE_DAWN"
+msgstr "The shift needs verification. The extra entrance stays known for another 4 hours."
+
+msgid "DEMO_NOTE_EXPIRED"
+msgstr "A day has passed since scouting. Only the client’s information remains."
+
+msgid "DEMO_SCOUT"
+msgstr "Scout  ·  12 h"
+
+msgid "DEMO_WAIT_DAWN"
+msgstr "Until dawn  ·  20 h"
+
+msgid "DEMO_WAIT_GATE"
+msgstr "Until 09:00  ·  4 h"
+
+msgid "DEMO_RESET"
+msgstr "Try again"
+
+msgid "DEMO_RETURN"
+msgstr "Back to offer"
+
+msgid "DEMO_N01"
+msgstr "Washerwoman"
+
+msgid "DEMO_N02"
+msgstr "Porter"
+
+msgid "DEMO_N03"
+msgstr "Usher"
+
+msgid "DEMO_N04"
+msgstr "Stallholder"
+
+msgid "DEMO_N05"
+msgstr "Wholesaler"
+
+msgid "DEMO_N06"
+msgstr "Appraiser"
+
+msgid "DEMO_N07"
+msgstr "Goldsmith"
+
+msgid "DEMO_N08"
+msgstr "Bookbinder"
+
+msgid "DEMO_N09"
+msgstr "Carpenter"
+
+msgid "DEMO_N10"
+msgstr "Innkeeper"
+
+msgid "DEMO_N11"
+msgstr "Cook"
+
+msgid "DEMO_N12"
+msgstr "Steward"
+
+msgid "DEMO_N13"
+msgstr "Heiress"
+
+msgid "DEMO_N14"
+msgstr "Councillor"
+
+msgid "DEMO_N15"
+msgstr "Courtier"
+
+msgid "DEMO_N16"
+msgstr "Chronicler"
+
+msgid "DEMO_N17"
+msgstr "Chapel keeper"
+
+msgid "DEMO_N18"
+msgstr "Cantor"
+
+msgid "DEMO_N19"
+msgstr "Town clerk"
+
+msgid "DEMO_N20"
+msgstr "Archivist"
+
+msgid "DEMO_N21"
+msgstr "Herald"
+
+msgid "DEMO_N22"
+msgstr "City guard"
+
+msgid "DEMO_N23"
+msgstr "Gatekeeper"
+
+msgid "DEMO_N24"
+msgstr "Senior guard"
+
+msgid "DEMO_N25"
+msgstr "Quartermaster"
+
+msgid "DEMO_N26"
+msgstr "Camp clerk"
+
+msgid "DEMO_N27"
+msgstr "Courier"
+
+msgid "DEMO_N28"
+msgstr "Coachman"
+
+msgid "DEMO_N29"
+msgstr "Pilgrim"
+
+msgid "DEMO_N30"
+msgstr "Musician"
+
+msgid "DEMO_N31"
+msgstr "Fence"
+
+msgid "DEMO_N32"
+msgstr "Informant"
+
+msgid "DEMO_N33"
+msgstr "Broker"
+
+msgid "DEMO_N34"
+msgstr "Herbalist"
+
+msgid "DEMO_N35"
+msgstr "Alchemist"
+
+msgid "DEMO_N36"
+msgstr "Tournament organizer"
