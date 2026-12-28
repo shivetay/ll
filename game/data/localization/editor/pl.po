@@ -932,3 +932,57 @@ msgstr "Hałas wyklucza dyskrecję"
 
 msgid "ED_MAP_STALL"
 msgstr "Dzień %d · %s. Cicho od tyłu lub z boku z A04. A04 zużywa 1 wabik. Czas bazowy 6 s, hałas 600/1000."
+
+msgid "ED_MAP_BOARD_MODE"
+msgstr "Tablica zleceń"
+
+msgid "ED_MAP_BOARD_HEAT"
+msgstr "Rozgłos"
+
+msgid "ED_MAP_LOSSES"
+msgstr "Seria porażek"
+
+msgid "ED_MAP_OFFICE_II"
+msgstr "Gabinet informatora II"
+
+msgid "ED_MAP_RUN_BOARD"
+msgstr "Sprawdź tablicę"
+
+msgid "ED_MAP_BOARD_PROGRESS"
+msgstr "Pozycja %d z %d · sprawdzonych układów %d"
+
+msgid "ED_MAP_ROLE_STORM"
+msgstr "Burzowa noc"
+
+msgid "ED_MAP_ROLE_RANK_CAP"
+msgstr "Umowa na limicie rangi"
+
+msgid "ED_MAP_ROLE_STANDARD"
+msgstr "Zwykła umowa"
+
+msgid "ED_MAP_ROLE_ALTERNATIVE"
+msgstr "Inny wariant"
+
+msgid "ED_MAP_ROLE_EASY"
+msgstr "Łatwe zlecenie"
+
+msgid "ED_MAP_ROLE_CHALLENGE"
+msgstr "Wyzwanie"
+
+msgid "ED_MAP_ROLE_GUILD_BONUS"
+msgstr "Dodatkowa oferta gildii"
+
+msgid "ED_MAP_ROLE_OFFICE_BONUS"
+msgstr "Oferta informatora"
+
+msgid "ED_MAP_GUARANTEED"
+msgstr "Gwarantowana · bez zakupów"
+
+msgid "ED_MAP_TRAINING_KIT"
+msgstr "Zestaw szkoleniowy na tę wizytę"
+
+msgid "ED_MAP_BORYS_KEY"
+msgstr "Borys radzi zdobyć klucz, zabrać cel, oddać klucz i wrócić do wejścia."
+
+msgid "ED_MAP_BORYS_FORCE"
+msgstr "Borys radzi otworzyć drzwi siłą, zabrać cel i wrócić do wejścia."

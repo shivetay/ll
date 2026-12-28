@@ -932,3 +932,57 @@ msgstr "Noise breaks discretion"
 
 msgid "ED_MAP_STALL"
 msgstr "Day %d · %s. Approach quietly from behind or use A04 from the side. A04 uses 1 lure. Base time 6 s, noise 600/1000."
+
+msgid "ED_MAP_BOARD_MODE"
+msgstr "Contract board"
+
+msgid "ED_MAP_BOARD_HEAT"
+msgstr "Heat"
+
+msgid "ED_MAP_LOSSES"
+msgstr "Loss streak"
+
+msgid "ED_MAP_OFFICE_II"
+msgstr "Informant’s office II"
+
+msgid "ED_MAP_RUN_BOARD"
+msgstr "Check board"
+
+msgid "ED_MAP_BOARD_PROGRESS"
+msgstr "Slot %d of %d · layouts checked %d"
+
+msgid "ED_MAP_ROLE_STORM"
+msgstr "Stormy night"
+
+msgid "ED_MAP_ROLE_RANK_CAP"
+msgstr "Rank limit contract"
+
+msgid "ED_MAP_ROLE_STANDARD"
+msgstr "Standard contract"
+
+msgid "ED_MAP_ROLE_ALTERNATIVE"
+msgstr "Alternative"
+
+msgid "ED_MAP_ROLE_EASY"
+msgstr "Easy contract"
+
+msgid "ED_MAP_ROLE_CHALLENGE"
+msgstr "Challenge"
+
+msgid "ED_MAP_ROLE_GUILD_BONUS"
+msgstr "Extra guild offer"
+
+msgid "ED_MAP_ROLE_OFFICE_BONUS"
+msgstr "Informant offer"
+
+msgid "ED_MAP_GUARANTEED"
+msgstr "Guaranteed · no purchases"
+
+msgid "ED_MAP_TRAINING_KIT"
+msgstr "Training kit for this visit"
+
+msgid "ED_MAP_BORYS_KEY"
+msgstr "Borys suggests getting the key, taking the target, returning the key and leaving through the entrance."
+
+msgid "ED_MAP_BORYS_FORCE"
+msgstr "Borys suggests forcing the door, taking the target and retracing your steps."
