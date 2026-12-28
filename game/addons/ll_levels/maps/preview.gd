@@ -238,6 +238,7 @@ func _compare_trial() -> void:
 	profiles.fields.LEFT.set_value_no_signal(saved.duration)
 	board.archive.lock(true)
 	board_job = board.begin(saved.seed,profiles.state_for(int(day.value)),saved.duration)
+	board.archive.track(board_job)
 	board_job.restore(saved)
 	set_process(true)
 	refresh_view()
@@ -303,6 +304,7 @@ func _advance_board() -> void:
 			board.archive.message.text = _t("RESERVE_REQUIRED" if not board.archive.vault.reserve.is_empty() else "SAVE_FAILED")
 			refresh_view()
 			return
+		board.archive.track(board_job)
 		_sync_trial()
 	var completed := board_job
 	var refreshing := board.refresh.busy

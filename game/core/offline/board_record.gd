@@ -32,6 +32,41 @@ static func _card(c: Variant, index: int, generation: int) -> bool:
 	return c.price.reward.all(func(n: Variant) -> bool: return n is int and n > 0)
 
 
+## Sprawdzamy skład ostatniej publikacji, niezależnie od późniejszych zmian profilu.
+static func valid_roles(b: Dictionary) -> bool:
+	var cards: Array = b.cards
+	var count := cards.size()
+	if count not in range(3,7) or (count == 6 and not b.office) or (count == 4 and b.office):
+		return false
+	var allowed := [["easy","storm"],["standard","rank_cap"],["alternative"],["challenge"],
+		["office_bonus" if count == 5 and b.office else "guild_bonus"],["office_bonus"]]
+	var seen := {}
+	for i in count:
+		if not cards[i] is Dictionary or not is_same(cards[i].get("slot"),i) or cards[i].get("role") not in allowed[i]:
+			return false
+		seen[cards[i].role] = true
+	var hidden: Variant = b.get("hidden",[])
+	if not hidden is Array or hidden.size() > 6-count:
+		return false
+	for card: Variant in hidden:
+		if not card is Dictionary or not card.get("slot") is int or seen.has(card.get("role")):
+			return false
+		match card.get("role"):
+			"challenge":
+				if card.get("slot") != 3:
+					return false
+			"guild_bonus":
+				if card.get("slot") != 4:
+					return false
+			"office_bonus":
+				if not b.office or card.get("slot") not in [4,5]:
+					return false
+			_:
+				return false
+		seen[card.role] = true
+	return true
+
+
 static func valid(s: Dictionary, owner: String) -> bool:
 	if not s.has("board"):
 		return true
@@ -45,6 +80,8 @@ static func valid(s: Dictionary, owner: String) -> bool:
 			or not b.get("closed") is Dictionary or not b.get("history") is Array or b.history.size() not in range(1,11) \
 			or not b.get("cards") is Array or b.cards.size() not in range(3,7):
 		return false
+	if not valid_roles(b):
+		return false
 	if b.has("replacements"):
 		if not b.replacements is Array or b.replacements.size() != 6:
 			return false
@@ -57,6 +94,10 @@ static func valid(s: Dictionary, owner: String) -> bool:
 		if not key is String or key.is_empty() or not is_same(b.closed[key],true):
 			return false
 	var generation: int = b.generation.to_int()
+	for card: Dictionary in b.get("hidden",[]):
+		if not _card(card,card.slot,generation) or card.price.get("minutes") != b.duration \
+				or card.price.protected != (b.accepted-int(b.has("active")) < 3):
+			return false
 	var previous := -1
 	for row: Variant in b.history:
 		if not row is Dictionary or not _number(row.get("generation")) or not row.get("minute") is int \

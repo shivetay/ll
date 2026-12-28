@@ -144,3 +144,75 @@ func test_invalid_counter_and_forged_seed_cannot_force_a_replacement() -> void:
 	assert_ne(vault.finish(),OK)
 	assert_true(vault.reserve.is_empty())
 	assert_eq(slots.store.data.state.board.cards[0].quest_seed,"a".repeat(64))
+
+
+func _heat(value: int) -> Vault:
+	var next := slots.store.snapshot()
+	next.state.profile.heat = value
+	assert_eq(slots.store.commit(next.ledger.seq+1,{"heat":value},next,{}),OK)
+	return _resume()
+
+
+func test_pinned_challenge_survives_heat_limit_and_restart() -> void:
+	var vault := _heat(74)
+	assert_eq(vault.refresh(0,100,3),OK)
+	assert_eq(vault.finish(),OK)
+	var old: Dictionary = slots.store.data.state.board
+	assert_eq(old.cards[3].generation,"0")
+	vault = _heat(75)
+	assert_eq(vault.session.current().cards.size(),3)
+	assert_eq(vault.accept(3),ERR_INVALID_PARAMETER)
+	_resume()
+	_heat(74)
+	var restored: Dictionary = slots.store.data.state.board
+	assert_eq_deep(restored.cards,old.cards)
+	assert_eq(restored.used,1)
+	assert_eq(restored.generation,"1")
+
+
+func test_role_corruption_is_rejected_before_publication() -> void:
+	var before := slots.store.snapshot()
+	for pair: Array in [[0,"unknown"],[1,"easy"],[2,"guild_bonus"]]:
+		var next := before.duplicate(true)
+		next.state.board.cards[pair[0]].role = pair[1]
+		assert_eq(slots.store.commit(next.ledger.seq+1,{"bad_role":pair},next,{}),ERR_INVALID_DATA)
+		var session := Vault.Session.new({"generation":0,"profile_seed":41,"office_ii":false,
+			"deadline_min":3840},next.state)
+		session.restore(next.state.board)
+		assert_eq(session.result.code,"INVALID_KEEP")
+	assert_eq_deep(slots.store.snapshot(),before)
+
+
+func test_stale_reserve_is_discarded_after_another_writer_commits() -> void:
+	var next := slots.store.snapshot()
+	next.state.minute = 9998*1440
+	assert_eq(slots.store.commit(next.ledger.seq+1,{"late":true},next,{}),OK)
+	var vault := Vault.new(slots.store)
+	assert_eq(vault.resume(),OK)
+	var session := vault.session
+	vault.advance()
+	assert_eq(slots.open(0),OK)
+	next = slots.store.snapshot()
+	next.state.profile.heat = 74
+	assert_eq(slots.store.commit(next.ledger.seq+1,{"heat":74},next,{}),OK)
+	assert_eq(vault.finish(),ERR_BUSY)
+	assert_eq(session.result.code,"RESERVE_REQUIRED")
+	assert_true(vault.reserve.is_empty())
+
+
+func test_hidden_card_is_validated_and_expires_on_new_generation() -> void:
+	_heat(74)
+	var vault := _heat(75)
+	var before := slots.store.snapshot()
+	assert_eq(before.state.board.get("hidden",[]).size(),1)
+	if is_failing():
+		return
+	for patch: Dictionary in [{"role":"unknown"},{"slot":4},{"role":"office_bonus","slot":5}]:
+		var next := before.duplicate(true)
+		next.state.board.hidden[0].merge(patch,true)
+		assert_eq(slots.store.commit(next.ledger.seq+1,{"bad_hidden":patch},next,{}),ERR_INVALID_DATA)
+	assert_eq(vault.refresh(0,100),OK)
+	assert_eq(vault.finish(),OK)
+	assert_false(slots.store.data.state.board.has("hidden"))
+	_heat(74)
+	assert_eq(slots.store.data.state.board.cards[3].generation,"1")

@@ -1139,3 +1139,6 @@ msgstr "Zaktualizowana"
 
 msgid "ED_MAP_KEPT_CARD"
 msgstr "Zachowana"
+
+msgid "ED_MAP_STALE_TRIAL"
+msgstr "Zapis zmienił się. Wczytaj próbę lub porównaj ponownie."

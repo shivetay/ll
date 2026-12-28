@@ -22,6 +22,7 @@ var _restoring := false
 var _previous := {}
 var replacements := [0,0,0,0,0,0]
 var office_origin := 4
+var hidden := []
 
 
 static func select(input: Dictionary, state: Dictionary) -> Dictionary:
@@ -74,8 +75,10 @@ func _init(input: Dictionary, state: Dictionary, retained: Dictionary = {}, rest
 	result.heat = state.profile.heat
 	_restoring = restoring
 	if restoring:
-		for card: Dictionary in saved.get("cards",[]):
+		for card: Dictionary in saved.get("cards",[]) + saved.get("hidden",[]):
 			_previous[card.quest_seed] = card
+			if card.slot >= 3 and not roles.has(card.role):
+				hidden.append(card.duplicate(true))
 		replacements = saved.get("replacements",replacements).duplicate()
 		office_origin = saved.get("office_origin",5 if retained.size() == 6 else 4)
 		retained = _align(retained,roles,p,cap)
@@ -138,6 +141,8 @@ func _init(input: Dictionary, state: Dictionary, retained: Dictionary = {}, rest
 ## źródło ziarna, nawet jeśli zmienił się indeks widoczny na liście.
 func _align(pins: Dictionary, roles: Array, p: Dictionary, cap: int) -> Dictionary:
 	var kept := {}
+	## Widoczne karty mają pierwszeństwo, jeśli zajęły rodzinę ukrytej oferty.
+	var families := {}
 	for index: int in pins:
 		var pin: Dictionary = pins[index]
 		var slot := roles.find(pin.role) if index >= 4 else index
@@ -145,16 +150,19 @@ func _align(pins: Dictionary, roles: Array, p: Dictionary, cap: int) -> Dictiona
 			continue
 		var request: Dictionary = pin.request
 		var key := _level_key(request)
-		if pin.role != roles[slot] or request.k != _level(roles[slot],key,p,cap):
+		if pin.role != roles[slot] or request.k != _level(roles[slot],key,p,cap) or families.has(request.family):
 			var origin: int = request.get("origin",index)
 			if replacements[origin] >= 2147483647:
 				result.code = "INVALID_KEEP"
 				return {}
 			replacements[origin] += 1
 			continue
+		families[request.family] = true
+		request.slot = slot
 		if index != slot:
-			request.origin = request.get("origin",index)
-			request.slot = slot
+			request.origin = index
+		else:
+			request.erase("origin")
 		kept[slot] = pin
 	return kept
 

@@ -1139,3 +1139,6 @@ msgstr "Updated"
 
 msgid "ED_MAP_KEPT_CARD"
 msgstr "Kept"
+
+msgid "ED_MAP_STALE_TRIAL"
+msgstr "Save changed. Load the trial or compare again."

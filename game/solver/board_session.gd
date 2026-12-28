@@ -1,6 +1,7 @@
 @tool
 extends RefCounted
 
+const Record = preload("res://core/offline/board_record.gd")
 const Board = preload("map_board.gd")
 const Clock = Board.Profiles.Solo.World
 const LIMIT := 3
@@ -21,6 +22,7 @@ var _used := 0
 var _restoring := false
 var _replacements := [0,0,0,0,0,0]
 var _office_origin := 4
+var _hidden := []
 var _revision := 0
 var revision: int:
 	get: return _revision
@@ -152,6 +154,7 @@ func _publish() -> void:
 			_closed[_pending.contract] = true
 	_replacements = _job.replacements.duplicate()
 	_office_origin = _job.office_origin
+	_hidden = _job.hidden.duplicate(true)
 	_published = _result.duplicate(true)
 	_pins.clear()
 	var layouts := []
@@ -189,6 +192,8 @@ func checkpoint(owner: String) -> Dictionary:
 		"duration":_input.deadline_min-_state.minute,"minute":_state.minute,"used":_used,
 		"accepted":_state.get("billing",{}).get("accepted_random",0),"closed":_closed.duplicate(),
 		"history":history,"cards":cards}
+	if not _hidden.is_empty():
+		board.hidden = _hidden.duplicate(true)
 	if _replacements.max() > 0:
 		board.replacements = _replacements.duplicate()
 	if board.office:
@@ -205,8 +210,13 @@ func restore(record: Dictionary) -> void:
 	var pins := {}
 	var counters: Array = record.get("replacements",[0,0,0,0,0,0])
 	var office: int = record.get("office_origin",5 if record.cards.size() == 6 else 4)
+	if not Record.valid_roles(record):
+		_revision += 1
+		_job = null
+		_result = {"code":"INVALID_KEEP","cards":[]}
+		return
 	_restore_history(record)
-	for card: Dictionary in record.cards:
+	for card: Dictionary in record.cards + record.get("hidden",[]):
 		var request := {"slot":card.slot,"generation":card.generation.to_int(),"profile_seed":record.seed,
 			"deadline_min":_input.deadline_min,"family":card.family,"k":card.k,"allow_scout":true}
 		var origin: int = card.slot
@@ -220,7 +230,7 @@ func restore(record: Dictionary) -> void:
 			_job = null
 			_result = {"code":"INVALID_KEEP","cards":[]}
 			return
-		pins[card.slot] = {"role":card.role,"request":request,"signature":card.signature,"attempt":card.attempt}
+		pins[origin] = {"role":card.role,"request":request,"signature":card.signature,"attempt":card.attempt}
 	_restoring = true
 	_job = Board.new(_input,_state,pins,true,record)
 

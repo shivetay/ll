@@ -118,13 +118,13 @@ func finish() -> Error:
 
 
 func _complete(operation: String) -> Error:
+	if store.token() != _base or store.reload_current() != OK:
+		return ERR_BUSY
 	if session.revision == _revision and session.result.code == "RESERVE_REQUIRED":
 		reserve = session.result.reserve.duplicate(true)
 		return ERR_UNAVAILABLE
 	if session.revision != _revision or session.result.code != "BOARD_READY":
 		return ERR_INVALID_DATA
-	if store.token() != _base or store.reload_current() != OK:
-		return ERR_BUSY
 	var b := session.checkpoint(store.id)
 	var next := store.snapshot()
 	if operation == "resume":

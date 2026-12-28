@@ -55,3 +55,40 @@ func test_comparison_preserves_save_until_explicit_write_in_both_languages() -> 
 		bar.compare.pressed.emit()
 		assert_eq(bar.message.text,panel._t("TRIAL_BUSY"))
 		assert_eq(bar.slots.disk.purge(bar.slots.root.get_base_dir()),OK)
+
+
+func test_stale_comparison_cannot_save_or_sign_over_paid_refresh() -> void:
+	var path := "user://parallel_%d/v2" % Time.get_ticks_usec()
+	var a := PanelMaps.new()
+	var b := PanelMaps.new()
+	for panel: PanelMaps in [a,b]:
+		panel.lang = load("res://data/localization/editor/pl.po")
+		add_child_autofree(panel)
+		panel.access.select(PanelMaps.BOARD_MODE)
+		panel.generate()
+		panel.board.archive.slots.root = path
+		panel.board.heat.value = 75
+		panel.board.wallet.value = 300
+	var first := a.board.archive
+	var other := b.board.archive
+	a.board.search.pressed.emit()
+	await _finish(a)
+	first.save.pressed.emit()
+	a.board.losses.value = 3
+	first.compare.pressed.emit()
+	await _finish(a)
+	other.read.pressed.emit()
+	await _finish(b)
+	b.board.refresh.trust.value = 0
+	b.board.refresh.manual.pressed.emit()
+	await _finish(b)
+	other.save.pressed.emit()
+	var paid := other.slots.store.snapshot()
+	assert_eq(paid.state.profile.gold,260)
+	assert_eq(paid.state.board.used,1)
+	for button: Button in [first.save,first.sign]:
+		button.pressed.emit()
+		assert_eq(first.message.text,a._t("STALE_TRIAL"))
+		assert_eq(other.slots.open(0),OK)
+		assert_eq_deep(other.slots.store.snapshot(),paid)
+	assert_eq(other.slots.disk.purge(path.get_base_dir()),OK)

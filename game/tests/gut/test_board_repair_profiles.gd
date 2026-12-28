@@ -70,3 +70,16 @@ func test_new_equipment_is_checked_against_the_same_layouts() -> void:
 		assert_eq(item.selection.quest_seed,old.cards[item.slot].quest_seed)
 		assert_true(item.selection.candidate.comparison.available)
 		assert_eq(item.selection.attempts.size(),1)
+
+
+func test_level_change_while_hidden_replaces_once_and_restores_bonus_roles() -> void:
+	var old := _board(_profile(2,4))
+	var hot := _board(_profile(2,4,75),old)
+	var cold := _board(_profile(5,4),hot)
+	assert_eq(cold.cards.size(),6)
+	if is_failing():
+		return
+	for i in [3,4,5]:
+		assert_ne(cold.cards[i].quest_seed,old.cards[i].quest_seed)
+		assert_eq(cold.replacements[i],1)
+	assert_eq_deep(_board(_profile(5,4),cold),cold)

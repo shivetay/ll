@@ -19,6 +19,14 @@ var lang: Translation
 var index := -1
 var source: Vault.Session
 var loading := false
+var _tracked: WeakRef
+var _base := {}
+
+
+## Powiązanie dotyczy sesji, także po zmianie zaznaczenia i ręcznym odświeżeniu.
+func track(session: Vault.Session) -> void:
+	_tracked = weakref(session)
+	_base = slots.store.token()
 
 
 func _t(key: String) -> String:
@@ -69,6 +77,9 @@ func _write(accept: bool) -> void:
 		message.text = _t("SAVE_FAILED")
 		return
 	var store := slots.store
+	if _tracked != null and _tracked.get_ref() == source and store.token() != _base:
+		message.text = _t("STALE_TRIAL")
+		return
 	var next := store.snapshot()
 	if Slots.Store.BoardRecord.active(next.state):
 		message.text = _t("TRIAL_BUSY")
@@ -89,6 +100,8 @@ func _write(accept: bool) -> void:
 	s.board = source.checkpoint(store.id)
 	next.state = s
 	var status := store.commit(next.ledger.seq+1,{"editor":s.board.generation,"base":next.base},next,{})
+	if status == OK:
+		track(source)
 	if status == OK and accept:
 		vault = Vault.new(store)
 		status = vault.use_preview(source,index)
