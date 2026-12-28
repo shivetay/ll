@@ -90,18 +90,27 @@ func _write(accept: bool) -> void:
 		message.text = _t("TRIAL_BUSY")
 		return
 	var sample := source.profile_snapshot()
-	var profile := Slots.Profile.initial()
-	profile.merge(sample.profile,true)
-	var s := {"profile":profile,"minute":sample.minute,"fatigue":sample.fatigue,"identity":"incomplete",
-		"ranks":[0,0,0,0,0,0,0,0,0],"trained":true,"draft":{},"knowledge":{}}
-	if not Player.create(s,"Runa",0,0):
-		message.text = _t("SAVE_FAILED")
-		return
-	s.hero.kit = sample.hero.kit.duplicate()
-	if sample.has("goods"):
-		s.goods = sample.goods.duplicate(true)
-	s.billing = {"entries":{},"minutes":0,"losses":sample.billing.losses,
-		"accepted_random":sample.billing.get("accepted_random",0)}
+	var s: Dictionary
+	if sample.hero.has("awards"):
+		# Sesja odczytana z profilu zachowuje postęp, księgę i resztę minut.
+		s = next.state
+		s.profile.gold = sample.profile.gold
+	else:
+		var profile := Slots.Profile.initial()
+		profile.merge(sample.profile,true)
+		s = {"profile":profile,"minute":sample.minute,"fatigue":sample.fatigue,"identity":"incomplete",
+			"ranks":[0,0,0,0,0,0,0,0,0],"trained":true,"draft":{},"knowledge":{}}
+		if not Player.create(s,"Runa",0,0):
+			message.text = _t("SAVE_FAILED")
+			return
+		s.hero.kit = sample.hero.kit.duplicate()
+		if sample.has("goods"):
+			s.goods = sample.goods.duplicate(true)
+		s.billing = {"entries":{},"minutes":0}
+		if _tracked != null and _tracked.get_ref() == source and next.state.has("billing"):
+			s.billing = next.state.billing.duplicate(true)
+		s.billing.losses = sample.billing.losses
+		s.billing.accepted_random = sample.billing.get("accepted_random",0)
 	s.board = source.checkpoint(store.id)
 	next.state = s
 	var status := store.commit(next.ledger.seq+1,{"editor":s.board.generation,"base":next.base},next,{})
@@ -186,7 +195,29 @@ func describe() -> String:
 	return "\n".join(rows)
 
 
+func balance() -> String:
+	if slots.store == null or _tracked == null or _tracked.get_ref() != source or slots.store.token() != _base:
+		return ""
+	var book: Dictionary = slots.store.data.state.get("billing",{})
+	var entry: Dictionary = book.get("entries",{}).get(book.get("last_theft",""),{})
+	if entry.is_empty() or entry.get("spent") not in ["","lure","pick","training"]:
+		return ""
+	for field in ["start","finish","fatigue_before","fatigue_after","losses"]:
+		if not entry.get(field) is int:
+			return ""
+	var rows := PackedStringArray()
+	rows.append(_t("THEFT_PAID" if entry.reason == "done" else "THEFT_ESCAPED"))
+	rows.append(_t("THEFT_BALANCE") % [entry.before[0],entry.after[0],entry.before[1],entry.after[1],
+		entry.before[2],entry.after[2],entry.before[3],entry.after[3]])
+	rows.append(_t("THEFT_CLOCK") % [entry.start,entry.finish,entry.fatigue_before,entry.fatigue_after,entry.losses])
+	if not entry.spent.is_empty():
+		rows.append(_t("SIGNED_TOOL" if entry.spent == "pick" else "SIGNED_"+entry.spent.to_upper()))
+	return "\n".join(rows)+"\n\n"
+
+
 func _close() -> void:
+	if not close.is_visible_in_tree() or close.disabled:
+		return
 	if vault == null or vault.active.is_empty() or vault.close_preview(vault.active.id) != OK:
 		message.text = _t("SAVE_FAILED")
 		return

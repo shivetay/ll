@@ -1204,10 +1204,25 @@ msgid "ED_MAP_SIGNED_TOOL"
 msgstr "Personal tool used."
 
 msgid "ED_MAP_SIGNED_PENDING"
-msgstr "Editor profile · no settlement or inventory changes."
+msgstr "Result saved. Settle the contract to update the editor profile."
 
 msgid "ED_MAP_LOCKED"
 msgstr "Locked passage"
 
 msgid "ED_MAP_MISSING_TARGET"
 msgstr "Target missing"
+
+msgid "ED_MAP_SETTLE_SIGNED"
+msgstr "Settle and close"
+
+msgid "ED_MAP_THEFT_PAID"
+msgstr "Last contract · item delivered"
+
+msgid "ED_MAP_THEFT_ESCAPED"
+msgstr "Last contract · loot lost, no fine"
+
+msgid "ED_MAP_THEFT_BALANCE"
+msgstr "Gold %d → %d · XP %d → %d\nReputation %d → %d · Heat %d → %d"
+
+msgid "ED_MAP_THEFT_CLOCK"
+msgstr "Minutes %d → %d · Fatigue %d → %d · Consecutive losses %d"

@@ -1204,10 +1204,25 @@ msgid "ED_MAP_SIGNED_TOOL"
 msgstr "Użyto własnego narzędzia."
 
 msgid "ED_MAP_SIGNED_PENDING"
-msgstr "Profil techniczny · bez rozliczenia i zmian ekwipunku."
+msgstr "Wynik zapisany. Rozlicz umowę, aby zaktualizować profil techniczny."
 
 msgid "ED_MAP_LOCKED"
 msgstr "Zablokowane przejście"
 
 msgid "ED_MAP_MISSING_TARGET"
 msgstr "Brak celu"
+
+msgid "ED_MAP_SETTLE_SIGNED"
+msgstr "Rozlicz i zamknij"
+
+msgid "ED_MAP_THEFT_PAID"
+msgstr "Ostatnia umowa · dostarczono przedmiot"
+
+msgid "ED_MAP_THEFT_ESCAPED"
+msgstr "Ostatnia umowa · utracono łup, bez grzywny"
+
+msgid "ED_MAP_THEFT_BALANCE"
+msgstr "Złoto %d → %d · XP %d → %d\nReputacja %d → %d · Rozgłos %d → %d"
+
+msgid "ED_MAP_THEFT_CLOCK"
+msgstr "Minuty %d → %d · Zmęczenie %d → %d · Porażki z rzędu %d"

@@ -1,6 +1,7 @@
 @tool
 extends RefCounted
 
+const Technical = preload("technical_settlement.gd")
 const Signed = preload("signed_visit.gd")
 const Session = preload("board_session.gd")
 const Store = preload("res://core/offline/store.gd")
@@ -134,7 +135,9 @@ func _complete(operation: String) -> Error:
 		return ERR_INVALID_DATA
 	var b := session.checkpoint(store.id)
 	var next := store.snapshot()
-	if operation == "resume":
+	if operation == "close":
+		next.state = session.profile_snapshot()
+	elif operation == "resume":
 		var old: Dictionary = next.state.board
 		if b.cards == old.cards:
 			return OK
@@ -221,14 +224,20 @@ func execute_preview(id: String) -> Error:
 	return status
 
 
-## Zdarzenie techniczne bez nagrody. Panel autora nie rozlicza skoku.
+## Próbę bez wykonania można nadal zamknąć bez rozliczenia.
 func close_preview(id: String) -> Error:
 	if not _operation.is_empty() or store.token() != _base or store.reload_current() != OK:
 		return ERR_BUSY
-	var s: Dictionary = store.data.state
+	var s: Dictionary = store.snapshot().state
 	if not Record.active(s) or s.board.active.id != id:
 		return ERR_INVALID_PARAMETER
 	var b: Dictionary = s.board
+	if Signed.technical(store.path):
+		var status := _read_active(b.active)
+		if status != OK:
+			return status
+		if not execution.is_empty() and not Technical.apply(s,execution):
+			return ERR_INVALID_DATA
 	var generation := mini(b.generation.to_int()+1,Session.MAX_GENERATION)
 	_session = Session.new({"generation":generation,"profile_seed":b.seed,
 		"office_ii":b.office,"deadline_min":s.minute+b.duration},s)

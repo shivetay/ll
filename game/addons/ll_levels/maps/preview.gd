@@ -282,6 +282,7 @@ func _show_contract() -> void:
 	chosen = world.target
 	entry_min = contract.entry
 	clock.set_value_no_signal((entry_min%1440)*60)
+	board.archive.close.text = _t("CLOSE_TRIAL" if board.archive.vault.execution.is_empty() else "SETTLE_SIGNED")
 	board.archive.close.show()
 	board.archive.execute.visible = board.archive.vault.Signed.technical(board.archive.vault.store.path)
 	board.archive.lock(false)
@@ -343,7 +344,7 @@ func _show_card(index: int) -> void:
 	selection = board.result.cards[index].selection
 	board.archive.select(board.refresh.session,index)
 	board.archive.lock(board_job != null)
-	_show_selection(board.details(index),board.result.cards[index].price.wallet)
+	_show_selection(board.archive.balance()+board.details(index),board.result.cards[index].price.wallet)
 
 
 func _stop_search() -> void:
