@@ -24,11 +24,7 @@ func test_every_family_keeps_reference_separate_from_free_player_path() -> void:
 		var report := Profiles.compare(w,s,3120)
 		assert_eq_deep(w,before)
 		assert_eq_deep(s,copy)
-		assert_eq_deep(report.reference,Profiles.Access.run(w,{"scout":true,"uses":1}))
-		if family == "market":
-			assert_false(report.available)
-			assert_eq(report.player.code,"NO_DOOR")
-			continue
+		assert_eq_deep(report.reference,Profiles.Access.run_reference(w))
 		assert_true(report.available,family)
 		assert_true(report.reference.threshold.met)
 		assert_gt(report.player.eligible,0)
@@ -36,7 +32,7 @@ func test_every_family_keeps_reference_separate_from_free_player_path() -> void:
 		assert_eq(report.player.start_min,1680)
 		assert_eq(report.player.finish_min,3120)
 		for plan: Dictionary in report.player.plans:
-			assert_eq(plan.method,"key")
+			assert_eq(plan.method,"quiet" if family == "market" else "key")
 			assert_eq(plan.samples.size(),32)
 		assert_true(report.player.threshold.met)
 		assert_eq(report.player.threshold.methods,1)

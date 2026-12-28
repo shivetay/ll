@@ -12,13 +12,6 @@ func test_every_family_uses_the_same_limit_and_both_profile_checks() -> void:
 		var k: int = C.Maps.FAMILIES[family].get("min",1)
 		var result := C.select(REQUEST.merged({"family":family,"k":k},true),STATE)
 		print("LL041 slot ",family," K",k," ",result.code," count=",result.attempts.size())
-		if family == "market":
-			assert_eq(result.code,"RESERVE_REQUIRED")
-			assert_eq(result.attempts.size(),8)
-			assert_true(result.candidate.is_empty())
-			for row: Dictionary in result.attempts:
-				assert_eq(row.code,"NO_DOOR")
-			continue
 		assert_eq(result.code,"SELECTED",family)
 		assert_eq(result.attempts.size(),1)
 		assert_true(result.reserve.is_empty())

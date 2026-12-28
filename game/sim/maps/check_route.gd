@@ -10,6 +10,7 @@ var floor_cells := {}
 var stations := {}
 var locks := {}
 var door: Door
+var approach := {}
 
 
 func _init(w: Dictionary, keys: Array) -> void:
@@ -46,6 +47,8 @@ func _path(starts: Array, goal: Vector2i, held: Dictionary) -> Array:
 		for direction: Vector2i in Kit.DIR:
 			var q := p+direction
 			if parent.has(q) or not floor_cells.has(q) or (stations.has(q) and q != goal):
+				continue
+			if approach.has(q) and p != approach[q]:
 				continue
 			var room: Vector2i = floor_cells[q]
 			if door != null and floor_cells[p] != floor_cells[q] and door.blocks(p,q):

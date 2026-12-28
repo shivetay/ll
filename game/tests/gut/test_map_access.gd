@@ -5,18 +5,14 @@ const Access = preload("res://sim/maps/approaches.gd")
 const Trials = preload("res://sim/maps/trials.gd")
 
 
-func test_all_families_require_an_interior_door_and_keep_geometry() -> void:
+func test_all_families_use_compatible_methods_and_keep_geometry() -> void:
 	var gen := World.Maps.new()
 	for family: String in gen.FAMILIES:
 		var k: int = gen.FAMILIES[family].get("min",1)
 		var w := World.populate(gen.build(family,k,41),1)
 		var original := w.duplicate(true)
-		var report := Access.run(w,{"scout":true,"uses":1})
+		var report := Access.run_reference(w)
 		assert_eq_deep(w,original)
-		if family == "market":
-			assert_eq(report.code,"NO_DOOR")
-			assert_true(report.plans.is_empty())
-			continue
 		if family in ["inn","warehouse"]:
 			assert_eq(report.plans.size(),4)
 			assert_eq(report.rejected.size(),2)
@@ -32,7 +28,7 @@ func test_all_families_require_an_interior_door_and_keep_geometry() -> void:
 			assert_false(unique.has(pair))
 			unique[pair] = true
 			assert_eq(plan.samples.size(),32)
-			assert_has(["key","force"],plan.method)
+			assert_has(["quiet","distract"] if family == "market" else ["key","force"],plan.method)
 		print("LL041 A08 ",family," K",k," plans=",report.plans.size()," missing=",report.missing,
 			" rejected=",report.rejected)
 

@@ -3,9 +3,31 @@ extends RefCounted
 
 const Check = preload("validation.gd")
 const Visit = preload("trial_visit.gd")
+const Market = Visit.Market
 const Evidence = preload("res://solver/evidence.gd")
 const VERSION := "trials-1"
 const ACCESS_VERSION := "a08-1"
+
+
+## Wyniki Targowiska muszą pochodzić z tego samego podejścia i poziomu K.
+static func _market_evidence(plan: Dictionary, k: int) -> bool:
+	if not plan.get("samples") is Array or plan.samples.size() != Evidence.COUNT:
+		return false
+	var seeds := {}
+	var hits := 0
+	var margin := -1
+	for sample: Variant in plan.samples:
+		if not sample is Dictionary or not sample.get("seed") is String or seeds.has(sample.seed) \
+				or sample.get("entry") != plan.get("entry") or sample.get("method") != plan.method \
+				or sample.get("k") != k or sample.get("context_id") != plan.context_id:
+			return false
+		seeds[sample.seed] = true
+		if sample.get("code") == "SUCCESS":
+			if not sample.get("margin_s") is int:
+				return false
+			hits += 1
+			margin = sample.margin_s if hits == 1 else mini(margin,sample.margin_s)
+	return hits == plan.get("hits") and margin == plan.get("margin_s")
 
 
 static func summary(plans: Array, k: int, personal := false) -> Dictionary:
@@ -17,14 +39,19 @@ static func summary(plans: Array, k: int, personal := false) -> Dictionary:
 		var method: String = plan.get("method","walk")
 		var expected := VERSION if method == "walk" else ACCESS_VERSION
 		var key: String = plan.get("context_id","")
+		if method in Market.METHODS:
+			expected = Market.VERSION
 		if (personal and key.is_empty()) or (variant != "" and context != key) \
 				or plan.get("personal",false) != personal or (personal and method == "walk") \
-				or method not in ["walk","key","force"] or plan.get("variant",VERSION) != expected \
+				or (method not in ["walk","key","force"] and method not in Market.METHODS) \
+				or plan.get("variant",VERSION) != expected \
 				or (variant != "" and variant != expected):
 			eligible.clear()
 			break
 		variant = expected
 		context = key
+		if method in Market.METHODS and (key.is_empty() or not _market_evidence(plan,k)):
+			continue
 		if plan.get("entry") is Vector2i and Evidence.threshold([plan],k).eligible == 1:
 			eligible[[plan.entry,method]] = plan
 	var threshold := Evidence.threshold(eligible.values(),k)
@@ -52,6 +79,10 @@ static func evaluate(plan: Dictionary, visit: Visit, signature: String, start_mi
 	# Dane poprzedniego wykonania nie mogą przejść do nowej oceny.
 	plan.personal = not visit.profile_key.is_empty()
 	var context := [signature,start_min,visit.window,visit.gate_from,visit.gate_until,visit.profile_key]
+	if visit.market != null:
+		plan.variant = Market.VERSION
+		var market := visit.market
+		context.append_array([Market.VERSION,market.lures,market.discreet,market.seconds,market.lead])
 	if visit.door != null:
 		var door := visit.door
 		context.append_array([door.uses,door.key_version,door.due_s,door.discreet])
@@ -66,6 +97,8 @@ static func evaluate(plan: Dictionary, visit: Visit, signature: String, start_mi
 	for i in Evidence.COUNT:
 		var key := "%s/%s/%d/%d" % [VERSION,signature,start_min/1440,i]
 		var sample := visit.sample(plan,key.sha256_text())
+		if visit.market != null:
+			sample.context_id = plan.context_id
 		plan.samples.append(sample)
 		if sample.code == "SUCCESS":
 			plan.hits += 1
