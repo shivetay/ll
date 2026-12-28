@@ -95,3 +95,25 @@ func test_hidden_panel_cancels_and_failed_refresh_keeps_the_selected_card() -> v
 	assert_eq(bar.session.snapshot().used,0)
 	assert_eq(panel.day.value,9998.0)
 	assert_true(board.cards.get_child(1).button_pressed)
+
+
+func test_generation_limit_disables_both_actions_without_showing_free_refresh() -> void:
+	for lang in ["pl","en"]:
+		var panel := PanelMaps.new()
+		panel.lang = load("res://data/localization/editor/%s.po" % lang)
+		add_child_autofree(panel)
+		panel.access.select(PanelMaps.BOARD_MODE)
+		panel.generate()
+		panel.board.generation.value = panel.board.generation.max_value
+		assert_eq(int(panel.board.generation.value),9007199254740991)
+		panel.board.heat.value = 75
+		panel.board.search.pressed.emit()
+		await _finish(panel)
+		var bar := panel.board.refresh
+		bar.trust.value = 100
+		assert_true(bar.visible)
+		assert_true(bar.manual.disabled)
+		assert_true(bar.automatic.disabled)
+		assert_false(bar.manual.text.is_empty())
+		assert_eq(bar.manual.text,panel._t("REFRESH_UNAVAILABLE"))
+		assert_eq(bar.summary.text,panel._t("BAD_REQUEST"))

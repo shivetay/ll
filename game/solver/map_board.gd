@@ -80,20 +80,20 @@ func _init(input: Dictionary, state: Dictionary, retained: Dictionary = {}) -> v
 				or old.generation >= input.generation or used.has(old.family) or not old.allow_scout \
 				or not pin.get("attempt") is int or pin.attempt not in range(Candidate.LIMIT) or not pin.get("signature") is String:
 			return
+		var old_key := VERSION+"/"+Candidate.quest_seed(old)
+		if old.k != _level(roles[index],old_key,p,cap):
+			return
 		used[old.family] = true
 	_retained = retained.duplicate(true)
 	for role: String in roles:
 		var request := {"profile_seed":input.profile_seed,"generation":input.generation,
 			"slot":_slots.size(),"deadline_min":input.deadline_min,"allow_scout":true}
 		var key := VERSION+"/"+Candidate.quest_seed(request)
-		if role == "storm":
-			request.k = Settlement.help_level(p.level,p.guild)
-		else:
-			request.k = clampi(p.level+_offset(role,key),1,cap)
 		if _retained.has(request.slot):
 			request = _retained[request.slot].request.duplicate()
 			request.deadline_min = input.deadline_min
 		else:
+			request.k = _level(role,key,p,cap)
 			request.family = _family(key,request.k,used,role)
 		if request.family.is_empty():
 			result.code = "NO_TEMPLATE"
@@ -105,6 +105,12 @@ func _init(input: Dictionary, state: Dictionary, retained: Dictionary = {}) -> v
 			"guaranteed":role in ["easy","storm","rank_cap"],"urgent":false,
 			"storm":tier,"training_kit":tier >= 4,"borys":tier >= 5,"request":request})
 	result.code = "SEARCHING"
+
+
+static func _level(role: String, key: String, profile: Dictionary, cap: int) -> int:
+	if role == "storm":
+		return Settlement.help_level(profile.level,profile.guild)
+	return clampi(profile.level+_offset(role,key),1,cap)
 
 
 static func _offset(role: String, key: String) -> int:
@@ -175,8 +181,14 @@ func advance() -> void:
 	var alternative := ""
 	if item.role == "alternative":
 		alternative = "location" if method == previous else "method"
+	var price := _price(item)
+	if price.is_empty():
+		result.code = "INVALID_KEEP" if _retained.has(item.slot) else "BAD_REQUEST"
+		_pending.clear()
+		_current = null
+		return
 	_pending.append(item.merged({"selection":checked,"method":method,"alternative":alternative,
-		"hint":method if item.borys else "","price":_price(item)}))
+		"hint":method if item.borys else "","price":price}))
 	_current = null
 	if _pending.size() == _slots.size():
 		result.cards = _pending
@@ -188,6 +200,8 @@ func _price(item: Dictionary) -> Dictionary:
 	var storm: bool = item.storm >= 3
 	var wallet: int = _state.profile.gold
 	var price := Price.quote("theft",item.k,_state.profile.level,_state.hero.guild,"storm" if storm else "normal")
+	if not price.get("reward") is Array or price.reward.size() != 3:
+		return {}
 	price.wallet = wallet
 	price.minutes = item.request.deadline_min-_state.minute
 	price.protected = _protected

@@ -1088,3 +1088,6 @@ msgstr "Checking new offers…"
 
 msgid "ED_MAP_RESET_BOARD"
 msgstr "Restart simulation"
+
+msgid "ED_MAP_REFRESH_UNAVAILABLE"
+msgstr "Refresh unavailable"

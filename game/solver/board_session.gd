@@ -4,8 +4,11 @@ extends RefCounted
 const Board = preload("map_board.gd")
 const Clock = Board.Profiles.Solo.World
 const LIMIT := 3
+const MAX_GENERATION := 9007199254740991
 
-var result := {}
+var _result := {}
+var result: Dictionary:
+	get: return _job.result.duplicate(true) if _job != null else _result
 var _published := {}
 var _job: Board
 var _input: Dictionary
@@ -25,7 +28,6 @@ func _init(input: Dictionary, state: Dictionary) -> void:
 	_input = input.duplicate(true)
 	_state = state.duplicate(true)
 	_job = Board.new(_input,_state)
-	result = _job.result
 
 
 func current() -> Dictionary:
@@ -37,26 +39,28 @@ func snapshot() -> Dictionary:
 		"used":_used,"history":_history.duplicate(true)}
 
 
-func _count(now: int) -> int:
-	return _used if Clock.at(now).day == Clock.at(_state.minute).day else 0
+func _valid_time(now: int) -> bool:
+	return not _pins.is_empty() and now >= _state.minute and now < 9999*Clock.DAY \
+		and _input.generation < MAX_GENERATION
 
 
 func terms(trust: int, now: int) -> Dictionary:
-	var used := _count(now)
-	return {"used":used,"cost":cost(_state.profile.level,trust,used)}
+	if trust < 0 or trust > 100 or not _valid_time(now):
+		return {"code":"BAD_REQUEST"}
+	var used := _used if Clock.at(now).day == Clock.at(_state.minute).day else 0
+	return {"code":"OK","used":used,"cost":cost(_state.profile.level,trust,used)}
 
 
 ## Numer opublikowanej tablicy jest warunkiem wykonania operacji.
 func manual(expected: int, now: int, trust: int, keep := -1) -> String:
-	if trust < 0 or trust > 100 or keep < -1:
+	if keep < -1:
 		return "BAD_REQUEST"
-	if keep >= 0 and (trust < 80 or not _pins.has(keep)):
-		return "INVALID_KEEP"
 	return _start(expected,now,trust,keep,"")
 
 
 func closed(expected: int, now: int, contract: String) -> String:
-	if contract.strip_edges().is_empty():
+	contract = contract.strip_edges()
+	if contract.is_empty():
 		return "BAD_REQUEST"
 	if _closed.has(contract):
 		return "ALREADY_CLOSED"
@@ -66,15 +70,18 @@ func closed(expected: int, now: int, contract: String) -> String:
 func _start(expected: int, now: int, trust: int, keep: int, contract: String) -> String:
 	if _job != null or _pins.is_empty() or expected != _input.generation:
 		return "STALE_BOARD"
-	if now < _state.minute or now >= 9999*Clock.DAY or expected >= 9007199254740991:
-		return "BAD_REQUEST"
-	var used := _count(now)
+	var quote := terms(trust,now)
+	if quote.code != "OK":
+		return quote.code
+	if keep >= 0 and (trust < 80 or not _pins.has(keep)):
+		return "INVALID_KEEP"
+	var used: int = quote.used
 	var fee := 0
 	var retained := {}
 	if contract.is_empty():
 		if used >= LIMIT:
 			return "REFRESH_LIMIT"
-		fee = cost(_state.profile.level,trust,used)
+		fee = quote.cost
 		if fee > _state.profile.gold:
 			return "NO_FUNDS"
 		used += 1
@@ -90,18 +97,19 @@ func _start(expected: int, now: int, trust: int, keep: int, contract: String) ->
 	state.profile.gold -= fee
 	_pending = {"input":input,"state":state,"used":used,"fee":fee,"contract":contract}
 	_job = Board.new(input,state,retained)
-	result = {"code":"SEARCHING"}
 	return "SEARCHING"
 
 
 func cancel() -> void:
 	if _job != null:
-		result = current() if not _published.is_empty() else {"code":"CANCELLED"}
+		_result = current() if not _published.is_empty() else {"code":"CANCELLED"}
 	_pending = {}
 	_job = null
 
 
 func progress() -> Array:
+	if _job == null:
+		return []
 	return [_job.position(),_job.slots.size(),_job.attempts]
 
 
@@ -112,9 +120,13 @@ func advance() -> void:
 	_job.advance()
 	if _job.result.code == "SEARCHING":
 		return
-	result = _job.result
-	if result.code == "BOARD_READY":
-		_publish()
+	_result = _job.result
+	if _result.code == "BOARD_READY":
+		var slots := _job.slots
+		if slots.is_empty() or _result.cards.size() != slots.size():
+			_result = {"code":"BAD_REQUEST","cards":[]}
+		else:
+			_publish()
 	_pending = {}
 	_job = null
 
@@ -130,10 +142,10 @@ func _publish() -> void:
 		automatic = not _pending.contract.is_empty()
 		if automatic:
 			_closed[_pending.contract] = true
-	_published = result.duplicate(true)
+	_published = _result.duplicate(true)
 	_pins.clear()
 	var layouts := []
-	for card: Dictionary in result.cards:
+	for card: Dictionary in _result.cards:
 		var map: Dictionary = card.selection.candidate.world.map
 		_pins[card.slot] = {"role":card.role,"request":card.request.duplicate(),
 			"attempt":map.attempt,"signature":map.signature}

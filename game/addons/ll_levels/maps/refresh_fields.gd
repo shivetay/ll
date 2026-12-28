@@ -73,6 +73,12 @@ func update(message := "") -> void:
 	if trust.value < 80:
 		keep.select(0)
 	cancel.visible = busy
+	if terms.code != "OK":
+		automatic.disabled = true
+		manual.disabled = true
+		manual.text = _t("REFRESH_UNAVAILABLE")
+		summary.text = _t(terms.code)
+		return
 	automatic.disabled = busy
 	manual.disabled = busy or terms.used >= Session.LIMIT or s.wallet < terms.cost
 	manual.text = _t("MANUAL") % terms.cost

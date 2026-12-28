@@ -1088,3 +1088,6 @@ msgstr "Sprawdzanie nowego zestawu…"
 
 msgid "ED_MAP_RESET_BOARD"
 msgstr "Nowa próba od zera"
+
+msgid "ED_MAP_REFRESH_UNAVAILABLE"
+msgstr "Odświeżanie niedostępne"

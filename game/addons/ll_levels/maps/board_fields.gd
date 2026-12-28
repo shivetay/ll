@@ -26,12 +26,16 @@ func setup(language: Translation) -> void:
 	lang = language
 	var inputs := HFlowContainer.new()
 	add_child(inputs)
-	for pair: Array in [[generation,"GENERATION",9007199254740991],[heat,"BOARD_HEAT",100],[losses,"LOSSES",999],
+	for pair: Array in [[generation,"GENERATION",Session.MAX_GENERATION],[heat,"BOARD_HEAT",100],[losses,"LOSSES",999],
 			[wallet,"WALLET",2147483647],[accepted,"ACCEPTED",999]]:
 		var field: SpinBox = pair[0]
 		field.max_value = pair[2]
 		field.custom_minimum_size.x = 160 if field in [generation,wallet] else 95
 		if field == generation:
+			## Przy dużych numerach krok Range traci cyfry. Zaokrąglaj samą wartość.
+			field.step = 0
+			field.rounded = true
+			field.custom_arrow_step = 1
 			field.get_line_edit().expand_to_text_length = true
 		var group := HBoxContainer.new()
 		var label := Label.new()

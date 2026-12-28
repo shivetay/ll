@@ -113,7 +113,7 @@ func test_board_clock_is_cleared_on_edit_and_stays_hidden_after_failure() -> voi
 func test_early_rejection_without_position_shows_reason_without_inventing_a_slot() -> void:
 	var panel := _panel("pl")
 	panel.board.search.pressed.emit()
-	panel.board_job.result.merge({"code":"BAD_PROFILE","failed":{"code":"BAD_PROFILE","attempts":[]}},true)
+	panel.board_job._job.result.merge({"code":"BAD_PROFILE","failed":{"code":"BAD_PROFILE","attempts":[]}},true)
 	panel._advance_board()
 	assert_true(panel.notes.text.contains(panel._t("BAD_PROFILE")))
 	assert_false(panel.notes.text.contains(panel._t("SLOT")+" 1"))
