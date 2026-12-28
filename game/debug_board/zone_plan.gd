@@ -1,6 +1,7 @@
 extends RefCounted
 
 ## Szkic odczytuje wiedzę z własnej migawki oferty, nigdy z widoku innej karty.
+const Run = preload("res://sim/time/zone_run.gd")
 const Recon = preload("recon.gd")
 const VISIT := 1440
 const WINDOW := 30
@@ -135,9 +136,4 @@ func steps() -> Array:
 
 
 static func sequence(choice: String) -> Array:
-	match choice:
-		"key": return ["ENTER","GET_KEY","OPEN","TAKE","GIVE_BACK","EXIT"]
-		"force": return ["ENTER","FORCE","TAKE","EXIT"]
-		"distract": return ["ENTER","DISTRACT","TAKE","EXIT"]
-		"quiet": return ["ENTER","QUIET","TAKE","EXIT"]
-	return ["ENTER","METHOD","TAKE","EXIT"]
+	return Run.sequence(choice)

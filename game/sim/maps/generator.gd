@@ -193,11 +193,11 @@ static func _signature(w: Dictionary) -> String:
 	return JSON.stringify(data).sha256_text()
 
 
-func check(world: Dictionary) -> String:
+func check(world: Dictionary, expected_version := VERSION) -> String:
 	var problem := Audit.check(world,kit)
 	if problem != "":
 		return problem
-	if world.version != VERSION or world.attempt < 0 or world.attempt >= ATTEMPTS:
+	if world.version != expected_version or world.attempt < 0 or world.attempt >= ATTEMPTS:
 		return "BAD_VERSION"
 	if not FAMILIES.has(world.family) or world.k < FAMILIES[world.family].get("min",1) or world.k > FAMILIES[world.family].limit:
 		return "NO_TEMPLATE"

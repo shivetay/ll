@@ -13,6 +13,7 @@ var save := Button.new()
 var read := Button.new()
 var compare := Button.new()
 var sign := Button.new()
+var execute := Button.new()
 var close := Button.new()
 var message := Label.new()
 var lang: Translation
@@ -35,13 +36,15 @@ func _t(key: String) -> String:
 
 func setup(language: Translation) -> void:
 	lang = language
-	for pair: Array in [[save,"SAVE_TRIAL"],[read,"READ_TRIAL"],[compare,"COMPARE_TRIAL"],[sign,"SIGN_TRIAL"],[close,"CLOSE_TRIAL"]]:
+	for pair: Array in [[save,"SAVE_TRIAL"],[read,"READ_TRIAL"],[compare,"COMPARE_TRIAL"],[sign,"SIGN_TRIAL"],
+			[execute,"EXECUTE_SIGNED"],[close,"CLOSE_TRIAL"]]:
 		pair[0].text = _t(pair[1])
 		add_child(pair[0])
 	add_child(message)
 	save.pressed.connect(_write.bind(false))
 	sign.pressed.connect(_write.bind(true))
 	read.pressed.connect(_open)
+	execute.pressed.connect(_execute)
 	close.pressed.connect(_close)
 	reset()
 
@@ -51,6 +54,7 @@ func reset() -> void:
 	index = -1
 	loading = false
 	message.text = ""
+	execute.hide()
 	close.hide()
 	lock(false)
 
@@ -59,7 +63,8 @@ func lock(busy: bool) -> void:
 	save.disabled = busy or source == null
 	sign.disabled = save.disabled or index < 0 or source.snapshot().generation >= Vault.Session.MAX_GENERATION
 	read.disabled = busy
-	compare.disabled = busy
+	compare.disabled = busy or (vault != null and not vault.active.is_empty())
+	execute.disabled = busy or vault == null or vault.active.is_empty() or not vault.execution.is_empty()
 	close.disabled = busy
 
 
@@ -115,6 +120,10 @@ func _write(accept: bool) -> void:
 
 ## Odczyt do porównania nie publikuje zmian profilu autora.
 func saved_board() -> Dictionary:
+	if compare.disabled:
+		if vault != null and not vault.active.is_empty():
+			message.text = _t("TRIAL_BUSY")
+		return {}
 	if slots.open(0) != OK:
 		message.text = _t("SAVE_FAILED")
 		return {}
@@ -131,6 +140,8 @@ func saved_board() -> Dictionary:
 
 
 func _open() -> void:
+	execute.hide()
+	close.hide()
 	if slots.open(0) != OK:
 		message.text = _t("SAVE_FAILED")
 		return
@@ -142,6 +153,37 @@ func _open() -> void:
 		accepted.emit()
 	else:
 		restored.emit()
+
+
+func _execute() -> void:
+	if not execute.is_visible_in_tree() or execute.disabled or vault == null or vault.store != slots.store:
+		return
+	var status := vault.execute_preview(vault.active.id)
+	if status == OK:
+		accepted.emit()
+	else:
+		message.text = _t("SIGNED_UNAVAILABLE" if status == ERR_UNAVAILABLE else "SIGNED_RELOAD")
+		execute.disabled = true
+
+
+func describe() -> String:
+	var report := vault.execution
+	if report.is_empty():
+		return ""
+	var run: Dictionary = report.run
+	var rows := PackedStringArray()
+	rows.append(_t("SIGNED_SUCCESS" if run.code == "SUCCESS" else "SIGNED_FAILURE"))
+	if run.code != "SUCCESS":
+		rows.append(_t(run.code))
+	rows.append(_t("SIGNED_PLAN") % [_t(report.method.to_upper()),report.entry[0],report.entry[1],report.fatigue])
+	rows.append(_t("SIGNED_TIME") % [report.start,report.finish,run.steps.back()[2]])
+	for step: Array in run.steps:
+		rows.append("%d–%d s  %s" % [step[1],step[2],_t("SIGNED_"+step[0])])
+	if run.spent:
+		rows.append(_t("SIGNED_LURE" if report.method == "distract" else
+			("SIGNED_TRAINING" if report.training else "SIGNED_TOOL")))
+	rows.append(_t("SIGNED_PENDING"))
+	return "\n".join(rows)
 
 
 func _close() -> void:

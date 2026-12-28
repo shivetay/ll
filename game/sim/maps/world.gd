@@ -182,16 +182,20 @@ static func populate(map: Dictionary, day: int, evidence: Dictionary = {}) -> Di
 	var staff := _staff(map,day,items)
 	if staff.is_empty():
 		return {}
-	var start := (day-1)*1440
 	var known: Array = map.entries.duplicate()
 	known.erase(map.hidden)
 	known.sort()
+	return {"map":map,"objects":items,"day":day,"staff":staff,"facts":sources(map,day),
+		"client":{"target":map.target,"entries":known,"staff":[]}}
+
+
+static func sources(map: Dictionary, day: int) -> Array:
+	var start := (day-1)*1440
 	var facts := []
 	for topic in ["gate","shift"]:
 		facts.append({"topic":topic,"source":"scout","owner":map.signature,"from":start+720,
 			"until":start+(2160 if topic=="gate" else 1440),"invalidated_by":"layout" if topic=="gate" else "schedule"})
-	return {"map":map,"objects":items,"day":day,"staff":staff,"facts":facts,
-		"client":{"target":map.target,"entries":known,"staff":[]}}
+	return facts
 
 
 static func at(actor: Dictionary, second: int) -> Dictionary:

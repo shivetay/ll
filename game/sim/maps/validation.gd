@@ -90,16 +90,18 @@ static func _valid_sources(w: Dictionary) -> bool:
 ## Porównaj z katalogiem i rozkładem z tego samego ziarna przed World.at().
 ## Przerwa w miejsce pracy oznacza nieobecność, o ile pozycja i czasy się zgadzają.
 static func _valid_staff(w: Dictionary) -> bool:
-	var expected := World.populate(w.map,w.day)
-	if expected.is_empty() or w.staff.size() != expected.staff.size():
+	# Mapa została już sprawdzona z wersją właściwą dla tej wizyty.
+	var items := World.objects(w.map)
+	var staff := World._staff(w.map,w.day,items)
+	if staff.is_empty() or w.staff.size() != staff.size():
 		return false
 	for i in w.staff.size():
 		var actor: Variant = w.staff[i]
-		var reference: Dictionary = expected.staff[i]
+		var reference: Dictionary = staff[i]
 		if not actor is Dictionary or not actor.get("blocks") is Array \
 				or actor.blocks.size() != reference.blocks.size():
 			return false
-		if w.objects.get(reference.object) != expected.objects[reference.object]:
+		if w.objects.get(reference.object) != items[reference.object]:
 			return false
 		for j in [1,3]:
 			if actor.blocks[j] is Dictionary and actor.blocks[j].get("kind") == "break":
@@ -110,7 +112,8 @@ static func _valid_staff(w: Dictionary) -> bool:
 
 
 ## Wspólna kontrola świata i wiedzy. Wybór metody i trasy należy do wywołującego.
-static func prepare_visit(w: Dictionary, request: Dictionary, context: Dictionary, gate: Dictionary = {}) -> Dictionary:
+static func prepare_visit(w: Dictionary, request: Dictionary, context: Dictionary, gate: Dictionary = {},
+		map_version := World.Maps.VERSION) -> Dictionary:
 	context.clear()
 	var report := {"code":"BAD_WORLD","plans":[],"version":"check-1"}
 	if not w.get("map") is Dictionary or not w.get("objects") is Dictionary \
@@ -120,7 +123,7 @@ static func prepare_visit(w: Dictionary, request: Dictionary, context: Dictionar
 		report.code = "BAD_REQUEST"
 		return report
 	var map: Dictionary = w.map
-	var error := World.Maps.new().check(map)
+	var error := World.Maps.new().check(map,map_version)
 	if error != "":
 		report.code = error
 		return report
