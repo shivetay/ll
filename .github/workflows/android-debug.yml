@@ -126,7 +126,9 @@ jobs:
             echo "::error::Editor or test data found in Android build"
             exit 1
           fi
-          grep -Fx 'assets/debug_board/panel.gdc' "$RUNNER_TEMP/apk-files.txt"
+          for script in panel recon sketch; do
+            grep -Fx "assets/debug_board/$script.gdc" "$RUNNER_TEMP/apk-files.txt"
+          done
           for file in offers.json pl.po en.po; do
             unzip -p "$apk" "assets/debug_board/$file" | cmp - "../game/debug_board/$file"
           done

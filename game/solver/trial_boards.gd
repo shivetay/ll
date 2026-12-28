@@ -2,6 +2,7 @@ extends SceneTree
 
 ## Generowanie przed eksportem APK. Do paczki trafiają wyłącznie jawne pola.
 const Board = preload("map_board.gd")
+const Scout = preload("trial_scout.gd")
 const PATH := "res://debug_board/offers.json"
 ## Ziarno, poziom, ranga, rozgłos, porażki, przyjęte umowy.
 const PROFILES := [[41,2,0,0,0,0],[52,10,1,0,3,3],[53,12,3,0,0,3],[52,30,5,75,0,3]]
@@ -23,8 +24,13 @@ func _initialize() -> void:
 		for item: Dictionary in board.cards:
 			var price: Dictionary = item.price
 			var player: Dictionary = item.selection.candidate.comparison.player
+			var recon := Scout.project(item.selection.candidate.world,s.minute,s.minute+player.scout_min)
+			if recon.is_empty():
+				push_error("Missing scout data: "+item.family)
+				quit(1)
+				return
 			families[item.family] = true
-			cards.append({"family":item.family,"k":item.k,"role":item.role,"risk":price.skulls,
+			cards.append({"recon":recon,"family":item.family,"k":item.k,"role":item.role,"risk":price.skulls,
 				"reward":price.reward,"protected":price.protected,"fine":price.caught.fine,
 				"low":price.low,"cap_bonus":price.cap_bonus,"storm":price.modifier == "storm",
 				"caught_loss":price.caught.loss,"abandon_loss":price.abandoned.loss,

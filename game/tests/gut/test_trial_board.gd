@@ -33,7 +33,7 @@ func _layout() -> void:
 	var lines := []
 	for child in boot.hub.sheet.get_children():
 		if child is Button:
-			assert_true(child.name == "Back" or child.name == "NextSet" or child.name.begins_with("Offer"))
+			assert_true(child.name == "Back" or child.name in ["NextSet","Scout"] or child.name.begins_with("Offer"))
 			assert_gte(child.size.y,110.0)
 			assert_gte(child.size.x,child.get_combined_minimum_size().x)
 			for other: Rect2 in boxes:
@@ -93,9 +93,9 @@ func test_only_public_fields_and_example_prices() -> void:
 		assert_eq(pack.keys().size(),3)
 		assert_eq(pack.cards.size(),3 if pack.heat >= 75 else 4)
 		for card: Dictionary in pack.cards:
-			assert_eq(card.keys().size(),18)
+			assert_eq(card.keys().size(),19)
 			for key in ["family","k","role","risk","reward","protected","fine","loss","heat","abandon","hours","scout","cost",
-					"low","cap_bonus","storm","caught_loss","abandon_loss"]:
+					"low","cap_bonus","storm","caught_loss","abandon_loss","recon"]:
 				assert_has(card,key)
 			assert_eq(int(card.cost),0)
 			assert_eq(int(card.hours),48)

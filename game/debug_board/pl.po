@@ -10,7 +10,7 @@ msgid "DEMO_SET"
 msgstr "Zestaw %d z %d"
 
 msgid "DEMO_SAMPLE"
-msgstr "Przykład   ·   Poziom %d   ·   Rozgłos %d"
+msgstr "Poziom %d  ·  Rozgłos %d"
 
 msgid "DEMO_NEXT"
 msgstr "Następny zestaw"
@@ -167,3 +167,96 @@ msgstr "Burza −10% złota"
 
 msgid "DEMO_BASE"
 msgstr "Stawka za dwie sakiewki"
+
+msgid "DEMO_RECON"
+msgstr "Rozpoznanie"
+
+msgid "DEMO_DAY"
+msgstr "Dzień %d  ·  %s"
+
+msgid "DEMO_LEGEND"
+msgstr "Cel  %s     ·     Wejścia od klienta  %s"
+
+msgid "DEMO_FOG"
+msgstr "Pozostałe wejścia nieznane"
+
+msgid "DEMO_FOUND"
+msgstr "Wejście ze zwiadu  %s   ·   ważne do 09:00 dnia 3"
+
+msgid "DEMO_SHIFT"
+msgstr "%s   ·   pierwszy blok pracy  %s–%s"
+
+msgid "DEMO_NO_SHIFT"
+msgstr "Brak aktualnych informacji o dyżurze"
+
+msgid "DEMO_CLIENT"
+msgstr "Szkic od klienta"
+
+msgid "DEMO_SCOUTED"
+msgstr "Po zwiadzie"
+
+msgid "DEMO_DAWN"
+msgstr "Zmiana dnia"
+
+msgid "DEMO_EXPIRED"
+msgstr "Wiedza wygasła"
+
+msgid "DEMO_NOTE_CLIENT"
+msgstr "Zwiad trwa 12 godzin. W tej próbie czas i złoto postaci pozostają bez zmian."
+
+msgid "DEMO_NOTE_SCOUTED"
+msgstr "Podwójny krąg oznacza nowe wejście. Informacja o dyżurze wygaśnie o 05:00."
+
+msgid "DEMO_NOTE_DAWN"
+msgstr "Dyżur wymaga potwierdzenia. Przez kolejne 4 godziny znasz jeszcze dodatkowe wejście."
+
+msgid "DEMO_NOTE_EXPIRED"
+msgstr "Od zwiadu minęła doba. Na szkicu zostały tylko informacje od klienta."
+
+msgid "DEMO_SCOUT"
+msgstr "Zwiad  ·  12 h"
+
+msgid "DEMO_WAIT_DAWN"
+msgstr "Do świtu  ·  20 h"
+
+msgid "DEMO_WAIT_GATE"
+msgstr "Do 09:00  ·  4 h"
+
+msgid "DEMO_RESET"
+msgstr "Powtórz próbę"
+
+msgid "DEMO_RETURN"
+msgstr "Wróć do oferty"
+
+msgid "DEMO_N06"
+msgstr "Rzeczoznawczyni"
+
+msgid "DEMO_N07"
+msgstr "Złotniczka"
+
+msgid "DEMO_N11"
+msgstr "Kucharka"
+
+msgid "DEMO_N12"
+msgstr "Ochmistrz"
+
+msgid "DEMO_N13"
+msgstr "Dziedziczka"
+
+msgid "DEMO_N14"
+msgstr "Rajca"
+
+msgid "DEMO_N20"
+msgstr "Archiwistka"
+
+msgid "DEMO_N21"
+msgstr "Herold"
+
+msgid "DEMO_N24"
+msgstr "Starszy strażnik"
+
+msgid "DEMO_N25"
+msgstr "Kwatermistrz"
+
+msgid "DEMO_N27"
+msgstr "Goniec"

@@ -1,6 +1,8 @@
 extends RefCounted
 
 ## Tylko dane przykładowe. Bez dostępu do profilu, mapy i operacji umowy.
+const Recon = preload("recon.gd")
+var recon := Recon.new()
 const PL := preload("pl.po")
 const EN := preload("en.po")
 const PATH := "res://debug_board/offers.json"
@@ -46,6 +48,8 @@ func _valid_card(card: Variant) -> bool:
 	for amount: Variant in card.reward:
 		if not _count(amount):
 			return false
+	if card.scout != 12 or not Recon.valid(card.get("recon"),int(card.k)) or text(card.recon.role).is_empty():
+		return false
 	return card.loss <= card.caught_loss and card.abandon <= card.abandon_loss
 
 
@@ -97,6 +101,9 @@ func _choose(h: Control, index: int, slot: int) -> void:
 func draw(h: Control) -> void:
 	var sample: Dictionary = packs[pack]
 	var card: Dictionary = sample.cards[selected]
+	if h.page == "SampleRecon":
+		recon.draw(h,self,card)
+		return
 	h.panel(Rect2(18,16,398,688),Color("10191cef"))
 	h.panel(Rect2(430,16,832,688),Color("0d161bf5"))
 	h.label(Rect2(42,30,350,68),text("TITLE"),35,h.GOLD,true)
@@ -107,9 +114,10 @@ func draw(h: Control) -> void:
 			_choose.bind(h,pack,i),h.RED if selected == i else h.INK,25)
 		btn.accessibility_name = caption+" · "+text(offer.family+"_GOAL")
 	h.button("Back",Rect2(42,570,350,110),h.tr("HERO_BACK"),h._back)
-	h.label(Rect2(456,32,458,46),text("SET") % [pack+1,packs.size()],26,h.GOLD,true)
-	h.label(Rect2(456,80,458,58),text("SAMPLE") % [sample.level,sample.heat],21,h.MUTED)
-	h.button("NextSet",Rect2(928,34,306,110),text("NEXT"),_choose.bind(h,(pack+1)%packs.size(),0),h.TEAL,25)
+	h.label(Rect2(444,30,270,46),text("SET") % [pack+1,packs.size()],25,h.GOLD,true)
+	h.label(Rect2(444,76,270,68),text("SAMPLE") % [sample.level,sample.heat],20,h.MUTED)
+	h.button("Scout",Rect2(720,34,246,110),text("RECON"),h._go.bind("SampleRecon"),h.RED,25)
+	h.button("NextSet",Rect2(976,34,258,110),text("NEXT"),_choose.bind(h,(pack+1)%packs.size(),0),h.TEAL,25)
 	h.label(Rect2(458,152,776,38),text("THEFT")+"   ·   "+text(card.role),22,h.GOLD)
 	h.label(Rect2(458,192,776,68),text(card.family+"_GOAL"),46,h.PAPER,true).name = "Target"
 	h.label(Rect2(456,262,780,42),text("RISK") % [text(card.family),card.k,card.risk],24,h.PAPER)
