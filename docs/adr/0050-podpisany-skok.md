@@ -10,6 +10,14 @@ W części 19 [LL-041](https://github.com/shivetay/ll/issues/41) autor może wyk
 
 Raport pokazuje przebieg i użycie sprzętu. Rozliczenie czasu, ekwipunku, pieniędzy i nagród pozostaje osobnym etapem. Umowa pozostaje aktywna do ręcznego zamknięcia w edytorze. Zamknięcie usuwa raport z widoku aktywnej umowy, zachowując wpis w dzienniku.
 
+## Zgodność i kontrola raportu
+
+Przy pierwszym wykonaniu starszej umowy sprawdzamy ziarno według wersji układu zachowanej w mapie i tablicy. Starszy układ musi nadal spełniać reguły struktury, obsady i metody. Zwykła walidacja nowych map wymaga aktualnej wersji generatora.
+
+Przed publikacją oraz przy odczycie sprawdzamy tożsamość umowy, wejście, metodę, czas i sprzęt. [Wspólny walidator przebiegu](../../game/sim/time/zone_run.gd) kontroluje kolejność kroków, czasy akcji z uwzględnieniem zmęczenia, powód przerwania i zużycie sprzętu. Raport niespójny z umową jest odrzucany także po przeliczeniu sumy kontrolnej.
+
+Podczas aktywnej umowy porównanie tablic jest wyłączone, aby zachować połączenie przycisku wykonania z otwartym profilem. Po zamknięciu umowy porównanie znów jest dostępne.
+
 ## Kontrola w edytorze
 
 1. Na próbnej tablicy wybierz ofertę i użyj **Przyjmij i zapisz**.

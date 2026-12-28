@@ -69,7 +69,7 @@ static func _open_plan(w: Dictionary, request: Dictionary, market: Market, metho
 
 
 static func run(w: Dictionary, options: Dictionary, gate: Dictionary = {},
-		profile_key := "") -> Dictionary:
+		profile_key := "", map_version := Check.World.Maps.VERSION) -> Dictionary:
 	var open_site: bool = w.get("map") is Dictionary and w.map.get("family") == "market"
 	var version := Market.VERSION if open_site else Trials.ACCESS_VERSION
 	var invalid := {"code":"BAD_REQUEST","plans":[],"rejected":[],"version":version}
@@ -85,7 +85,7 @@ static func run(w: Dictionary, options: Dictionary, gate: Dictionary = {},
 			or options.get("fatigue",0) not in range(101):
 		return invalid
 	var context := {}
-	var result := Check.prepare_visit(w,request,context,gate)
+	var result := Check.prepare_visit(w,request,context,gate,map_version)
 	result.rejected = []
 	result.version = version
 	if result.code != "OK":

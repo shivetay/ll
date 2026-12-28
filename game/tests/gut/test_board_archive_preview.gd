@@ -60,6 +60,9 @@ func test_separate_editor_slot_round_trip_and_closure_in_both_languages() -> voi
 		assert_true(board.result.is_empty())
 		assert_true(bar.execute.visible)
 		assert_false(bar.execute.disabled)
+		assert_true(bar.compare.disabled)
+		bar.compare.pressed.emit()
+		assert_same(bar.vault.store,bar.slots.store)
 		var rev := bar.slots.store.rev
 		bar.execute.pressed.emit()
 		assert_true(bar.execute.disabled)
@@ -77,6 +80,7 @@ func test_separate_editor_slot_round_trip_and_closure_in_both_languages() -> voi
 		assert_eq(board.wallet.value,175.0)
 		bar.close.pressed.emit()
 		await _finish(panel)
+		assert_false(bar.compare.disabled)
 		assert_eq(board.generation.value,12000000002.0)
 		assert_eq(board.wallet.value,175.0)
 		assert_false(board.result.cards[0].price.protected)

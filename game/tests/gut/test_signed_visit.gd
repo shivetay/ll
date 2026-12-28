@@ -124,3 +124,30 @@ func test_only_technical_profile_and_unchanged_clock_may_execute() -> void:
 	vault = _load()
 	assert_eq(vault.execute_preview(vault.active.id),ERR_UNAVAILABLE)
 	assert_true(vault.execution.is_empty())
+
+
+func test_resealed_report_must_match_contract_and_valid_steps() -> void:
+	var vault := _load()
+	assert_eq(vault.execute_preview(vault.active.id),OK)
+	var saved: Dictionary = slots.store.data.state.board.active
+	for edit in [
+		func(r): r.contract = "foreign/99",
+		func(r): r.signature = "foreign",
+		func(r): r.method = "quiet",
+		func(r): r.start -= 1,
+		func(r): r.finish += 1,
+		func(r): r.entry = [99,99],
+		func(r): r.run.id = "wrong",
+		func(r): r.run.code = "TIME_WINDOW",
+		func(r): r.run.steps.clear(),
+		func(r): r.run.steps[0] = ["ENTER",0,"1"],
+		func(r): r.run.steps[1][2] += 1,
+		func(r): r.run.spent = true,
+		func(r): r.erase("run")]:
+		var ledger: Dictionary = slots.store.data.ledger.duplicate(true)
+		var receipt: Dictionary = ledger.ops[str(ledger.seq)].result
+		edit.call(receipt.report)
+		receipt.checksum = Slots.Store.Disk.hash_of([saved,receipt.report])
+		var output := {}
+		assert_eq(Vault.Signed.restore(ledger,saved,output),ERR_FILE_CORRUPT)
+		assert_true(output.is_empty())

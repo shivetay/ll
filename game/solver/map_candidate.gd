@@ -43,7 +43,12 @@ static func _variant(id: String) -> String:
 
 
 static func map_seed(quest: String, family: String, k: int, attempt: int) -> int:
-	var parts := [quest,Maps.VERSION,_variant(family),family,k,attempt]
+	return seed_for_version(quest,Maps.VERSION,_variant(family),family,k,attempt)
+
+
+static func seed_for_version(quest: String, version: String, variant: String,
+		family: String, k: int, attempt: int) -> int:
+	var parts := [quest,version,variant,family,k,attempt]
 	return JSON.stringify(parts).sha256_text().left(8).hex_to_int() & 0x7fffffff
 
 

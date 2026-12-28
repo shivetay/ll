@@ -63,7 +63,7 @@ func lock(busy: bool) -> void:
 	save.disabled = busy or source == null
 	sign.disabled = save.disabled or index < 0 or source.snapshot().generation >= Vault.Session.MAX_GENERATION
 	read.disabled = busy
-	compare.disabled = busy
+	compare.disabled = busy or (vault != null and not vault.active.is_empty())
 	execute.disabled = busy or vault == null or vault.active.is_empty() or not vault.execution.is_empty()
 	close.disabled = busy
 
@@ -120,6 +120,10 @@ func _write(accept: bool) -> void:
 
 ## Odczyt do porównania nie publikuje zmian profilu autora.
 func saved_board() -> Dictionary:
+	if compare.disabled:
+		if vault != null and not vault.active.is_empty():
+			message.text = _t("TRIAL_BUSY")
+		return {}
 	if slots.open(0) != OK:
 		message.text = _t("SAVE_FAILED")
 		return {}

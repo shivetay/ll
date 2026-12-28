@@ -82,7 +82,7 @@ func _read_active(saved: Dictionary) -> Error:
 			or world.map.get("attempt") != saved.offer.attempt or world.get("day") != saved.entry/1440+1:
 		return ERR_FILE_CORRUPT
 	if Signed.technical(store.path):
-		var status := Signed.restore(store.data.ledger,saved,execution)
+		var status := Signed.restore(store.data.ledger,saved,execution,world)
 		if status != OK:
 			return status
 	active = saved.duplicate(true)
@@ -211,7 +211,7 @@ func execute_preview(id: String) -> Error:
 	if status != OK or not execution.is_empty():
 		return status
 	var report := Signed.resolve(next.state,active.world)
-	if report.is_empty():
+	if report.is_empty() or not Signed.valid_report(saved,report,active.world):
 		return ERR_UNAVAILABLE
 	var receipt := {"signed_visit":id,"report":report,"checksum":Store.Disk.hash_of([saved,report])}
 	status = store.commit(next.ledger.seq+1,Signed.request(id),next,receipt)

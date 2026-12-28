@@ -35,6 +35,7 @@ func test_signed_methods_use_frozen_knowledge_across_dawn_and_real_gear() -> voi
 			assert_false(report.is_empty(),item.family)
 			if report.is_empty():
 				continue
+			assert_true(Signed.valid_report(s.board.active,report,world))
 			assert_eq(report.method,item.method)
 			assert_eq(report.signature,world.map.signature)
 			assert_eq(report.run.code,"SUCCESS")
@@ -55,6 +56,7 @@ func test_signed_methods_use_frozen_knowledge_across_dawn_and_real_gear() -> voi
 			equipped.fatigue = 70
 			var snapshot := equipped.duplicate(true)
 			var run := Signed.resolve(equipped,world)
+			assert_true(Signed.valid_report(equipped.board.active,run,world))
 			assert_eq(run.method,method)
 			assert_eq(run.hp,25)
 			assert_eq(run.lures,2)
@@ -77,3 +79,32 @@ func test_signed_methods_use_frozen_knowledge_across_dawn_and_real_gear() -> voi
 			assert_eq(Signed.resolve(equipped,world),{})
 	assert_eq(families.size(),12)
 	assert_eq(methods.size(),4)
+
+
+func test_first_execution_uses_signed_generator_version_and_seed() -> void:
+	var s := _state(2,0,0,0,0)
+	var b := Board.select({"profile_seed":41,"generation":0,"office_ii":false,"deadline_min":3840},s)
+	var w := _contract(s,b.cards[0]).duplicate(true)
+	var a: Dictionary = s.board.active
+	var offer: Dictionary = a.offer
+	# Ten sam format układu, wcześniejsza wersja algorytmu losowania.
+	var old := "rooms-1"
+	s.board.version = "board-1/slot-a08-1/"+old+"/trials-1"
+	w.map.version = old
+	var parts := [offer.quest_seed,old,offer.variant,offer.family,offer.k,offer.attempt]
+	w.map.seed = JSON.stringify(parts).sha256_text().left(8).hex_to_int() & 0x7fffffff
+	w.map.signature = Board.Maps._signature(w.map)
+	offer.signature = w.map.signature
+	w.staff = Profiles.World._staff(w.map,w.day,w.objects)
+	w.facts = [Profiles.World.gate_at(w,a.entry)]
+	a.digest = Marshalls.variant_to_base64(w,false).sha256_text()
+	assert_eq(Board.Maps.new().check(w.map),"BAD_VERSION")
+	var before := w.duplicate(true)
+	var result := Signed.resolve(s,w)
+	assert_eq(result.get("signature"),offer.signature)
+	assert_eq_deep(w,before)
+	s.board.version = "board-1/slot-a08-1/rooms-2/trials-1"
+	assert_eq(Signed.resolve(s,w),{})
+	s.board.version = "board-1/slot-a08-1/"+old+"/trials-1"
+	offer.quest_seed = "other"
+	assert_eq(Signed.resolve(s,w),{})
