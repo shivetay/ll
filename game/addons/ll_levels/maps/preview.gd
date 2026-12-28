@@ -11,8 +11,8 @@ const NAMES := ["tavern","merchant","workshop","market","inn","warehouse","guild
 	"manor","townhall","exchange","palace","castle"]
 const SLOT_MODE := 5
 const BOARD_MODE := 6
-const Board = preload("res://solver/map_board.gd")
-var board_job: Board
+const Session = preload("res://solver/board_session.gd")
+var board_job: Session
 var board := preload("board_fields.gd").new()
 const Candidate = preload("res://solver/map_candidate.gd")
 var job: Candidate
@@ -110,6 +110,11 @@ func _ready() -> void:
 	board.changed.connect(generate)
 	board.search.pressed.connect(_search_board)
 	board.picked.connect(_show_card)
+	board.refresh.started.connect(func() -> void:
+		board_job = board.refresh.session
+		board.search.disabled = true
+		set_process(true))
+	board.refresh.cancelled.connect(_stop_search)
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(status)
 	var body := HBoxContainer.new()
@@ -215,9 +220,20 @@ func _advance_board() -> void:
 	if board_job.result.code == "SEARCHING":
 		refresh_view()
 		return
-	board.display(board_job.result)
+	var completed := board_job
+	var refreshing := board.refresh.busy
 	_stop_search()
+	if refreshing and completed.result.code != "BOARD_READY":
+		board.refresh.update(_t(completed.result.code))
+		return
+	board.display(completed.result)
 	if board.result.code == "BOARD_READY":
+		var s := completed.snapshot()
+		board.wallet.set_value_no_signal(s.wallet)
+		board.generation.set_value_no_signal(s.generation)
+		day.set_value_no_signal(Session.Clock.at(s.minute).day)
+		profiles.fields.NOW.set_value_no_signal(s.minute%Session.Clock.DAY)
+		board.refresh.published(completed)
 		_show_card(0)
 		return
 	validation = _t(board.result.code)
@@ -239,6 +255,11 @@ func _show_card(index: int) -> void:
 func _stop_search() -> void:
 	set_process(false)
 	job = null
+	if board_job != null:
+		board_job.cancel()
+	if board.refresh.busy:
+		board.refresh.busy = false
+		board.refresh.update()
 	board_job = null
 	board.search.disabled = false
 	slot_panel.search.disabled = false
@@ -374,7 +395,7 @@ func refresh_view() -> void:
 		time.text = ""
 		clock.set_value_no_signal(0)
 		if board_job != null:
-			status.text = _t("BOARD_PROGRESS") % [board_job.position(),board_job.slots.size(),board_job.attempts]
+			status.text = _t("BOARD_PROGRESS") % board_job.progress()
 		elif whole and author:
 			status.text = _t("RUN_BOARD" if board.result.is_empty() else board.result.code)
 			notes.text = validation

@@ -96,6 +96,16 @@ func advance() -> void:
 		_reserve()
 
 
+## Zachowanie karty nie pozwala zastąpić wskazanego układu inną próbą.
+func verify_layout(attempt: int, signature: String) -> void:
+	if result.code != "SEARCHING" or not result.attempts.is_empty():
+		return
+	_attempt(attempt)
+	if result.code != "SELECTED" or result.candidate.world.map.signature != signature:
+		result.candidate = {}
+		result.code = "INVALID_KEEP"
+
+
 func _attempt(attempt: int) -> void:
 	var seed_value := map_seed(result.quest_seed,family,k,attempt)
 	var row := {"attempt":attempt,"seed":seed_value,"code":"MAP_FAILED"}
