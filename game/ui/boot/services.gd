@@ -4,7 +4,7 @@ signal navigate(target: String, path: int)
 const Countdown = preload("countdown_panel.gd")
 const Icons = preload("res://ui/art/icons.gd")
 const World = preload("res://sim/time/world_time.gd")
-const SAMPLES := ["SampleBoard","SampleRecon","SamplePlan","SampleReport"]
+const SAMPLES := ["SampleBoard","SampleRecon","SamplePlan","SampleReport","SampleRun"]
 const ROOMS := ["Table","Info","Mail","Chest","Training","Workshop","Skills","City","Equipment"]
 const ART := ["U19","U08","U13","A13","U20","A11","U11","U02","A08"]
 const STOCK := ["bag","worn_boots","picks","workshop","boots","scarf","belt","parts","potions","notebook","gloves","herbs"]
@@ -77,7 +77,9 @@ func _go(target: String) -> void:
 		sample_board.recon.stage = sample_board.planner.resume(sample_board.current())
 	if target == "SampleReport" and (page != "SamplePlan" or sample_board.planner.report(sample_board).is_empty()):
 		return
-	if target == "SamplePlan" and page != "SampleRecon":
+	if target == "SampleRun" and (page != "SampleReport" or not sample_board.playback.begin(sample_board)):
+		return
+	if target == "SamplePlan" and page not in ["SampleRecon","SampleRun"]:
 		return
 	if target == "City" and not is_same(state.get("trained"),true):
 		return

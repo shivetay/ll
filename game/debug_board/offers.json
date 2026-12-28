@@ -53,6 +53,33 @@
 							"margin": 1531,
 							"passed": true,
 							"required": 300,
+							"run": {
+								"code": "SUCCESS",
+								"id": "596504c1433df80b27f21d98668bce4123f178814493be97c7ba351a27bd61c6/-1/0/force",
+								"spent": true,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"FORCE",
+										92,
+										152
+									],
+									[
+										"TAKE",
+										164,
+										165
+									],
+									[
+										"EXIT",
+										165,
+										269
+									]
+								]
+							},
 							"slow": 269
 						},
 						"key": {
@@ -65,6 +92,43 @@
 							"margin": 959,
 							"passed": true,
 							"required": 300,
+							"run": {
+								"code": "SUCCESS",
+								"id": "596504c1433df80b27f21d98668bce4123f178814493be97c7ba351a27bd61c6/-1/0/key",
+								"spent": false,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"GET_KEY",
+										20,
+										21
+									],
+									[
+										"OPEN",
+										103,
+										133
+									],
+									[
+										"TAKE",
+										145,
+										146
+									],
+									[
+										"GIVE_BACK",
+										240,
+										241
+									],
+									[
+										"EXIT",
+										241,
+										261
+									]
+								]
+							},
 							"slow": 261
 						}
 					},
@@ -89,6 +153,33 @@
 							"margin": 1487,
 							"passed": true,
 							"required": 300,
+							"run": {
+								"code": "SUCCESS",
+								"id": "596504c1433df80b27f21d98668bce4123f178814493be97c7ba351a27bd61c6/0/2/force",
+								"spent": true,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"FORCE",
+										114,
+										174
+									],
+									[
+										"TAKE",
+										186,
+										187
+									],
+									[
+										"EXIT",
+										187,
+										313
+									]
+								]
+							},
 							"slow": 313
 						},
 						"key": {
@@ -101,6 +192,43 @@
 							"margin": 897,
 							"passed": true,
 							"required": 300,
+							"run": {
+								"code": "SUCCESS",
+								"id": "596504c1433df80b27f21d98668bce4123f178814493be97c7ba351a27bd61c6/0/2/key",
+								"spent": false,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"GET_KEY",
+										82,
+										83
+									],
+									[
+										"OPEN",
+										165,
+										195
+									],
+									[
+										"TAKE",
+										207,
+										208
+									],
+									[
+										"GIVE_BACK",
+										302,
+										303
+									],
+									[
+										"EXIT",
+										303,
+										385
+									]
+								]
+							},
 							"slow": 385
 						}
 					}
@@ -168,6 +296,33 @@
 							"margin": 1467,
 							"passed": true,
 							"required": 300,
+							"run": {
+								"code": "SUCCESS",
+								"id": "125e30cd98e2d3758fc652064afc099589e4613ae97c345abf9a1b16fcca3317/0/2/force",
+								"spent": true,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"FORCE",
+										114,
+										174
+									],
+									[
+										"TAKE",
+										196,
+										197
+									],
+									[
+										"EXIT",
+										197,
+										333
+									]
+								]
+							},
 							"slow": 333
 						},
 						"key": {
@@ -180,6 +335,43 @@
 							"margin": 885,
 							"passed": true,
 							"required": 300,
+							"run": {
+								"code": "SUCCESS",
+								"id": "125e30cd98e2d3758fc652064afc099589e4613ae97c345abf9a1b16fcca3317/0/2/key",
+								"spent": false,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"GET_KEY",
+										10,
+										11
+									],
+									[
+										"OPEN",
+										125,
+										155
+									],
+									[
+										"TAKE",
+										177,
+										178
+									],
+									[
+										"GIVE_BACK",
+										314,
+										315
+									],
+									[
+										"EXIT",
+										315,
+										325
+									]
+								]
+							},
 							"slow": 325
 						}
 					},
@@ -204,6 +396,33 @@
 							"margin": 1511,
 							"passed": true,
 							"required": 300,
+							"run": {
+								"code": "SUCCESS",
+								"id": "125e30cd98e2d3758fc652064afc099589e4613ae97c345abf9a1b16fcca3317/-1/0/force",
+								"spent": true,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"FORCE",
+										92,
+										152
+									],
+									[
+										"TAKE",
+										174,
+										175
+									],
+									[
+										"EXIT",
+										175,
+										289
+									]
+								]
+							},
 							"slow": 289
 						},
 						"key": {
@@ -216,6 +435,43 @@
 							"margin": 805,
 							"passed": true,
 							"required": 300,
+							"run": {
+								"code": "SUCCESS",
+								"id": "125e30cd98e2d3758fc652064afc099589e4613ae97c345abf9a1b16fcca3317/-1/0/key",
+								"spent": false,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"GET_KEY",
+										90,
+										91
+									],
+									[
+										"OPEN",
+										205,
+										235
+									],
+									[
+										"TAKE",
+										257,
+										258
+									],
+									[
+										"GIVE_BACK",
+										394,
+										395
+									],
+									[
+										"EXIT",
+										395,
+										485
+									]
+								]
+							},
 							"slow": 485
 						}
 					}
@@ -283,6 +539,33 @@
 							"margin": 1625,
 							"passed": true,
 							"required": 300,
+							"run": {
+								"code": "SUCCESS",
+								"id": "faeca036f8dbe30ec9d92ce2e6115a808aef84e9a56457bceaacf638493937eb/-1/0/distract",
+								"spent": true,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"DISTRACT",
+										82,
+										88
+									],
+									[
+										"TAKE",
+										90,
+										91
+									],
+									[
+										"EXIT",
+										91,
+										175
+									]
+								]
+							},
 							"slow": 175
 						},
 						"quiet": {
@@ -295,6 +578,33 @@
 							"margin": 1639,
 							"passed": true,
 							"required": 300,
+							"run": {
+								"code": "SUCCESS",
+								"id": "faeca036f8dbe30ec9d92ce2e6115a808aef84e9a56457bceaacf638493937eb/-1/0/quiet",
+								"spent": false,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"QUIET",
+										0,
+										80
+									],
+									[
+										"TAKE",
+										80,
+										81
+									],
+									[
+										"EXIT",
+										81,
+										161
+									]
+								]
+							},
 							"slow": 161
 						}
 					},
@@ -309,6 +619,33 @@
 							"margin": 1669,
 							"passed": true,
 							"required": 300,
+							"run": {
+								"code": "SUCCESS",
+								"id": "faeca036f8dbe30ec9d92ce2e6115a808aef84e9a56457bceaacf638493937eb/0/2/distract",
+								"spent": true,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"DISTRACT",
+										60,
+										66
+									],
+									[
+										"TAKE",
+										68,
+										69
+									],
+									[
+										"EXIT",
+										69,
+										131
+									]
+								]
+							},
 							"slow": 131
 						},
 						"quiet": {
@@ -321,6 +658,33 @@
 							"margin": 1683,
 							"passed": true,
 							"required": 300,
+							"run": {
+								"code": "SUCCESS",
+								"id": "faeca036f8dbe30ec9d92ce2e6115a808aef84e9a56457bceaacf638493937eb/0/2/quiet",
+								"spent": false,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"QUIET",
+										0,
+										58
+									],
+									[
+										"TAKE",
+										58,
+										59
+									],
+									[
+										"EXIT",
+										59,
+										117
+									]
+								]
+							},
 							"slow": 117
 						}
 					},
@@ -335,6 +699,33 @@
 							"margin": 1657,
 							"passed": true,
 							"required": 300,
+							"run": {
+								"code": "SUCCESS",
+								"id": "faeca036f8dbe30ec9d92ce2e6115a808aef84e9a56457bceaacf638493937eb/3/1/distract",
+								"spent": true,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"DISTRACT",
+										66,
+										72
+									],
+									[
+										"TAKE",
+										74,
+										75
+									],
+									[
+										"EXIT",
+										75,
+										143
+									]
+								]
+							},
 							"slow": 143
 						},
 						"quiet": {
@@ -347,6 +738,33 @@
 							"margin": 1663,
 							"passed": true,
 							"required": 300,
+							"run": {
+								"code": "SUCCESS",
+								"id": "faeca036f8dbe30ec9d92ce2e6115a808aef84e9a56457bceaacf638493937eb/3/1/quiet",
+								"spent": false,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"QUIET",
+										0,
+										68
+									],
+									[
+										"TAKE",
+										68,
+										69
+									],
+									[
+										"EXIT",
+										69,
+										137
+									]
+								]
+							},
 							"slow": 137
 						}
 					}
@@ -414,6 +832,33 @@
 							"margin": 1527,
 							"passed": true,
 							"required": 300,
+							"run": {
+								"code": "SUCCESS",
+								"id": "44f463f5e630efe4da794b8ef0b192bd30a4af390cb194e65a0e12826be020db/2/0/force",
+								"spent": true,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"FORCE",
+										92,
+										152
+									],
+									[
+										"TAKE",
+										166,
+										167
+									],
+									[
+										"EXIT",
+										167,
+										273
+									]
+								]
+							},
 							"slow": 273
 						},
 						"key": {
@@ -426,6 +871,43 @@
 							"margin": 959,
 							"passed": true,
 							"required": 300,
+							"run": {
+								"code": "SUCCESS",
+								"id": "44f463f5e630efe4da794b8ef0b192bd30a4af390cb194e65a0e12826be020db/2/0/key",
+								"spent": false,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"GET_KEY",
+										20,
+										21
+									],
+									[
+										"OPEN",
+										101,
+										131
+									],
+									[
+										"TAKE",
+										145,
+										146
+									],
+									[
+										"GIVE_BACK",
+										240,
+										241
+									],
+									[
+										"EXIT",
+										241,
+										261
+									]
+								]
+							},
 							"slow": 261
 						}
 					},
@@ -440,6 +922,33 @@
 							"margin": 1531,
 							"passed": true,
 							"required": 300,
+							"run": {
+								"code": "SUCCESS",
+								"id": "44f463f5e630efe4da794b8ef0b192bd30a4af390cb194e65a0e12826be020db/2/2/force",
+								"spent": true,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"FORCE",
+										90,
+										150
+									],
+									[
+										"TAKE",
+										164,
+										165
+									],
+									[
+										"EXIT",
+										165,
+										269
+									]
+								]
+							},
 							"slow": 269
 						},
 						"key": {
@@ -452,6 +961,43 @@
 							"margin": 921,
 							"passed": true,
 							"required": 300,
+							"run": {
+								"code": "SUCCESS",
+								"id": "44f463f5e630efe4da794b8ef0b192bd30a4af390cb194e65a0e12826be020db/2/2/key",
+								"spent": false,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"GET_KEY",
+										58,
+										59
+									],
+									[
+										"OPEN",
+										139,
+										169
+									],
+									[
+										"TAKE",
+										183,
+										184
+									],
+									[
+										"GIVE_BACK",
+										278,
+										279
+									],
+									[
+										"EXIT",
+										279,
+										337
+									]
+								]
+							},
 							"slow": 337
 						}
 					},
@@ -466,6 +1012,33 @@
 							"margin": 1623,
 							"passed": true,
 							"required": 300,
+							"run": {
+								"code": "SUCCESS",
+								"id": "44f463f5e630efe4da794b8ef0b192bd30a4af390cb194e65a0e12826be020db/0/0/force",
+								"spent": true,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"FORCE",
+										46,
+										106
+									],
+									[
+										"TAKE",
+										118,
+										119
+									],
+									[
+										"EXIT",
+										119,
+										177
+									]
+								]
+							},
 							"slow": 177
 						},
 						"key": {
@@ -478,6 +1051,43 @@
 							"margin": 919,
 							"passed": true,
 							"required": 300,
+							"run": {
+								"code": "SUCCESS",
+								"id": "44f463f5e630efe4da794b8ef0b192bd30a4af390cb194e65a0e12826be020db/0/0/key",
+								"spent": false,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"GET_KEY",
+										58,
+										59
+									],
+									[
+										"OPEN",
+										139,
+										169
+									],
+									[
+										"TAKE",
+										183,
+										184
+									],
+									[
+										"GIVE_BACK",
+										278,
+										279
+									],
+									[
+										"EXIT",
+										279,
+										337
+									]
+								]
+							},
 							"slow": 339
 						}
 					}
@@ -494,7 +1104,7 @@
 				"storm": false
 			}
 		],
-		"checksum": "1490382ccce39b595944cf5488a1ba775ef352eccdaf70f9b27da45c76064856",
+		"checksum": "045f64c83421a6b57f52d8f215e29fe27509633143ecba22544be873028dbd50",
 		"heat": 0,
 		"level": 2
 	},
@@ -552,6 +1162,33 @@
 							"margin": 1607,
 							"passed": true,
 							"required": 300,
+							"run": {
+								"code": "SUCCESS",
+								"id": "ac9d05825877ae3710e0222b54eb5a5ba28c5042d0ca65860e792e1c6d9b4587/-1/0/force",
+								"spent": true,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"FORCE",
+										44,
+										104
+									],
+									[
+										"TAKE",
+										126,
+										127
+									],
+									[
+										"EXIT",
+										127,
+										193
+									]
+								]
+							},
 							"slow": 193
 						},
 						"key": {
@@ -564,6 +1201,43 @@
 							"margin": 1025,
 							"passed": true,
 							"required": 300,
+							"run": {
+								"code": "SUCCESS",
+								"id": "ac9d05825877ae3710e0222b54eb5a5ba28c5042d0ca65860e792e1c6d9b4587/-1/0/key",
+								"spent": false,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"GET_KEY",
+										10,
+										11
+									],
+									[
+										"OPEN",
+										55,
+										85
+									],
+									[
+										"TAKE",
+										107,
+										108
+									],
+									[
+										"GIVE_BACK",
+										174,
+										175
+									],
+									[
+										"EXIT",
+										175,
+										185
+									]
+								]
+							},
 							"slow": 185
 						}
 					},
@@ -578,6 +1252,33 @@
 							"margin": 1463,
 							"passed": true,
 							"required": 300,
+							"run": {
+								"code": "SUCCESS",
+								"id": "ac9d05825877ae3710e0222b54eb5a5ba28c5042d0ca65860e792e1c6d9b4587/3/1/force",
+								"spent": true,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"FORCE",
+										114,
+										174
+									],
+									[
+										"TAKE",
+										198,
+										199
+									],
+									[
+										"EXIT",
+										199,
+										337
+									]
+								]
+							},
 							"slow": 337
 						},
 						"key": {
@@ -590,6 +1291,43 @@
 							"margin": 895,
 							"passed": true,
 							"required": 300,
+							"run": {
+								"code": "SUCCESS",
+								"id": "ac9d05825877ae3710e0222b54eb5a5ba28c5042d0ca65860e792e1c6d9b4587/3/1/key",
+								"spent": false,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"GET_KEY",
+										140,
+										141
+									],
+									[
+										"OPEN",
+										185,
+										215
+									],
+									[
+										"TAKE",
+										237,
+										238
+									],
+									[
+										"GIVE_BACK",
+										304,
+										305
+									],
+									[
+										"EXIT",
+										305,
+										445
+									]
+								]
+							},
 							"slow": 445
 						}
 					},
@@ -604,6 +1342,33 @@
 							"margin": 1511,
 							"passed": true,
 							"required": 300,
+							"run": {
+								"code": "SUCCESS",
+								"id": "ac9d05825877ae3710e0222b54eb5a5ba28c5042d0ca65860e792e1c6d9b4587/1/2/force",
+								"spent": true,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"FORCE",
+										90,
+										150
+									],
+									[
+										"TAKE",
+										174,
+										175
+									],
+									[
+										"EXIT",
+										175,
+										289
+									]
+								]
+							},
 							"slow": 289
 						},
 						"key": {
@@ -616,6 +1381,43 @@
 							"margin": 919,
 							"passed": true,
 							"required": 300,
+							"run": {
+								"code": "SUCCESS",
+								"id": "ac9d05825877ae3710e0222b54eb5a5ba28c5042d0ca65860e792e1c6d9b4587/1/2/key",
+								"spent": false,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"GET_KEY",
+										116,
+										117
+									],
+									[
+										"OPEN",
+										161,
+										191
+									],
+									[
+										"TAKE",
+										213,
+										214
+									],
+									[
+										"GIVE_BACK",
+										280,
+										281
+									],
+									[
+										"EXIT",
+										281,
+										397
+									]
+								]
+							},
 							"slow": 397
 						}
 					}
@@ -683,6 +1485,33 @@
 							"margin": 1487,
 							"passed": true,
 							"required": 300,
+							"run": {
+								"code": "SUCCESS",
+								"id": "93a1eb3fc379b3a1e1606f929d69d932dc7ca17819c2c913cc75895ec372e30d/0/2/force",
+								"spent": true,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"FORCE",
+										114,
+										174
+									],
+									[
+										"TAKE",
+										186,
+										187
+									],
+									[
+										"EXIT",
+										187,
+										313
+									]
+								]
+							},
 							"slow": 313
 						},
 						"key": {
@@ -695,6 +1524,43 @@
 							"margin": 905,
 							"passed": true,
 							"required": 300,
+							"run": {
+								"code": "SUCCESS",
+								"id": "93a1eb3fc379b3a1e1606f929d69d932dc7ca17819c2c913cc75895ec372e30d/0/2/key",
+								"spent": false,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"GET_KEY",
+										10,
+										11
+									],
+									[
+										"OPEN",
+										125,
+										155
+									],
+									[
+										"TAKE",
+										167,
+										168
+									],
+									[
+										"GIVE_BACK",
+										294,
+										295
+									],
+									[
+										"EXIT",
+										295,
+										305
+									]
+								]
+							},
 							"slow": 305
 						}
 					},
@@ -709,6 +1575,33 @@
 							"margin": 1623,
 							"passed": true,
 							"required": 300,
+							"run": {
+								"code": "SUCCESS",
+								"id": "93a1eb3fc379b3a1e1606f929d69d932dc7ca17819c2c913cc75895ec372e30d/3/0/force",
+								"spent": true,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"FORCE",
+										44,
+										104
+									],
+									[
+										"TAKE",
+										118,
+										119
+									],
+									[
+										"EXIT",
+										119,
+										177
+									]
+								]
+							},
 							"slow": 177
 						},
 						"key": {
@@ -721,6 +1614,43 @@
 							"margin": 775,
 							"passed": true,
 							"required": 300,
+							"run": {
+								"code": "SUCCESS",
+								"id": "93a1eb3fc379b3a1e1606f929d69d932dc7ca17819c2c913cc75895ec372e30d/3/0/key",
+								"spent": false,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"GET_KEY",
+										140,
+										141
+									],
+									[
+										"OPEN",
+										255,
+										285
+									],
+									[
+										"TAKE",
+										297,
+										298
+									],
+									[
+										"GIVE_BACK",
+										424,
+										425
+									],
+									[
+										"EXIT",
+										425,
+										565
+									]
+								]
+							},
 							"slow": 565
 						}
 					},
@@ -735,6 +1665,33 @@
 							"margin": 1531,
 							"passed": true,
 							"required": 300,
+							"run": {
+								"code": "SUCCESS",
+								"id": "93a1eb3fc379b3a1e1606f929d69d932dc7ca17819c2c913cc75895ec372e30d/-1/0/force",
+								"spent": true,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"FORCE",
+										92,
+										152
+									],
+									[
+										"TAKE",
+										164,
+										165
+									],
+									[
+										"EXIT",
+										165,
+										269
+									]
+								]
+							},
 							"slow": 269
 						},
 						"key": {
@@ -747,6 +1704,43 @@
 							"margin": 825,
 							"passed": true,
 							"required": 300,
+							"run": {
+								"code": "SUCCESS",
+								"id": "93a1eb3fc379b3a1e1606f929d69d932dc7ca17819c2c913cc75895ec372e30d/-1/0/key",
+								"spent": false,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"GET_KEY",
+										90,
+										91
+									],
+									[
+										"OPEN",
+										205,
+										235
+									],
+									[
+										"TAKE",
+										247,
+										248
+									],
+									[
+										"GIVE_BACK",
+										374,
+										375
+									],
+									[
+										"EXIT",
+										375,
+										465
+									]
+								]
+							},
 							"slow": 465
 						}
 					}
@@ -814,6 +1808,33 @@
 							"margin": 1669,
 							"passed": true,
 							"required": 300,
+							"run": {
+								"code": "SUCCESS",
+								"id": "d51877a11df14fdbcd126ad2bd2e26959a7fab05c5b6b8f009c64dd9f06f269b/0/2/distract",
+								"spent": true,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"DISTRACT",
+										60,
+										66
+									],
+									[
+										"TAKE",
+										68,
+										69
+									],
+									[
+										"EXIT",
+										69,
+										131
+									]
+								]
+							},
 							"slow": 131
 						},
 						"quiet": {
@@ -826,6 +1847,33 @@
 							"margin": 1683,
 							"passed": true,
 							"required": 300,
+							"run": {
+								"code": "SUCCESS",
+								"id": "d51877a11df14fdbcd126ad2bd2e26959a7fab05c5b6b8f009c64dd9f06f269b/0/2/quiet",
+								"spent": false,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"QUIET",
+										0,
+										58
+									],
+									[
+										"TAKE",
+										58,
+										59
+									],
+									[
+										"EXIT",
+										59,
+										117
+									]
+								]
+							},
 							"slow": 117
 						}
 					},
@@ -840,6 +1888,33 @@
 							"margin": 1657,
 							"passed": true,
 							"required": 300,
+							"run": {
+								"code": "SUCCESS",
+								"id": "d51877a11df14fdbcd126ad2bd2e26959a7fab05c5b6b8f009c64dd9f06f269b/3/1/distract",
+								"spent": true,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"DISTRACT",
+										66,
+										72
+									],
+									[
+										"TAKE",
+										74,
+										75
+									],
+									[
+										"EXIT",
+										75,
+										143
+									]
+								]
+							},
 							"slow": 143
 						},
 						"quiet": {
@@ -852,6 +1927,33 @@
 							"margin": 1663,
 							"passed": true,
 							"required": 300,
+							"run": {
+								"code": "SUCCESS",
+								"id": "d51877a11df14fdbcd126ad2bd2e26959a7fab05c5b6b8f009c64dd9f06f269b/3/1/quiet",
+								"spent": false,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"QUIET",
+										0,
+										68
+									],
+									[
+										"TAKE",
+										68,
+										69
+									],
+									[
+										"EXIT",
+										69,
+										137
+									]
+								]
+							},
 							"slow": 137
 						}
 					},
@@ -866,6 +1968,33 @@
 							"margin": 1633,
 							"passed": true,
 							"required": 300,
+							"run": {
+								"code": "SUCCESS",
+								"id": "d51877a11df14fdbcd126ad2bd2e26959a7fab05c5b6b8f009c64dd9f06f269b/-1/0/distract",
+								"spent": true,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"DISTRACT",
+										78,
+										84
+									],
+									[
+										"TAKE",
+										86,
+										87
+									],
+									[
+										"EXIT",
+										87,
+										167
+									]
+								]
+							},
 							"slow": 167
 						},
 						"quiet": {
@@ -878,6 +2007,33 @@
 							"margin": 1639,
 							"passed": true,
 							"required": 300,
+							"run": {
+								"code": "SUCCESS",
+								"id": "d51877a11df14fdbcd126ad2bd2e26959a7fab05c5b6b8f009c64dd9f06f269b/-1/0/quiet",
+								"spent": false,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"QUIET",
+										0,
+										80
+									],
+									[
+										"TAKE",
+										80,
+										81
+									],
+									[
+										"EXIT",
+										81,
+										161
+									]
+								]
+							},
 							"slow": 161
 						}
 					}
@@ -945,6 +2101,33 @@
 							"margin": 1415,
 							"passed": true,
 							"required": 300,
+							"run": {
+								"code": "SUCCESS",
+								"id": "b9e4c485eaba171865bb411254d8489ed39669dacb5152b955bbc387921eb9da/0/2/force",
+								"spent": true,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"FORCE",
+										140,
+										200
+									],
+									[
+										"TAKE",
+										222,
+										223
+									],
+									[
+										"EXIT",
+										223,
+										385
+									]
+								]
+							},
 							"slow": 385
 						},
 						"key": {
@@ -957,6 +2140,43 @@
 							"margin": 847,
 							"passed": true,
 							"required": 300,
+							"run": {
+								"code": "SUCCESS",
+								"id": "b9e4c485eaba171865bb411254d8489ed39669dacb5152b955bbc387921eb9da/0/2/key",
+								"spent": false,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"GET_KEY",
+										20,
+										21
+									],
+									[
+										"OPEN",
+										149,
+										179
+									],
+									[
+										"TAKE",
+										201,
+										202
+									],
+									[
+										"GIVE_BACK",
+										352,
+										353
+									],
+									[
+										"EXIT",
+										353,
+										373
+									]
+								]
+							},
 							"slow": 373
 						}
 					},
@@ -971,6 +2191,33 @@
 							"margin": 1507,
 							"passed": true,
 							"required": 300,
+							"run": {
+								"code": "SUCCESS",
+								"id": "b9e4c485eaba171865bb411254d8489ed39669dacb5152b955bbc387921eb9da/2/2/force",
+								"spent": true,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"FORCE",
+										94,
+										154
+									],
+									[
+										"TAKE",
+										176,
+										177
+									],
+									[
+										"EXIT",
+										177,
+										293
+									]
+								]
+							},
 							"slow": 293
 						},
 						"key": {
@@ -983,6 +2230,43 @@
 							"margin": 809,
 							"passed": true,
 							"required": 300,
+							"run": {
+								"code": "SUCCESS",
+								"id": "b9e4c485eaba171865bb411254d8489ed39669dacb5152b955bbc387921eb9da/2/2/key",
+								"spent": false,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"GET_KEY",
+										58,
+										59
+									],
+									[
+										"OPEN",
+										187,
+										217
+									],
+									[
+										"TAKE",
+										239,
+										240
+									],
+									[
+										"GIVE_BACK",
+										390,
+										391
+									],
+									[
+										"EXIT",
+										391,
+										449
+									]
+								]
+							},
 							"slow": 449
 						}
 					},
@@ -997,6 +2281,33 @@
 							"margin": 1603,
 							"passed": true,
 							"required": 300,
+							"run": {
+								"code": "SUCCESS",
+								"id": "b9e4c485eaba171865bb411254d8489ed39669dacb5152b955bbc387921eb9da/2/0/force",
+								"spent": true,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"FORCE",
+										46,
+										106
+									],
+									[
+										"TAKE",
+										128,
+										129
+									],
+									[
+										"EXIT",
+										129,
+										197
+									]
+								]
+							},
 							"slow": 197
 						},
 						"key": {
@@ -1009,6 +2320,43 @@
 							"margin": 761,
 							"passed": true,
 							"required": 300,
+							"run": {
+								"code": "SUCCESS",
+								"id": "b9e4c485eaba171865bb411254d8489ed39669dacb5152b955bbc387921eb9da/2/0/key",
+								"spent": false,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"GET_KEY",
+										104,
+										105
+									],
+									[
+										"OPEN",
+										233,
+										263
+									],
+									[
+										"TAKE",
+										285,
+										286
+									],
+									[
+										"GIVE_BACK",
+										436,
+										437
+									],
+									[
+										"EXIT",
+										437,
+										541
+									]
+								]
+							},
 							"slow": 543
 						}
 					}
@@ -1025,7 +2373,7 @@
 				"storm": false
 			}
 		],
-		"checksum": "b070c02de37ad5e12fb45be504c4fde7b0f38d5509d83a4d87477355add9b686",
+		"checksum": "00fb6f31a9d67dd6b04bf21e302becb4db217731044e8868f51e816d35c02176",
 		"heat": 0,
 		"level": 10
 	},
@@ -1083,6 +2431,33 @@
 							"margin": 1463,
 							"passed": true,
 							"required": 240,
+							"run": {
+								"code": "SUCCESS",
+								"id": "466f71cca85806740d73235637dd2582cc91e2dc7508d28c5ac894e41ecfbbdc/0/0/force",
+								"spent": true,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"FORCE",
+										116,
+										176
+									],
+									[
+										"TAKE",
+										198,
+										199
+									],
+									[
+										"EXIT",
+										199,
+										337
+									]
+								]
+							},
 							"slow": 337
 						},
 						"key": {
@@ -1095,6 +2470,43 @@
 							"margin": 885,
 							"passed": true,
 							"required": 240,
+							"run": {
+								"code": "SUCCESS",
+								"id": "466f71cca85806740d73235637dd2582cc91e2dc7508d28c5ac894e41ecfbbdc/0/0/key",
+								"spent": false,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"GET_KEY",
+										10,
+										11
+									],
+									[
+										"OPEN",
+										125,
+										155
+									],
+									[
+										"TAKE",
+										177,
+										178
+									],
+									[
+										"GIVE_BACK",
+										314,
+										315
+									],
+									[
+										"EXIT",
+										315,
+										325
+									]
+								]
+							},
 							"slow": 325
 						}
 					},
@@ -1109,6 +2521,33 @@
 							"margin": 1607,
 							"passed": true,
 							"required": 240,
+							"run": {
+								"code": "SUCCESS",
+								"id": "466f71cca85806740d73235637dd2582cc91e2dc7508d28c5ac894e41ecfbbdc/3/2/force",
+								"spent": true,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"FORCE",
+										44,
+										104
+									],
+									[
+										"TAKE",
+										126,
+										127
+									],
+									[
+										"EXIT",
+										127,
+										193
+									]
+								]
+							},
 							"slow": 193
 						},
 						"key": {
@@ -1121,6 +2560,43 @@
 							"margin": 765,
 							"passed": true,
 							"required": 240,
+							"run": {
+								"code": "SUCCESS",
+								"id": "466f71cca85806740d73235637dd2582cc91e2dc7508d28c5ac894e41ecfbbdc/3/2/key",
+								"spent": false,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"GET_KEY",
+										130,
+										131
+									],
+									[
+										"OPEN",
+										245,
+										275
+									],
+									[
+										"TAKE",
+										297,
+										298
+									],
+									[
+										"GIVE_BACK",
+										434,
+										435
+									],
+									[
+										"EXIT",
+										435,
+										565
+									]
+								]
+							},
 							"slow": 565
 						}
 					},
@@ -1135,6 +2611,33 @@
 							"margin": 1467,
 							"passed": true,
 							"required": 240,
+							"run": {
+								"code": "SUCCESS",
+								"id": "466f71cca85806740d73235637dd2582cc91e2dc7508d28c5ac894e41ecfbbdc/0/2/force",
+								"spent": true,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"FORCE",
+										114,
+										174
+									],
+									[
+										"TAKE",
+										196,
+										197
+									],
+									[
+										"EXIT",
+										197,
+										333
+									]
+								]
+							},
 							"slow": 333
 						},
 						"key": {
@@ -1147,6 +2650,43 @@
 							"margin": 827,
 							"passed": true,
 							"required": 240,
+							"run": {
+								"code": "SUCCESS",
+								"id": "466f71cca85806740d73235637dd2582cc91e2dc7508d28c5ac894e41ecfbbdc/0/2/key",
+								"spent": false,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"GET_KEY",
+										68,
+										69
+									],
+									[
+										"OPEN",
+										183,
+										213
+									],
+									[
+										"TAKE",
+										235,
+										236
+									],
+									[
+										"GIVE_BACK",
+										372,
+										373
+									],
+									[
+										"EXIT",
+										373,
+										441
+									]
+								]
+							},
 							"slow": 441
 						}
 					}
@@ -1210,6 +2750,33 @@
 							"margin": 1531,
 							"passed": true,
 							"required": 240,
+							"run": {
+								"code": "SUCCESS",
+								"id": "bb8bbdd3cadc769acf1d8fca2abf3a277c2f5adc5b8b75fcf5dddbbeb749a414/4/1/force",
+								"spent": true,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"FORCE",
+										90,
+										150
+									],
+									[
+										"TAKE",
+										164,
+										165
+									],
+									[
+										"EXIT",
+										165,
+										269
+									]
+								]
+							},
 							"slow": 269
 						},
 						"key": {
@@ -1222,6 +2789,43 @@
 							"margin": 949,
 							"passed": true,
 							"required": 240,
+							"run": {
+								"code": "SUCCESS",
+								"id": "bb8bbdd3cadc769acf1d8fca2abf3a277c2f5adc5b8b75fcf5dddbbeb749a414/4/1/key",
+								"spent": false,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"GET_KEY",
+										10,
+										11
+									],
+									[
+										"OPEN",
+										101,
+										131
+									],
+									[
+										"TAKE",
+										145,
+										146
+									],
+									[
+										"GIVE_BACK",
+										250,
+										251
+									],
+									[
+										"EXIT",
+										251,
+										261
+									]
+								]
+							},
 							"slow": 261
 						}
 					},
@@ -1236,6 +2840,33 @@
 							"margin": 1531,
 							"passed": true,
 							"required": 240,
+							"run": {
+								"code": "SUCCESS",
+								"id": "bb8bbdd3cadc769acf1d8fca2abf3a277c2f5adc5b8b75fcf5dddbbeb749a414/-1/0/force",
+								"spent": true,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"FORCE",
+										92,
+										152
+									],
+									[
+										"TAKE",
+										164,
+										165
+									],
+									[
+										"EXIT",
+										165,
+										269
+									]
+								]
+							},
 							"slow": 269
 						},
 						"key": {
@@ -1248,6 +2879,43 @@
 							"margin": 795,
 							"passed": true,
 							"required": 240,
+							"run": {
+								"code": "SUCCESS",
+								"id": "bb8bbdd3cadc769acf1d8fca2abf3a277c2f5adc5b8b75fcf5dddbbeb749a414/-1/0/key",
+								"spent": false,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"GET_KEY",
+										164,
+										165
+									],
+									[
+										"OPEN",
+										255,
+										285
+									],
+									[
+										"TAKE",
+										299,
+										300
+									],
+									[
+										"GIVE_BACK",
+										404,
+										405
+									],
+									[
+										"EXIT",
+										405,
+										569
+									]
+								]
+							},
 							"slow": 569
 						}
 					}
@@ -1311,6 +2979,33 @@
 							"margin": 1577,
 							"passed": true,
 							"required": 240,
+							"run": {
+								"code": "SUCCESS",
+								"id": "d9a49986b24202e9c1b685114f9c46a174a98fd13560a7b11cead567365cf400/-1/0/distract",
+								"spent": true,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"DISTRACT",
+										106,
+										112
+									],
+									[
+										"TAKE",
+										114,
+										115
+									],
+									[
+										"EXIT",
+										115,
+										223
+									]
+								]
+							},
 							"slow": 223
 						},
 						"quiet": {
@@ -1323,6 +3018,33 @@
 							"margin": 1591,
 							"passed": true,
 							"required": 240,
+							"run": {
+								"code": "SUCCESS",
+								"id": "d9a49986b24202e9c1b685114f9c46a174a98fd13560a7b11cead567365cf400/-1/0/quiet",
+								"spent": false,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"QUIET",
+										0,
+										104
+									],
+									[
+										"TAKE",
+										104,
+										105
+									],
+									[
+										"EXIT",
+										105,
+										209
+									]
+								]
+							},
 							"slow": 209
 						}
 					},
@@ -1337,6 +3059,33 @@
 							"margin": 1657,
 							"passed": true,
 							"required": 240,
+							"run": {
+								"code": "SUCCESS",
+								"id": "d9a49986b24202e9c1b685114f9c46a174a98fd13560a7b11cead567365cf400/4/1/distract",
+								"spent": true,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"DISTRACT",
+										66,
+										72
+									],
+									[
+										"TAKE",
+										74,
+										75
+									],
+									[
+										"EXIT",
+										75,
+										143
+									]
+								]
+							},
 							"slow": 143
 						},
 						"quiet": {
@@ -1349,6 +3098,33 @@
 							"margin": 1663,
 							"passed": true,
 							"required": 240,
+							"run": {
+								"code": "SUCCESS",
+								"id": "d9a49986b24202e9c1b685114f9c46a174a98fd13560a7b11cead567365cf400/4/1/quiet",
+								"spent": false,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"QUIET",
+										0,
+										68
+									],
+									[
+										"TAKE",
+										68,
+										69
+									],
+									[
+										"EXIT",
+										69,
+										137
+									]
+								]
+							},
 							"slow": 137
 						}
 					}
@@ -1412,6 +3188,33 @@
 							"margin": 1555,
 							"passed": true,
 							"required": 240,
+							"run": {
+								"code": "SUCCESS",
+								"id": "85b06c0cca353e14694ae8e2744d3953a0ccc69f5abe87749e1ce7771a013ec4/4/1/force",
+								"spent": true,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"FORCE",
+										70,
+										130
+									],
+									[
+										"TAKE",
+										152,
+										153
+									],
+									[
+										"EXIT",
+										153,
+										245
+									]
+								]
+							},
 							"slow": 245
 						},
 						"key": {
@@ -1424,6 +3227,43 @@
 							"margin": 977,
 							"passed": true,
 							"required": 240,
+							"run": {
+								"code": "SUCCESS",
+								"id": "85b06c0cca353e14694ae8e2744d3953a0ccc69f5abe87749e1ce7771a013ec4/4/1/key",
+								"spent": false,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"GET_KEY",
+										10,
+										11
+									],
+									[
+										"OPEN",
+										79,
+										109
+									],
+									[
+										"TAKE",
+										131,
+										132
+									],
+									[
+										"GIVE_BACK",
+										222,
+										223
+									],
+									[
+										"EXIT",
+										223,
+										233
+									]
+								]
+							},
 							"slow": 233
 						}
 					},
@@ -1438,6 +3278,33 @@
 							"margin": 1367,
 							"passed": true,
 							"required": 240,
+							"run": {
+								"code": "SUCCESS",
+								"id": "85b06c0cca353e14694ae8e2744d3953a0ccc69f5abe87749e1ce7771a013ec4/-1/0/force",
+								"spent": true,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"FORCE",
+										164,
+										224
+									],
+									[
+										"TAKE",
+										246,
+										247
+									],
+									[
+										"EXIT",
+										247,
+										433
+									]
+								]
+							},
 							"slow": 433
 						},
 						"key": {
@@ -1450,6 +3317,43 @@
 							"margin": 823,
 							"passed": true,
 							"required": 240,
+							"run": {
+								"code": "SUCCESS",
+								"id": "85b06c0cca353e14694ae8e2744d3953a0ccc69f5abe87749e1ce7771a013ec4/-1/0/key",
+								"spent": false,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"GET_KEY",
+										164,
+										165
+									],
+									[
+										"OPEN",
+										233,
+										263
+									],
+									[
+										"TAKE",
+										285,
+										286
+									],
+									[
+										"GIVE_BACK",
+										376,
+										377
+									],
+									[
+										"EXIT",
+										377,
+										541
+									]
+								]
+							},
 							"slow": 541
 						}
 					}
@@ -1466,7 +3370,7 @@
 				"storm": false
 			}
 		],
-		"checksum": "c8aa4080eb33eabc10fd9f1b3ed44ef525b2da26ca49a7757b13e7fe2afe560a",
+		"checksum": "938db8bb37b8a61449515d028d4312d1d10e3a7c04aa0a9013fa0a764df58212",
 		"heat": 0,
 		"level": 12
 	},
@@ -1520,6 +3424,33 @@
 							"margin": 1243,
 							"passed": true,
 							"required": 120,
+							"run": {
+								"code": "SUCCESS",
+								"id": "57276b44999d0a0e4e4c63e18a2c3473872cad679b75d7da0214302fb12e8650/0/0/force",
+								"spent": true,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"FORCE",
+										236,
+										296
+									],
+									[
+										"TAKE",
+										308,
+										309
+									],
+									[
+										"EXIT",
+										309,
+										557
+									]
+								]
+							},
 							"slow": 557
 						},
 						"key": {
@@ -1532,6 +3463,43 @@
 							"margin": 675,
 							"passed": true,
 							"required": 120,
+							"run": {
+								"code": "SUCCESS",
+								"id": "57276b44999d0a0e4e4c63e18a2c3473872cad679b75d7da0214302fb12e8650/0/0/key",
+								"spent": false,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"GET_KEY",
+										20,
+										21
+									],
+									[
+										"OPEN",
+										245,
+										275
+									],
+									[
+										"TAKE",
+										287,
+										288
+									],
+									[
+										"GIVE_BACK",
+										524,
+										525
+									],
+									[
+										"EXIT",
+										525,
+										545
+									]
+								]
+							},
 							"slow": 545
 						}
 					},
@@ -1546,6 +3514,33 @@
 							"margin": 1579,
 							"passed": true,
 							"required": 120,
+							"run": {
+								"code": "SUCCESS",
+								"id": "57276b44999d0a0e4e4c63e18a2c3473872cad679b75d7da0214302fb12e8650/5/2/force",
+								"spent": true,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"FORCE",
+										68,
+										128
+									],
+									[
+										"TAKE",
+										140,
+										141
+									],
+									[
+										"EXIT",
+										141,
+										221
+									]
+								]
+							},
 							"slow": 221
 						},
 						"key": {
@@ -1558,6 +3553,43 @@
 							"margin": 519,
 							"passed": true,
 							"required": 120,
+							"run": {
+								"code": "SUCCESS",
+								"id": "57276b44999d0a0e4e4c63e18a2c3473872cad679b75d7da0214302fb12e8650/5/2/key",
+								"spent": false,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"GET_KEY",
+										176,
+										177
+									],
+									[
+										"OPEN",
+										401,
+										431
+									],
+									[
+										"TAKE",
+										443,
+										444
+									],
+									[
+										"GIVE_BACK",
+										680,
+										681
+									],
+									[
+										"EXIT",
+										681,
+										857
+									]
+								]
+							},
 							"slow": 857
 						}
 					}
@@ -1621,6 +3653,33 @@
 							"margin": 1251,
 							"passed": true,
 							"required": 120,
+							"run": {
+								"code": "SUCCESS",
+								"id": "47d5dcd1296cf33fbfdf42a1a09d3b94e3ec21f4c0417eead554bace90fa48eb/-1/0/force",
+								"spent": true,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"FORCE",
+										232,
+										292
+									],
+									[
+										"TAKE",
+										304,
+										305
+									],
+									[
+										"EXIT",
+										305,
+										549
+									]
+								]
+							},
 							"slow": 549
 						},
 						"key": {
@@ -1633,6 +3692,43 @@
 							"margin": 669,
 							"passed": true,
 							"required": 120,
+							"run": {
+								"code": "SUCCESS",
+								"id": "47d5dcd1296cf33fbfdf42a1a09d3b94e3ec21f4c0417eead554bace90fa48eb/-1/0/key",
+								"spent": false,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"GET_KEY",
+										10,
+										11
+									],
+									[
+										"OPEN",
+										243,
+										273
+									],
+									[
+										"TAKE",
+										285,
+										286
+									],
+									[
+										"GIVE_BACK",
+										530,
+										531
+									],
+									[
+										"EXIT",
+										531,
+										541
+									]
+								]
+							},
 							"slow": 541
 						}
 					},
@@ -1647,6 +3743,33 @@
 							"margin": 1531,
 							"passed": true,
 							"required": 120,
+							"run": {
+								"code": "SUCCESS",
+								"id": "47d5dcd1296cf33fbfdf42a1a09d3b94e3ec21f4c0417eead554bace90fa48eb/6/1/force",
+								"spent": true,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"FORCE",
+										92,
+										152
+									],
+									[
+										"TAKE",
+										164,
+										165
+									],
+									[
+										"EXIT",
+										165,
+										269
+									]
+								]
+							},
 							"slow": 269
 						},
 						"key": {
@@ -1659,6 +3782,43 @@
 							"margin": 465,
 							"passed": true,
 							"required": 120,
+							"run": {
+								"code": "SUCCESS",
+								"id": "47d5dcd1296cf33fbfdf42a1a09d3b94e3ec21f4c0417eead554bace90fa48eb/6/1/key",
+								"spent": false,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"GET_KEY",
+										212,
+										213
+									],
+									[
+										"OPEN",
+										445,
+										475
+									],
+									[
+										"TAKE",
+										487,
+										488
+									],
+									[
+										"GIVE_BACK",
+										732,
+										733
+									],
+									[
+										"EXIT",
+										733,
+										945
+									]
+								]
+							},
 							"slow": 947
 						}
 					}
@@ -1722,6 +3882,33 @@
 							"margin": 1443,
 							"passed": true,
 							"required": 120,
+							"run": {
+								"code": "SUCCESS",
+								"id": "714bb3062b4625df07cfb64901423e57ade4b1873324ff4bf84a412f3db77bf7/-1/0/force",
+								"spent": true,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"FORCE",
+										136,
+										196
+									],
+									[
+										"TAKE",
+										208,
+										209
+									],
+									[
+										"EXIT",
+										209,
+										357
+									]
+								]
+							},
 							"slow": 357
 						},
 						"key": {
@@ -1734,6 +3921,43 @@
 							"margin": 871,
 							"passed": true,
 							"required": 120,
+							"run": {
+								"code": "SUCCESS",
+								"id": "714bb3062b4625df07cfb64901423e57ade4b1873324ff4bf84a412f3db77bf7/-1/0/key",
+								"spent": false,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"GET_KEY",
+										20,
+										21
+									],
+									[
+										"OPEN",
+										147,
+										177
+									],
+									[
+										"TAKE",
+										189,
+										190
+									],
+									[
+										"GIVE_BACK",
+										328,
+										329
+									],
+									[
+										"EXIT",
+										329,
+										349
+									]
+								]
+							},
 							"slow": 349
 						}
 					},
@@ -1748,6 +3972,33 @@
 							"margin": 1435,
 							"passed": true,
 							"required": 120,
+							"run": {
+								"code": "SUCCESS",
+								"id": "714bb3062b4625df07cfb64901423e57ade4b1873324ff4bf84a412f3db77bf7/6/1/force",
+								"spent": true,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"FORCE",
+										140,
+										200
+									],
+									[
+										"TAKE",
+										212,
+										213
+									],
+									[
+										"EXIT",
+										213,
+										365
+									]
+								]
+							},
 							"slow": 365
 						},
 						"key": {
@@ -1760,6 +4011,43 @@
 							"margin": 689,
 							"passed": true,
 							"required": 120,
+							"run": {
+								"code": "SUCCESS",
+								"id": "714bb3062b4625df07cfb64901423e57ade4b1873324ff4bf84a412f3db77bf7/6/1/key",
+								"spent": false,
+								"steps": [
+									[
+										"ENTER",
+										0,
+										0
+									],
+									[
+										"GET_KEY",
+										202,
+										203
+									],
+									[
+										"OPEN",
+										329,
+										359
+									],
+									[
+										"TAKE",
+										371,
+										372
+									],
+									[
+										"GIVE_BACK",
+										510,
+										511
+									],
+									[
+										"EXIT",
+										511,
+										713
+									]
+								]
+							},
 							"slow": 713
 						}
 					}
@@ -1776,7 +4064,7 @@
 				"storm": false
 			}
 		],
-		"checksum": "e27a343af3beae965577f82af884c10c3212d788cb2be69442eb10648d9401c2",
+		"checksum": "4a9c957783389db2b3ddd0482e4923a05ce072dd481a88a716309a2cea4d3ada",
 		"heat": 75,
 		"level": 30
 	}

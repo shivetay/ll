@@ -36,7 +36,7 @@ func test_all_pairs_including_sixth_and_no_route_are_bound_to_scout_and_card() -
 						assert_eq(r.size(),2)
 						blocked += 1
 					else:
-						assert_eq(r.size(),8)
+						assert_eq(r.size(),9)
 						var raw := {"hits":r.hits,"margin_s":r.margin}
 						assert_eq(r.passed,Generator.Evidence.threshold([raw],card.k).eligible == 1)
 						runs += Generator.Evidence.COUNT
@@ -58,7 +58,7 @@ func test_summary_uses_success_times_and_both_thresholds() -> void:
 				p.samples.append({"code":"SUCCESS" if i < hits else "KEY_LATE","tick":100+i,
 					"seed":str(i),"margin_s":margin})
 			var r := Generator.summarize(p,5)
-			assert_true(Report._valid_result(r.merged({"id":"test"}),5))
+			assert_true(Report._valid_result(r.merged({"id":"test","run":{}}),5))
 			assert_eq(r.passed,hits >= 23 and margin >= 300)
 			assert_eq(r.fast,100 if hits else 0)
 			assert_eq(r.slow,99+hits if hits else 0)

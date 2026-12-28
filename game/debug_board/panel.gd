@@ -3,6 +3,7 @@ extends RefCounted
 ## Tylko dane przykładowe. Bez dostępu do profilu, mapy i operacji umowy.
 const Report = preload("zone_report.gd")
 const Recon = preload("recon.gd")
+var playback := Report.Playback.new()
 var recon := Recon.new()
 var planner := preload("zone_panel.gd").new()
 const PL := preload("pl.po")
@@ -120,6 +121,9 @@ func current() -> Dictionary:
 func draw(h: Control) -> void:
 	var sample: Dictionary = packs[pack]
 	var card := current()
+	if h.page == "SampleRun":
+		playback.draw(h,self)
+		return
 	if h.page == "SampleReport":
 		var result := planner.report(self)
 		if not result.is_empty():

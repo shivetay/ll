@@ -131,7 +131,11 @@ func sync(next_stage: int) -> void:
 
 
 func steps() -> Array:
-	match method:
+	return sequence(method)
+
+
+static func sequence(choice: String) -> Array:
+	match choice:
 		"key": return ["ENTER","GET_KEY","OPEN","TAKE","GIVE_BACK","EXIT"]
 		"force": return ["ENTER","FORCE","TAKE","EXIT"]
 		"distract": return ["ENTER","DISTRACT","TAKE","EXIT"]
