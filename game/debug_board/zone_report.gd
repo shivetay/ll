@@ -6,15 +6,24 @@ const REASONS := ["NO_PLAN","TIME_WINDOW","NPC_UNAVAILABLE","KEY_LATE","BAD_KEY"
 	"FACT_UNAVAILABLE","LOCKED","MISSING_TARGET"]
 
 
+static func identity(source_id: String, point: Array, method: String) -> String:
+	return "%s/%d/%d/%s" % [source_id,point[0],point[1],method]
+
+
 static func valid(card: Dictionary) -> bool:
 	var rows: Variant = card.get("reports")
 	if not rows is Array or rows.size() != card.recon.entries.size()+1:
 		return false
-	for row: Variant in rows:
+	var points: Array = card.recon.entries+[card.recon.gate]
+	for i in rows.size():
+		var row: Variant = rows[i]
 		if not row is Dictionary or row.size() != 2:
 			return false
 		for method in Plan.methods(card):
-			if not _valid_result(row.get(method),int(card.k)):
+			var result: Variant = row.get(method)
+			if not result is Dictionary or result.get("id") != identity(card.source_id,points[i],method):
+				return false
+			if not _valid_result(result,int(card.k)):
 				return false
 	return true
 
@@ -23,8 +32,8 @@ static func _valid_result(r: Variant, k: int) -> bool:
 	if not r is Dictionary:
 		return false
 	if r.has("blocked"):
-		return r.size() == 1 and r.blocked in REASONS
-	if r.size() != 7 or not r.get("failures") is Dictionary or not r.get("passed") is bool:
+		return r.size() == 2 and r.blocked in REASONS
+	if r.size() != 8 or not r.get("failures") is Dictionary or not r.get("passed") is bool:
 		return false
 	for field in ["hits","fast","slow","margin","required"]:
 		if not Plan.Recon._integer(r.get(field),-1,1800):

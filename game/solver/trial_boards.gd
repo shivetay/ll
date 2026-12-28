@@ -38,7 +38,7 @@ func _initialize() -> void:
 				quit(1)
 				return
 			families[item.family] = true
-			var reports := Reports.generate(world,player,recon,3840)
+			var reports := Reports.generate(world,player,recon,3840,source_id)
 			cards.append({"reports":reports,"source_id":source_id,"recon":recon,"family":item.family,"k":item.k,"role":item.role,"risk":price.skulls,
 				"reward":price.reward,"protected":price.protected,"fine":price.caught.fine,
 				"low":price.low,"cap_bonus":price.cap_bonus,"storm":price.modifier == "storm",

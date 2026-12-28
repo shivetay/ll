@@ -18,3 +18,9 @@ Do raportu w APK trafiają wyłącznie podsumowania objęte sumą kontrolną zes
 4. Odłóż narzędzie po wybraniu wyważenia. Sprawdzenie powinno być zablokowane. Sprawdź saldo i czas po powrocie do kryjówki.
 
 [Testy raportu](../../game/tests/gut/test_trial_reports.gd) i [ekranu](../../game/tests/gut/test_trial_zone_screen.gd) obejmują kompletność, progi, dotyk, powrót i izolację profilu.
+
+## Korekta po review #158
+
+Każdy wynik, także brak trasy, zawiera identyfikator złożony ze źródła oferty, współrzędnych wejścia i metody. Odczyt sprawdza te dane niezależnie od sumy zestawu. Zamiana raportów między bramami, metodami lub ofertami blokuje podgląd.
+
+Generator wymaga 32 różnych, niepustych ziaren w obrębie planu. Liczbę sukcesów, przyczyny porażek, zakres czasu i minimalny zapas oblicza z próbek. Do APK trafiają wyłącznie wyniki zbiorcze i identyfikatory. Plan może przejść próg mimo częściowych porażek. Przy 0 sukcesów raport pokazuje 0/32, a przy braku trasy pomija licznik.

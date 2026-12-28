@@ -1,27 +1,46 @@
 extends RefCounted
 
+const Report = preload("res://debug_board/zone_report.gd")
 const Access = preload("res://sim/maps/approaches.gd")
 const World = preload("res://sim/maps/world.gd")
 const Evidence = Access.Trials.Evidence
 
 
 static func summarize(plan: Dictionary, k: int) -> Dictionary:
-	if plan.samples.size() != Evidence.COUNT:
+	if not plan.get("samples") is Array or plan.samples.size() != Evidence.COUNT:
 		return {}
+	var seeds := {}
+	var hits := 0
+	var failures := {}
+	var margin := -1
 	var fastest := 1800
 	var slowest := 0
-	for sample: Dictionary in plan.samples:
-		if sample.code == "SUCCESS":
-			fastest = mini(fastest,sample.tick)
-			slowest = maxi(slowest,sample.tick)
-	var threshold := Evidence.threshold([plan],k)
-	return {"hits":plan.hits,"fast":fastest if plan.hits else 0,"slow":slowest,
-		"margin":plan.margin_s,"failures":plan.failures,"required":threshold.minutes*60,
+	for sample: Variant in plan.samples:
+		if not sample is Dictionary or not sample.get("seed") is String or sample.seed.is_empty() \
+				or seeds.has(sample.seed) or not sample.get("code") is String:
+			return {}
+		seeds[sample.seed] = true
+		if sample.code != "SUCCESS":
+			if sample.code not in Report.REASONS:
+				return {}
+			failures[sample.code] = failures.get(sample.code,0)+1
+			continue
+		if not sample.get("tick") is int or sample.tick <= 0 or sample.tick >= 1800 \
+				or not sample.get("margin_s") is int or sample.margin_s < 0 or sample.margin_s > 1800-sample.tick:
+			return {}
+		hits += 1
+		fastest = mini(fastest,sample.tick)
+		slowest = maxi(slowest,sample.tick)
+		margin = sample.margin_s if hits == 1 else mini(margin,sample.margin_s)
+	var threshold := Evidence.threshold([{"hits":hits,"margin_s":margin}],k)
+	return {"hits":hits,"fast":fastest if hits else 0,"slow":slowest,
+		"margin":margin,"failures":failures,"required":threshold.minutes*60,
 		"passed":threshold.eligible == 1}
 
 
 ## Osobne wyszukiwanie dla każdej bramy. Limit pięciu planów obciąłby szóstą parę.
-static func generate(w: Dictionary, player: Dictionary, recon: Dictionary, deadline: int) -> Array:
+static func generate(w: Dictionary, player: Dictionary, recon: Dictionary, deadline: int,
+		source_id: String) -> Array:
 	var reports := []
 	# Odtwarzamy obsadę dnia wizyty z kanonicznymi faktami przed walidacją.
 	w = World.populate(w.map,w.day)
@@ -39,9 +58,16 @@ static func generate(w: Dictionary, player: Dictionary, recon: Dictionary, deadl
 		for plan: Dictionary in result.plans:
 			if plan.entry != entry:
 				return []
-			row[plan.method] = summarize(plan,w.map.k)
+			var summary := summarize(plan,w.map.k)
+			if summary.is_empty():
+				return []
+			summary.id = Report.identity(source_id,point,plan.method)
+			row[plan.method] = summary
 		for rejected: Dictionary in result.rejected:
+			if rejected.entry != entry:
+				return []
 			if rejected.method not in row:
-				row[rejected.method] = {"blocked":rejected.reason}
+				row[rejected.method] = {"blocked":rejected.reason,
+					"id":Report.identity(source_id,point,rejected.method)}
 		reports.append(row)
 	return reports

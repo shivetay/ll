@@ -1,5 +1,7 @@
 extends GutTest
 
+const Reports = preload("res://solver/trial_reports.gd")
+
 const Boot = preload("res://ui/boot/boot.tscn")
 var old: String
 var lang: String
@@ -85,7 +87,9 @@ func test_each_offer_in_pl_and_en_has_isolated_draft_and_no_profile_writes() -> 
 				_tap("Check")
 				assert_eq(hub.page,"SampleReport")
 				assert_false(hub.sheet.has_node("Sketch"))
-				assert_eq(hub.sheet.get_node("Verdict").text,board.text("BLOCKED" if hub.sheet.has_node("Cause") else "PASS"))
+				var expected: Dictionary = card.reports.back()["quiet" if market else "key"]
+				var verdict := "BLOCKED" if expected.has("blocked") else ("PASS" if expected.passed else "BELOW")
+				assert_eq(hub.sheet.get_node("Verdict").text,board.text(verdict))
 				await get_tree().process_frame
 				for child in hub.sheet.get_children():
 					assert_true(Rect2(0,0,1280,720).encloses(child.get_rect()))
@@ -174,6 +178,8 @@ func test_overlapping_gates_use_nearest_visible_center() -> void:
 		var layout := Scout.World.Maps.new().build(card.family,5,13-i)
 		card.recon = Scout.project(Scout.World.populate(layout,2),960,1680)
 		card.source_id = JSON.stringify(["test",layout.signature]).sha256_text()
+		card.reports = Reports.generate(Scout.World.populate(layout,2),{"start_min":1680,"fatigue":0},
+			card.recon,3840,card.source_id)
 		sample.checksum = board.checksum(1,sample)
 		assert_true(board.available())
 		_tap("Offer%d" % i)
@@ -254,3 +260,38 @@ func test_touch_no_route_then_edit_gate_and_retry() -> void:
 	await _touch("Check")
 	assert_false(hub.sheet.has_node("Cause"))
 	assert_eq(hub.sheet.get_node("HITS").text,"32 / 32")
+
+
+func test_simulated_failures_are_distinct_from_no_route_in_both_languages() -> void:
+	var board: RefCounted = hub.sample_board
+	var pack: Dictionary = board.packs[0]
+	_tap("SampleBoard")
+	for locale in ["pl","en"]:
+		TranslationServer.set_locale(locale)
+		for case in [[25,300,"PASS"],[22,300,"BELOW"],[32,299,"BELOW"],[0,-1,"BELOW"],[-1,0,"BLOCKED"]]:
+			var hits: int = case[0]
+			var report: Dictionary = pack.cards[0].reports[0].key
+			if hits >= 0:
+				report.merge({"hits":hits,"passed":case[2] == "PASS","margin":case[1],
+					"fast":100 if hits else 0,"slow":120 if hits else 0,
+					"failures":{"KEY_LATE":32-hits} if hits < 32 else {}},true)
+				pack.checksum = board.checksum(0,pack)
+			_tap("Scout")
+			_tap("Advance")
+			_tap("Plan")
+			_tap("Sketch/GateE2" if hits < 0 else "Sketch/GateA1")
+			_tap("key")
+			_tap("Check")
+			assert_eq(hub.sheet.get_node("Verdict").text,board.text(case[2]))
+			assert_eq(hub.sheet.has_node("HITS"),hits >= 0)
+			assert_eq(hub.sheet.has_node("Cause"),hits < 32)
+			if hits >= 0:
+				assert_eq(hub.sheet.get_node("HITS").text,"%d / 32" % hits)
+				assert_eq(hub.sheet.get_node("DURATION").text,"1:40 – 2:00" if hits else "—")
+				if hits < 32:
+					assert_eq(hub.sheet.get_node("Cause").text,"%s × %d" % [board.text("WHY_KEY_LATE"),32-hits])
+			_tap("Back")
+			_tap("Clear")
+			_tap("Back")
+			_tap("Back")
+			await get_tree().process_frame
