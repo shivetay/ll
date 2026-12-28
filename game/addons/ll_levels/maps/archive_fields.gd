@@ -11,6 +11,7 @@ var slots := Slots.new(null)
 var vault: Vault
 var save := Button.new()
 var read := Button.new()
+var compare := Button.new()
 var sign := Button.new()
 var close := Button.new()
 var message := Label.new()
@@ -26,7 +27,7 @@ func _t(key: String) -> String:
 
 func setup(language: Translation) -> void:
 	lang = language
-	for pair: Array in [[save,"SAVE_TRIAL"],[read,"READ_TRIAL"],[sign,"SIGN_TRIAL"],[close,"CLOSE_TRIAL"]]:
+	for pair: Array in [[save,"SAVE_TRIAL"],[read,"READ_TRIAL"],[compare,"COMPARE_TRIAL"],[sign,"SIGN_TRIAL"],[close,"CLOSE_TRIAL"]]:
 		pair[0].text = _t(pair[1])
 		add_child(pair[0])
 	add_child(message)
@@ -50,6 +51,7 @@ func lock(busy: bool) -> void:
 	save.disabled = busy or source == null
 	sign.disabled = save.disabled or index < 0 or source.snapshot().generation >= Vault.Session.MAX_GENERATION
 	read.disabled = busy
+	compare.disabled = busy
 	close.disabled = busy
 
 
@@ -96,6 +98,23 @@ func _write(accept: bool) -> void:
 		accepted.emit()
 	else:
 		message.text = _t("TRIAL_SAVED")
+
+
+## Odczyt do porównania nie publikuje zmian profilu autora.
+func saved_board() -> Dictionary:
+	if slots.open(0) != OK:
+		message.text = _t("SAVE_FAILED")
+		return {}
+	var b: Dictionary = slots.store.data.state.get("board",{})
+	if b.is_empty():
+		message.text = _t("NO_TRIAL")
+	elif b.has("active"):
+		message.text = _t("TRIAL_BUSY")
+	elif b.version != Vault.Session.versions() or b.catalog != Vault.Session.Board.Candidate.catalog_id():
+		message.text = _t("SAVE_FAILED")
+	else:
+		return b.duplicate(true)
+	return {}
 
 
 func _open() -> void:

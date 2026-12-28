@@ -19,6 +19,8 @@ var _history := []
 var _closed := {}
 var _used := 0
 var _restoring := false
+var _replacements := [0,0,0,0,0,0]
+var _office_origin := 4
 var _revision := 0
 var revision: int:
 	get: return _revision
@@ -148,6 +150,8 @@ func _publish() -> void:
 		automatic = not _pending.contract.is_empty()
 		if automatic:
 			_closed[_pending.contract] = true
+	_replacements = _job.replacements.duplicate()
+	_office_origin = _job.office_origin
 	_published = _result.duplicate(true)
 	_pins.clear()
 	var layouts := []
@@ -180,27 +184,45 @@ func checkpoint(owner: String) -> Dictionary:
 	var history := _history.duplicate(true)
 	for row: Dictionary in history:
 		row.generation = str(row.generation)
-	return {"format":1,"owner":owner,"version":versions(),"catalog":_published.cards[0].selection.data_id,
+	var board := {"format":1,"owner":owner,"version":versions(),"catalog":_published.cards[0].selection.data_id,
 		"seed":_input.profile_seed,"office":_input.office_ii,"generation":str(_input.generation),
 		"duration":_input.deadline_min-_state.minute,"minute":_state.minute,"used":_used,
 		"accepted":_state.get("billing",{}).get("accepted_random",0),"closed":_closed.duplicate(),
 		"history":history,"cards":cards}
+	if _replacements.max() > 0:
+		board.replacements = _replacements.duplicate()
+	if board.office:
+		board.office_origin = _office_origin
+	return board
 
 
 static func versions() -> String:
 	return "/".join([Board.VERSION,Board.Candidate.VERSION,Board.Maps.VERSION,Board.Profiles.Access.Trials.VERSION])
 
 
-## Sprawdź zapisane układy. Zmiana progu H75 nie zużywa odświeżenia.
+## Przeliczenie profilu nie zużywa odświeżenia. Sprawdź ziarna przed wymianą.
 func restore(record: Dictionary) -> void:
 	var pins := {}
+	var counters: Array = record.get("replacements",[0,0,0,0,0,0])
+	var office: int = record.get("office_origin",5 if record.cards.size() == 6 else 4)
+	_restore_history(record)
 	for card: Dictionary in record.cards:
 		var request := {"slot":card.slot,"generation":card.generation.to_int(),"profile_seed":record.seed,
 			"deadline_min":_input.deadline_min,"family":card.family,"k":card.k,"allow_scout":true}
+		var origin: int = card.slot
+		if record.office and card.slot >= 4:
+			origin = office if card.role == "office_bonus" else 9-office
+			if origin != card.slot:
+				request.origin = origin
+		if counters[origin] > 0:
+			request.replacement = counters[origin]
+		if Board.Candidate.quest_seed(request) != card.quest_seed or Board.Candidate._variant(card.family) != card.variant:
+			_job = null
+			_result = {"code":"INVALID_KEEP","cards":[]}
+			return
 		pins[card.slot] = {"role":card.role,"request":request,"signature":card.signature,"attempt":card.attempt}
-	_restore_history(record)
 	_restoring = true
-	_job = Board.new(_input,_state,pins,true)
+	_job = Board.new(_input,_state,pins,true,record)
 
 
 func _restore_history(record: Dictionary) -> void:

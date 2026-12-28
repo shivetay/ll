@@ -1121,3 +1121,21 @@ msgstr "Saved layouts restored."
 
 msgid "ED_MAP_SIGNED_TRIAL"
 msgstr "Card %d accepted · due at minute %d"
+
+msgid "ED_MAP_COMPARE_TRIAL"
+msgstr "Compare with save"
+
+msgid "ED_MAP_REPLACEMENTS"
+msgstr "Replacements: %d"
+
+msgid "ED_MAP_REPLACED_CARD"
+msgstr "Replaced"
+
+msgid "ED_MAP_ADDED_CARD"
+msgstr "Added"
+
+msgid "ED_MAP_UPDATED_CARD"
+msgstr "Updated"
+
+msgid "ED_MAP_KEPT_CARD"
+msgstr "Kept"

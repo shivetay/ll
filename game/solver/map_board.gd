@@ -18,6 +18,10 @@ var _current: Candidate
 var _state: Dictionary
 var _protected: bool
 var _retained := {}
+var _restoring := false
+var _previous := {}
+var replacements := [0,0,0,0,0,0]
+var office_origin := 4
 
 
 static func select(input: Dictionary, state: Dictionary) -> Dictionary:
@@ -36,7 +40,7 @@ static func _valid(input: Dictionary) -> bool:
 	return input.deadline_min <= Profiles.Solo.World.MAX_MINUTE
 
 
-func _init(input: Dictionary, state: Dictionary, retained: Dictionary = {}, restoring := false) -> void:
+func _init(input: Dictionary, state: Dictionary, retained: Dictionary = {}, restoring := false, saved: Dictionary = {}) -> void:
 	if not _valid(input):
 		return
 	result.code = "BAD_PROFILE"
@@ -68,15 +72,17 @@ func _init(input: Dictionary, state: Dictionary, retained: Dictionary = {}, rest
 	result.generation = input.generation
 	result.cap = cap
 	result.heat = state.profile.heat
-	# Przy H75 znikają tylko pozycje dodatkowe. Zachowaj trzy wspólne
-	# układy, a po spadku H odtwórz dodatki z tej samej generacji.
-	if restoring and retained.size() != roles.size():
-		if mini(retained.size(),roles.size()) != 3:
-			result.code = "INVALID_KEEP"
+	_restoring = restoring
+	if restoring:
+		for card: Dictionary in saved.get("cards",[]):
+			_previous[card.quest_seed] = card
+		replacements = saved.get("replacements",replacements).duplicate()
+		office_origin = saved.get("office_origin",5 if retained.size() == 6 else 4)
+		retained = _align(retained,roles,p,cap)
+		if result.code == "INVALID_KEEP":
 			return
-		retained = retained.duplicate()
-		for index in range(roles.size(),retained.size()):
-			retained.erase(index)
+	elif input.office_ii:
+		office_origin = 5 if roles.size() == 6 else 4
 	var used := {}
 	## Zarezerwuj rodziny przed losowaniem, także gdy zachowujemy ostatnią kartę.
 	for index: Variant in retained:
@@ -90,20 +96,31 @@ func _init(input: Dictionary, state: Dictionary, retained: Dictionary = {}, rest
 				or used.has(old.family) or not old.allow_scout \
 				or not pin.get("attempt") is int or pin.attempt not in range(Candidate.LIMIT) or not pin.get("signature") is String:
 			return
-		var old_key := VERSION+"/"+Candidate.quest_seed(old)
+		var old_key := _level_key(old)
 		if old.k != _level(roles[index],old_key,p,cap):
 			return
+		if input.office_ii and index >= 4:
+			var origin: int = old.get("origin",index)
+			office_origin = origin if pin.role == "office_bonus" else 9-origin
 		used[old.family] = true
 	_retained = retained.duplicate(true)
 	for role: String in roles:
 		var request := {"profile_seed":input.profile_seed,"generation":input.generation,
 			"slot":_slots.size(),"deadline_min":input.deadline_min,"allow_scout":true}
+		var origin: int = request.slot
+		if input.office_ii and origin >= 4:
+			origin = office_origin if role == "office_bonus" else 9-office_origin
+			if origin != request.slot:
+				request.origin = origin
+		if replacements[origin] > 0:
+			request.replacement = replacements[origin]
 		var key := VERSION+"/"+Candidate.quest_seed(request)
 		if _retained.has(request.slot):
 			request = _retained[request.slot].request.duplicate()
 			request.deadline_min = input.deadline_min
+			replacements[origin] = request.get("replacement",0)
 		else:
-			request.k = _level(role,key,p,cap)
+			request.k = _level(role,_level_key(request),p,cap)
 			request.family = _family(key,request.k,used,role)
 		if request.family.is_empty():
 			result.code = "NO_TEMPLATE"
@@ -115,6 +132,38 @@ func _init(input: Dictionary, state: Dictionary, retained: Dictionary = {}, rest
 			"guaranteed":role in ["easy","storm","rank_cap"],"urgent":false,
 			"storm":tier,"training_kit":tier >= 4,"borys":tier >= 5,"request":request})
 	result.code = "SEARCHING"
+
+
+## Zmiana rangi przesuwa Gabinet między pozycjami 5 i 6. Zachowujemy
+## źródło ziarna, nawet jeśli zmienił się indeks widoczny na liście.
+func _align(pins: Dictionary, roles: Array, p: Dictionary, cap: int) -> Dictionary:
+	var kept := {}
+	for index: int in pins:
+		var pin: Dictionary = pins[index]
+		var slot := roles.find(pin.role) if index >= 4 else index
+		if slot < 0 or slot >= roles.size():
+			continue
+		var request: Dictionary = pin.request
+		var key := _level_key(request)
+		if pin.role != roles[slot] or request.k != _level(roles[slot],key,p,cap):
+			var origin: int = request.get("origin",index)
+			if replacements[origin] >= 2147483647:
+				result.code = "INVALID_KEEP"
+				return {}
+			replacements[origin] += 1
+			continue
+		if index != slot:
+			request.origin = request.get("origin",index)
+			request.slot = slot
+		kept[slot] = pin
+	return kept
+
+
+## Wymiana niedostępnego układu nie losuje innego poziomu wyzwania.
+static func _level_key(request: Dictionary) -> String:
+	var original := request.duplicate()
+	original.erase("replacement")
+	return VERSION+"/"+Candidate.quest_seed(original)
 
 
 static func _level(role: String, key: String, profile: Dictionary, cap: int) -> int:
@@ -177,6 +226,17 @@ func advance() -> void:
 	var checked := _current.result
 	if checked.code == "SEARCHING":
 		return
+	if checked.code == "INVALID_KEEP" and _restoring and _retained.has(item.slot):
+		## Błędny podpis nie jest powodem do wylosowania innej mapy.
+		var row: Dictionary = checked.attempts[0]
+		var origin: int = item.request.get("origin",item.slot)
+		if row.get("signature") == _retained[item.slot].signature and row.code != "SELECTED" \
+				and replacements[origin] < 2147483647:
+			replacements[origin] += 1
+			item.request.replacement = replacements[origin]
+			_retained.erase(item.slot)
+			_current = null
+			return
 	if checked.code != "SELECTED":
 		result.code = checked.code
 		result.failed = checked.merged({"slot":item.slot},true)
@@ -197,6 +257,14 @@ func advance() -> void:
 		_pending.clear()
 		_current = null
 		return
+	if _restoring:
+		var old: Dictionary = _previous.get(checked.quest_seed,{})
+		if old.is_empty():
+			item.change = "REPLACED_CARD" if item.request.has("replacement") else "ADDED_CARD"
+		elif old.price != price or old.method != method or old.storm != item.storm:
+			item.change = "UPDATED_CARD"
+		else:
+			item.change = "KEPT_CARD"
 	_pending.append(item.merged({"selection":checked,"method":method,"alternative":alternative,
 		"hint":method if item.borys else "","price":price}))
 	_current = null

@@ -9,6 +9,7 @@ var _session: Session
 var session: Session:
 	get: return _session
 var active := {}
+var reserve := {}
 var _base := {}
 var _operation := ""
 var _error := OK
@@ -28,6 +29,7 @@ func _load() -> Error:
 	var state: Dictionary = store.data.state
 	if not state.has("hero") or not is_same(state.get("trained"),true):
 		return ERR_UNAUTHORIZED
+	reserve = {}
 	_error = OK
 	_base = store.token()
 	active = {}
@@ -61,7 +63,7 @@ func resume() -> Error:
 	var b: Dictionary = state.board
 	if b.has("active"):
 		return _read_active(b.active)
-	if b.version != Session.versions():
+	if b.version != Session.versions() or b.catalog != Session.Board.Candidate.catalog_id():
 		return ERR_UNAVAILABLE
 	_session = Session.new({"generation":b.generation.to_int(),"profile_seed":b.seed,
 		"office_ii":b.office,"deadline_min":state.minute+b.duration},state)
@@ -116,6 +118,9 @@ func finish() -> Error:
 
 
 func _complete(operation: String) -> Error:
+	if session.revision == _revision and session.result.code == "RESERVE_REQUIRED":
+		reserve = session.result.reserve.duplicate(true)
+		return ERR_UNAVAILABLE
 	if session.revision != _revision or session.result.code != "BOARD_READY":
 		return ERR_INVALID_DATA
 	if store.token() != _base or store.reload_current() != OK:
@@ -124,17 +129,9 @@ func _complete(operation: String) -> Error:
 	var next := store.snapshot()
 	if operation == "resume":
 		var old: Dictionary = next.state.board
-		if b.catalog != old.catalog:
-			return ERR_UNAVAILABLE
-		for i in mini(b.cards.size(),old.cards.size()):
-			var card: Dictionary = b.cards[i]
-			var prior: Dictionary = old.cards[i]
-			if card.quest_seed != prior.quest_seed or card.variant != prior.variant or card.storm != prior.storm \
-					or card.price.reward != prior.price.reward or card.price.protected != prior.price.protected:
-				return ERR_INVALID_DATA
-		if b.cards.size() == old.cards.size():
+		if b.cards == old.cards:
 			return OK
-		# Dopasuj widoczność do H75 bez zmiany daty publikacji i limitu.
+		## Przeliczenie dotyczy ostatniej publikacji, a nie dzisiejszego limitu.
 		b.minute = old.minute
 		b.used = old.used
 	elif operation == "refresh" and b.generation.to_int() != next.state.board.generation.to_int()+1:

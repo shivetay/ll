@@ -110,6 +110,7 @@ func _ready() -> void:
 	board.changed.connect(generate)
 	board.search.pressed.connect(_search_board)
 	board.picked.connect(_show_card)
+	board.archive.compare.pressed.connect(_compare_trial)
 	board.archive.restored.connect(_load_trial)
 	board.archive.accepted.connect(_show_contract)
 	board.refresh.started.connect(func() -> void:
@@ -219,6 +220,29 @@ func _search_board() -> void:
 	refresh_view()
 
 
+func _compare_trial() -> void:
+	if board_job != null or access.selected != BOARD_MODE or mode.selected != 0:
+		return
+	var saved := board.archive.saved_board()
+	if saved.is_empty():
+		return
+	generate()
+	## Tożsamość tablicy, czas i ochrona pochodzą z próby, reszta z formularza.
+	var minute: int = board.archive.slots.store.data.state.minute
+	number.set_value_no_signal(saved.seed)
+	board.generation.set_value_no_signal(saved.generation.to_int())
+	board.office.set_pressed_no_signal(saved.office)
+	board.accepted.set_value_no_signal(saved.accepted)
+	day.set_value_no_signal(Session.Clock.at(minute).day)
+	profiles.fields.NOW.set_value_no_signal(minute%Session.Clock.DAY)
+	profiles.fields.LEFT.set_value_no_signal(saved.duration)
+	board.archive.lock(true)
+	board_job = board.begin(saved.seed,profiles.state_for(int(day.value)),saved.duration)
+	board_job.restore(saved)
+	set_process(true)
+	refresh_view()
+
+
 func _sync_trial() -> void:
 	var s: Dictionary = board.archive.vault.store.data.state
 	var b: Dictionary = s.board
@@ -276,7 +300,7 @@ func _advance_board() -> void:
 	if loading:
 		if board.archive.vault.finish() != OK:
 			_stop_search()
-			board.archive.message.text = _t("SAVE_FAILED")
+			board.archive.message.text = _t("RESERVE_REQUIRED" if not board.archive.vault.reserve.is_empty() else "SAVE_FAILED")
 			refresh_view()
 			return
 		_sync_trial()
@@ -461,7 +485,8 @@ func refresh_view() -> void:
 		time.text = ""
 		clock.set_value_no_signal(0)
 		if board_job != null:
-			status.text = _t("BOARD_PROGRESS") % board_job.progress()
+			var progress := board_job.progress()
+			status.text = _t("BOARD_PROGRESS") % progress if not progress.is_empty() else _t(board_job.result.code)
 		elif whole and author:
 			status.text = _t("RUN_BOARD" if board.result.is_empty() else board.result.code)
 			notes.text = validation

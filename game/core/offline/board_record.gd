@@ -45,6 +45,14 @@ static func valid(s: Dictionary, owner: String) -> bool:
 			or not b.get("closed") is Dictionary or not b.get("history") is Array or b.history.size() not in range(1,11) \
 			or not b.get("cards") is Array or b.cards.size() not in range(3,7):
 		return false
+	if b.has("replacements"):
+		if not b.replacements is Array or b.replacements.size() != 6:
+			return false
+		for count: Variant in b.replacements:
+			if not count is int or count < 0 or count > 2147483647:
+				return false
+	if b.has("office_origin") and (not b.office or not b.office_origin is int or b.office_origin not in [4,5]):
+		return false
 	for key: Variant in b.closed:
 		if not key is String or key.is_empty() or not is_same(b.closed[key],true):
 			return false
