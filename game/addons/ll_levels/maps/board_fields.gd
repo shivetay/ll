@@ -5,6 +5,7 @@ signal changed
 signal picked(index: int)
 
 const Session = preload("res://solver/board_session.gd")
+var archive := preload("archive_fields.gd").new()
 var refresh := preload("refresh_fields.gd").new()
 var generation := SpinBox.new()
 var heat := SpinBox.new()
@@ -52,6 +53,8 @@ func setup(language: Translation) -> void:
 	add_child(cards)
 	refresh.setup(lang)
 	add_child(refresh)
+	archive.setup(lang)
+	add_child(archive)
 
 
 func begin(seed_value: int, state: Dictionary, left: int) -> Session:
@@ -64,6 +67,7 @@ func begin(seed_value: int, state: Dictionary, left: int) -> Session:
 
 
 func clear() -> void:
+	archive.reset()
 	search.text = _t("RUN_BOARD")
 	refresh.hide()
 	refresh.session = null

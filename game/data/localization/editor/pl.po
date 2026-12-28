@@ -1091,3 +1091,33 @@ msgstr "Nowa próba od zera"
 
 msgid "ED_MAP_REFRESH_UNAVAILABLE"
 msgstr "Odświeżanie niedostępne"
+
+msgid "ED_MAP_SAVE_TRIAL"
+msgstr "Zapisz próbę"
+
+msgid "ED_MAP_READ_TRIAL"
+msgstr "Wczytaj próbę"
+
+msgid "ED_MAP_SIGN_TRIAL"
+msgstr "Przyjmij i zapisz"
+
+msgid "ED_MAP_CLOSE_TRIAL"
+msgstr "Zamknij próbną umowę"
+
+msgid "ED_MAP_SAVE_FAILED"
+msgstr "Nie można zapisać lub odtworzyć próby."
+
+msgid "ED_MAP_TRIAL_BUSY"
+msgstr "Wczytaj i zamknij aktywną umowę próbną."
+
+msgid "ED_MAP_NO_TRIAL"
+msgstr "Brak zapisanej próby."
+
+msgid "ED_MAP_TRIAL_SAVED"
+msgstr "Zapisano w osobnym profilu edytora."
+
+msgid "ED_MAP_TRIAL_LOADED"
+msgstr "Wczytano zapisane układy."
+
+msgid "ED_MAP_SIGNED_TRIAL"
+msgstr "Przyjęto kartę %d · termin w minucie %d"

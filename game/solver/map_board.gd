@@ -36,7 +36,7 @@ static func _valid(input: Dictionary) -> bool:
 	return input.deadline_min <= Profiles.Solo.World.MAX_MINUTE
 
 
-func _init(input: Dictionary, state: Dictionary, retained: Dictionary = {}) -> void:
+func _init(input: Dictionary, state: Dictionary, retained: Dictionary = {}, restoring := false) -> void:
 	if not _valid(input):
 		return
 	result.code = "BAD_PROFILE"
@@ -68,6 +68,9 @@ func _init(input: Dictionary, state: Dictionary, retained: Dictionary = {}) -> v
 	result.generation = input.generation
 	result.cap = cap
 	result.heat = state.profile.heat
+	if restoring and retained.size() != roles.size():
+		result.code = "INVALID_KEEP"
+		return
 	var used := {}
 	## Zarezerwuj rodziny przed losowaniem, także gdy zachowujemy ostatnią kartę.
 	for index: Variant in retained:
@@ -77,7 +80,8 @@ func _init(input: Dictionary, state: Dictionary, retained: Dictionary = {}) -> v
 			return
 		var old: Variant = pin.get("request")
 		if not old is Dictionary or not Candidate._valid(old) or old.slot != index or old.profile_seed != input.profile_seed \
-				or old.generation >= input.generation or used.has(old.family) or not old.allow_scout \
+				or old.generation > input.generation or (old.generation == input.generation and not restoring) \
+				or used.has(old.family) or not old.allow_scout \
 				or not pin.get("attempt") is int or pin.attempt not in range(Candidate.LIMIT) or not pin.get("signature") is String:
 			return
 		var old_key := VERSION+"/"+Candidate.quest_seed(old)

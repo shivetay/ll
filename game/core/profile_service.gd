@@ -130,7 +130,7 @@ func visit(plan: Dictionary, dry: bool, practice := false, confirmed: Dictionary
 		return ERR_UNCONFIGURED
 	## Historia pozostaje źródłem rozliczeń także po powrocie do szkicu.
 	if practice and is_ready and not dry:
-		if Player.Contract.active(slots.store.data.state):
+		if Player.Contract.active(slots.store.data.state) or Slots.Store.BoardRecord.active(slots.store.data.state):
 			return ERR_ALREADY_IN_USE
 		var status := collect()
 		if status != OK:
@@ -190,6 +190,8 @@ func k4_plan() -> Dictionary:
 
 
 func main_occupied() -> bool:
+	if is_ready and Slots.Store.BoardRecord.active(slots.store.data.state):
+		return true
 	if recon == null:
 		return recon_error != OK
 	var data := recon.slots.store.data

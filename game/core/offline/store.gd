@@ -1,5 +1,7 @@
+@tool
 extends RefCounted
 
+const BoardRecord = preload("board_record.gd")
 const Billing = preload("res://meta/settlement.gd")
 const Player = preload("res://meta/player.gd")
 const Signature = preload("signature_run.gd")
@@ -127,7 +129,7 @@ func _valid(value: Dictionary) -> bool:
 		and state.get("identity") in ["technical", "incomplete", "confirmed"] \
 		and state.get("ranks") is Array and state.ranks.size() == 9 \
 		and state.ranks.all(func(rank: Variant) -> bool: return rank is int and rank >= 0 and rank <= 6) \
-		and Billing.valid(state) and Player.valid(state) and Signature.valid(state,id) \
+		and Billing.valid(state) and Player.valid(state) and Signature.valid(state,id) and BoardRecord.valid(state,id) \
 		and state.get("draft") is Dictionary and state.get("knowledge") is Dictionary \
 		and ledger.get("seq") is int and ledger.seq >= 0 \
 		and ledger.get("ops") is Dictionary and ledger.get("rights") is Dictionary
@@ -274,6 +276,13 @@ func commit(seq: int, request: Dictionary, value: Dictionary, result: Dictionary
 			next.visits.traces.pop_front()
 	if seq != data.ledger.seq + 1 or not _valid(next) or next.ledger.seq != data.ledger.seq:
 		return ERR_INVALID_DATA
+	if BoardRecord.active(data.state):
+		var frozen: Dictionary = data.state.board.active
+		if request.get("kind") == "board/close":
+			if BoardRecord.active(next.state) or not next.state.get("board",{}).get("closed",{}).has(frozen.id):
+				return ERR_INVALID_DATA
+		elif next.state.get("board",{}).get("active") != frozen:
+			return ERR_INVALID_DATA
 	## Tylko przyjęcie nowej oferty może zmienić właściciela lub próg pomocy.
 	if next.state.has("storm") and next.state.storm != data.state.get("storm"):
 		if data.state.has("storm") and data.visits.phase != "revealed":
@@ -373,3 +382,35 @@ func claim(seq: int, right_id: String) -> Error:
 	right.claimed = true
 	next.state.profile.gold += right.gold
 	return commit(seq, request, next, {"gold": next.state.profile.gold})
+
+
+## Drugi slot M1 jest niezależny. Przy odczycie nie tworzymy ani nie naprawiamy jego plików.
+func m1_reserved() -> bool:
+	var root := _index_file.get_base_dir().get_base_dir().path_join("recon/v2")
+	var file := root.path_join("index.json")
+	if not FileAccess.file_exists(file):
+		return FileAccess.file_exists(file+".bak")
+	var index := disk.read(file)
+	if not index.get("slots") is Array or index.slots.size() != 3:
+		return true
+	var entry: Variant = index.slots[0]
+	if not entry is Dictionary or entry.get("status") != "live" or entry.get("slot") != 0 \
+			or not entry.get("profile_id") is String or entry.profile_id.length() != 32 \
+			or not entry.profile_id.is_valid_hex_number() or not entry.get("generation") is int:
+		return true
+	var other := new(root,entry)
+	if other.open() != OK:
+		return true
+	var v: Dictionary = other.data.visits
+	var s: Dictionary = other.data.state
+	if v.phase in ["intent","committed_hidden"]:
+		return true
+	if v.phase == "draft" and s.get("storm",{}).get("owner") == id:
+		return true
+	if not s.has("parent_visit") and (v.phase != "revealed" or v.dry):
+		return false
+	if v.history.is_empty():
+		return true
+	var last: Dictionary = v.history.back()
+	return not last.get("abandoned",false) and last.report.get("contract") == "ACTIVE" \
+		and last.report.get("player",{}).get("id",id) == id

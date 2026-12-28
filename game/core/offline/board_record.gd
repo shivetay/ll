@@ -1,0 +1,87 @@
+@tool
+extends RefCounted
+
+## Format niezależny od generatora poza APK. Nowe wersje map nie zmieniają zawartej umowy.
+const FORMAT := 1
+const MAX_GENERATION := 9007199254740991
+
+
+static func active(s: Dictionary) -> bool:
+	return s.get("board",{}) is Dictionary and s.get("board",{}).has("active")
+
+
+static func _number(value: Variant) -> bool:
+	return value is String and value.is_valid_int() and str(value.to_int()) == value \
+		and value.to_int() >= 0 and value.to_int() <= MAX_GENERATION
+
+
+static func _hash(value: Variant) -> bool:
+	return value is String and value.length() == 64 and value.is_valid_hex_number()
+
+
+static func _card(c: Variant, index: int, generation: int) -> bool:
+	if not c is Dictionary or c.get("slot") != index or not _number(c.get("generation")) \
+			or c.generation.to_int() > generation or not c.get("family") is String or not c.get("role") is String \
+			or c.family.is_empty() or not c.get("variant") is String or not c.get("method") is String \
+			or c.get("storm") not in [0,3,4,5] or (c.role == "storm") != (c.storm > 0) \
+			or not c.get("k") is int or c.k not in range(1,31) or not c.get("attempt") is int \
+			or c.attempt not in range(8) or not _hash(c.get("signature")) or not _hash(c.get("quest_seed")) \
+			or not c.get("price") is Dictionary or c.price.get("kind") != "theft" or c.price.get("k") != c.k \
+			or not c.price.get("reward") is Array or c.price.reward.size() != 3 or not c.price.get("protected") is bool:
+		return false
+	return c.price.reward.all(func(n: Variant) -> bool: return n is int and n > 0)
+
+
+static func valid(s: Dictionary, owner: String) -> bool:
+	if not s.has("board"):
+		return true
+	var b: Variant = s.board
+	if not b is Dictionary or b.get("format") != FORMAT or b.get("owner") != owner or not s.has("hero") \
+			or not b.get("version") is String or b.version.is_empty() or not _hash(b.get("catalog")) or not _number(b.get("generation")) \
+			or not b.get("seed") is int or b.seed < 0 or not b.get("office") is bool \
+			or not b.get("duration") is int or b.duration <= 0 or not b.get("minute") is int \
+			or b.minute < 0 or b.minute >= 9999*1440 or b.minute > s.minute or not b.get("used") is int or b.used not in range(4) \
+			or not b.get("accepted") is int or b.accepted < 0 or b.accepted != s.get("billing",{}).get("accepted_random",0) \
+			or not b.get("closed") is Dictionary or not b.get("history") is Array or b.history.size() not in range(1,11) \
+			or not b.get("cards") is Array or b.cards.size() not in range(3,7):
+		return false
+	for key: Variant in b.closed:
+		if not key is String or key.is_empty() or not is_same(b.closed[key],true):
+			return false
+	var generation: int = b.generation.to_int()
+	var previous := -1
+	for row: Variant in b.history:
+		if not row is Dictionary or not _number(row.get("generation")) or not row.get("minute") is int \
+				or row.minute < 0 or row.minute > b.minute or not row.get("paid") is int or row.paid < 0 \
+				or not row.get("automatic") is bool or not row.get("layouts") is Array or row.layouts.size() not in range(3,7) \
+				or (previous >= 0 and row.generation.to_int() != previous+1):
+			return false
+		for signature: Variant in row.layouts:
+			if not _hash(signature):
+				return false
+		previous = row.generation.to_int()
+	var last: Dictionary = b.history.back()
+	if previous != generation or last.layouts.size() != b.cards.size() or last.minute != b.minute:
+		return false
+	var families := {}
+	for i in b.cards.size():
+		var c: Variant = b.cards[i]
+		if not _card(c,i,generation) or last.layouts[i] != c.signature or families.has(c.family):
+			return false
+		var accepted_before: int = b.accepted-int(b.has("active"))
+		if c.price.protected != (accepted_before < 3) or c.price.get("minutes") != b.duration:
+			return false
+		families[c.family] = true
+	if not b.has("active"):
+		return true
+	var a: Variant = b.active
+	if not a is Dictionary or s.get("contract",{}).get("status") == "active" or not is_same(s.get("trained"),true) \
+			or not a.get("slot") is int or a.slot not in range(b.cards.size()) or not a.get("id") is String \
+			or not a.id.begins_with(owner+"/") or b.closed.has(a.id) or b.accepted < 1 \
+			or not a.get("start") is int or a.start < b.minute or a.start > s.minute or a.get("deadline") != a.start+b.duration \
+			or not a.get("entry") is int or a.entry < a.start or a.entry > a.deadline \
+			or a.get("stage") != "theft" or a.get("protected") != (b.accepted <= 3) \
+			or not a.get("world") is String or a.world.is_empty() or a.get("digest") != a.world.sha256_text():
+		return false
+	var card: Dictionary = b.cards[a.slot]
+	return a.get("offer") == card and card.price.protected == a.protected
