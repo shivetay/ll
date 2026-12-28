@@ -42,13 +42,12 @@ func _layout() -> void:
 		if child is Button:
 			assert_gte(child.size.y,110.0)
 	var map: Control = hub.sheet.get_node("Sketch")
-	boxes.clear()
 	for pin: Button in map.get_children():
 		assert_true(Rect2(Vector2.ZERO,map.size).encloses(pin.get_rect()))
 		assert_true(pin.size.x >= 110 and pin.size.y >= 110)
-		for box: Rect2 in boxes:
-			assert_false(box.intersects(pin.get_rect()))
-		boxes.append(pin.get_rect())
+		var center := pin.get_rect().get_center()
+		for other: Button in map.get_children():
+			assert_eq(other.call("_has_point",center-other.position),pin == other)
 
 
 func test_each_offer_in_pl_and_en_has_isolated_draft_and_no_profile_writes() -> void:
@@ -130,4 +129,69 @@ func test_no_shortcut_hidden_pin_or_undo_after_expiry() -> void:
 	assert_false(hub.sheet.get_node("Step0").text.contains("B3"))
 	_tap("Clear")
 	assert_true(hub.sheet.get_node("Sketch").chosen.is_empty())
+	await get_tree().process_frame
+
+
+func _click_map(point: Vector2) -> void:
+	var map: Control = hub.sheet.get_node("Sketch")
+	var pos := map.get_global_transform_with_canvas()*point
+	for down in [true,false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.position = pos
+		event.global_position = pos
+		event.pressed = down
+		map.get_viewport().push_input(event,true)
+		await get_tree().process_frame
+
+
+func test_overlapping_gates_use_nearest_visible_center() -> void:
+	const Scout = preload("res://solver/trial_scout.gd")
+	var board: RefCounted = hub.sample_board
+	var sample: Dictionary = board.packs[1]
+	_tap("SampleBoard")
+	_tap("NextSet")
+	for i in 2:
+		var card: Dictionary = sample.cards[i]
+		var layout := Scout.World.Maps.new().build(card.family,5,13-i)
+		card.recon = Scout.project(Scout.World.populate(layout,2),960,1680)
+		card.source_id = JSON.stringify(["test",layout.signature]).sha256_text()
+		sample.checksum = board.checksum(1,sample)
+		assert_true(board.available())
+		_tap("Offer%d" % i)
+		_tap("Scout")
+		_tap("Advance")
+		_tap("Plan")
+		await get_tree().process_frame
+		_layout()
+		var left: Rect2 = hub.sheet.get_node("Sketch/GateD3").get_rect()
+		var right: Rect2 = hub.sheet.get_node("Sketch/GateE2").get_rect()
+		var middle := left.intersection(right).get_center()
+		for delta in [Vector2(-8,8),Vector2(8,-8),Vector2.ZERO]:
+			await _click_map(middle+delta)
+			assert_string_contains(hub.sheet.get_node("Step0").text,"E2" if delta.x > 0 else "D3")
+		_tap("Back")
+		_tap("Back")
+	await get_tree().process_frame
+
+
+func test_changed_offer_with_same_id_discards_draft_and_history() -> void:
+	_tap("SampleBoard")
+	_tap("Scout")
+	_tap("Advance")
+	_tap("Plan")
+	_tap("Sketch/GateB3")
+	_tap("key")
+	_tap("Back")
+	_tap("Back")
+	var board: RefCounted = hub.sample_board
+	var sample: Dictionary = board.packs[0]
+	sample.cards[0].recon.work[0] += 1
+	sample.checksum = board.checksum(0,sample)
+	_tap("Scout")
+	assert_eq(board.recon.stage,0)
+	_tap("Plan")
+	assert_true(hub.sheet.get_node("Sketch").chosen.is_empty())
+	assert_true(hub.sheet.get_node("Undo").disabled)
+	assert_false(hub.sheet.has_node("Sketch/GateB3"))
 	await get_tree().process_frame

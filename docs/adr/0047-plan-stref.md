@@ -21,3 +21,9 @@ W części 16 [LL-041](https://github.com/shivetay/ll/issues/41) planujemy jedn�
 4. Przesuń czas do świtu, a potem do 09:00. Sprawdź komunikat o terminie i brak możliwości odzyskania B3 przez cofnięcie.
 
 [Testy reguł](../../game/tests/gut/test_trial_zone_plan.gd) oraz [ekranu](../../game/tests/gut/test_trial_zone_screen.gd) obejmują 15 ofert, obie wersje językowe, powrót, brak zmian rewizji i stanu profilu oraz izolację ofert. Eksport Release wyklucza cały katalog podglądu.
+
+## Korekta po review #157
+
+Szkic zachowuje niezależną kopię oferty. Zmiana jej treści przy tym samym identyfikatorze unieważnia szkic i historię. Model sam ustala zakres wiedzy z danych swojej oferty. Przy ocenie czasu sprawdza aktualny etap i ważność informacji w planowanej minucie. Podanie późniejszej godziny nie zastępuje zwiadu, a wcześniejsza nie przywraca wygasłego wejścia.
+
+Pola dotyku bram mają nadal 110 × 110 px. Jeśli punkt leży w kilku polach, wybieramy najbliższy środek. Przy remisie pierwszeństwo ma wcześniejsza kolumna, potem wcześniejszy wiersz. Testy klikają po obu stronach granicy i na jej środku dla Warsztatu K5 z ziarnem 13 oraz Tawerny K5 z ziarnem 12.

@@ -1,23 +1,29 @@
 extends RefCounted
 
 const Plan = preload("zone_plan.gd")
-const Recon = preload("recon.gd")
 const Sketch = preload("sketch.gd")
 var drafts := {}
 
 
-func resume(card: Dictionary) -> int:
+func _find(card: Dictionary) -> Plan:
 	var plan: Plan = drafts.get(card.source_id)
+	if plan != null and not plan.matches(card):
+		drafts.erase(card.source_id)
+		return null
+	return plan
+
+
+func resume(card: Dictionary) -> int:
+	var plan := _find(card)
 	if plan == null or (plan.entry.is_empty() and plan.method.is_empty() and not plan.equipped):
 		return 0
 	return plan.stage
 
 
 func sync(card: Dictionary, stage: int) -> void:
-	var plan: Plan = drafts.get(card.source_id)
+	var plan := _find(card)
 	if plan != null:
-		var minute: int = Recon.times(card.recon)[stage]
-		plan.sync(card,Recon.visible_at(card.recon,minute),minute,stage)
+		plan.sync(stage)
 
 
 func _edit(h: Control, source: String, action: String, value: Variant = null) -> void:
@@ -25,18 +31,38 @@ func _edit(h: Control, source: String, action: String, value: Variant = null) ->
 		return
 	var board: RefCounted = h.sample_board
 	var card: Dictionary = board.current()
-	if card.source_id != source or not drafts.has(source):
+	var plan := _find(card)
+	if card.source_id != source or plan == null or plan.stage != board.recon.stage:
 		return
-	var plan: Plan = drafts[source]
-	var minute: int = Recon.times(card.recon)[board.recon.stage]
-	var data := Recon.visible_at(card.recon,minute)
 	match action:
-		"entry": plan.choose_entry(data,value)
-		"method": plan.choose_method(card,data,minute,value)
+		"entry": plan.choose_entry(value)
+		"method": plan.choose_method(value)
 		"gear": plan.toggle_gear()
 		"undo": plan.undo()
 		"clear": plan.clear()
 	h.draw_page()
+
+
+## Wspólny fragment pól należy do bliższej bramy. Przy remisie
+## wygrywa wcześniejsza kolumna, a następnie wcześniejszy wiersz.
+class GateButton extends Button:
+	func _has_point(point: Vector2) -> bool:
+		if not Rect2(Vector2.ZERO,size).has_point(point):
+			return false
+		var local := position+point
+		var center := get_rect().get_center()
+		var distance := local.distance_squared_to(center)
+		for other in get_parent().get_children():
+			if other == self or not other is GateButton or not other.get_rect().has_point(local):
+				continue
+			var rival: Vector2 = other.get_rect().get_center()
+			var rival_distance := local.distance_squared_to(rival)
+			if is_equal_approx(rival_distance,distance):
+				if rival < center:
+					return false
+			elif rival_distance < distance:
+				return false
+		return true
 
 
 func _map(h: Control, board: RefCounted, card: Dictionary, plan: Plan, data: Dictionary) -> void:
@@ -49,7 +75,7 @@ func _map(h: Control, board: RefCounted, card: Dictionary, plan: Plan, data: Dic
 	h.sheet.add_child(map)
 	for point: Array in Plan.entrances(data):
 		var cell := Sketch.cell_name(point)
-		var pin := Button.new()
+		var pin := GateButton.new()
 		pin.name = "Gate"+cell
 		pin.flat = true
 		pin.size = Vector2(110,110)
@@ -80,12 +106,13 @@ func _sequence(h: Control, board: RefCounted, plan: Plan, data: Dictionary) -> v
 
 func draw(h: Control, board: RefCounted, card: Dictionary) -> void:
 	var id: String = card.source_id
-	if not drafts.has(id):
-		drafts[id] = Plan.new()
-	sync(card,board.recon.stage)
-	var plan: Plan = drafts[id]
-	var minute: int = Recon.times(card.recon)[plan.stage]
-	var data := Recon.visible_at(card.recon,minute)
+	var plan := _find(card)
+	if plan == null:
+		plan = Plan.new(card)
+		drafts[id] = plan
+	plan.sync(board.recon.stage)
+	var minute := plan.minute()
+	var data := plan.visible()
 	h.panel(Rect2(18,16,822,688),Color("10191cf5"))
 	h.panel(Rect2(848,16,414,688),Color("0d161bf5"))
 	h.label(Rect2(38,28,782,60),board.text(card.family)+"   ·   "+board.text(card.family+"_GOAL"),33,h.GOLD,true)
@@ -96,15 +123,15 @@ func draw(h: Control, board: RefCounted, card: Dictionary) -> void:
 	h.button("Back",Rect2(513,572,306,110),board.text("RECON"),h._back,h.TEAL)
 	var remaining := int((card.recon.start+card.hours*60-minute)/60)
 	h.label(Rect2(866,30,378,48),board.text("BUDGET") % remaining,20,h.GOLD).name = "Budget"
-	h.label(Rect2(868,80,374,80),board.text(plan.status(card,data,minute)),21).name = "Status"
+	h.label(Rect2(868,80,374,80),board.text(plan.status(card,minute)),21).name = "Status"
 	var methods := Plan.methods(card)
 	for i in methods.size():
 		var method: String = methods[i]
-		var reason := plan.blocked(card,data,minute,method)
+		var reason := plan.blocked(method)
 		var btn: Button = h.button(method,Rect2(878,170+118*i,354,110),board.text(method),
 			_edit.bind(h,id,"method",method),h.RED if plan.method == method else h.INK,26)
 		btn.disabled = not reason.is_empty()
-	var lock := plan.blocked(card,data,minute,methods[1])
+	var lock := plan.blocked(methods[1])
 	h.label(Rect2(866,404,378,70),board.text(lock if lock else "EQUIPPED"),20,h.MUTED).name = "GearHint"
 	var gear := "LURE" if card.family == "market" else "TOOL"
 	h.button("Gear",Rect2(878,478,354,110),board.text(("REMOVE_" if plan.equipped else "ADD_")+gear),
