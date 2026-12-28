@@ -838,7 +838,7 @@ msgid "ED_MAP_BLOCKED"
 msgstr "Niedostępne w próbie"
 
 msgid "ED_MAP_PERSONAL"
-msgstr "Gracz · 0 złota"
+msgstr "Gracz · %d złota"
 
 msgid "ED_MAP_PLAN_OK"
 msgstr "Plan potwierdzony"
@@ -995,3 +995,51 @@ msgstr "Inne miejsce. Brak drugiej potwierdzonej metody."
 
 msgid "ED_MAP_OTHER_METHOD"
 msgstr "Inna metoda niż w ofercie nr 2."
+
+msgid "ED_MAP_WALLET"
+msgstr "Złoto w portfelu"
+
+msgid "ED_MAP_ACCEPTED"
+msgstr "Przyjęte losowe umowy"
+
+msgid "ED_MAP_THEFT"
+msgstr "Kradzież przedmiotu · K%d · Czaszki %d. Zabierz cel i opuść lokację."
+
+msgid "ED_MAP_VISIT"
+msgstr "Rozpoznanie %d min za %d złota. Jedna wizyta, termin za %d min. Bez potwierdzonej powtórki."
+
+msgid "ED_MAP_REWARD"
+msgstr "Dwie sakiewki bez dodatkowych premii · %d złota · %d XP · %d R"
+
+msgid "ED_MAP_LOW_GOLD"
+msgstr "Niski poziom umowy · 60% złota"
+
+msgid "ED_MAP_LOW_ALL"
+msgstr "Niski poziom umowy · 60% złota, 50% XP i R"
+
+msgid "ED_MAP_CAP_BONUS"
+msgstr "Limit rangi · pełne XP i +25% R"
+
+msgid "ED_MAP_STORM_PRICE"
+msgstr "Burzowa noc · −10% złota"
+
+msgid "ED_MAP_PROTECTED"
+msgstr "Ochrona jednej z trzech pierwszych umów"
+
+msgid "ED_MAP_UNPROTECTED"
+msgstr "Bez ochrony"
+
+msgid "ED_MAP_CAUGHT"
+msgstr "Schwytanie · grzywna do %d złota · kara nominalna −%d R · +%d H"
+
+msgid "ED_MAP_ABANDON"
+msgstr "Porzucenie · nominalna utrata %d R"
+
+msgid "ED_MAP_CURRENT_LIMITS"
+msgstr "Po uwzględnieniu obecnych limitów"
+
+msgid "ED_MAP_AFTER_CAPTURE"
+msgstr "Po schwytaniu · %s R · %s H"
+
+msgid "ED_MAP_AFTER_ABANDON"
+msgstr "Po porzuceniu · %s R"

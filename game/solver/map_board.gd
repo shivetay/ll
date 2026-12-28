@@ -5,6 +5,7 @@ const Candidate = preload("map_candidate.gd")
 const Maps = Candidate.Maps
 const Profiles = Candidate.Profiles
 const Settlement = preload("res://meta/settlement.gd")
+const Price = preload("offer_pricing.gd")
 const VERSION := "board-1"
 
 var _slots := []
@@ -15,6 +16,7 @@ var attempts := 0
 var _pending := []
 var _current: Candidate
 var _state: Dictionary
+var _protected: bool
 
 
 static func select(input: Dictionary, state: Dictionary) -> Dictionary:
@@ -43,6 +45,10 @@ func _init(input: Dictionary, state: Dictionary) -> void:
 	var billing: Variant = state.get("billing",{"losses":0})
 	if not billing is Dictionary or not billing.get("losses") is int or billing.losses < 0:
 		return
+	var accepted: Variant = billing.get("accepted_random",0)
+	if not accepted is int or accepted < 0 or p.gold > 2147483647:
+		return
+	_protected = Settlement.protected_offer(true,accepted)
 	_state = {"profile":state.profile.duplicate(true),"minute":p.minute,"fatigue":p.fatigue,
 		"hero":{"guild":p.guild,"kit":state.hero.kit.duplicate(true)}}
 	# Aktywna sesja mistrzowska sprawdza badanie 6 również przy kolejnych pozycjach.
@@ -148,11 +154,29 @@ func advance() -> void:
 	if item.role == "alternative":
 		alternative = "location" if method == previous else "method"
 	_pending.append(item.merged({"selection":checked,"method":method,"alternative":alternative,
-		"hint":method if item.borys else ""}))
+		"hint":method if item.borys else "","price":_price(item)}))
 	_current = null
 	if _pending.size() == _slots.size():
 		result.cards = _pending
 		result.code = "BOARD_READY"
+
+
+## Każda karta dotyczy tej samej, następnej umowy. Podgląd nie zużywa ochrony.
+func _price(item: Dictionary) -> Dictionary:
+	var storm: bool = item.storm >= 3
+	var wallet: int = _state.profile.gold
+	var price := Price.quote("theft",item.k,_state.profile.level,_state.hero.guild,"storm" if storm else "normal")
+	price.wallet = wallet
+	price.minutes = item.request.deadline_min-_state.minute
+	price.protected = _protected
+	price.caught = Settlement.penalty("caught",item.k,wallet,_protected)
+	price.abandoned = Settlement.penalty("waived" if storm else "abandoned",item.k,wallet,_protected)
+	# Stan z chwili wyceny, przed upływem czasu i innymi operacjami na profilu.
+	var reputation: int = _state.profile.reputation
+	price.limited = {"loss":mini(price.caught.loss,reputation),
+		"heat":mini(price.caught.heat,100-_state.profile.heat),
+		"abandon":mini(price.abandoned.loss,reputation)}
+	return price
 
 
 ## Preferuj inną metodę od zalecanej na drugiej karcie. Tylko zaliczone plany gracza.

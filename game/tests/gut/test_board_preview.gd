@@ -130,3 +130,53 @@ func test_high_rank_location_only_is_explicit_in_both_languages() -> void:
 		assert_false(panel._t("LOCATION_ONLY").is_empty())
 		assert_true(panel.notes.text.contains(panel._t("LOCATION_ONLY")))
 		assert_true(panel.board.cards.get_child(2).tooltip_text.contains(panel._t("LOCATION_ONLY")))
+
+
+func test_priced_card_in_both_languages_reacts_to_wallet_and_protection() -> void:
+	for lang in ["pl","en"]:
+		var panel := _panel(lang)
+		panel.profiles.guild.select(1)
+		panel.profiles.fields.LEVEL.value = 10
+		panel.board.losses.value = 5
+		panel.board.heat.value = 75
+		panel.board.wallet.value = 375
+		panel.board.accepted.value = 2
+		await _run(panel)
+		for key in ["WALLET","ACCEPTED","THEFT","VISIT","REWARD","LOW_GOLD","LOW_ALL","CAP_BONUS",
+				"STORM_PRICE","PROTECTED","UNPROTECTED","CAUGHT","ABANDON"]:
+			assert_false(panel._t(key).is_empty(),key)
+		assert_true(panel.notes.text.contains(panel._t("REWARD") % [89,90,20]))
+		assert_true(panel.notes.text.contains(panel._t("CAUGHT") % [28,4,10]))
+		assert_true(panel.notes.text.contains(panel._t("PROTECTED")))
+		panel.board.cards.get_child(1).pressed.emit()
+		assert_true(panel.notes.text.contains(panel._t("REWARD") % [99,90,20]))
+		assert_true(panel.notes.text.contains(panel._t("CAP_BONUS")))
+		assert_false(panel.notes.text.contains(panel._t("STORM_PRICE")))
+		panel.board.accepted.value = 3
+		assert_true(panel.board.result.is_empty())
+		await _run(panel)
+		assert_true(panel.notes.text.contains(panel._t("UNPROTECTED")))
+		assert_true(panel.notes.text.contains(panel._t("CAUGHT") % [56,8,20]))
+		panel.board.wallet.value = 0
+		assert_true(panel.board.result.is_empty())
+
+
+func test_wallet_and_capped_penalties_match_selected_card_in_both_languages() -> void:
+	for lang in ["pl","en"]:
+		var panel := _panel(lang)
+		panel.board.heat.value = 100
+		panel.board.accepted.value = 3
+		panel.board.wallet.value = 375
+		await _run(panel)
+		var label := "Gracz · 375 złota" if lang == "pl" else "Player · 375 gold"
+		var zero := "Gracz · 0 złota" if lang == "pl" else "Player · 0 gold"
+		for index in [0,1]:
+			panel.board.cards.get_child(index).pressed.emit()
+			assert_true(panel.notes.text.contains(label))
+			assert_false(panel.notes.text.contains(zero))
+			assert_true(panel.notes.text.contains("0 R · 0 H"))
+			assert_true(panel.notes.text.contains("Po porzuceniu · 0 R" if lang == "pl" else "After abandonment · 0 R"))
+		panel.board.wallet.value = 0
+		await _run(panel)
+		assert_true(panel.notes.text.contains(zero))
+		assert_false(panel.notes.text.contains(label))

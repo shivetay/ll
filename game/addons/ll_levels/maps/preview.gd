@@ -233,7 +233,7 @@ func _show_card(index: int) -> void:
 	if access.selected != BOARD_MODE or mode.selected != 0 or board.result.get("code") != "BOARD_READY":
 		return
 	selection = board.result.cards[index].selection
-	_show_selection(board.details(index))
+	_show_selection(board.details(index),board.result.cards[index].price.wallet)
 
 
 func _stop_search() -> void:
@@ -259,7 +259,7 @@ func _process(_delta: float) -> void:
 	_show_selection("")
 
 
-func _show_selection(prefix: String) -> void:
+func _show_selection(prefix: String, wallet := 0) -> void:
 	instance = selection.candidate.get("world",{})
 	world = instance.get("map",{})
 	comparison = selection.candidate.get("comparison",{})
@@ -269,14 +269,14 @@ func _show_selection(prefix: String) -> void:
 		chosen = world.target
 		entry_min = comparison.player.start_min
 		clock.set_value_no_signal((entry_min%1440)*60)
-		validation += "\n"+_comparison_lines(comparison)
+		validation += "\n"+_comparison_lines(comparison,wallet)
 	refresh_view()
 
 
-func _comparison_lines(report: Dictionary) -> String:
+func _comparison_lines(report: Dictionary, wallet := 0) -> String:
 	var player: Dictionary = report.player
 	var text := _t("AVAILABLE" if report.available else "BLOCKED")+"\n"
-	text += _t("PERSONAL")+" · "+_t(player.code)+"\n"
+	text += (_t("PERSONAL") % wallet)+" · "+_t(player.code)+"\n"
 	if player.has("threshold"):
 		text += _t("PREP") % [player.scout_min,player.cost,player.fatigue]+"\n"
 		text += _t("ONE_PLAN") % player.eligible+"\n"

@@ -8,6 +8,8 @@ const Board = preload("res://solver/map_board.gd")
 var generation := SpinBox.new()
 var heat := SpinBox.new()
 var losses := SpinBox.new()
+var wallet := SpinBox.new()
+var accepted := SpinBox.new()
 var office := CheckBox.new()
 var search := Button.new()
 var cards := HFlowContainer.new()
@@ -23,10 +25,11 @@ func setup(language: Translation) -> void:
 	lang = language
 	var inputs := HFlowContainer.new()
 	add_child(inputs)
-	for pair: Array in [[generation,"GENERATION",2147483647],[heat,"BOARD_HEAT",100],[losses,"LOSSES",999]]:
+	for pair: Array in [[generation,"GENERATION",2147483647],[heat,"BOARD_HEAT",100],[losses,"LOSSES",999],
+			[wallet,"WALLET",2147483647],[accepted,"ACCEPTED",999]]:
 		var field: SpinBox = pair[0]
 		field.max_value = pair[2]
-		field.custom_minimum_size.x = 160 if field == generation else 95
+		field.custom_minimum_size.x = 160 if field in [generation,wallet] else 95
 		var group := HBoxContainer.new()
 		var label := Label.new()
 		label.text = _t(pair[1])
@@ -44,7 +47,8 @@ func setup(language: Translation) -> void:
 
 func begin(seed_value: int, state: Dictionary, left: int) -> Board:
 	state.profile.heat = int(heat.value)
-	state.billing = {"losses":int(losses.value)}
+	state.profile.gold = int(wallet.value)
+	state.billing = {"losses":int(losses.value),"accepted_random":int(accepted.value)}
 	search.disabled = true
 	return Board.new({"profile_seed":seed_value,"generation":int(generation.value),
 		"office_ii":office.button_pressed,"deadline_min":state.minute+left},state)
@@ -81,10 +85,36 @@ func _description(item: Dictionary) -> String:
 	return text
 
 
+func _terms(item: Dictionary) -> String:
+	var p: Dictionary = item.price
+	var player: Dictionary = item.selection.candidate.comparison.player
+	var lines := PackedStringArray()
+	lines.append(_t("THEFT") % [p.k,p.skulls])
+	lines.append(_t("VISIT") % [player.scout_min,player.cost,p.minutes])
+	lines.append(_t("REWARD") % p.reward)
+	if p.low:
+		lines.append(_t("LOW_GOLD" if p.cap_bonus else "LOW_ALL"))
+	if p.cap_bonus:
+		lines.append(_t("CAP_BONUS"))
+	if p.modifier == "storm":
+		lines.append(_t("STORM_PRICE"))
+	lines.append(_t("PROTECTED" if p.protected else "UNPROTECTED"))
+	lines.append(_t("CAUGHT") % [p.caught.fine,p.caught.loss,p.caught.heat])
+	lines.append(_t("ABANDON") % p.abandoned.loss)
+	var limited: Dictionary = p.limited
+	if limited.loss != p.caught.loss or limited.heat != p.caught.heat or limited.abandon != p.abandoned.loss:
+		lines.append(_t("CURRENT_LIMITS"))
+		var loss := "−%d" % limited.loss if limited.loss else "0"
+		var heat_change := "+%d" % limited.heat if limited.heat else "0"
+		lines.append(_t("AFTER_CAPTURE") % [loss,heat_change])
+		lines.append(_t("AFTER_ABANDON") % ("−%d" % limited.abandon if limited.abandon else "0"))
+	return "\n".join(lines)+"\n"
+
+
 func details(index: int) -> String:
 	var item: Dictionary = result.cards[index]
 	cards.get_child(index).set_pressed_no_signal(true)
-	var text := _description(item)+"\n"
+	var text := _description(item)+"\n"+_terms(item)
 	if item.guaranteed:
 		text += _t("GUARANTEED")+"\n"
 	if item.training_kit:
