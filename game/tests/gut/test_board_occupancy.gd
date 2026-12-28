@@ -49,3 +49,17 @@ func test_countdown_and_open_m1_followup_block_acceptance() -> void:
 	assert_eq(vault.accept(0),ERR_ALREADY_IN_USE)
 	assert_eq(run.revise(run.journey.report().visit_id,0),OK)
 	assert_eq(vault.accept(0),ERR_ALREADY_IN_USE)
+
+
+func test_lost_recon_index_with_existing_profiles_blocks_signing() -> void:
+	var run := ProfileService.recon
+	assert_eq(run.apply(run.variant()),OK)
+	var plan: Dictionary = run.journey.scenario.plan.duplicate(true)
+	plan.selected = 0
+	assert_eq(ProfileService.visit(plan,false,true),OK)
+	var path := SaveService.directory.path_join("recon/v2/index.json")
+	for file: String in [path,path+".bak"]:
+		if FileAccess.file_exists(file):
+			assert_eq(DirAccess.rename_absolute(file,file+".lost"),OK)
+	assert_eq(vault.accept(0),ERR_ALREADY_IN_USE)
+	assert_false(vault.store.data.state.board.has("active"))

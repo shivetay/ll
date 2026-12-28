@@ -48,7 +48,7 @@ func reset() -> void:
 
 func lock(busy: bool) -> void:
 	save.disabled = busy or source == null
-	sign.disabled = save.disabled or index < 0
+	sign.disabled = save.disabled or index < 0 or source.snapshot().generation >= Vault.Session.MAX_GENERATION
 	read.disabled = busy
 	close.disabled = busy
 
@@ -61,6 +61,8 @@ func select(session: Vault.Session, slot: int) -> void:
 
 ## Oddzielny slot autora. Pola formularza nie są danymi gracza.
 func _write(accept: bool) -> void:
+	if accept and sign.disabled:
+		return
 	if source == null or source.checkpoint("").is_empty() or slots.open(0) != OK:
 		message.text = _t("SAVE_FAILED")
 		return

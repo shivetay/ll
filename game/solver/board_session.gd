@@ -19,6 +19,9 @@ var _history := []
 var _closed := {}
 var _used := 0
 var _restoring := false
+var _revision := 0
+var revision: int:
+	get: return _revision
 
 
 static func cost(level: int, trust: int, used: int) -> int:
@@ -97,12 +100,14 @@ func _start(expected: int, now: int, trust: int, keep: int, contract: String) ->
 	state.minute = now
 	state.profile.gold -= fee
 	_pending = {"input":input,"state":state,"used":used,"fee":fee,"contract":contract}
+	_revision += 1
 	_job = Board.new(input,state,retained)
 	return "SEARCHING"
 
 
 func cancel() -> void:
 	if _job != null:
+		_revision += 1
 		_result = current() if not _published.is_empty() else {"code":"CANCELLED"}
 	_pending = {}
 	_job = null
@@ -153,6 +158,7 @@ func _publish() -> void:
 		layouts.append(map.signature)
 	if _restoring:
 		_restoring = false
+		_history.back().layouts = layouts
 		return
 	_history.append({"generation":_input.generation,"minute":_state.minute,"paid":fee,
 		"automatic":automatic,"layouts":layouts})
@@ -185,7 +191,7 @@ static func versions() -> String:
 	return "/".join([Board.VERSION,Board.Candidate.VERSION,Board.Maps.VERSION,Board.Profiles.Access.Trials.VERSION])
 
 
-## Odtwórz wyłącznie zapisane próby. Nie ma losowania zastępczego ani nowej publikacji.
+## Sprawdź zapisane układy. Zmiana progu H75 nie zużywa odświeżenia.
 func restore(record: Dictionary) -> void:
 	var pins := {}
 	for card: Dictionary in record.cards:
@@ -198,6 +204,7 @@ func restore(record: Dictionary) -> void:
 
 
 func _restore_history(record: Dictionary) -> void:
+	_revision += 1
 	_history = record.history.duplicate(true)
 	for row: Dictionary in _history:
 		row.generation = row.generation.to_int()
@@ -209,6 +216,11 @@ func _restore_history(record: Dictionary) -> void:
 func after_closure(record: Dictionary, id: String) -> void:
 	_restore_history(record)
 	_closed[id] = true
+	# Starsza próba podpisana na granicy licznika. Zaktualizuj ostatni
+	# wpis bez przekroczenia zakresu i bez duplikatu numeru generacji.
+	if record.generation.to_int() == MAX_GENERATION:
+		_restoring = true
+		_history.back().minute = _state.minute
 	_pending = {"input":_input,"state":_state,"fee":0,"used":_used,"contract":id}
 
 

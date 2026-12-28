@@ -68,9 +68,15 @@ func _init(input: Dictionary, state: Dictionary, retained: Dictionary = {}, rest
 	result.generation = input.generation
 	result.cap = cap
 	result.heat = state.profile.heat
+	# Przy H75 znikają tylko pozycje dodatkowe. Zachowaj trzy wspólne
+	# układy, a po spadku H odtwórz dodatki z tej samej generacji.
 	if restoring and retained.size() != roles.size():
-		result.code = "INVALID_KEEP"
-		return
+		if mini(retained.size(),roles.size()) != 3:
+			result.code = "INVALID_KEEP"
+			return
+		retained = retained.duplicate()
+		for index in range(roles.size(),retained.size()):
+			retained.erase(index)
 	var used := {}
 	## Zarezerwuj rodziny przed losowaniem, także gdy zachowujemy ostatnią kartę.
 	for index: Variant in retained:

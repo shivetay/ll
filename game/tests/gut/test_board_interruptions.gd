@@ -79,3 +79,54 @@ func test_lost_acceptance_response_and_stale_writer() -> void:
 	assert_ne(resumed.accept(0),OK)
 	assert_eq(slots.open(1),OK)
 	assert_false(slots.store.data.state.has("board"))
+
+
+func test_cancel_does_not_commit_an_old_publication() -> void:
+	var vault := _load()
+	var previous := slots.store.snapshot()
+	assert_eq(vault.refresh(0,0),OK)
+	vault.advance()
+	vault.session.cancel()
+	assert_ne(vault.finish(),OK)
+	assert_eq(slots.open(0),OK)
+	assert_eq_deep(slots.store.snapshot(),previous)
+
+
+func test_restoring_modified_session_cannot_renew_free_refresh() -> void:
+	var vault := _load()
+	assert_eq(vault.refresh(0,100),OK)
+	assert_eq(vault.finish(),OK)
+	var forged: Dictionary = slots.store.data.state.board.duplicate(true)
+	forged.used = 0
+	vault.session.restore(forged)
+	while vault.session.result.code == "SEARCHING":
+		vault.session.advance()
+	assert_ne(vault.refresh(1,100),OK)
+	assert_ne(vault.accept(0),OK)
+	vault = _load()
+	assert_eq(vault.refresh(1,100),OK)
+	assert_eq(vault.finish(),OK)
+	assert_eq(slots.store.data.state.board.used,2)
+	assert_eq(slots.store.data.state.profile.gold,80)
+
+
+func test_crossing_heat_threshold_keeps_common_offers_and_quota() -> void:
+	var vault := _load()
+	assert_eq(vault.refresh(0,100),OK)
+	assert_eq(vault.finish(),OK)
+	var original: Dictionary = slots.store.data.state.board
+	for heat in [74,75]:
+		var next := slots.store.snapshot()
+		next.state.profile.heat = heat
+		assert_eq(slots.store.commit(next.ledger.seq+1,{"heat":heat},next,{}),OK)
+		vault = _load()
+		if is_failing():
+			return
+		var b: Dictionary = slots.store.data.state.board
+		assert_eq(b.cards.size(),4 if heat == 74 else 3)
+		assert_eq(b.used,1)
+		assert_eq(b.generation,original.generation)
+		assert_eq(b.history.size(),original.history.size())
+		for i in 3:
+			assert_eq(b.cards[i].signature,original.cards[i].signature)
+	assert_eq(vault.accept(0),OK)

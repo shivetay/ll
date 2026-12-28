@@ -12,6 +12,7 @@ var active := {}
 var _base := {}
 var _operation := ""
 var _error := OK
+var _revision := 0
 
 
 func _init(profile: Store) -> void:
@@ -34,6 +35,11 @@ func _load() -> Error:
 	return OK
 
 
+func _start(operation: String) -> void:
+	_revision = session.revision
+	_operation = operation
+
+
 func begin(input: Dictionary) -> Error:
 	var status := _load()
 	if status != OK:
@@ -41,7 +47,7 @@ func begin(input: Dictionary) -> Error:
 	if store.data.state.has("board"):
 		return ERR_ALREADY_EXISTS
 	_session = Session.new(input,store.data.state)
-	_operation = "open"
+	_start("open")
 	return OK
 
 
@@ -60,7 +66,7 @@ func resume() -> Error:
 	_session = Session.new({"generation":b.generation.to_int(),"profile_seed":b.seed,
 		"office_ii":b.office,"deadline_min":state.minute+b.duration},state)
 	session.restore(b)
-	_operation = "resume"
+	_start("resume")
 	return OK
 
 
@@ -78,7 +84,7 @@ func _read_active(saved: Dictionary) -> Error:
 func _ready() -> bool:
 	return _operation.is_empty() and session != null and session.result.get("code") == "BOARD_READY" \
 		and store.token() == _base and store.reload_current() == OK and not Record.active(store.data.state) \
-		and session.snapshot().generation == store.data.state.board.generation.to_int()
+		and session.revision == _revision and session.snapshot().generation == store.data.state.board.generation.to_int()
 
 
 func refresh(expected: int, trust: int, keep := -1) -> Error:
@@ -86,7 +92,7 @@ func refresh(expected: int, trust: int, keep := -1) -> Error:
 		return ERR_BUSY
 	if session.manual(expected,store.data.state.minute,trust,keep) != "SEARCHING":
 		return ERR_INVALID_PARAMETER
-	_operation = "refresh"
+	_start("refresh")
 	return OK
 
 
@@ -110,7 +116,7 @@ func finish() -> Error:
 
 
 func _complete(operation: String) -> Error:
-	if session.result.code != "BOARD_READY":
+	if session.revision != _revision or session.result.code != "BOARD_READY":
 		return ERR_INVALID_DATA
 	if store.token() != _base or store.reload_current() != OK:
 		return ERR_BUSY
@@ -120,17 +126,25 @@ func _complete(operation: String) -> Error:
 		var old: Dictionary = next.state.board
 		if b.catalog != old.catalog:
 			return ERR_UNAVAILABLE
-		for i in b.cards.size():
+		for i in mini(b.cards.size(),old.cards.size()):
 			var card: Dictionary = b.cards[i]
 			var prior: Dictionary = old.cards[i]
 			if card.quest_seed != prior.quest_seed or card.variant != prior.variant or card.storm != prior.storm \
 					or card.price.reward != prior.price.reward or card.price.protected != prior.price.protected:
 				return ERR_INVALID_DATA
-		return OK
-	active = {}
+		if b.cards.size() == old.cards.size():
+			return OK
+		# Dopasuj widoczność do H75 bez zmiany daty publikacji i limitu.
+		b.minute = old.minute
+		b.used = old.used
+	elif operation == "refresh" and b.generation.to_int() != next.state.board.generation.to_int()+1:
+		return ERR_INVALID_DATA
 	next.state.board = b
 	next.state.profile.gold = session.snapshot().wallet
-	return _commit(next,operation,b.generation)
+	var status := _commit(next,operation,b.generation)
+	if status == OK:
+		active = {}
+	return status
 
 
 func _commit(next: Dictionary, operation: String, key: String) -> Error:
@@ -149,6 +163,8 @@ func accept(index: int) -> Error:
 	var s: Dictionary = next.state
 	if Store.Player.Contract.active(s) or store.m1_reserved() or next.visits.phase in ["intent","committed_hidden"]:
 		return ERR_ALREADY_IN_USE
+	if s.board.generation.to_int() >= Session.MAX_GENERATION:
+		return ERR_UNAVAILABLE
 	var board := session.checkpoint(store.id)
 	board.minute = s.board.minute
 	if index < 0 or index >= board.cards.size() or s.minute > Session.Clock.MAX_MINUTE-board.duration:
@@ -184,12 +200,11 @@ func close_preview(id: String) -> Error:
 	if not Record.active(s) or s.board.active.id != id:
 		return ERR_INVALID_PARAMETER
 	var b: Dictionary = s.board
-	if b.generation.to_int() >= Session.MAX_GENERATION:
-		return ERR_UNAVAILABLE
-	_session = Session.new({"generation":b.generation.to_int()+1,"profile_seed":b.seed,
+	var generation := mini(b.generation.to_int()+1,Session.MAX_GENERATION)
+	_session = Session.new({"generation":generation,"profile_seed":b.seed,
 		"office_ii":b.office,"deadline_min":s.minute+b.duration},s)
 	session.after_closure(b,id)
-	_operation = "close"
+	_start("close")
 	return OK
 
 
@@ -201,4 +216,5 @@ func use_preview(source: Session, index: int) -> Error:
 			or Session.Board.Profiles.snapshot(source.profile_snapshot()) != Session.Board.Profiles.snapshot(store.data.state):
 		return ERR_INVALID_DATA
 	_session = source
+	_revision = source.revision
 	return accept(index)

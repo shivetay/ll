@@ -162,3 +162,33 @@ func test_missing_training_and_forged_active_terms_are_rejected() -> void:
 		assert_eq(slots.store.commit(6,{"invalid":key},next,{}),ERR_INVALID_DATA)
 	assert_eq(slots.open(0),OK)
 	assert_eq(slots.store.data.state.board.active.slot,2)
+
+
+func test_last_generation_cannot_sign() -> void:
+	var vault := Vault.new(slots.store)
+	var input := INPUT.duplicate()
+	input.generation = Vault.Session.MAX_GENERATION
+	assert_eq(vault.begin(input),OK)
+	assert_eq(vault.finish(),OK)
+	assert_ne(vault.accept(0),OK)
+	assert_false(slots.store.data.state.board.has("active"))
+
+
+func test_legacy_signed_last_generation_recovers_after_restart() -> void:
+	var vault := Vault.new(slots.store)
+	assert_eq(vault.begin(INPUT),OK)
+	assert_eq(vault.finish(),OK)
+	assert_eq(vault.accept(0),OK)
+	var next := slots.store.snapshot()
+	next.state.board.generation = str(Vault.Session.MAX_GENERATION)
+	next.state.board.history.back().generation = next.state.board.generation
+	assert_eq(slots.store.commit(next.ledger.seq+1,{"legacy":true},next,{}),OK)
+	assert_eq(slots.open(0),OK)
+	vault = Vault.new(slots.store)
+	assert_eq(vault.resume(),OK)
+	var id: String = vault.active.id
+	assert_eq(vault.close_preview(id),OK)
+	assert_eq(vault.finish(),OK)
+	assert_eq(slots.open(0),OK)
+	assert_false(slots.store.data.state.board.has("active"))
+	assert_true(slots.store.data.state.board.closed.has(id))

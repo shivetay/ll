@@ -389,7 +389,7 @@ func m1_reserved() -> bool:
 	var root := _index_file.get_base_dir().get_base_dir().path_join("recon/v2")
 	var file := root.path_join("index.json")
 	if not FileAccess.file_exists(file):
-		return FileAccess.file_exists(file+".bak")
+		return FileAccess.file_exists(file+".bak") or DirAccess.dir_exists_absolute(root.path_join("profiles"))
 	var index := disk.read(file)
 	if not index.get("slots") is Array or index.slots.size() != 3:
 		return true
