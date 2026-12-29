@@ -122,6 +122,7 @@ static func reveal(store: Store, token: Dictionary, id: String, publish := Calla
 		return ERR_INVALID_DATA
 	s.billing.entries[id].report = report
 	s.billing.entries[id].family = s.board.active.offer.family
+	s.billing.entries[id] = Store.Disk.seal(s.billing.entries[id])
 	s.erase("theft")
 	var status := Board.replace_board(s,store.id)
 	if status != OK:

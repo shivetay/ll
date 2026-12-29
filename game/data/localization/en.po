@@ -3551,3 +3551,6 @@ msgstr "Scouting and visit   %s → %s"
 
 msgid "PB_DISTRACT"
 msgstr "Distraction"
+
+msgid "PB_TIMER_HINT"
+msgstr "Heist in progress. The report will appear when the countdown ends."

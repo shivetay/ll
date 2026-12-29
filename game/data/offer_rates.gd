@@ -19,3 +19,11 @@ const RATES := {
 	"grand_heist":[4,160,150,150]
 }
 const GOLD := {"normal":100,"urgent":115,"rush":120,"storm":90}
+
+
+static func risk(k: int) -> int:
+	var skulls := 1
+	for threshold in [6,11,16,23]:
+		if k >= threshold:
+			skulls += 1
+	return skulls

@@ -15,7 +15,7 @@ func countdown(h: Control) -> void:
 	h.label(Rect2(60,125,1160,100),tr("PB_RUNNING"),44,h.GOLD,true)
 	var left := Clock.left(h.state.theft)
 	h.label(Rect2(60,250,1160,140),Clock.label(left),68,h.GOLD).name = "VisitClock"
-	h.label(Rect2(60,410,1160,90),tr("CITY_RETRY" if failed else "TIMER_HINT"),25)
+	h.label(Rect2(60,410,1160,90),tr("CITY_RETRY" if failed else "PB_TIMER_HINT"),25)
 	if failed:
 		h.button("Retry",Rect2(426,530,428,110),tr("SAVE_RETRY"),_retry)
 

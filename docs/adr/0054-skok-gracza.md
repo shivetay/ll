@@ -19,3 +19,10 @@ Warunek startu w minucie podpisu z profilu technicznego wykluczałby przygotowan
 ## Kontrole
 
 [Testy logiki i zapisu](../../game/tests/gut/test_player_board_visit.gd) sprawdzają granicę startu, zmianę dnia, deterministyczne wykonanie, sprzęt, Burzową noc, uszkodzenia i przerwanie zapisu. [Testy interfejsu](../../game/tests/gut/test_player_board_visit_ui.gd) obejmują PL/EN, podwójny dotyk, wznowienie licznika, ponowienie rozliczenia i odczyt raportu.
+
+## Korekta po review #164
+
+- Przy odczycie sprawdzamy pola wyceny potrzebne do startu i rozliczenia. W starszej umowie z identycznymi kopiami karty liczbę czaszek można odtworzyć z K. Nie przeliczamy wypłaty według obecnego poziomu bohatera. Niespójne kopie nadal wymagają standardowego odzysku zapisu.
+- Po potwierdzeniu wyniku gracz otrzymuje jeden krok budowy biblioteki za zakończony skok, także przy ucieczce. Przerwanie zapisu, ponowienie, odczyt raportu oraz podgląd techniczny nie dodają kroków.
+- Manifest v2 oznacza nowe zapisy tablicy przez `offer_schema = 1`. Suma kontrolna obejmuje raport i bilans. Nowe rozliczenia mają również identyfikator umowy i sumę wpisu w dzienniku operacji. Po zamknięciu umowy zapis nie może zmienić ani usunąć rozliczenia. Starsze raporty dostają sumę przy migracji po odczycie części sprawdzonych względem manifestu. Brak historycznego potwierdzenia nie pozwala wstecznie wykryć wszystkich wcześniejszych modyfikacji.
+- Licznik skoku z tablicy ma osobny komunikat PL/EN o oczekiwaniu na raport. Nawigacja pozostaje zablokowana do rozliczenia. [Kontrole wyceny, migracji i historii](../../game/tests/gut/test_player_board_receipt.gd).

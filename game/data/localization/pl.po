@@ -3551,3 +3551,6 @@ msgstr "Zwiad i wizyta   %s → %s"
 
 msgid "PB_DISTRACT"
 msgstr "Odwrócenie uwagi"
+
+msgid "PB_TIMER_HINT"
+msgstr "Skok trwa. Po odliczaniu zobaczysz raport."

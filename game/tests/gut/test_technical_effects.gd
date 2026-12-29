@@ -60,3 +60,15 @@ func test_training_pick_does_not_consume_own_tool() -> void:
 		assert_eq(s.goods.selected,"1" if training else "")
 		assert_eq(s.hero.kit.lure,1)
 		assert_eq(s.billing.losses,0)
+
+
+func test_real_escape_advances_library_once_but_preview_does_not() -> void:
+	for owner in ["","player"]:
+		var s := _state(true)
+		s.trained = true
+		s.study = Effects.Profiles.Player.Study.stock(s)
+		s.study.level = 3
+		s.study.remaining = 2
+		assert_true(Effects.apply(s,_report(),owner))
+		assert_false(Effects.apply(s,_report(),owner))
+		assert_eq(s.study.remaining,2 if owner == "" else 1)

@@ -1,6 +1,7 @@
 @tool
 extends RefCounted
 
+const Billing = preload("res://meta/settlement.gd")
 const Clock = preload("countdown.gd")
 const Run = preload("res://sim/time/zone_run.gd")
 const Single = preload("res://sim/maps/single_visit.gd")
@@ -141,15 +142,50 @@ static func valid_pending(s: Dictionary) -> bool:
 		and mini(100,profile.fatigue+6) == r.fatigue
 
 
-## Profile techniczne sprzed PR 23 mają sam bilans bez raportu w księdze.
-static func valid_archive(s: Dictionary) -> bool:
+## Raport i rozliczenie tworzą jeden wpis. Starsze zapisy odczytujemy po
+## sprawdzeniu manifestu i uzupełniamy sumy bez ponownego naliczania nagród.
+static func upgrade_archive(s: Dictionary) -> void:
+	var book: Variant = s.get("billing")
+	if not book is Dictionary or not book.get("entries") is Dictionary or not book.has("last_theft"):
+		return
+	for id: Variant in book.entries:
+		var entry: Variant = book.entries[id]
+		if entry is Dictionary and entry.has("report") and not entry.has("sha256"):
+			book.entries[id] = Disk.seal(entry)
+
+
+static func valid_archive(s: Dictionary, ops: Dictionary) -> bool:
 	var book: Dictionary = s.get("billing",{})
-	if not book.has("last_theft") or not s.get("board",{}).get("version","").begins_with("player-"):
+	if not s.get("board",{}).get("version","").begins_with("player-"):
 		return true
-	var id: Variant = book.last_theft
-	if not id is String or not s.board.closed.has(id) or not book.entries.has(id):
+	## Od pierwszego zapisu po migracji nowe rozliczenia mają też niezależne
+	## potwierdzenie w dzienniku operacji. Samo przeliczenie sumy wpisu nie wystarczy.
+	for op: Variant in ops.values():
+		if not op is Dictionary:
+			return false
+		if op.has("theft_id"):
+			var saved: Dictionary = book.get("entries",{}).get(op.theft_id,{})
+			if not op.get("theft_hash") is String or op.theft_hash != saved.get("sha256"):
+				return false
+	var last := ""
+	var finish := -1
+	for id: String in book.get("entries",{}):
+		var entry: Dictionary = book.entries[id]
+		if not entry.has("report") and not entry.has("sha256"):
+			continue
+		if not s.board.closed.has(id) or not _valid_entry(s,id,entry):
+			return false
+		if entry.finish > finish:
+			last = id
+			finish = entry.finish
+	return book.get("last_theft","") == last
+
+
+static func _valid_entry(s: Dictionary, id: String, entry: Dictionary) -> bool:
+	var body := entry.duplicate()
+	body.erase("sha256")
+	if entry.get("sha256") != Disk.hash_of(body):
 		return false
-	var entry: Dictionary = book.entries[id]
 	var r: Variant = entry.get("report")
 	if not r is Dictionary or r.get("contract") != id or not entry.get("family") in World.Maps.FAMILIES \
 			or entry.get("spent") not in ["","pick","lure","training"] or not entry.get("start") is int \
@@ -159,5 +195,32 @@ static func valid_archive(s: Dictionary) -> bool:
 			or not r.get("run") is Dictionary or not r.run.get("id") is String or not r.get("fatigue") is int \
 			or r.get("method") not in ["key","force","quiet","distract"]:
 		return false
-	return Run.valid(r.run,r.run.id,r.method,["TIME_WINDOW","KEY_LATE","NPC_UNAVAILABLE","NO_PLAN"],1800,r.fatigue) \
+	if not r.run.get("spent") is bool or not r.get("training") is bool:
+		return false
+	var spent := ""
+	if r.run.spent:
+		spent = "lure" if r.method == "distract" else ("training" if r.training else "pick")
+	return entry.spent == spent and Run.valid(r.run,r.run.id,r.method,["TIME_WINDOW","KEY_LATE","NPC_UNAVAILABLE","NO_PLAN"],1800,r.fatigue) \
 		and entry.reason == ("done" if r.run.code == "SUCCESS" else "escape")
+
+
+## Przy zamknięciu źródłem prawdy jest wynik zapisany przed odliczaniem.
+## Kolejne operacje nie mogą zamieniać ani usuwać wcześniejszych rozliczeń.
+static func valid_transition(old: Dictionary, current: Dictionary) -> bool:
+	var before: Dictionary = old.get("billing",{}).get("entries",{})
+	var after: Dictionary = current.get("billing",{}).get("entries",{})
+	for id: String in before:
+		if before[id].has("report") and after.get(id) != before[id]:
+			return false
+	var closing := old.has("theft") and not current.has("theft")
+	for id: String in after:
+		if after[id].has("report") and not before.get(id,{}).has("report") and (not closing or id != old.theft.id):
+			return false
+	if not closing:
+		return true
+	var id: String = old.theft.id
+	var entry: Dictionary = after.get(id,{})
+	return entry.get("report") == old.theft.report and entry.get("family") == old.board.active.offer.family \
+		and entry.get("before") == Billing._balances(old) and entry.get("after") == Billing._balances(current) \
+		and entry.get("start") == old.minute and entry.get("finish") == current.minute \
+		and entry.get("fatigue_before") == old.fatigue and entry.get("fatigue_after") == current.fatigue

@@ -119,3 +119,24 @@ func test_reveal_failure_keeps_clock_and_retry_without_reexecution() -> void:
 	h._process(0.1)
 	assert_true(h.sheet.has_node("Result"))
 	assert_eq_deep(h.state.billing.entries[pending.id].report,pending.report)
+
+
+func test_countdown_has_its_own_non_navigable_hint_in_both_languages() -> void:
+	_train()
+	for key in ["Sign","Confirm","Launch","Confirm"]:
+		tap(key)
+	for locale in ["pl","en"]:
+		TranslationServer.set_locale(locale)
+		h.draw_page()
+		h._back()
+		_check_layout()
+		var lines := []
+		for child in h.sheet.get_children():
+			if child is Label:
+				lines.append(child.text)
+		assert_true(h.sheet.has_node("VisitClock"))
+		assert_false(h.sheet.has_node("Back"))
+		assert_false(tr("TIMER_HINT") in lines)
+		assert_ne(tr("PB_TIMER_HINT"),"PB_TIMER_HINT")
+		assert_true(tr("PB_TIMER_HINT") in lines)
+	ProfileService.Deal.Clock.finish(h.state.theft.id)

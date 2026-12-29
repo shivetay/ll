@@ -61,6 +61,7 @@ static func apply(s: Dictionary, report: Dictionary, owner := "") -> bool:
 		"losses":s.billing.losses,"storm":offer.storm >= 3,"spent":spent,
 		"start":report.start-720,"finish":s.minute,"fatigue_before":fatigue,"fatigue_after":s.fatigue}
 	if owner != "":
+		Profiles.Player.Study.advance(s,"DONE" if done else "FAILED")
 		Profiles.Player.City.finish_visit(s,true)
 		Profiles.Player.Stock.sync(s,owner)
 	s.billing.last_theft = id
