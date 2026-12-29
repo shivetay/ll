@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Board = preload("res://core/offline/player_board.gd")
+var planner := preload("offer_plan.gd").new()
 var token := {}
 var selected := 0
 var keep := -1
@@ -11,6 +12,7 @@ var notice := ""
 
 
 func begin() -> void:
+	planner.reset()
 	selected = 0
 	keep = -1
 	confirm = false
@@ -27,6 +29,10 @@ func _action(h, source: Control, op: String, index := -1) -> void:
 		failed = true
 	elif op in ["sign","drop","launch","commit","cancel_decision"]:
 		_decide(h,op)
+	elif op == "plan":
+		planner.reset()
+		planner.open = true
+		notice = ""
 	elif op == "report":
 		h._go("VisitReport")
 		return
@@ -81,6 +87,10 @@ func _decide(h, op: String) -> void:
 
 func draw(h) -> void:
 	h.panel(Rect2(18,16,1244,688),Color("0d161bf5"))
+	if planner.open and not failed and token == ProfileService.slots.store.token() and not h.running \
+			and Board.Store.Player.City.allowed(h.state) and Board.Store.BoardRecord.active(h.state):
+		planner.draw(h)
+		return
 	h.button("Back",Rect2(42,578,220,102),tr("HERO_BACK"),h._back)
 	if decision == "" and not h.theft.latest(h.state).is_empty() and not Board.Store.BoardRecord.active(h.state):
 		h.button("LastVisit",Rect2(346,20,292,86),tr("PB_LAST"),_action.bind(h,h.sheet,"report"),h.TEAL,22)
@@ -150,7 +160,10 @@ func _contract(h) -> void:
 	h.label(Rect2(36,30,1208,72),tr(title),36,h.GOLD,true)
 	h.label(Rect2(46,125,590,70),tr("PB_"+card.family.to_upper())+"  ·  K%d" % card.k,32,h.GOLD,true)
 	h.label(Rect2(46,197,590,60),tr("PB_DUE") % h.city._time(due),23)
-	h.label(Rect2(46,264,590,68),tr("PB_"+card.role.to_upper()),24)
+	var role := tr("PB_"+card.role.to_upper())
+	if not signing and decision != "drop":
+		role = planner.description(h.state)
+	h.label(Rect2(46,264,590,68),role,23,h.GOLD)
 	var hint := "PB_BEFORE" if signing else ("PB_DROP_HINT" if decision == "drop" else "PB_WAIT")
 	var text := tr(hint)
 	var late := false
@@ -162,6 +175,7 @@ func _contract(h) -> void:
 	var mid := Rect2(602,578,308,102)
 	var right := Rect2(924,578,312,102)
 	if decision == "":
+		h.button("Plan",Rect2(276,578,310,102),tr("PB_PLAN"),_action.bind(h,h.sheet,"plan"),h.INK,23).disabled = late
 		h.button("Launch",mid,tr("PB_LAUNCH"),_action.bind(h,h.sheet,"launch"),h.TEAL,23).disabled = late
 		h.button("Drop",right,tr("PB_DROP"),_action.bind(h,h.sheet,"drop"),h.RED,23)
 		return

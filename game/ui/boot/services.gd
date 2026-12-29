@@ -57,6 +57,10 @@ func _notification(what: int) -> void:
 func _back() -> void:
 	if sheet.has_node("VisitClock"):
 		return
+	if page == "PlayerBoard" and offers.planner.open:
+		offers.planner.reset()
+		draw_page()
+		return
 	if page == "Confirm":
 		shop.command = []
 	if _trail.is_empty():

@@ -11,7 +11,7 @@ const Summary = preload("visit_summary.gd")
 const Disk = preload("disk.gd")
 const Profile = preload("res://core/profile.gd")
 const PARTS := ["state", "visits", "ledger"]
-const OFFER_SCHEMA := 1
+const OFFER_SCHEMA := 2
 const VERSION := {"content": "m0.1", "generator": 1, "sim": 1}
 var disk := Disk.new()
 var id: String
@@ -187,7 +187,7 @@ func _load(manifest: Dictionary) -> Dictionary:
 			or not manifest.get("rev") is int or manifest.rev < 1 \
 			or not manifest.get("files") is Dictionary:
 		return {}
-	if manifest.get("offer_schema",OFFER_SCHEMA) != OFFER_SCHEMA:
+	if manifest.get("offer_schema",1) not in [1,OFFER_SCHEMA]:
 		return {}
 	var value := {}
 	for key: String in PARTS:
@@ -203,6 +203,8 @@ func _load(manifest: Dictionary) -> Dictionary:
 				or part.get("generation") != generation or not part.has(key):
 			return {}
 		value[key] = part[key]
+	if value.state is Dictionary and value.state.has("route") and manifest.get("offer_schema") != OFFER_SCHEMA:
+		return {}
 	if value.state is Dictionary and not manifest.has("offer_schema"):
 		BoardRecord.repair_risk(value.state)
 		OfferRun.upgrade_archive(value.state)
@@ -224,7 +226,7 @@ func open(confirm := false) -> Error:
 	var manifest := disk.read(path + "/current.json")
 	if disk.error not in [OK, ERR_FILE_CORRUPT, ERR_FILE_NOT_FOUND]:
 		return disk.error
-	if manifest.get("offer_schema",OFFER_SCHEMA) != OFFER_SCHEMA:
+	if manifest.get("offer_schema",1) not in [1,OFFER_SCHEMA]:
 		return ERR_UNAVAILABLE
 	if not manifest.is_empty():
 		for key: String in VERSION:
@@ -290,6 +292,9 @@ func commit(seq: int, request: Dictionary, value: Dictionary, result: Dictionary
 		return ERR_INVALID_DATA
 	if not OfferRun.valid_transition(data.state,next.state):
 		return ERR_INVALID_DATA
+	if data.state.get("route") != next.state.get("route") and request.get("kind") != "board/close":
+		if request.get("kind") != "board/route" or data.state.has("theft") or not BoardRecord.active(data.state):
+			return ERR_INVALID_DATA
 	if data.state.has("theft"):
 		if request.get("kind") == "board/close":
 			if request.get("reason") != "visit" or OfferRun.Clock.left(data.state.theft) > 0:
@@ -350,7 +355,7 @@ func _publish(next: Dictionary, trace: String) -> Error:
 	var number := rev + 1
 	var manifest := VERSION.duplicate()
 	if next.state.has("board") and next.state.board.version.begins_with("player-"):
-		manifest.offer_schema = OFFER_SCHEMA
+		manifest.offer_schema = OFFER_SCHEMA if next.state.has("route") else 1
 	manifest.merge({"schema": 2, "profile_id": id, "generation": generation, "rev": number,
 		"previous_rev": rev, "op_seq": next.ledger.seq, "files": {}})
 	if not trace.is_empty():

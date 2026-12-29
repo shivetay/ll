@@ -151,7 +151,7 @@ func test_resealed_report_cannot_replace_the_archived_run() -> void:
 func test_newer_offer_format_never_rolls_back_to_previous_revision() -> void:
 	var store := slots.store
 	var manifest: Dictionary = store._current.duplicate(true)
-	manifest.offer_schema = 2
+	manifest.offer_schema = Slots.Store.OFFER_SCHEMA+1
 	var file := store.path+"/current.json"
 	assert_eq(store.disk.replace(file,JSON.stringify(Slots.Disk.seal(manifest))),OK)
 	assert_eq(slots.open(0,true),ERR_UNAVAILABLE)

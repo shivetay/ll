@@ -1,0 +1,101 @@
+extends RefCounted
+
+const Sketch = preload("zone_sketch.gd")
+const Visit = preload("res://core/offline/offer_run.gd")
+var open := false
+var trial := {}
+var notice := ""
+
+
+func reset() -> void:
+	open = false
+	trial = {}
+	notice = ""
+
+
+func description(state: Dictionary) -> String:
+	if not state.has("route"):
+		return tr("PB_PLAN_AUTOMATIC")
+	var route: Dictionary = state.route
+	var text := tr("PB_PLAN_ENTER") % Sketch.cell_name(route.entry)
+	return text+"  ·  "+_via(route.via)
+
+
+func _via(point: Array) -> String:
+	return tr("PB_PLAN_DIRECT") if point.is_empty() else tr("PB_PLAN_VIA") % Sketch.cell_name(point)
+
+
+func _edit(h, source: Control, action: String, entry := [], via := []) -> void:
+	if not open or h.page != "PlayerBoard" or h.sheet != source or not h.is_visible_in_tree() or h.running:
+		return
+	if h.offers.token != ProfileService.slots.store.token():
+		h.draw_page()
+		return
+	notice = ""
+	trial = {}
+	if action == "trial":
+		trial = Visit.forecast(h.state)
+		if trial.is_empty():
+			notice = tr("PB_PLAN_BLOCK")
+	else:
+		var result := ProfileService.plan_offer(h.offers.token,h.state.board.active.id,entry,via)
+		if result == OK:
+			h.offers.token = ProfileService.slots.store.token()
+		else:
+			notice = tr("PB_RETRY")
+	h.draw_page()
+
+
+func draw(h) -> void:
+	var points := Visit.zones(h.state)
+	var card: Dictionary = h.state.board.active.offer
+	var route: Dictionary = h.state.get("route",{})
+	var entry: Array = route.get("entry",[])
+	var via: Array = route.get("via",[])
+	h.label(Rect2(36,26,780,62),tr("PB_"+card.family.to_upper())+"  ·  "+tr("PB_PLAN_MAP"),32,h.GOLD,true)
+	var map := Sketch.new()
+	map.name = "Sketch"
+	map.position = Vector2(38,96)
+	map.size = Vector2(780,358)
+	map.points = points
+	map.show_route = true
+	map.chosen = trial.get("entry",entry).duplicate()
+	map.via = via.duplicate()
+	h.sheet.add_child(map)
+	for i in points.entries.size():
+		var gate: Array = points.entries[i]
+		var caption := tr("PB_PLAN_ENTER") % Sketch.cell_name(gate)
+		var edit := _edit.bind(h,h.sheet,"save",gate,via if via != gate else [])
+		var width: float = 780.0/points.entries.size()
+		h.button("Gate%d" % i,Rect2(38+i*width,466,width-6,94),caption,edit,h.TEAL if gate == entry else h.INK,23)
+		var pin := Button.new()
+		pin.name = "Pin%d" % i
+		pin.accessibility_name = caption
+		pin.size = Vector2(84,84)
+		pin.position = map._center(gate)-pin.size/2
+		for style in ["normal","hover","pressed","hover_pressed","focus"]:
+			pin.add_theme_stylebox_override(style,StyleBoxEmpty.new())
+		pin.pressed.connect(edit)
+		map.add_child(pin)
+	h.panel(Rect2(834,38,406,522),h.INK)
+	h.label(Rect2(848,48,378,54),tr("PB_"+card.method.to_upper()),27,h.GOLD,true)
+	h.label(Rect2(848,105,378,72),tr("PB_PLAN_GOAL") % Sketch.cell_name(points.target),21)
+	h.label(Rect2(846,179,382,60),description(h.state),20,h.GOLD)
+	var choices := [[]]
+	for gate: Array in points.entries:
+		if gate != entry:
+			choices.append(gate)
+	var next: Array = choices[(choices.find(via)+1)%choices.size()]
+	h.button("Via",Rect2(854,248,366,94),_via(via)+"   ›",_edit.bind(h,h.sheet,"save",entry,next),h.TEAL,23).disabled = entry.is_empty()
+	if trial.is_empty():
+		var hint := tr("PB_PLAN_HINT" if entry.is_empty() else "PB_PLAN_SAVED")
+		h.label(Rect2(854,350,366,130),notice if notice != "" else hint,22,h.MUTED)
+	else:
+		h.label(Rect2(850,353,374,56),tr("PB_PLAN_PASS" if trial.passed else "PB_PLAN_FAIL"),25,h.GOLD,true)
+		h.label(Rect2(850,410,374,54),tr("PB_PLAN_SCORE") % [trial.hits,trial.count,maxi(0,trial.margin)],20).name = "Forecast"
+	var required: int = Visit.Access.Trials.Evidence.threshold([],card.k).minutes*60
+	h.label(Rect2(850,480,374,60),tr("PB_PLAN_NEED") % [Visit.Access.Trials.Evidence.REQUIRED,Visit.Access.Trials.Evidence.COUNT,required],19,h.MUTED)
+	h.button("Back",Rect2(40,578,220,102),tr("HERO_BACK"),h._back)
+	h.button("Auto",Rect2(834,578,406,102),tr("PB_PLAN_AUTOMATIC"),_edit.bind(h,h.sheet,"save"),h.INK,23)
+	h.button("Trial",Rect2(276,578,310,102),tr("PB_PLAN_TRIAL"),_edit.bind(h,h.sheet,"trial"),h.TEAL,23)
+	h.label(Rect2(596,578,222,102),tr("PB_"+card.family.to_upper()+"_GOAL"),20,h.GOLD,true)

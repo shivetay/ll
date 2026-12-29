@@ -3554,3 +3554,48 @@ msgstr "Distraction"
 
 msgid "PB_TIMER_HINT"
 msgstr "Heist in progress. The report will appear when the countdown ends."
+
+msgid "PB_PLAN"
+msgstr "Plan route"
+
+msgid "PB_PLAN_AUTOMATIC"
+msgstr "Automatic plan"
+
+msgid "PB_PLAN_ENTER"
+msgstr "Enter %s"
+
+msgid "PB_PLAN_VIA"
+msgstr "Via %s"
+
+msgid "PB_PLAN_DIRECT"
+msgstr "Direct route"
+
+msgid "PB_PLAN_TRIAL"
+msgstr "Trial ×32"
+
+msgid "PB_PLAN_GOAL"
+msgstr "Goal %s  ·  Enter and return through the same gate"
+
+msgid "PB_PLAN_HINT"
+msgstr "Scouting • Pick a gate, then an optional waypoint."
+
+msgid "PB_PLAN_SAVED"
+msgstr "Draft saved. Trials use no time or equipment."
+
+msgid "PB_PLAN_SCORE"
+msgstr "Success %d/%d  ·  Margin %d s"
+
+msgid "PB_PLAN_PASS"
+msgstr "Plan meets threshold"
+
+msgid "PB_PLAN_FAIL"
+msgstr "Risk too high"
+
+msgid "PB_PLAN_NEED"
+msgstr "Requires %d/%d and %d s margin"
+
+msgid "PB_PLAN_BLOCK"
+msgstr "No route or missing gear. Change route or equipment."
+
+msgid "PB_PLAN_MAP"
+msgstr "Zones after scouting"

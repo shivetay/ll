@@ -11,7 +11,9 @@ const World = Profiles.World
 const Access = Profiles.Access
 
 
-static func _identity(a: Dictionary, point: Array) -> String:
+static func _identity(a: Dictionary, point: Array, via := []) -> String:
+	if not via.is_empty():
+		return Disk.hash_of(["signed-2",a.id,a.digest,a.offer.quest_seed,point,via,a.offer.method])
 	return Disk.hash_of(["signed-1",a.id,a.digest,a.offer.quest_seed,point,a.offer.method])
 
 
@@ -30,11 +32,51 @@ static func valid_report(a: Dictionary, r: Dictionary, world: Dictionary) -> boo
 	if not world.get("map") is Dictionary or not world.map.get("entries") is Array \
 			or Vector2i(r.entry[0],r.entry[1]) not in world.map.entries:
 		return false
-	return Run.valid(r.get("run"),_identity(a,r.entry),method,
+	if r.has("via") and (not _point(r.via) or r.via == r.entry or Vector2i(r.via[0],r.via[1]) not in world.map.entries):
+		return false
+	return Run.valid(r.get("run"),_identity(a,r.entry,r.get("via",[])),method,
 		["TIME_WINDOW","KEY_LATE","NPC_UNAVAILABLE","NO_PLAN"],1800,r.fatigue)
 
 
-static func resolve(s: Dictionary, w: Dictionary) -> Dictionary:
+static func _point(p: Variant) -> bool:
+	return p is Array and p.size() == 2 and p[0] is int and p[1] is int and p[0] >= -1 and p[0] <= 6 and p[1] in range(3)
+
+
+## Tylko strefy klienta i dowód zwiadu zapisany z podpisaną ofertą.
+static func zones(s: Dictionary) -> Dictionary:
+	if s.has("theft") or not _available(s):
+		return {}
+	return _known(s.board.active)
+
+
+static func _available(s: Dictionary) -> bool:
+	return is_same(s.get("trained"),true) and s.get("board",{}).has("active") and s.board.version.begins_with("player-")
+
+
+static func _known(a: Dictionary) -> Dictionary:
+	var world: Dictionary = Marshalls.base64_to_variant(a.world,false)
+	var known := World.player(world,a.entry,world.facts)
+	var points := []
+	for p: Vector2i in known.entries:
+		points.append([p.x,p.y])
+	return {"target":[known.target.x,known.target.y],"entries":points}
+
+
+static func valid_route(s: Dictionary) -> bool:
+	if not s.has("route"):
+		return true
+	var d: Variant = s.route
+	if not d is Dictionary or d.size() != 3 or not _point(d.get("entry")) or not d.get("via") is Array \
+			or (not d.via.is_empty() and not _point(d.via)) or d.entry == d.via:
+		return false
+	if not _available(s) or d.get("id") != s.board.active.id:
+		return false
+	var points := _known(s.board.active)
+	return d.entry in points.entries \
+		and (d.via.is_empty() or d.via in points.entries)
+
+
+static func resolve(s: Dictionary, w: Dictionary, preview := false) -> Dictionary:
 	var a: Dictionary = s.board.active
 	var offer: Dictionary = a.offer
 	# Wersja układu jest zapisana także w identyfikatorze tablicy.
@@ -73,21 +115,37 @@ static func resolve(s: Dictionary, w: Dictionary) -> Dictionary:
 	visit.facts = World.sources(w.map,w.day)
 	var options := {"scout":true,"wait_min":0,"deadline_min":a.deadline,
 		"uses":int(p.hp >= 10),"lures":p.lures,"fatigue":clock.fatigue}
-	var checked := Access.run(visit,options,gate,a.id,version)
-	if checked.code != "PLAN_OK" or checked.start_min != a.entry:
+	var via: Array = s.get("route",{}).get("via",[])
+	var waypoint: Variant = null
+	if s.has("route"):
+		var point: Array = s.route.entry
+		options.entry = Vector2i(point[0],point[1])
+		if not via.is_empty():
+			waypoint = Vector2i(via[0],via[1])
+	var checked := Access.run(visit,options,gate,a.id,version,waypoint)
+	if checked.code not in ["PLAN_OK","NO_ELIGIBLE"] or checked.start_min != a.entry:
 		return {}
 	# Taka sama kolejność bram i próg pojedynczego planu jak przy wystawieniu.
 	for plan: Dictionary in checked.plans:
-		if plan.method != offer.method or not Access.Trials.summary([plan],offer.k,true).threshold.met:
+		if plan.method != offer.method:
 			continue
+		var threshold: Dictionary = Access.Trials.summary([plan],offer.k,true).threshold
 		var point := [plan.entry.x,plan.entry.y]
-		var identity := _identity(a,point)
+		if preview and (threshold.met or s.has("route")):
+			return {"entry":point,"via":via.duplicate(),"passed":threshold.met,"hits":plan.hits,
+				"count":plan.samples.size(),"margin":plan.margin_s,"required":threshold.minutes*60}
+		if not threshold.met:
+			continue
+		var identity := _identity(a,point,via)
 		var run := Single.execute(w,options,gate,plan,identity)
 		if run.is_empty():
 			return {}
-		return {"contract":a.id,"signature":offer.signature,"entry":point,"method":plan.method,
+		var report := {"contract":a.id,"signature":offer.signature,"entry":point,"method":plan.method,
 			"plan_s":plan.elapsed_s,"start":a.entry,"finish":a.entry+1440,"fatigue":clock.fatigue,"training":training,
 			"tool":p.tool,"hp":p.hp,"lures":p.lures,"run":run}
+		if not via.is_empty():
+			report.via = via.duplicate()
+		return report
 	return {}
 
 
@@ -105,7 +163,13 @@ static func shifted(a: Dictionary, minute: int) -> Dictionary:
 	return copy
 
 
-static func player_run(s: Dictionary) -> Dictionary:
+static func forecast(s: Dictionary) -> Dictionary:
+	return player_run(s,true)
+
+
+static func player_run(s: Dictionary, preview := false) -> Dictionary:
+	if s.has("theft") or not _available(s) or not valid_route(s):
+		return {}
 	var a := shifted(s.board.active,s.minute)
 	if a.is_empty():
 		return {}
@@ -119,10 +183,12 @@ static func player_run(s: Dictionary) -> Dictionary:
 	var current := s.duplicate()
 	current.board = s.board.duplicate()
 	current.board.active = a
-	return resolve(current,w)
+	return resolve(current,w,preview)
 
 
 static func valid_pending(s: Dictionary) -> bool:
+	if not valid_route(s):
+		return false
 	if not s.has("theft"):
 		return true
 	var pending: Variant = s.theft
@@ -136,6 +202,8 @@ static func valid_pending(s: Dictionary) -> bool:
 			or pending.duration_s != Clock.duration(r.plan_s) or pending.get("checksum") != Disk.hash_of([a.digest,r]):
 		return false
 	if not valid_report(a,r,Marshalls.base64_to_variant(a.world,false)):
+		return false
+	if (s.has("route") and s.route.entry != r.entry) or s.get("route",{}).get("via",[]) != r.get("via",[]):
 		return false
 	var profile := Profiles.snapshot(Profiles.visit_state(s,r.training))
 	return not profile.is_empty() and profile.tool == r.tool and profile.hp == r.hp and profile.lures == r.lures \
