@@ -2,8 +2,14 @@
 extends RefCounted
 
 ## Format niezależny od generatora poza APK. Nowe wersje map nie zmieniają zawartej umowy.
+const Clock = preload("res://sim/time/world_time.gd")
 const FORMAT := 1
 const MAX_GENERATION := 9007199254740991
+
+
+## Zwiad i jedna wizyta muszą zakończyć się przed świtem dnia 10 000.
+static func fits_calendar(minute: int) -> bool:
+	return minute < 9999*Clock.DAY - (720+Clock.DAY)
 
 
 static func active(s: Dictionary) -> bool:

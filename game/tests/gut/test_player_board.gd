@@ -153,3 +153,23 @@ func test_other_slot_and_stale_writer_cannot_spend() -> void:
 	assert_false(slots.store.data.state.has("board"))
 	assert_eq(slots.open(0),OK)
 	assert_eq(slots.store.data.state.profile.gold,70)
+
+
+func test_calendar_requires_scout_and_visit_but_not_unused_deadline_slack() -> void:
+	var store := slots.store
+	var next := store.snapshot()
+	next.state.trained = true
+	next.state.minute = 9999*1440-2161
+	assert_eq(store.commit(2,{"last_start":true},next,{}),OK)
+	assert_eq(Api.open(store),OK)
+	assert_eq(Api.refresh(store,store.token()),OK)
+	if not store.data.state.has("board"):
+		return
+	assert_eq(store.data.state.board.duration,2880)
+	next = store.snapshot()
+	next.state.minute += 1
+	assert_eq(store.commit(next.ledger.seq+1,{"too_late":true},next,{}),OK)
+	var before := store.snapshot()
+	assert_eq(Api.open(store),ERR_UNAVAILABLE)
+	assert_eq(Api.refresh(store,before.base),ERR_UNAVAILABLE)
+	assert_eq_deep(store.snapshot(),before)

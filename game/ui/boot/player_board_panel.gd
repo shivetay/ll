@@ -60,14 +60,16 @@ func draw(h) -> void:
 		h.button("Card%d" % i,Rect2(42+308*(i%2),118+148*(i/2),294,132),
 			text,_action.bind(h,h.sheet,"card",i),h.TEAL if i == selected else h.INK,22)
 	_detail(h,cards[selected],terms.keep)
+	# Ponowne dotknięcie miejsca odświeżenia może jedynie anulować zakup.
+	var refresh_box := Rect2(924,578,312,102)
 	if confirm:
-		h.button("Cancel",Rect2(602,578,226,102),tr("PB_CANCEL"),_action.bind(h,h.sheet,"cancel"))
-		h.button("Pay",Rect2(842,578,394,102),tr("PB_PAY") % terms.fee,_action.bind(h,h.sheet,"pay"),h.RED)
+		h.button("Cancel",refresh_box,tr("PB_CANCEL"),_action.bind(h,h.sheet,"cancel"))
+		h.button("Pay",Rect2(602,578,308,102),tr("PB_PAY") % terms.fee,_action.bind(h,h.sheet,"pay"),h.RED,22)
 	else:
 		var caption := tr("PB_REFRESH") % terms.fee
 		if not terms.available:
 			caption = tr("PB_LIMIT" if terms.used >= 3 else "PB_POOR")
-		h.button("Refresh",Rect2(602,578,634,102),caption,_action.bind(h,h.sheet,"refresh"),h.RED).disabled = not terms.available
+		h.button("Refresh",refresh_box,caption,_action.bind(h,h.sheet,"refresh"),h.RED,21).disabled = not terms.available
 
 
 func _detail(h, card: Dictionary, can_keep: bool) -> void:

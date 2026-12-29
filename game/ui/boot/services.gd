@@ -57,7 +57,21 @@ func _back() -> void:
 		_route("Back")
 	else:
 		page = _trail.pop_back()
+		if page == "PlayerBoard":
+			if _board_available():
+				offers.begin()
+			else:
+				page = "Home"
+				_trail.clear()
 		draw_page()
+
+
+func _board_available() -> bool:
+	if not ProfileService.is_ready or running:
+		return false
+	var current: Dictionary = ProfileService.slots.store.data.state
+	return ProfileService.Player.City.allowed(current) and not ProfileService.Player.Contract.active(current) \
+		and not ProfileService.main_occupied()
 
 
 func _route(target: String, path := -1) -> void:
@@ -83,7 +97,7 @@ func _go(target: String) -> void:
 	if target == "SamplePlan" and page not in ["SampleRecon","SampleRun"]:
 		return
 	if target == "PlayerBoard":
-		if running or not ProfileService.Player.City.allowed(state):
+		if not _board_available():
 			return
 		offers.begin()
 	if target == "City" and not is_same(state.get("trained"),true):
@@ -247,8 +261,10 @@ func _select(id: String) -> void:
 		"Table":
 			if ProfileService.Player.Contract.active(state):
 				_go("Contract")
+			elif _board_available():
+				_go("PlayerBoard")
 			elif run == null or _closed_contract():
-				_go("PlayerBoard" if ProfileService.Player.City.allowed(state) and not ProfileService.main_occupied() else "Offers")
+				_go("Offers")
 			else:
 				_route("Table")
 		"Info", "Skills": _route(id)

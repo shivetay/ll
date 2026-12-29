@@ -6,8 +6,6 @@ const Signed = preload("signed_visit.gd")
 const Session = preload("board_session.gd")
 const Store = preload("res://core/offline/store.gd")
 const Record = Store.BoardRecord
-const CALENDAR_END := 9999 * Session.Clock.DAY
-const VISIT_MINUTES := Session.Clock.DAY + 720
 var calendar_closed := false
 var store: Store
 var _session: Session
@@ -172,7 +170,7 @@ func _commit(next: Dictionary, operation: String, key: String) -> Error:
 
 
 static func fits_calendar(minute: int) -> bool:
-	return minute < CALENDAR_END-VISIT_MINUTES
+	return Record.fits_calendar(minute)
 
 
 ## Tylko zweryfikowany zestaw z tej samej rewizji profilu.

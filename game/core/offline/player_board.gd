@@ -33,7 +33,7 @@ static func _run(store: Store, manual: bool, token: Dictionary, keep: int, publi
 			or next.visits.phase in ["intent","committed_hidden"]:
 		return ERR_BUSY
 	var old: Dictionary = s.get("board",{})
-	if s.minute+Offers.DURATION >= 9999*1440 or JSON.stringify(Catalog.ROWS).sha256_text() != Catalog.CHECKSUM:
+	if not Store.BoardRecord.fits_calendar(s.minute) or JSON.stringify(Catalog.ROWS).sha256_text() != Catalog.CHECKSUM:
 		return ERR_UNAVAILABLE
 	if not old.is_empty() and (old.version != Catalog.VERSION or old.catalog != Catalog.CHECKSUM):
 		return ERR_UNAVAILABLE

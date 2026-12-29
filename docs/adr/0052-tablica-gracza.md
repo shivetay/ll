@@ -19,3 +19,9 @@ Generowanie i symulowanie wszystkich prób na urządzeniu opóźniałoby otwarci
 ## Kontrola
 
 [Testy zapisu](../../game/tests/gut/test_player_board.gd) obejmują awarie po obu stronach publikacji, izolację sesji i slotów. [Testy danych](../../game/tests/gut/test_player_board_catalog.gd) sprawdzają poziomy, rangi i wyposażenie. [Testy interfejsu](../../game/tests/gut/test_player_board_ui.gd) otwierają stół przed szkoleniem i po nim, sprawdzają PL/EN, anulowanie, ponowne dotknięcie i przejście do stałych zleceń.
+
+## Powrót do stołu i potwierdzanie opłaty
+
+Po szkoleniu samo otwarcie rozpoznania M1 nie zajmuje miejsca na umowę. Aktywny kontrakt nadal ma pierwszeństwo. Powrót ze stałych zleceń odczytuje bieżącą wycenę i zamyka potwierdzenie. Po przyjęciu K4 powrót omija nieaktualną tablicę. Przycisk potwierdzenia nie zajmuje żadnego fragmentu przycisku odświeżenia. Powtórzenie dotknięcia w tym samym miejscu anuluje operację.
+
+Na końcu kalendarza stosujemy wspólną regułę z [ADR 0051](0051-rozliczenie-techniczne.md). Zwiad i wizyta zajmują łącznie 36 godzin i muszą zakończyć się przed dniem 10 000. Termin na karcie pozostaje równy 48 godzinom.
