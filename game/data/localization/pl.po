@@ -3242,3 +3242,171 @@ msgstr "Sprawdź w Próbie drogę od księgi do bramy. Dodaj wyjście na końcu 
 
 msgid "STORM_COPY"
 msgstr "Zrób odpis kartą A13. W Próbie sprawdź czas wyjścia przed 15.00."
+
+msgid "PB_PROTECTED"
+msgstr "Ochrona pierwszych trzech umów"
+
+msgid "PB_NORMAL"
+msgstr "Bez ochrony początkowej"
+
+msgid "PB_TAVERN"
+msgstr "Tawerna"
+
+msgid "PB_TAVERN_GOAL"
+msgstr "Srebrny kubek"
+
+msgid "PB_MERCHANT"
+msgstr "Dom kupca"
+
+msgid "PB_MERCHANT_GOAL"
+msgstr "Brosza"
+
+msgid "PB_WORKSHOP"
+msgstr "Warsztat"
+
+msgid "PB_WORKSHOP_GOAL"
+msgstr "Matryca"
+
+msgid "PB_MARKET"
+msgstr "Targowisko"
+
+msgid "PB_MARKET_GOAL"
+msgstr "Puchar"
+
+msgid "PB_INN"
+msgstr "Gospoda"
+
+msgid "PB_INN_GOAL"
+msgstr "Kufer"
+
+msgid "PB_WAREHOUSE"
+msgstr "Magazyn"
+
+msgid "PB_WAREHOUSE_GOAL"
+msgstr "Skrzynka"
+
+msgid "PB_GUILD"
+msgstr "Dom cechowy"
+
+msgid "PB_GUILD_GOAL"
+msgstr "Relikwiarz"
+
+msgid "PB_MANOR"
+msgstr "Dwór"
+
+msgid "PB_MANOR_GOAL"
+msgstr "Miniatura"
+
+msgid "PB_TOWNHALL"
+msgstr "Ratusz"
+
+msgid "PB_TOWNHALL_GOAL"
+msgstr "Pieczęć"
+
+msgid "PB_EXCHANGE"
+msgstr "Kantor"
+
+msgid "PB_EXCHANGE_GOAL"
+msgstr "Sakiewka"
+
+msgid "PB_PALACE"
+msgstr "Pałac"
+
+msgid "PB_PALACE_GOAL"
+msgstr "Diadem"
+
+msgid "PB_CASTLE"
+msgstr "Zamek"
+
+msgid "PB_CASTLE_GOAL"
+msgstr "Regalia"
+
+msgid "PB_STORM"
+msgstr "Burzowa noc"
+
+msgid "PB_STANDARD"
+msgstr "Zwykła umowa"
+
+msgid "PB_CHALLENGE"
+msgstr "Wyzwanie"
+
+msgid "PB_EASY"
+msgstr "Łatwe zlecenie"
+
+msgid "PB_ALTERNATIVE"
+msgstr "Inny wariant"
+
+msgid "PB_RANK_CAP"
+msgstr "Umowa na limicie rangi"
+
+msgid "PB_TITLE"
+msgstr "Kradzież przedmiotu · Podgląd"
+
+msgid "PB_FIXED"
+msgstr "Stałe zlecenia"
+
+msgid "PB_ERROR"
+msgstr "Tablica jest niedostępna. Wróć do kryjówki i spróbuj ponownie."
+
+msgid "PB_WALLET"
+msgstr "Złoto %d   ·   Odświeżenia dziś %d/3"
+
+msgid "PB_SAVED"
+msgstr "Zostaje"
+
+msgid "PB_CANCEL"
+msgstr "Anuluj"
+
+msgid "PB_PAY"
+msgstr "Potwierdź za %d złota"
+
+msgid "PB_REFRESH"
+msgstr "Odśwież za %d złota"
+
+msgid "PB_LIMIT"
+msgstr "Dzienny limit odświeżeń"
+
+msgid "PB_POOR"
+msgstr "Za mało złota"
+
+msgid "PB_RISK"
+msgstr "%s   ·   Ryzyko %d/5   ·   %d h"
+
+msgid "PB_REWARD"
+msgstr "%d złota   ·   %d XP   ·   %d reputacji"
+
+msgid "PB_FINE"
+msgstr "Schwytanie   −%d złota   −%d rep.   +%d rozgłosu"
+
+msgid "PB_QUIT"
+msgstr "Porzucenie   −%d reputacji"
+
+msgid "PB_KEEP"
+msgstr "Zachowaj przy odświeżeniu"
+
+msgid "PB_UNKEEP"
+msgstr "Cofnij zachowanie"
+
+msgid "PB_AUTO"
+msgstr "Burzowa noc zostaje przy odświeżeniu."
+
+msgid "PB_NOTICE"
+msgstr "Wynieś przedmiot i opuść lokację. Podpisywanie jeszcze niedostępne."
+
+msgid "PB_GUILD_BONUS"
+msgstr "Premia gildii"
+
+msgid "PB_OFFICE_BONUS"
+msgstr "Gabinet informatora"
+
+msgid "PB_KEY"
+msgstr "Klucz"
+
+msgid "PB_QUIET"
+msgstr "Po cichu"
+
+msgid "PB_FORCE"
+msgstr "Siłowo"
+
+msgid "PB_PREP"
+msgstr "Bezpłatny zwiad 12 h   ·   1 wizyta"

@@ -3,7 +3,14 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 python3 scripts/ci/map_catalog.py
 work=$(mktemp -d)
-trap 'rm -rf "$work"' EXIT
+cleanup() {
+  if [[ -n "${catalog_pid:-}" ]]; then
+    kill "$catalog_pid" 2>/dev/null || true
+    wait "$catalog_pid" 2>/dev/null || true
+  fi
+  rm -rf "$work"
+}
+trap cleanup EXIT
 
 # GUT 9.6.1 (MIT). Dodatek i skrypty testowe są widoczne tylko w kopii.
 revision=c80954f47bed74a0a2c471d472c0389f98e0a8f6
@@ -29,6 +36,10 @@ check_godot() {
   fi
 }
 check_godot --editor --quit
+# Generator tylko czyta zaimportowane zasoby. Nie współdzieli logu ani profilu GUT.
+"${GODOT:-godot}" --headless --path "$project" --log-file "$work/catalog-engine.log" \
+  --script res://solver/player_catalog.gd > "$work/player-catalog.log" 2>&1 &
+catalog_pid=$!
 python3 -B -m unittest discover -s scripts/ci -p 'test_golden*.py'
 python3 scripts/ci/golden.py --project "$project"
 check_godot --quit-after 2
@@ -52,3 +63,11 @@ for case in report.iter("testcase"):
         sys.exit(f"Nieudany lub pominięty test: {case.get('name')}")
 print(f"GUT: {len(passed)} zestawów, {len(report.findall('.//testcase'))} testów")
 PY
+
+result=0
+wait "$catalog_pid" || result=$?
+catalog_pid=
+cat "$work/player-catalog.log"
+if [[ $result != 0 ]] || grep -qE 'SCRIPT ERROR|ERROR:' "$work/player-catalog.log"; then
+  exit 1
+fi

@@ -5,7 +5,7 @@ const Candidate = preload("map_candidate.gd")
 const Maps = Candidate.Maps
 const Profiles = Candidate.Profiles
 const Settlement = preload("res://meta/settlement.gd")
-const Price = preload("offer_pricing.gd")
+const Price = preload("res://meta/offer_pricing.gd")
 const VERSION := "board-1"
 
 var _slots := []
@@ -63,13 +63,7 @@ func _init(input: Dictionary, state: Dictionary, retained: Dictionary = {}, rest
 			_state[field] = state[field].duplicate(true)
 	var cap: int = Profiles.Player.OFFER[p.guild]
 	var storm := mini(5,billing.losses) if billing.losses >= 3 else 0
-	var roles := ["storm" if storm else "easy","rank_cap" if p.level > cap else "standard","alternative"]
-	if state.profile.heat < 75:
-		roles.append("challenge")
-		if p.guild >= 4:
-			roles.append("guild_bonus")
-		if input.office_ii:
-			roles.append("office_bonus")
+	var roles := Price.roles(p,cap,storm,state.profile.heat,input.office_ii)
 	result.generation = input.generation
 	result.cap = cap
 	result.heat = state.profile.heat
@@ -283,22 +277,7 @@ func advance() -> void:
 
 ## Każda karta dotyczy tej samej, następnej umowy. Podgląd nie zużywa ochrony.
 func _price(item: Dictionary) -> Dictionary:
-	var storm: bool = item.storm >= 3
-	var wallet: int = _state.profile.gold
-	var price := Price.quote("theft",item.k,_state.profile.level,_state.hero.guild,"storm" if storm else "normal")
-	if not price.get("reward") is Array or price.reward.size() != 3:
-		return {}
-	price.wallet = wallet
-	price.minutes = item.request.deadline_min-_state.minute
-	price.protected = _protected
-	price.caught = Settlement.penalty("caught",item.k,wallet,_protected)
-	price.abandoned = Settlement.penalty("waived" if storm else "abandoned",item.k,wallet,_protected)
-	# Stan z chwili wyceny, przed upływem czasu i innymi operacjami na profilu.
-	var reputation: int = _state.profile.reputation
-	price.limited = {"loss":mini(price.caught.loss,reputation),
-		"heat":mini(price.caught.heat,100-_state.profile.heat),
-		"abandon":mini(price.abandoned.loss,reputation)}
-	return price
+	return Price.theft(_state,item.k,item.storm,item.request.deadline_min-_state.minute,_protected)
 
 
 ## Preferuj inną metodę od zalecanej na drugiej karcie. Tylko zaliczone plany gracza.

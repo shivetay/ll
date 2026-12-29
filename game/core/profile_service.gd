@@ -393,3 +393,12 @@ func _publish_player(next: Dictionary, request: Dictionary) -> Error:
 	if recon != null and recon.journey != null:
 		recon.journey.attach(slots.store)
 	return OK
+
+
+func player_board(expected := {}, keep := -1) -> Error:
+	const Board = preload("offline/player_board.gd")
+	if not is_ready or _uncertain_recon or main_occupied():
+		return ERR_BUSY
+	if expected.is_empty():
+		return Board.open(slots.store,_publish_player)
+	return Board.refresh(slots.store,expected,keep,_publish_player)

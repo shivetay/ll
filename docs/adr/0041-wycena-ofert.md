@@ -10,7 +10,7 @@ Dla L10, limitu K5 i zwykłej kradzieży rozważaliśmy 99 złota, 45 XP i 8 R a
 
 - Gdy L przekracza limit rangi i K jest równe limitowi, stosujemy 100% XP i 125% R po uwzględnieniu typu. Dotyczy to każdej takiej karty.
 - Przy K ≤ L−4 zawsze zostaje 60% złota. Poza powyższym wyjątkiem zostaje wtedy 50% XP i R.
-- [Kalkulator](../../game/solver/offer_pricing.gd) stosuje [stawki 14 typów](../../game/data/maps/offer_rates.gd) do podstaw 40 + 25K, 30 + 12K i 6 + 2K. Pilność, Pośpiech lub Burzowa noc mnożą tylko złoto odpowiednio przez 115%, 120% lub 90%. Wybieramy najwyżej jeden z tych wariantów. Każdy wynik zaokrąglamy raz, połówki w górę.
+- [Kalkulator](../../game/meta/offer_pricing.gd) stosuje [stawki 14 typów](../../game/data/offer_rates.gd) do podstaw 40 + 25K, 30 + 12K i 6 + 2K. Pilność, Pośpiech lub Burzowa noc mnożą tylko złoto odpowiednio przez 115%, 120% lub 90%. Wybieramy najwyżej jeden z tych wariantów. Każdy wynik zaokrąglamy raz, połówki w górę.
 
 ## Konsekwencje
 

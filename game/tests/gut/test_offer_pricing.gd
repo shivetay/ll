@@ -1,6 +1,6 @@
 extends GutTest
 
-const Price = preload("res://solver/offer_pricing.gd")
+const Price = preload("res://meta/offer_pricing.gd")
 
 
 func test_all_fourteen_types_at_k17_use_their_own_rates_and_round_once() -> void:
