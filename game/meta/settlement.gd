@@ -118,9 +118,9 @@ static func visit(s: Dictionary, r: Dictionary) -> bool:
 	return true
 
 
-static func _post(s: Dictionary, id: String, reason: String, k: int, award: Array, decay: int, r: Dictionary, bags := 0) -> void:
+static func _post(s: Dictionary, id: String, reason: String, k: int, award: Array, decay: int, r: Dictionary, bags := 0, protected := false) -> void:
 	var before := _balances(s)
-	var cost := penalty(reason,k,s.profile.gold,false)
+	var cost := penalty(reason,k,s.profile.gold,protected)
 	var roll := id.sha256_text().left(8).hex_to_int() % 100 if reason == "caught" else -1
 	var lost := _confiscate(s,r,roll,cost.risk) if roll >= 0 else ""
 	Player.reward(s,award[1],award[2]-cost.loss,award[0]-cost.fine)
@@ -132,6 +132,12 @@ static func _post(s: Dictionary, id: String, reason: String, k: int, award: Arra
 		loot = "proof"
 	s.billing.entries[id] = {"before":before,"after":_balances(s),"reason":reason,
 		"bags":bags,"fine":cost.fine,"roll":roll,"lost":lost,"loot":loot}
+
+
+static func abandon_offer(s: Dictionary, active: Dictionary) -> void:
+	var storm: bool = active.offer.storm > 0
+	_post(s,active.id,"waived" if storm else "abandoned",active.offer.k,[0,0,0],0,{},0,active.protected)
+	s.billing.entries[active.id].storm = storm
 
 
 static func abandon(s: Dictionary, visit_id: String) -> bool:

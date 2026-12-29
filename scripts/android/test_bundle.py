@@ -4,7 +4,7 @@ from io import BytesIO
 from zipfile import ZipFile
 from xml.etree import ElementTree as ET
 
-from bundle import validate, verify_resource
+from bundle import MAP_DATA, MAP_SCRIPTS, validate, verify_resource
 
 PACKAGE = "pl.shivetay.lockpicklords"
 MANIFEST = f"""<manifest xmlns:android="http://schemas.android.com/apk/res/android"
@@ -13,6 +13,8 @@ MANIFEST = f"""<manifest xmlns:android="http://schemas.android.com/apk/res/andro
  <application/>
 </manifest>"""
 FILES = ["base/lib/arm64-v8a/libgodot_android.so"]
+FILES.extend("assetPackInstallTime/assets/" + path for path in MAP_DATA)
+FILES.extend(f"assetPackInstallTime/assets/sim/maps/{name}.gdc" for name in MAP_SCRIPTS)
 
 
 class BundleTest(unittest.TestCase):
@@ -54,12 +56,19 @@ class BundleTest(unittest.TestCase):
     def test_map_preview_is_absent_from_base_and_install_time_pack(self):
         for module in ("base", "assetPackInstallTime"):
             for resource in ("debug_board/panel.gdc", "debug_board/offers.json", "debug_board/pl.po",
-                             "sim/maps/generator.gdc", "data/maps/catalog.json",
+                             "sim/maps/preview.gdc", "data/maps/preview.json",
                              "addons/ll_levels/maps/plan.gdc", "data/localization/editor/pl.po"):
                 path = f"{module}/assets/{resource}"
                 with self.subTest(path=path), self.assertRaises(ValueError) as error:
                     validate(ET.fromstring(MANIFEST), FILES + [path], 8)
                 self.assertEqual(str(error.exception), path)
+
+    def test_player_maps_require_complete_runtime_in_install_time_pack(self):
+        for suffix in ("sim/maps/generator.gdc", "data/maps/catalog.json", "sim/maps/map_profiles.gdc"):
+            with self.subTest(suffix=suffix), self.assertRaises(ValueError):
+                validate(ET.fromstring(MANIFEST), [p for p in FILES if not p.endswith(suffix)], 8)
+            with self.assertRaises(ValueError):
+                validate(ET.fromstring(MANIFEST), FILES + ["base/assets/" + suffix], 8)
 
     def test_native_libraries_and_exclusions(self):
         for files in ([], FILES + ["base/lib/x86_64/libgodot_android.so"],

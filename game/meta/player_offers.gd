@@ -55,7 +55,7 @@ static func _choose(k: int, used: Dictionary, role: String, seed: int, generatio
 
 ## Zachowane karty rezerwują rodziny przed doborem nowych. Numer generacji
 ## karty wyznacza jej własny K również po odpłatnym odświeżeniu.
-static func compose(s: Dictionary, seed: int, generation: String, manual: bool, keep: int) -> Array:
+static func compose(s: Dictionary, seed: int, generation: String, manual: bool, keep: int, automatic := false) -> Array:
 	var b: Dictionary = s.get("board",{})
 	var old := {}
 	var recent := []
@@ -80,7 +80,7 @@ static func compose(s: Dictionary, seed: int, generation: String, manual: bool, 
 	for i in roles.size():
 		var role: String = roles[i]
 		var prior: Dictionary = old.get(role,{})
-		var retain := not prior.is_empty() and (not manual or role == "storm" or i == keep)
+		var retain := not automatic and not prior.is_empty() and (not manual or role == "storm" or i == keep)
 		var origin: String = prior.generation if retain else generation
 		var k := _level(role,level,guild,cap,_roll(seed,origin,role,"level"))
 		if retain and prior.k == k and not used.has(prior.family):

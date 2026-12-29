@@ -97,7 +97,7 @@ func _go(target: String) -> void:
 	if target == "SamplePlan" and page not in ["SampleRecon","SampleRun"]:
 		return
 	if target == "PlayerBoard":
-		if not _board_available():
+		if not _board_available() and not ProfileService.Slots.Store.BoardRecord.active(state):
 			return
 		offers.begin()
 	if target == "City" and not is_same(state.get("trained"),true):
@@ -124,6 +124,9 @@ func _closed_contract() -> bool:
 
 
 func _summary() -> String:
+	if ProfileService.Slots.Store.BoardRecord.active(state):
+		var a: Dictionary = state.board.active
+		return tr("PB_"+a.offer.family.to_upper())+"  ·  "+city._time(a.deadline)
 	if ProfileService.Player.Contract.active(state):
 		return tr("K4_TITLE")+"  ·  "+city._time(state.contract.deadline)
 	if run == null:
@@ -261,7 +264,7 @@ func _select(id: String) -> void:
 		"Table":
 			if ProfileService.Player.Contract.active(state):
 				_go("Contract")
-			elif _board_available():
+			elif ProfileService.Slots.Store.BoardRecord.active(state) or _board_available():
 				_go("PlayerBoard")
 			elif run == null or _closed_contract():
 				_go("Offers")

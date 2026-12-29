@@ -1,6 +1,6 @@
 extends GutTest
 
-const Profiles = preload("res://solver/map_profiles.gd")
+const Profiles = preload("res://sim/maps/map_profiles.gd")
 const World = preload("res://sim/maps/world.gd")
 
 

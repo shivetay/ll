@@ -402,3 +402,17 @@ func player_board(expected := {}, keep := -1) -> Error:
 	if expected.is_empty():
 		return Board.open(slots.store,_publish_player)
 	return Board.refresh(slots.store,expected,keep,_publish_player)
+
+
+func sign_offer(expected: Dictionary, index: int) -> Error:
+	const Deal = preload("offline/player_contract.gd")
+	if not is_ready or _uncertain_recon or main_occupied():
+		return ERR_BUSY
+	return Deal.sign_offer(slots.store,expected,index,_publish_player)
+
+
+func abandon_offer(expected: Dictionary, id: String) -> Error:
+	const Deal = preload("offline/player_contract.gd")
+	if not is_ready or _uncertain_recon:
+		return ERR_BUSY
+	return Deal.abandon(slots.store,expected,id,_publish_player)

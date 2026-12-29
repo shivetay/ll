@@ -1,7 +1,7 @@
 @tool
 extends RefCounted
 
-## Format niezależny od generatora poza APK. Nowe wersje map nie zmieniają zawartej umowy.
+## Odczyt podpisanej umowy nie zależy od aktualnego katalogu map.
 const Clock = preload("res://sim/time/world_time.gd")
 const FORMAT := 1
 const MAX_GENERATION := 9007199254740991
@@ -139,4 +139,22 @@ static func valid(s: Dictionary, owner: String) -> bool:
 			or not a.get("world") is String or a.world.is_empty() or a.get("digest") != a.world.sha256_text():
 		return false
 	var card: Dictionary = b.cards[a.slot]
-	return a.get("offer") == card and card.price.protected == a.protected
+	if a.get("offer") != card or card.price.protected != a.protected:
+		return false
+	if not b.version.begins_with("player-"):
+		return true
+	if not s.get("billing",{}).get("entries") is Dictionary or s.billing.entries.has(a.id) \
+			or a.entry != a.start+720 or a.entry+Clock.DAY > a.deadline or not fits_calendar(a.start):
+		return false
+	var w: Variant = Marshalls.base64_to_variant(a.world,false)
+	if not w is Dictionary or not w.get("map") is Dictionary or w.get("day") != a.entry/Clock.DAY+1 \
+			or not w.get("objects") is Dictionary or not w.get("staff") is Array or w.staff.is_empty() \
+			or not w.get("facts") is Array or w.facts.size() != 1 or not w.facts[0] is Dictionary:
+		return false
+	var map: Dictionary = w.map
+	var gate: Dictionary = w.facts[0]
+	return map.get("signature") == card.signature and map.get("family") == card.family \
+		and map.get("k") == card.k and map.get("attempt") == card.attempt \
+		and gate.get("topic") == "gate" and gate.get("owner") == card.signature \
+		and gate.get("from") == a.entry and gate.get("until") == a.entry+Clock.DAY \
+		and map.get("hidden") is Vector2i and gate.get("value") == map.hidden

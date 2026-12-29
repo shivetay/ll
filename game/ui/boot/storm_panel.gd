@@ -8,7 +8,7 @@ func visible_for(h: Control) -> bool:
 	var selected: bool = h.run != null and not h.run.complete() \
 		and h.run.slots.store.data.state.get("storm",{}).get("owner") == ProfileService.slots.store.id
 	return (selected or h.state.get("billing",{}).get("losses",0) >= 3) and not h.running \
-		and not ProfileService.Player.Contract.active(h.state)
+		and not ProfileService.Player.Contract.active(h.state) and not ProfileService.Slots.Store.BoardRecord.active(h.state)
 
 
 func rest(h: Control, token: Dictionary) -> void:

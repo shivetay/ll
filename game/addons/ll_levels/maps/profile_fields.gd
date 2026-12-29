@@ -2,7 +2,7 @@
 extends HFlowContainer
 
 signal changed
-const Profiles = preload("res://solver/map_profiles.gd")
+const Profiles = preload("res://sim/maps/map_profiles.gd")
 var lure := CheckBox.new()
 var fields := {}
 var guild := OptionButton.new()

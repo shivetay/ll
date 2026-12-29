@@ -6,13 +6,17 @@ var selected := 0
 var keep := -1
 var confirm := false
 var failed := false
+var decision := ""
+var notice := ""
 
 
 func begin() -> void:
 	selected = 0
 	keep = -1
 	confirm = false
-	failed = ProfileService.player_board() != OK
+	decision = ""
+	notice = ""
+	failed = not Board.Store.BoardRecord.active(ProfileService.slots.store.data.state) and ProfileService.player_board() != OK
 	token = ProfileService.slots.store.token()
 
 
@@ -21,6 +25,8 @@ func _action(h, source: Control, op: String, index := -1) -> void:
 		return
 	if token != ProfileService.slots.store.token():
 		failed = true
+	elif op in ["sign","drop","commit","cancel_decision"]:
+		_decide(h,op)
 	elif op == "card":
 		selected = index
 		confirm = false
@@ -40,13 +46,39 @@ func _action(h, source: Control, op: String, index := -1) -> void:
 	h.draw_page()
 
 
+func _decide(h, op: String) -> void:
+	notice = ""
+	if op != "commit":
+		decision = "" if op == "cancel_decision" else op
+		return
+	var status := ERR_BUSY
+	if decision == "sign":
+		status = ProfileService.sign_offer(token,selected)
+	elif decision == "drop":
+		status = ProfileService.abandon_offer(token,h.state.board.active.id)
+	if status == OK:
+		begin()
+		if failed and not Board.Store.BoardRecord.fits_calendar(ProfileService.slots.store.data.state.minute):
+			h._back()
+			return
+	elif status == ERR_UNAVAILABLE and decision == "sign":
+		notice = tr("PB_UNAVAILABLE")
+	else:
+		notice = tr("PB_RETRY")
+
+
 func draw(h) -> void:
 	h.panel(Rect2(18,16,1244,688),Color("0d161bf5"))
 	h.button("Back",Rect2(42,578,220,102),tr("HERO_BACK"),h._back)
-	h.button("Offers",Rect2(276,578,310,102),tr("PB_FIXED"),h._go.bind("Offers"),h.INK,23)
 	if failed or token != ProfileService.slots.store.token() or h.running or not Board.Store.Player.City.allowed(h.state):
+		if not h.running and not Board.Store.BoardRecord.active(h.state):
+			h.button("Offers",Rect2(276,578,310,102),tr("PB_FIXED"),h._go.bind("Offers"),h.INK,23)
 		h.label(Rect2(140,184,1000,200),tr("PB_ERROR"))
 		return
+	if Board.Store.BoardRecord.active(h.state) or decision != "":
+		_contract(h)
+		return
+	h.button("Offers",Rect2(276,578,310,102),tr("PB_FIXED"),h._go.bind("Offers"),h.INK,23)
 	var cards: Array = h.state.board.cards
 	var terms := Board.terms(h.state)
 	h.label(Rect2(42,34,600,64),tr("PB_TITLE"),36,h.GOLD,true)
@@ -66,6 +98,7 @@ func draw(h) -> void:
 		h.button("Cancel",refresh_box,tr("PB_CANCEL"),_action.bind(h,h.sheet,"cancel"))
 		h.button("Pay",Rect2(602,578,308,102),tr("PB_PAY") % terms.fee,_action.bind(h,h.sheet,"pay"),h.RED,22)
 	else:
+		h.button("Sign",Rect2(602,578,308,102),tr("PB_SIGN"),_action.bind(h,h.sheet,"sign"),h.TEAL)
 		var caption := tr("PB_REFRESH") % terms.fee
 		if not terms.available:
 			caption = tr("PB_LIMIT" if terms.used >= 3 else "PB_POOR")
@@ -81,9 +114,35 @@ func _detail(h, card: Dictionary, can_keep: bool) -> void:
 	h.label(Rect2(670,242,556,44),tr("PB_REWARD") % p.reward,23,h.GOLD)
 	h.label(Rect2(670,290,556,42),tr("PB_PROTECTED" if p.protected else "PB_NORMAL"),20)
 	h.label(Rect2(670,332,556,52),tr("PB_FINE") % [p.caught.fine,p.limited.loss,p.limited.heat],19)
-	h.label(Rect2(670,388,556,44),tr("PB_QUIT") % p.limited.abandon,19)
+	var loss: int = p.limited.abandon
+	if Board.Store.BoardRecord.active(h.state):
+		loss = mini(h.state.profile.reputation,p.abandoned.loss)
+	h.label(Rect2(670,388,556,44),tr("PB_QUIT") % loss,19)
 	if can_keep and card.storm == 0:
 		h.button("Keep",Rect2(696,438,504,96),tr("PB_UNKEEP" if keep == selected else "PB_KEEP"),
 			_action.bind(h,h.sheet,"keep"),h.TEAL,23)
 	else:
-		h.label(Rect2(684,438,528,96),tr("PB_AUTO" if card.storm else "PB_NOTICE"),21,h.MUTED)
+		h.label(Rect2(684,438,528,96),tr("PB_AUTO" if card.storm and decision == "" and not Board.Store.BoardRecord.active(h.state) else "PB_NOTICE"),21,h.MUTED)
+
+
+func _contract(h) -> void:
+	var active: Dictionary = h.state.board.get("active",{})
+	var signing := active.is_empty()
+	var card: Dictionary = h.state.board.cards[selected] if signing else active.offer
+	var due: int = h.state.minute+card.price.minutes if signing else active.deadline
+	var title := "PB_SIGN_TITLE" if signing else ("PB_DROP_TITLE" if decision == "drop" else "PB_ACTIVE")
+	h.label(Rect2(36,30,1208,72),tr(title),36,h.GOLD,true)
+	h.label(Rect2(46,125,590,70),tr("PB_"+card.family.to_upper())+"  ·  K%d" % card.k,32,h.GOLD,true)
+	h.label(Rect2(46,197,590,60),tr("PB_DUE") % h.city._time(due),23)
+	h.label(Rect2(46,264,590,68),tr("PB_"+card.role.to_upper()),24)
+	var hint := "PB_BEFORE" if signing else ("PB_DROP_HINT" if decision == "drop" else "PB_WAIT")
+	h.label(Rect2(52,335,576,188),notice if notice != "" else tr(hint),23,h.MUTED)
+	_detail(h,card,false)
+	var mid := Rect2(602,578,308,102)
+	var right := Rect2(924,578,312,102)
+	if decision == "":
+		h.button("Drop",right,tr("PB_DROP"),_action.bind(h,h.sheet,"drop"),h.RED,23)
+		return
+	h.button("Cancel",mid if signing else right,tr("PB_CANCEL"),_action.bind(h,h.sheet,"cancel_decision"))
+	h.button("Confirm",right if signing else mid,tr("PB_YES_SIGN" if signing else "PB_YES_DROP"),
+		_action.bind(h,h.sheet,"commit"),h.TEAL if signing else h.RED,22).disabled = notice != ""

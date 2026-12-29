@@ -6,7 +6,7 @@ W [LL-041](https://github.com/shivetay/ll/issues/41) mapa ma dawać wybór metod
 
 ## Decyzja
 
-[Porównanie](../../game/solver/map_profiles.gd) uruchamia dwie niezależne oceny [wariantu z drzwiami](0036-metody-a08.md). Wynik łączny wymaga obu zaliczeń. Obie oceny dotyczą jednej wizyty po przedmiot. Targowisko bez drzwi zwraca NO_DOOR w obu ocenach.
+[Porównanie](../../game/sim/maps/map_profiles.gd) uruchamia dwie niezależne oceny [wariantu z drzwiami](0036-metody-a08.md). Wynik łączny wymaga obu zaliczeń. Obie oceny dotyczą jednej wizyty po przedmiot. Targowisko bez drzwi zwraca NO_DOOR w obu ocenach.
 
 - Mapa zachowuje pełny próg K i dotychczasową próbę z jednym użyciem narzędzia po zwiadzie od świtu.
 - Gracz potrzebuje jednego podejścia. Każde podejście w obu ocenach musi osiągnąć przynajmniej 23/32 sukcesów i wymagany zapas K. Mieszany zestaw nie daje zaliczenia.

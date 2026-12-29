@@ -25,6 +25,12 @@ const ATTEMPTS := 8
 var kit := Kit.new()
 
 
+static func seed_for_version(quest: String, version: String, variant: String,
+		family: String, k: int, attempt: int) -> int:
+	var parts := [quest,version,variant,family,k,attempt]
+	return JSON.stringify(parts).sha256_text().left(8).hex_to_int() & 0x7fffffff
+
+
 static func stream(key: String, purpose: String) -> Rng:
 	var digest := (key+"/"+purpose).sha256_text()
 	return Rng.new(digest.left(15).hex_to_int(),digest.substr(15,15).hex_to_int())

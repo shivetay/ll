@@ -44,7 +44,7 @@ func _train(high := false) -> void:
 	assert_eq(h.page,"PlayerBoard")
 
 
-func test_gate_fixed_offers_and_no_signing() -> void:
+func test_gate_fixed_offers_and_sign_button() -> void:
 	tap("Table")
 	assert_eq(h.page,"Offers")
 	assert_false(h.state.has("board"))
@@ -54,7 +54,7 @@ func test_gate_fixed_offers_and_no_signing() -> void:
 		TranslationServer.set_locale(locale)
 		for i in 6:
 			tap("Card%d" % i)
-			assert_false(h.sheet.has_node("Accept"))
+			assert_true(h.sheet.has_node("Sign"))
 			for node in h.sheet.get_children():
 				if node is Label or node is Button:
 					assert_false(node.text.contains("PB_"),node.text)

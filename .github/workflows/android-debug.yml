@@ -122,10 +122,15 @@ jobs:
           grep -F "package: name='pl.shivetay.lockpicklords.debug' versionCode='$GITHUB_RUN_NUMBER'" "$RUNNER_TEMP/badging.txt"
           grep -E "^native-code: 'arm64-v8a'[[:space:]]*$" "$RUNNER_TEMP/badging.txt"
           unzip -Z1 "$apk" > "$RUNNER_TEMP/apk-files.txt"
-          if grep -E 'addons/ll_levels/|assets/sim/maps/|assets/data/maps/|data/localization/editor/|assets/solver/|assets/tests/' "$RUNNER_TEMP/apk-files.txt"; then
+          if grep -E 'addons/ll_levels/|data/localization/editor/|assets/solver/|assets/tests/' "$RUNNER_TEMP/apk-files.txt"; then
             echo "::error::Editor or test data found in Android build"
             exit 1
           fi
+          PYTHONPATH=../scripts/android python3 -c 'from bundle import check_maps; import sys; check_maps(sys.stdin.read().splitlines(), "assets/")' < "$RUNNER_TEMP/apk-files.txt"
+          for file in catalog.json world.json; do
+            unzip -p "$apk" "assets/data/maps/$file" | cmp - "../game/data/maps/$file"
+          done
+          grep -Fx "assets/core/offline/player_contract.gdc" "$RUNNER_TEMP/apk-files.txt"
           for script in panel recon sketch zone_panel zone_plan; do
             grep -Fx "assets/debug_board/$script.gdc" "$RUNNER_TEMP/apk-files.txt"
           done

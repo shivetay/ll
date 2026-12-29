@@ -3340,7 +3340,7 @@ msgid "PB_RANK_CAP"
 msgstr "Rank limit contract"
 
 msgid "PB_TITLE"
-msgstr "Item theft · Preview"
+msgstr "Item theft"
 
 msgid "PB_FIXED"
 msgstr "Fixed contracts"
@@ -3391,7 +3391,7 @@ msgid "PB_AUTO"
 msgstr "Stormy Night stays on refresh."
 
 msgid "PB_NOTICE"
-msgstr "Take the item and escape. Signing is not available yet."
+msgstr "Take the item and escape."
 
 msgid "PB_GUILD_BONUS"
 msgstr "Guild bonus"
@@ -3410,3 +3410,42 @@ msgstr "Force"
 
 msgid "PB_PREP"
 msgstr "Free 12 h scouting   ·   1 visit"
+
+msgid "PB_SIGN"
+msgstr "Sign"
+
+msgid "PB_SIGN_TITLE"
+msgstr "Sign this contract?"
+
+msgid "PB_DROP_TITLE"
+msgstr "Abandon this contract?"
+
+msgid "PB_ACTIVE"
+msgstr "Signed contract"
+
+msgid "PB_DUE"
+msgstr "Deadline · %s"
+
+msgid "PB_BEFORE"
+msgstr "Signing occupies your contract slot and counts toward initial protection. The heist is not available yet. You can keep or abandon the contract."
+
+msgid "PB_WAIT"
+msgstr "Your contract is saved. Return to the table to view it. The heist is not available yet."
+
+msgid "PB_DROP_HINT"
+msgstr "The board refreshes for free. This contract still counts toward initial protection. This cannot be undone."
+
+msgid "PB_DROP"
+msgstr "Abandon"
+
+msgid "PB_YES_SIGN"
+msgstr "Confirm signing"
+
+msgid "PB_YES_DROP"
+msgstr "Confirm abandonment"
+
+msgid "PB_UNAVAILABLE"
+msgstr "No plan could be verified under current conditions. Pick another offer or adjust your preparations."
+
+msgid "PB_RETRY"
+msgstr "Could not confirm the save. Return to the hideout and reopen the table."
