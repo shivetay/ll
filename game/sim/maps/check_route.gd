@@ -12,6 +12,7 @@ var stations := {}
 var locks := {}
 var door: Door
 var approach := {}
+var via: Variant = null
 
 
 func _init(w: Dictionary, keys: Array) -> void:
@@ -74,6 +75,17 @@ func trace(w: Dictionary, entry: Vector2i, order: Array, target: Vector2i,
 	var held := {}
 	var tick := 0
 	var events := []
+	## Punkt pośredni to próg znanej bramy. Wracamy tym samym śladem,
+	## więc zdarzenia klucza zachowują indeksy i rzeczywisty czas dojścia.
+	if via != null:
+		var room: Vector2i = via
+		var side: int = w.map.rooms[room].ports.find("X")
+		var waypoint := room*Kit.SIZE+Kit.rotate(Vector2i(5,0),side)
+		path = _path(starts,waypoint,held)
+		if path.is_empty():
+			return {"code":"NO_PLAN"}
+		tick = (path.size()-1)*Schedule.STEP
+		starts = [waypoint]
 	var stages := order.duplicate()
 	if not contact.is_empty():
 		stages.append(contact)
@@ -123,5 +135,8 @@ func trace(w: Dictionary, entry: Vector2i, order: Array, target: Vector2i,
 	var back := path.duplicate()
 	back.reverse()
 	path.append_array(back.slice(1))
-	return {"code":"OK","entry":entry,"path":path,"elapsed_s":tick,
+	var plan := {"code":"OK","entry":entry,"path":path,"elapsed_s":tick,
 		"margin_s":window-tick,"returns":returns,"events":events}
+	if via != null:
+		plan.via = via
+	return plan

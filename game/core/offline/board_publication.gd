@@ -33,6 +33,7 @@ static func replace_board(s: Dictionary, owner: String) -> Error:
 	var id: String = b.active.id
 	b.closed[id] = true
 	b.erase("active")
+	s.erase("route")
 	if Record.fits_calendar(s.minute):
 		if JSON.stringify(Catalog.ROWS).sha256_text() != Catalog.CHECKSUM:
 			return ERR_UNAVAILABLE

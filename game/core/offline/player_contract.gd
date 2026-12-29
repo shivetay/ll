@@ -85,11 +85,7 @@ static func abandon(store: Store, token: Dictionary, id: String, publish := Call
 	return Board.publish_change(store,next,request,publish)
 
 
-static func launch(store: Store, token: Dictionary, id: String, publish := Callable()) -> Error:
-	var error := store.reload_current()
-	if error != OK:
-		return error
-	var next := store.snapshot()
+static func _check_visit(store: Store, next: Dictionary, token: Dictionary, id: String) -> Error:
 	var s: Dictionary = next.state
 	if token != next.base or s.has("theft") or not Record.active(s) or s.board.active.id != id \
 			or not s.board.version.begins_with("player-") or Store.Signature.pending(s) \
@@ -97,6 +93,41 @@ static func launch(store: Store, token: Dictionary, id: String, publish := Calla
 		return ERR_BUSY
 	if not Store.Player.City.allowed(s):
 		return ERR_UNAUTHORIZED
+	return OK
+
+
+static func save_route(store: Store, token: Dictionary, id: String, entry: Array, via: Array, publish := Callable()) -> Error:
+	var error := store.reload_current()
+	if error != OK:
+		return error
+	var next := store.snapshot()
+	var s: Dictionary = next.state
+	var guard := _check_visit(store,next,token,id)
+	if guard != OK:
+		return guard
+	if s.minute > Visit.last_start(s.board.active):
+		return ERR_UNAVAILABLE
+	if entry.is_empty() and via.is_empty():
+		s.erase("route")
+	else:
+		s.route = {"id":id,"entry":entry.duplicate(),"via":via.duplicate()}
+		if not Visit.valid_route(s):
+			return ERR_INVALID_PARAMETER
+	if s.get("route") == store.data.state.get("route"):
+		return OK
+	var request := {"kind":"board/route","base":token,"id":id,"entry":entry,"via":via}
+	return Board.publish_change(store,next,request,publish)
+
+
+static func launch(store: Store, token: Dictionary, id: String, publish := Callable()) -> Error:
+	var error := store.reload_current()
+	if error != OK:
+		return error
+	var next := store.snapshot()
+	var s: Dictionary = next.state
+	var guard := _check_visit(store,next,token,id)
+	if guard != OK:
+		return guard
 	var report := Visit.player_run(s)
 	if report.is_empty():
 		return ERR_UNAVAILABLE

@@ -3554,3 +3554,48 @@ msgstr "Odwrócenie uwagi"
 
 msgid "PB_TIMER_HINT"
 msgstr "Skok trwa. Po odliczaniu zobaczysz raport."
+
+msgid "PB_PLAN"
+msgstr "Zaplanuj trasę"
+
+msgid "PB_PLAN_AUTOMATIC"
+msgstr "Plan automatyczny"
+
+msgid "PB_PLAN_ENTER"
+msgstr "Wejście %s"
+
+msgid "PB_PLAN_VIA"
+msgstr "Przez %s"
+
+msgid "PB_PLAN_DIRECT"
+msgstr "Bez przystanku"
+
+msgid "PB_PLAN_TRIAL"
+msgstr "Próba ×32"
+
+msgid "PB_PLAN_GOAL"
+msgstr "Cel %s  ·  Wejście i powrót tą samą bramą"
+
+msgid "PB_PLAN_HINT"
+msgstr "Zwiad • Wybierz bramę, potem opcjonalny przystanek."
+
+msgid "PB_PLAN_SAVED"
+msgstr "Szkic zapisany. Próba nie zużywa czasu ani sprzętu."
+
+msgid "PB_PLAN_SCORE"
+msgstr "Powodzenie %d/%d  ·  Zapas %d s"
+
+msgid "PB_PLAN_PASS"
+msgstr "Plan spełnia próg"
+
+msgid "PB_PLAN_FAIL"
+msgstr "Za duże ryzyko"
+
+msgid "PB_PLAN_NEED"
+msgstr "Wymagane %d/%d i %d s zapasu"
+
+msgid "PB_PLAN_BLOCK"
+msgstr "Brak przejścia lub sprzętu. Zmień trasę lub przygotowanie."
+
+msgid "PB_PLAN_MAP"
+msgstr "Strefy po zwiadzie"

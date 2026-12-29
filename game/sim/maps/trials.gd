@@ -9,17 +9,24 @@ const VERSION := "trials-1"
 const ACCESS_VERSION := "a08-1"
 
 
-## Wyniki Targowiska muszą pochodzić z tego samego podejścia i poziomu K.
-static func _market_evidence(plan: Dictionary, k: int) -> bool:
+## Kontekst pozwala porównać podejścia, ale próbki należą do jednej trasy.
+static func _route_id(plan: Dictionary, k: int) -> String:
+	return JSON.stringify([plan.context_id,k,plan.get("entry"),plan.method,plan.get("via"),
+		plan.get("path"),plan.get("events")]).sha256_text()
+
+
+static func _route_evidence(plan: Dictionary, k: int) -> bool:
 	if not plan.get("samples") is Array or plan.samples.size() != Evidence.COUNT:
 		return false
+	var route := _route_id(plan,k)
 	var seeds := {}
 	var hits := 0
 	var margin := -1
 	for sample: Variant in plan.samples:
 		if not sample is Dictionary or not sample.get("seed") is String or seeds.has(sample.seed) \
 				or sample.get("entry") != plan.get("entry") or sample.get("method") != plan.method \
-				or sample.get("k") != k or sample.get("context_id") != plan.context_id:
+				or sample.get("k") != k or sample.get("context_id") != plan.context_id \
+				or sample.get("route_id") != route:
 			return false
 		seeds[sample.seed] = true
 		if sample.get("code") == "SUCCESS":
@@ -50,7 +57,7 @@ static func summary(plans: Array, k: int, personal := false) -> Dictionary:
 			break
 		variant = expected
 		context = key
-		if method in Market.METHODS and (key.is_empty() or not _market_evidence(plan,k)):
+		if method != "walk" and (key.is_empty() or not _route_evidence(plan,k)):
 			continue
 		if plan.get("entry") is Vector2i and Evidence.threshold([plan],k).eligible == 1:
 			eligible[[plan.entry,method]] = plan
@@ -86,7 +93,10 @@ static func evaluate(plan: Dictionary, visit: Visit, signature: String, start_mi
 	if visit.door != null:
 		var door := visit.door
 		context.append_array([door.uses,door.key_version,door.due_s,door.discreet])
+	if plan.has("via"):
+		context.append(plan.via)
 	plan.context_id = JSON.stringify(context).sha256_text()
+	var route := _route_id(plan,visit.k) if plan.variant != VERSION else ""
 	plan.erase("hp_after")
 	plan.erase("hp_max")
 	plan.samples = []
@@ -97,8 +107,13 @@ static func evaluate(plan: Dictionary, visit: Visit, signature: String, start_mi
 	for i in Evidence.COUNT:
 		var key := "%s/%s/%d/%d" % [VERSION,signature,start_min/1440,i]
 		var sample := visit.sample(plan,key.sha256_text())
-		if visit.market != null:
+		if not route.is_empty():
 			sample.context_id = plan.context_id
+			sample.route_id = route
+			if visit.door != null:
+				sample.entry = plan.entry
+				sample.method = plan.method
+				sample.k = visit.k
 		plan.samples.append(sample)
 		if sample.code == "SUCCESS":
 			plan.hits += 1

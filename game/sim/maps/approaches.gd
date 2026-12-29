@@ -9,7 +9,7 @@ const MAX_PLANS := 5
 
 
 static func _candidate(w: Dictionary, request: Dictionary, door: Door, entry: Vector2i,
-		known: Dictionary, start_min: int, profile_key: String) -> Dictionary:
+		known: Dictionary, start_min: int, profile_key: String, via: Variant = null) -> Dictionary:
 	var reason := door.reason()
 	if reason != "":
 		return {"code":reason}
@@ -19,6 +19,7 @@ static func _candidate(w: Dictionary, request: Dictionary, door: Door, entry: Ve
 	if reason != "":
 		return {"code":reason}
 	var grid := Check.Route.new(w,keys)
+	grid.via = via
 	grid.door = door
 	var target: Vector2i = w.map.target*12+w.map.rooms[w.map.target].stations[0]
 	var plan := grid.trace(w,entry,orders.front(),target,{},start_min*60,request.get("window_s",1800))
@@ -44,11 +45,12 @@ static func run_reference(w: Dictionary, equipped := true, discreet := false) ->
 
 
 static func _open_plan(w: Dictionary, request: Dictionary, market: Market, method: String,
-		entry: Vector2i, start_min: int, profile_key: String) -> Dictionary:
+		entry: Vector2i, start_min: int, profile_key: String, via: Variant = null) -> Dictionary:
 	var error := market.reason(method)
 	if error != "":
 		return {"code":error}
 	var grid := market.grid
+	grid.via = via
 	grid.approach[market.target] = market.rear if method == "quiet" else market.side
 	var window: int = request.get("window_s",1800)
 	var plan := grid.trace(w,entry,[],market.target,{},start_min*60,window)
@@ -69,7 +71,7 @@ static func _open_plan(w: Dictionary, request: Dictionary, market: Market, metho
 
 
 static func run(w: Dictionary, options: Dictionary, gate: Dictionary = {},
-		profile_key := "", map_version := Check.World.Maps.VERSION) -> Dictionary:
+		profile_key := "", map_version := Check.World.Maps.VERSION, via: Variant = null) -> Dictionary:
 	var open_site: bool = w.get("map") is Dictionary and w.map.get("family") == "market"
 	var version := Market.VERSION if open_site else Trials.ACCESS_VERSION
 	var invalid := {"code":"BAD_REQUEST","plans":[],"rejected":[],"version":version}
@@ -91,6 +93,8 @@ static func run(w: Dictionary, options: Dictionary, gate: Dictionary = {},
 	if result.code != "OK":
 		return result
 	var known: Dictionary = context.known
+	if via != null and (not via is Vector2i or via not in known.entries or not request.has("entry") or via == request.entry):
+		return invalid
 	if w.map.hidden not in known.entries:
 		result.code = "FACT_UNAVAILABLE"
 		return result
@@ -118,10 +122,10 @@ static func run(w: Dictionary, options: Dictionary, gate: Dictionary = {},
 			var plan := {"code":"SEARCH_LIMIT"}
 			if result.plans.size() < MAX_PLANS:
 				if market != null:
-					plan = _open_plan(context.world,request,market,method,entry,result.start_min,profile_key)
+					plan = _open_plan(context.world,request,market,method,entry,result.start_min,profile_key,via)
 				else:
 					var variant := Door.new(w.map,options,method)
-					plan = _candidate(context.world,request,variant,entry,known,result.start_min,profile_key)
+					plan = _candidate(context.world,request,variant,entry,known,result.start_min,profile_key,via)
 			if plan.code != "OK":
 				result.rejected.append({"entry":entry,"method":method,"reason":plan.code})
 				continue

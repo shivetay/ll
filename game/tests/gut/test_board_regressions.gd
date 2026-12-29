@@ -60,14 +60,30 @@ func test_high_rank_alternative_depends_on_actual_player_methods() -> void:
 			assert_true(verified,card.family)
 
 
+## Przypadki graniczne mają pełny zestaw wyników dla konkretnej metody.
+func _score(plan: Dictionary, hits: int, margin: int) -> void:
+	plan.hits = hits
+	plan.margin_s = margin
+	for i in plan.samples.size():
+		plan.samples[i].code = "SUCCESS" if i < hits else "TIME_WINDOW"
+		plan.samples[i].margin_s = margin if i < hits else 0
+
+
 func test_failed_or_late_method_cannot_be_promoted_as_an_alternative() -> void:
-	var key := {"method":"key","variant":Board.Profiles.Access.Trials.ACCESS_VERSION,"context_id":"p","personal":true,
-		"entry":Vector2i.ZERO,"hits":23,"margin_s":300}
-	var force := key.merged({"method":"force","hits":22},true)
+	const Access = Board.Profiles.Access
+	const World = Board.Profiles.World
+	var w := World.populate(World.Maps.new().build("tavern",1,41),1)
+	var plans: Array = Access.run(w,{"scout":true,"uses":1},World.gate_at(w,720),"p").plans
+	var key: Dictionary = plans[0]
+	var force: Dictionary = plans[1]
+	_score(key,23,300)
+	_score(force,22,300)
 	assert_eq(Board._method([key,force],1,"key"),"key")
 	assert_eq(Board._method([force],1,"key"),"")
-	force.hits = 23
-	force.margin_s = 299
+	_score(force,23,299)
 	assert_eq(Board._method([force,key],1,"key"),"key")
-	force.margin_s = 300
+	_score(force,23,300)
 	assert_eq(Board._method([key,force],1,"key"),"force")
+	var missing := force.duplicate()
+	missing.erase("samples")
+	assert_eq(Board._method([missing],1,"key"),"")
