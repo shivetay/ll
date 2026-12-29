@@ -2,6 +2,7 @@
 extends RefCounted
 
 const BoardRecord = preload("board_record.gd")
+const OfferRun = preload("offer_run.gd")
 const Publication = preload("board_publication.gd")
 const Billing = preload("res://meta/settlement.gd")
 const Player = preload("res://meta/player.gd")
@@ -131,6 +132,7 @@ func _valid(value: Dictionary) -> bool:
 		and state.get("ranks") is Array and state.ranks.size() == 9 \
 		and state.ranks.all(func(rank: Variant) -> bool: return rank is int and rank >= 0 and rank <= 6) \
 		and Billing.valid(state) and Player.valid(state) and Signature.valid(state,id) and BoardRecord.valid(state,id) \
+		and OfferRun.valid_pending(state) and OfferRun.valid_archive(state) \
 		and state.get("draft") is Dictionary and state.get("knowledge") is Dictionary \
 		and ledger.get("seq") is int and ledger.seq >= 0 \
 		and ledger.get("ops") is Dictionary and ledger.get("rights") is Dictionary
@@ -276,6 +278,14 @@ func commit(seq: int, request: Dictionary, value: Dictionary, result: Dictionary
 		if next.visits.traces.size() > 10:
 			next.visits.traces.pop_front()
 	if seq != data.ledger.seq + 1 or not _valid(next) or next.ledger.seq != data.ledger.seq:
+		return ERR_INVALID_DATA
+	if data.state.has("theft"):
+		if request.get("kind") == "board/close":
+			if request.get("reason") != "visit" or OfferRun.Clock.left(data.state.theft) > 0:
+				return ERR_BUSY
+		elif next.state.get("theft") != data.state.theft:
+			return ERR_INVALID_DATA
+	elif next.state.has("theft") and request.get("kind") != "board/launch":
 		return ERR_INVALID_DATA
 	if BoardRecord.active(data.state):
 		var frozen: Dictionary = data.state.board.active

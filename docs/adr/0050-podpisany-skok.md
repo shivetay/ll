@@ -2,7 +2,7 @@
 
 ## Decyzja
 
-W części 19 [LL-041](https://github.com/shivetay/ll/issues/41) autor może wykonać podpisaną kradzież w edytorze Godota. Operacja jest dostępna tylko w katalogu profili podglądu. [Skok próbny w Debug](0049-skok-probny.md) i wykonanie umowy korzystają z [tej samej symulacji pojedynczego skoku](../../game/solver/single_visit.gd).
+W części 19 [LL-041](https://github.com/shivetay/ll/issues/41) autor może wykonać podpisaną kradzież w edytorze Godota. Operacja jest dostępna tylko w katalogu profili podglądu. [Skok próbny w Debug](0049-skok-probny.md) i wykonanie umowy korzystają z [tej samej symulacji pojedynczego skoku](../../game/sim/maps/single_visit.gd).
 
 [Wykonanie](../../game/solver/signed_visit.gd) używa zapisanej mapy, obsady, obiektów i potwierdzenia bramy. Sprawdza zegar, termin, zmęczenie po zwiadzie i aktualny sprzęt z uwzględnieniem szkoleniowego narzędzia. Umowa określa metodę, ale nie wskazuje konkretnego wejścia. Wybieramy pierwsze wejście spełniające próg planu dla tej metody w kolejności generatora. Brak planu blokuje wykonanie. Sam wynik pochodzi z osobnego ziarna i może oznaczać porażkę.
 

@@ -25,6 +25,12 @@ static func close(s: Dictionary, owner: String) -> Error:
 	if not b.version.begins_with("player-") or s.billing.entries.has(id):
 		return ERR_UNAVAILABLE
 	Billing.close_offer(s,b.active,due(s))
+	return replace_board(s,owner)
+
+
+static func replace_board(s: Dictionary, owner: String) -> Error:
+	var b: Dictionary = s.board
+	var id: String = b.active.id
 	b.closed[id] = true
 	b.erase("active")
 	if Record.fits_calendar(s.minute):

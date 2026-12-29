@@ -9,6 +9,7 @@ const ROOMS := ["Table","Info","Mail","Chest","Training","Workshop","Skills","Ci
 const ART := ["U19","U08","U13","A13","U20","A11","U11","U02","A08"]
 const STOCK := ["bag","worn_boots","picks","workshop","boots","scarf","belt","parts","potions","notebook","gloves","herbs"]
 const Run = preload("res://core/offline/recon_run.gd")
+var theft := preload("offer_result.gd").new()
 var offers := preload("player_board_panel.gd").new()
 var recovery := preload("storm_panel.gd").new()
 var signature := preload("signature_panel.gd").new()
@@ -36,6 +37,9 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if sheet.has_node("VisitClock"):
+		theft.tick(self)
+		return
 	signature.tick(self,delta)
 
 
@@ -51,6 +55,8 @@ func _notification(what: int) -> void:
 
 
 func _back() -> void:
+	if sheet.has_node("VisitClock"):
+		return
 	if page == "Confirm":
 		shop.command = []
 	if _trail.is_empty():
@@ -84,6 +90,8 @@ func _has_samples() -> bool:
 
 
 func _go(target: String) -> void:
+	if ProfileService.slots.store.data.state.has("theft"):
+		return
 	if target in SAMPLES and (running or not _has_samples()):
 		return
 	if target == "SampleRecon":
@@ -146,12 +154,12 @@ func _summary() -> String:
 func draw_page() -> void:
 	# Dotyk może nadal przechodzić przez starą bramę lub przycisk raportu.
 	# Pozostaw poprzedni ekran w drzewie do końca obsługi zdarzenia.
-	if page == "PlayerBoard" or page in SAMPLES or sheet.has_meta("sample"):
+	if page in ["PlayerBoard","VisitReport"] or page in SAMPLES or sheet.has_meta("sample"):
 		sheet.hide()
 		sheet.queue_free()
 		sheet = Control.new()
 		sheet.size = Vector2(1280,720)
-		if page == "PlayerBoard" or page in SAMPLES:
+		if page in ["PlayerBoard","VisitReport"] or page in SAMPLES:
 			sheet.set_meta("sample",true)
 		add_child(sheet)
 		_layout()
@@ -162,6 +170,12 @@ func draw_page() -> void:
 	state = ProfileService.slots.store.data.state
 	run = ProfileService.recon
 	running = run != null and run.journey.counting()
+	if state.has("theft"):
+		theft.countdown(self)
+		return
+	if page == "VisitReport":
+		theft.draw(self)
+		return
 	if ProfileService.Signature.pending(state):
 		signature.countdown(self)
 		return

@@ -1,0 +1,163 @@
+@tool
+extends RefCounted
+
+const Clock = preload("countdown.gd")
+const Run = preload("res://sim/time/zone_run.gd")
+const Single = preload("res://sim/maps/single_visit.gd")
+const Disk = preload("res://core/offline/disk.gd")
+const Profiles = preload("res://sim/maps/map_profiles.gd")
+const World = Profiles.World
+const Access = Profiles.Access
+
+
+static func _identity(a: Dictionary, point: Array) -> String:
+	return Disk.hash_of(["signed-1",a.id,a.digest,a.offer.quest_seed,point,a.offer.method])
+
+
+static func valid_report(a: Dictionary, r: Dictionary, world: Dictionary) -> bool:
+	var method: String = a.offer.method
+	if r.get("contract") != a.id or r.get("signature") != a.offer.signature or r.get("method") != method \
+			or r.get("start") != a.entry or r.get("finish") != a.entry+1440 or r.finish > a.deadline \
+			or not r.get("fatigue") is int or r.fatigue not in range(101) \
+			or not is_same(r.get("training"),a.offer.storm >= 4) or not r.get("tool") is String \
+			or not r.get("hp") is int or r.hp not in range(101) or (r.tool == "") != (r.hp == 0) \
+			or not r.get("lures") is int or r.lures not in range(Access.Market.MAX_LURES+1) \
+			or (method == "force" and r.hp < 10) or (method == "distract" and r.lures < 1) \
+			or not r.get("entry") is Array or r.entry.size() != 2 \
+			or not r.entry[0] is int or not r.entry[1] is int:
+		return false
+	if not world.get("map") is Dictionary or not world.map.get("entries") is Array \
+			or Vector2i(r.entry[0],r.entry[1]) not in world.map.entries:
+		return false
+	return Run.valid(r.get("run"),_identity(a,r.entry),method,
+		["TIME_WINDOW","KEY_LATE","NPC_UNAVAILABLE","NO_PLAN"],1800,r.fatigue)
+
+
+static func resolve(s: Dictionary, w: Dictionary) -> Dictionary:
+	var a: Dictionary = s.board.active
+	var offer: Dictionary = a.offer
+	# Wersja układu jest zapisana także w identyfikatorze tablicy.
+	if not w.map.get("version") is String:
+		return {}
+	var version: String = w.map.version
+	var number := version.trim_prefix("rooms-").to_int()
+	var versions := str(s.board.get("version","")).split("/")
+	if version != World.Maps.VERSION and (versions.size() != 4 or versions[2] != version \
+			or number <= 0 or version != "rooms-"+str(number) \
+			or number >= World.Maps.VERSION.trim_prefix("rooms-").to_int()):
+		return {}
+	var seed := World.Maps.seed_for_version(offer.quest_seed,version,offer.variant,
+		offer.family,offer.k,offer.attempt)
+	if s.minute != a.start or a.entry+1440 > a.deadline or a.entry+1440 > Profiles.Solo.World.MAX_MINUTE \
+			or w.map.get("seed") != seed \
+			or offer.variant != (Access.Market.VERSION if offer.family == "market" else Access.Trials.ACCESS_VERSION):
+		return {}
+	var training: bool = offer.storm >= 4
+	var p := Profiles.snapshot(Profiles.visit_state(s,training))
+	if p.is_empty():
+		return {}
+	var clock := Profiles.Solo.new(p.minute,p.fatigue,p.gold)
+	if not clock.act("scout") or clock.minute != a.entry:
+		return {}
+	# Jedynym dowodem gracza jest zachowany fakt o bramie z chwili zwiadu.
+	if not w.get("facts") is Array or w.facts.size() != 1 or not w.facts[0] is Dictionary \
+			or w.facts[0].get("topic") != "gate":
+		return {}
+	var gate := World.gate_at(w,a.entry)
+	if gate.is_empty() or gate != w.facts[0]:
+		return {}
+	# Walidator rozdziela źródła dnia wizyty od dowodu gracza.
+	# Mapa, obiekty i obsada pochodzą bezpośrednio z podpisanej umowy.
+	var visit := w.duplicate()
+	visit.facts = World.sources(w.map,w.day)
+	var options := {"scout":true,"wait_min":0,"deadline_min":a.deadline,
+		"uses":int(p.hp >= 10),"lures":p.lures,"fatigue":clock.fatigue}
+	var checked := Access.run(visit,options,gate,a.id,version)
+	if checked.code != "PLAN_OK" or checked.start_min != a.entry:
+		return {}
+	# Taka sama kolejność bram i próg pojedynczego planu jak przy wystawieniu.
+	for plan: Dictionary in checked.plans:
+		if plan.method != offer.method or not Access.Trials.summary([plan],offer.k,true).threshold.met:
+			continue
+		var point := [plan.entry.x,plan.entry.y]
+		var identity := _identity(a,point)
+		var run := Single.execute(w,options,gate,plan,identity)
+		if run.is_empty():
+			return {}
+		return {"contract":a.id,"signature":offer.signature,"entry":point,"method":plan.method,
+			"plan_s":plan.elapsed_s,"start":a.entry,"finish":a.entry+1440,"fatigue":clock.fatigue,"training":training,
+			"tool":p.tool,"hp":p.hp,"lures":p.lures,"run":run}
+	return {}
+
+
+## Podpis pozostaje bez zmian. Przesuwamy tylko czas zwiadu i wejścia w kopii wizyty.
+static func last_start(a: Dictionary) -> int:
+	return mini(a.start+720,mini(a.deadline,9999*1440-1)-2160)
+
+
+static func shifted(a: Dictionary, minute: int) -> Dictionary:
+	if minute < a.start or minute > last_start(a):
+		return {}
+	var copy := a.duplicate()
+	copy.start = minute
+	copy.entry = minute+720
+	return copy
+
+
+static func player_run(s: Dictionary) -> Dictionary:
+	var a := shifted(s.board.active,s.minute)
+	if a.is_empty():
+		return {}
+	var w: Dictionary = Marshalls.base64_to_variant(a.world,false)
+	var day: int = a.entry/1440+1
+	if day != w.day:
+		w = World.populate(w.map,day)
+		if w.is_empty():
+			return {}
+	w.facts = [World.gate_at(w,a.entry)]
+	var current := s.duplicate()
+	current.board = s.board.duplicate()
+	current.board.active = a
+	return resolve(current,w)
+
+
+static func valid_pending(s: Dictionary) -> bool:
+	if not s.has("theft"):
+		return true
+	var pending: Variant = s.theft
+	if not s.get("board",{}).has("active") or not s.board.version.begins_with("player-") \
+			or not pending is Dictionary or pending.get("phase") != "committed_hidden" \
+			or not pending.get("report") is Dictionary or not pending.get("duration_s") is int:
+		return false
+	var a := shifted(s.board.active,s.minute)
+	var r: Dictionary = pending.report
+	if a.is_empty() or pending.get("id") != a.id or not r.get("plan_s") is int or r.plan_s not in range(1,1801) \
+			or pending.duration_s != Clock.duration(r.plan_s) or pending.get("checksum") != Disk.hash_of([a.digest,r]):
+		return false
+	if not valid_report(a,r,Marshalls.base64_to_variant(a.world,false)):
+		return false
+	var profile := Profiles.snapshot(Profiles.visit_state(s,r.training))
+	return not profile.is_empty() and profile.tool == r.tool and profile.hp == r.hp and profile.lures == r.lures \
+		and mini(100,profile.fatigue+6) == r.fatigue
+
+
+## Profile techniczne sprzed PR 23 mają sam bilans bez raportu w księdze.
+static func valid_archive(s: Dictionary) -> bool:
+	var book: Dictionary = s.get("billing",{})
+	if not book.has("last_theft") or not s.get("board",{}).get("version","").begins_with("player-"):
+		return true
+	var id: Variant = book.last_theft
+	if not id is String or not s.board.closed.has(id) or not book.entries.has(id):
+		return false
+	var entry: Dictionary = book.entries[id]
+	var r: Variant = entry.get("report")
+	if not r is Dictionary or r.get("contract") != id or not entry.get("family") in World.Maps.FAMILIES \
+			or entry.get("spent") not in ["","pick","lure","training"] or not entry.get("start") is int \
+			or entry.get("finish") != entry.start+2160 or entry.finish > s.minute \
+			or r.get("start") != entry.start+720 or r.get("finish") != entry.finish \
+			or not entry.get("fatigue_after") is int or not entry.get("fatigue_before") is int \
+			or not r.get("run") is Dictionary or not r.run.get("id") is String or not r.get("fatigue") is int \
+			or r.get("method") not in ["key","force","quiet","distract"]:
+		return false
+	return Run.valid(r.run,r.run.id,r.method,["TIME_WINDOW","KEY_LATE","NPC_UNAVAILABLE","NO_PLAN"],1800,r.fatigue) \
+		and entry.reason == ("done" if r.run.code == "SUCCESS" else "escape")

@@ -77,4 +77,4 @@ static func generate(w: Dictionary, player: Dictionary, recon: Dictionary, deadl
 ## Osobny przebieg na tej samej trasie, bez wyboru wyniku z prognozy.
 static func execute(w: Dictionary, options: Dictionary, gate: Dictionary, plan: Dictionary,
 		id: String) -> Dictionary:
-	return preload("single_visit.gd").execute(w,options,gate,plan,id)
+	return preload("res://sim/maps/single_visit.gd").execute(w,options,gate,plan,id)

@@ -3430,10 +3430,10 @@ msgid "PB_DUE"
 msgstr "Deadline · %s"
 
 msgid "PB_BEFORE"
-msgstr "Signing occupies your contract slot and counts toward initial protection. The heist is not available yet. You can keep or abandon the contract."
+msgstr "Signing uses the contract slot and counts towards protection. Start within 12 h. Scouting and the visit take 36 h in total."
 
 msgid "PB_WAIT"
-msgstr "Your contract is saved. Return to the table to view it. The heist is not available yet."
+msgstr "Start by %s. Scouting takes 12 h and the visit takes 24 h. The game selects a verified plan for the agreed method. You cannot cancel after starting."
 
 msgid "PB_DROP_HINT"
 msgstr "The board refreshes for free. This contract still counts toward initial protection. This cannot be undone."
@@ -3452,3 +3452,102 @@ msgstr "No plan could be verified under current conditions. Pick another offer o
 
 msgid "PB_RETRY"
 msgstr "Could not confirm the save. Return to the hideout and reopen the table."
+
+msgid "PB_LATE"
+msgstr "There is too little time left to scout and visit. You can abandon the contract or let it expire."
+
+msgid "PB_NO_PLAN"
+msgstr "No viable plan. Check your gear and fatigue. The clock and contract are unchanged."
+
+msgid "PB_LAUNCH"
+msgstr "Launch heist"
+
+msgid "PB_GO"
+msgstr "Start now"
+
+msgid "PB_LAST"
+msgstr "Last report"
+
+msgid "PB_RUNNING"
+msgstr "Heist in progress"
+
+msgid "PB_RUN_SUCCESS"
+msgstr "Item delivered"
+
+msgid "PB_RUN_TIME_WINDOW"
+msgstr "Heist window ended"
+
+msgid "PB_RUN_KEY_LATE"
+msgstr "Key returned too late"
+
+msgid "PB_RUN_NPC_UNAVAILABLE"
+msgstr "Distraction failed"
+
+msgid "PB_RUN_NO_PLAN"
+msgstr "Heist interrupted"
+
+msgid "PB_STEP_ENTER"
+msgstr "Entry"
+
+msgid "PB_STEP_GET_KEY"
+msgstr "Get key"
+
+msgid "PB_STEP_OPEN"
+msgstr "Unlock"
+
+msgid "PB_STEP_FORCE"
+msgstr "Pick lock"
+
+msgid "PB_STEP_GIVE_BACK"
+msgstr "Return key"
+
+msgid "PB_STEP_DISTRACT"
+msgstr "Distract"
+
+msgid "PB_STEP_QUIET"
+msgstr "Sneak in"
+
+msgid "PB_STEP_TAKE"
+msgstr "Take item"
+
+msgid "PB_STEP_EXIT"
+msgstr "Exit"
+
+msgid "PB_STEP_STOP"
+msgstr "Heist stopped"
+
+msgid "PB_BALANCE"
+msgstr "Settlement"
+
+msgid "PB_STAT_GOLD"
+msgstr "Gold   %d → %d"
+
+msgid "PB_STAT_XP"
+msgstr "Experience   %d → %d"
+
+msgid "PB_STAT_REP"
+msgstr "Reputation   %d → %d"
+
+msgid "PB_STAT_HEAT"
+msgstr "Heat   %d → %d"
+
+msgid "PB_STAT_FATIGUE"
+msgstr "Fatigue   %d → %d"
+
+msgid "PB_SPENT_PICK"
+msgstr "Lockpick lost 5 durability."
+
+msgid "PB_SPENT_LURE"
+msgstr "Used one lure."
+
+msgid "PB_SPENT_TRAINING"
+msgstr "Used a borrowed lockpick."
+
+msgid "PB_UNUSED"
+msgstr "No gear consumed."
+
+msgid "PB_RANGE"
+msgstr "Scouting and visit   %s → %s"
+
+msgid "PB_DISTRACT"
+msgstr "Distraction"
