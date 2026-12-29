@@ -11,7 +11,7 @@ const Summary = preload("visit_summary.gd")
 const Disk = preload("disk.gd")
 const Profile = preload("res://core/profile.gd")
 const PARTS := ["state", "visits", "ledger"]
-const OFFER_SCHEMA := 2
+const OFFER_SCHEMA := 3
 const VERSION := {"content": "m0.1", "generator": 1, "sim": 1}
 var disk := Disk.new()
 var id: String
@@ -79,7 +79,7 @@ func create(profile: Dictionary) -> Error:
 	return _publish({"state": state, "visits": visits, "ledger": ledger}, "")
 
 
-func _valid(value: Dictionary) -> bool:
+func _valid(value: Dictionary, legacy_board := false) -> bool:
 	for key: String in PARTS:
 		if not value.get(key) is Dictionary:
 			return false
@@ -132,7 +132,7 @@ func _valid(value: Dictionary) -> bool:
 		and state.get("identity") in ["technical", "incomplete", "confirmed"] \
 		and state.get("ranks") is Array and state.ranks.size() == 9 \
 		and state.ranks.all(func(rank: Variant) -> bool: return rank is int and rank >= 0 and rank <= 6) \
-		and Billing.valid(state) and Player.valid(state) and Signature.valid(state,id) and BoardRecord.valid(state,id) \
+		and Billing.valid(state) and Player.valid(state) and Signature.valid(state,id) and BoardRecord.valid(state,id,legacy_board) \
 		and Publication.valid_prices(state) and OfferRun.valid_pending(state) \
 		and state.get("draft") is Dictionary and state.get("knowledge") is Dictionary \
 		and ledger.get("seq") is int and ledger.seq >= 0 \
@@ -187,7 +187,7 @@ func _load(manifest: Dictionary) -> Dictionary:
 			or not manifest.get("rev") is int or manifest.rev < 1 \
 			or not manifest.get("files") is Dictionary:
 		return {}
-	if manifest.get("offer_schema",1) not in [1,OFFER_SCHEMA]:
+	if manifest.get("offer_schema",1) not in [1,2,OFFER_SCHEMA]:
 		return {}
 	var value := {}
 	for key: String in PARTS:
@@ -203,11 +203,14 @@ func _load(manifest: Dictionary) -> Dictionary:
 				or part.get("generation") != generation or not part.has(key):
 			return {}
 		value[key] = part[key]
-	if value.state is Dictionary and value.state.has("route") and manifest.get("offer_schema") != OFFER_SCHEMA:
+	if value.state is Dictionary and value.state.has("route") and manifest.get("offer_schema") not in [2,OFFER_SCHEMA]:
 		return {}
 	if value.state is Dictionary and not manifest.has("offer_schema"):
 		BoardRecord.repair_risk(value.state)
 		OfferRun.upgrade_archive(value.state)
+	if manifest.get("offer_schema",1) < OFFER_SCHEMA and value.state is Dictionary and value.state.has("board"):
+		if not _valid(value,true) or not OfferRun.upgrade_items(value.state):
+			return {}
 	if not _valid(value) or manifest.get("op_seq") != value.ledger.seq \
 			or manifest.get("previous_rev") != manifest.rev - 1 or value.ledger.seq != manifest.rev - 1:
 		return {}
@@ -226,7 +229,7 @@ func open(confirm := false) -> Error:
 	var manifest := disk.read(path + "/current.json")
 	if disk.error not in [OK, ERR_FILE_CORRUPT, ERR_FILE_NOT_FOUND]:
 		return disk.error
-	if manifest.get("offer_schema",1) not in [1,OFFER_SCHEMA]:
+	if manifest.get("offer_schema",1) not in [1,2,OFFER_SCHEMA]:
 		return ERR_UNAVAILABLE
 	if not manifest.is_empty():
 		for key: String in VERSION:
@@ -375,7 +378,7 @@ func _publish(next: Dictionary, trace: String) -> Error:
 	var number := rev + 1
 	var manifest := VERSION.duplicate()
 	if next.state.has("board") and next.state.board.version.begins_with("player-"):
-		manifest.offer_schema = OFFER_SCHEMA if next.state.has("route") else 1
+		manifest.offer_schema = OFFER_SCHEMA
 	manifest.merge({"schema": 2, "profile_id": id, "generation": generation, "rev": number,
 		"previous_rev": rev, "op_seq": next.ledger.seq, "files": {}})
 	if not trace.is_empty():

@@ -89,7 +89,10 @@ func trace(w: Dictionary, entry: Vector2i, order: Array, target: Vector2i,
 	var stages := order.duplicate()
 	if not contact.is_empty():
 		stages.append(contact)
-	stages.append({"cell":target})
+	var goal := {"cell":target}
+	if w.has("prize"):
+		goal.prize = w.prize.duplicate()
+	stages.append(goal)
 	for stage: Dictionary in stages:
 		var leg := _path(starts,stage.cell,held)
 		if leg.is_empty():

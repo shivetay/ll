@@ -3599,3 +3599,12 @@ msgstr "No route or missing gear. Change route or equipment."
 
 msgid "PB_PLAN_MAP"
 msgstr "Zones after scouting"
+
+msgid "PB_ITEM_DELIVERED"
+msgstr "Delivered · %s"
+
+msgid "PB_ITEM_LOST"
+msgstr "Lost · %s"
+
+msgid "PB_ITEM_MISSED"
+msgstr "Not taken · %s"

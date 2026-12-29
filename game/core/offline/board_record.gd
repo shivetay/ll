@@ -2,6 +2,7 @@
 extends RefCounted
 
 ## Odczyt podpisanej umowy nie zależy od aktualnego katalogu map.
+const Item = preload("res://sim/maps/contract_item.gd")
 const Rates = preload("res://data/offer_rates.gd")
 const World = preload("res://sim/maps/world.gd")
 const Clock = preload("res://sim/time/world_time.gd")
@@ -75,7 +76,7 @@ static func valid_roles(b: Dictionary) -> bool:
 	return true
 
 
-static func valid(s: Dictionary, owner: String) -> bool:
+static func valid(s: Dictionary, owner: String, legacy := false) -> bool:
 	if not s.has("board"):
 		return true
 	var b: Variant = s.board
@@ -129,6 +130,10 @@ static func valid(s: Dictionary, owner: String) -> bool:
 		if c.price.protected != (accepted_before < 3) or c.price.get("minutes") != b.duration:
 			return false
 		families[c.family] = true
+	if b.version.begins_with("player-") and not legacy:
+		for c: Dictionary in b.cards+b.get("hidden",[]):
+			if not Item.KINDS.has(c.family) or c.get("item") != Item.for_card(c,b.seed):
+				return false
 	if not b.has("active"):
 		return true
 	var a: Variant = b.active
@@ -161,7 +166,9 @@ static func valid(s: Dictionary, owner: String) -> bool:
 	if expected.is_empty():
 		return false
 	expected.facts = [World.gate_at(expected,a.entry)]
-	return w == expected
+	if w != expected:
+		return false
+	return legacy or (a.get("prize") is Dictionary and not a.prize.is_empty() and a.prize == Item.place(w,card.item))
 
 
 ## Starszy zapis mógł przyjąć nieprawidłową liczbę czaszek w obu kopiach.

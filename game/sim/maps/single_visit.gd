@@ -1,12 +1,16 @@
 @tool
 extends RefCounted
 
+const Item = preload("contract_item.gd")
 const Access = preload("res://sim/maps/approaches.gd")
 
 
 ## Osobny przebieg na tej samej trasie, bez wyboru wyniku z prognozy.
 static func execute(w: Dictionary, options: Dictionary, gate: Dictionary, plan: Dictionary,
-		id: String) -> Dictionary:
+		id: String, proof := {}) -> Dictionary:
+	proof.clear()
+	if w.has("prize") and (not w.prize is Dictionary or w.prize.is_empty() or Item.place(w,w.prize) != w.prize):
+		return {}
 	var start: int = gate.from+options.wait_min
 	var key := ("single-1/"+id+"/"+str(start)).sha256_text()
 	for sample: Dictionary in plan.samples:
@@ -24,6 +28,12 @@ static func execute(w: Dictionary, options: Dictionary, gate: Dictionary, plan: 
 	if door == null:
 		visit.market = Access.Market.new(world,options)
 	var outcome := visit.sample(plan,key,true)
+	if outcome.code == "MISSING_TARGET":
+		return {}
+	if w.has("prize"):
+		if outcome.code == "SUCCESS" and outcome.get("extracted_id") != w.prize.id:
+			return {}
+		proof.merge(Item.receipt(w.prize,outcome.get("taken_id",""),outcome.get("extracted_id","")))
 	var steps := []
 	if outcome.entry_tick >= 0:
 		steps.append(["ENTER",0,outcome.entry_tick])

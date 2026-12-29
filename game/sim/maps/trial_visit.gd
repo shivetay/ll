@@ -1,11 +1,13 @@
 @tool
 extends RefCounted
 
+const Item = preload("contract_item.gd")
 const World = preload("world.gd")
 const Market = preload("market.gd")
 const Door = preload("door.gd")
 const Route = preload("check_route.gd")
 
+var prize := {}
 var k: int
 var start_s: int
 var window: int
@@ -30,6 +32,11 @@ var held := {}
 
 func _init(w: Dictionary, request: Dictionary, start_min: int) -> void:
 	k = w.map.k
+	if w.has("prize"):
+		if w.prize is Dictionary:
+			prize = w.prize.duplicate()
+		if prize.is_empty() or prize != Item.place(w,prize):
+			prize = {"invalid":true}
 	start_s = start_min*60
 	window = request.get("window_s",1800)
 	hidden = w.map.hidden
@@ -196,7 +203,7 @@ func _event(event: Dictionary, path: Array) -> String:
 			result.contact = data.id
 			result.margin_s = mini(result.margin_s,end-result.tick)
 		"take":
-			if result.cell != target or result.taken:
+			if data.get("prize",{}) != prize or prize.has("invalid") or result.cell != target or result.taken:
 				return "MISSING_TARGET"
 			if held.size() != required_keys.size() or result.contact != required_contact.get("id",""):
 				return "NO_PLAN"
@@ -208,6 +215,8 @@ func _event(event: Dictionary, path: Array) -> String:
 				if failure != "":
 					return failure
 			result.taken = true
+			if not prize.is_empty():
+				result.taken_id = prize.id
 		_:
 			return "NO_PLAN"
 	return ""
@@ -269,6 +278,8 @@ func sample(plan: Dictionary, seed_key: String, record := false) -> Dictionary:
 			or result.returns.size() != required_keys.size() or result.contact != required_contact.get("id",""):
 		result.code = "NO_PLAN"
 	else:
+		if not prize.is_empty():
+			result.extracted_id = result.taken_id
 		result.code = "SUCCESS"
 		result.margin_s = mini(result.margin_s,window-result.tick)
 		if plan.entry == hidden:

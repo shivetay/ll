@@ -101,4 +101,4 @@ func draw(h) -> void:
 	h.button("Back",Rect2(40,578,220,102),tr("HERO_BACK"),h._back)
 	h.button("Auto",Rect2(834,578,406,102),tr("PB_PLAN_AUTOMATIC"),_edit.bind(h,h.sheet,"save"),h.INK,23)
 	h.button("Trial",Rect2(276,578,310,102),tr("PB_PLAN_TRIAL"),_edit.bind(h,h.sheet,"trial"),h.TEAL,23)
-	h.label(Rect2(596,578,222,102),tr("PB_"+card.family.to_upper()+"_GOAL"),20,h.GOLD,true)
+	h.label(Rect2(596,578,222,102),h.theft.item_label(card.item),20,h.GOLD,true).name = "Item"

@@ -126,6 +126,10 @@ func test_unknown_layout_and_active_contract_never_charge() -> void:
 	var store := slots.store
 	var next := store.snapshot()
 	next.state.board.cards[1].quest_seed = "unknown".sha256_text()
+	assert_eq(store.commit(next.ledger.seq+1,{"wrong_item":true},next,{}),ERR_INVALID_DATA)
+	# Spójna karta ze starszego, nieznanego katalogu nadal nie pozwala pobrać opłaty.
+	var card: Dictionary = next.state.board.cards[1]
+	card.item = Api.Offers.Item.for_card(card,next.state.board.seed)
 	assert_eq(store.commit(next.ledger.seq+1,{"bad_layout":true},next,{}),OK)
 	var before := store.snapshot()
 	assert_eq(Api.open(store),ERR_UNAVAILABLE)
