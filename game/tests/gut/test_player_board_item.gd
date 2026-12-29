@@ -114,3 +114,41 @@ func test_escape_with_stolen_item_does_not_pay() -> void:
 	assert_eq(s.billing.entries[id].reason,"escape")
 	assert_eq(s.billing.entries[id].loot,"lost")
 	assert_false(s.hero.awards.has(id))
+
+
+func test_resealed_replacements_fail_before_settlement() -> void:
+	var store := slots.store
+	assert_eq(Api.sign_offer(store,store.token(),0),OK)
+	var id: String = store.data.state.board.active.id
+	assert_eq(Api.launch(store,store.token(),id),OK)
+	Api.Clock.finish(id)
+	for field in ["seed","ref","missing","run"]:
+		var save := store.snapshot()
+		var s: Dictionary = save.state
+		var b: Dictionary = s.board
+		var a: Dictionary = b.active
+		var r: Dictionary = s.theft.report
+		match field:
+			"seed":
+				b.seed += 1
+				for card: Dictionary in b.cards+b.get("hidden",[]):
+					card.item = Api.Visit.Item.for_card(card,b.seed)
+				a.offer.item = b.cards[a.slot].item.duplicate()
+				a.prize.id = a.offer.item.id
+				for key in ["id","taken","extracted"]:
+					r.item[key] = a.prize.id
+				assert_ne(Api.Visit._identity(a,r.entry),r.run.id)
+				r.run.id = Api.Visit._identity(a,r.entry)
+			"ref":
+				a.prize.ref = "0/0/I2"
+				r.item.ref = a.prize.ref
+			"missing":
+				a.prize.erase("ref")
+				r.item.erase("ref")
+			"run":
+				r.run.id = "other"
+		s.theft.checksum = Slots.Disk.hash_of([a.digest,r])
+		assert_false(store._valid(save),field)
+		var before := s.duplicate(true)
+		assert_false(Api.Settlement.apply(s,r,store.id),field)
+		assert_true(s == before,field)

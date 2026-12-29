@@ -2,7 +2,8 @@
 extends RefCounted
 
 const Profiles = preload("res://sim/maps/map_profiles.gd")
-const Item = preload("res://sim/maps/contract_item.gd")
+const Record = preload("res://core/offline/board_record.gd")
+const Visit = preload("res://core/offline/offer_run.gd")
 const Billing = preload("settlement.gd")
 
 
@@ -16,8 +17,8 @@ static func apply(s: Dictionary, report: Dictionary, owner := "") -> bool:
 			or not price.get("skulls") is int or price.skulls not in range(1,6):
 		return false
 	if s.board.get("version","").begins_with("player-"):
-		if s.get("theft",{}).get("report") != report or offer.get("item") != Item.for_card(offer,s.board.seed) \
-				or not Item.matches(a,report):
+		if s.get("theft",{}).get("report") != report or not Record.valid(s,owner) \
+				or not Visit.valid_pending(s):
 			return false
 	var p := Profiles.snapshot(Profiles.visit_state(s,report.training))
 	if p.is_empty() or p.tool != report.tool or p.hp != report.hp or p.lures != report.lures:

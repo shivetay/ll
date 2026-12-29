@@ -73,3 +73,23 @@ func test_interruption_after_pickup_is_not_delivery() -> void:
 	assert_eq(proof.taken,w.prize.id)
 	assert_eq(proof.extracted,"")
 	assert_eq(run.steps.back()[0],"STOP")
+
+
+func test_different_cups_cannot_jointly_meet_the_map_threshold() -> void:
+	var w := World.populate(World.Maps.new().build("market",1,41),1)
+	var plans := []
+	for letter: String in ["a","b"]:
+		w.prize = Item.place(w,{"kind":"cup","id":letter.repeat(64)})
+		var result := Access.run_reference(w)
+		assert_true(result.threshold.met)
+		var subset: Array = result.plans.slice(0,2) if letter == "a" else result.plans.slice(2)
+		assert_false(Access.Trials.summary(subset,1).threshold.met)
+		plans.append_array(subset)
+	assert_false(Access.Trials.summary(plans,1).threshold.met)
+
+
+func test_bad_prize_rejected_before_pathfinding() -> void:
+	var w := World.populate(World.Maps.new().build("market",1,41),1)
+	for value: Variant in [42,null,{},{"id":42}]:
+		w.prize = value
+		assert_eq(Access.run_reference(w).get("code"),"MISSING_TARGET")

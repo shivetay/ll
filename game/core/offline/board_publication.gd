@@ -54,7 +54,7 @@ static func replace_board(s: Dictionary, owner: String) -> Error:
 static func compose(s: Dictionary, owner: String, generation: int, manual: bool, keep: int, automatic := false) -> Error:
 	var old: Dictionary = s.get("board",{})
 	var quote := terms(s)
-	var seed := owner.sha256_text().left(8).hex_to_int()
+	var seed := Record.player_seed(owner)
 	var cards := Offers.compose(s,seed,str(generation),manual,keep,automatic)
 	if cards.is_empty() or (keep >= 0 and (keep >= cards.size() or cards[keep].signature != old.cards[keep].signature)):
 		return ERR_UNAVAILABLE

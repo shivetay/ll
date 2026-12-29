@@ -58,6 +58,9 @@ func test_read_legacy_hidden_result_with_broken_risk_without_rerolling() -> void
 	var file := store.path.path_join("%d/state.json" % store.rev)
 	var part := store.disk.read(file,false)
 	var b: Dictionary = part.state.board
+	var r: Dictionary = part.state.theft.report
+	r.run.id = Api.Visit._simulation_key(b.active,r.entry)
+	part.state.theft.checksum = Slots.Disk.hash_of([b.active.digest,r])
 	b.cards[0].price.skulls = 0
 	b.active.offer.price.skulls = 0
 	var raw := JSON.stringify(part)

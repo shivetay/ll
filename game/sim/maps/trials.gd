@@ -99,6 +99,8 @@ static func evaluate(plan: Dictionary, visit: Visit, signature: String, start_mi
 	# Dane poprzedniego wykonania nie mogą przejść do nowej oceny.
 	plan.personal = not visit.profile_key.is_empty()
 	var context := [signature,start_min,visit.window,visit.gate_from,visit.gate_until,visit.profile_key]
+	if not visit.prize.is_empty():
+		context.append(visit.prize)
 	if visit.market != null:
 		plan.variant = Market.VERSION
 		var market := visit.market

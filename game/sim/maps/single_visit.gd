@@ -9,7 +9,7 @@ const Access = preload("res://sim/maps/approaches.gd")
 static func execute(w: Dictionary, options: Dictionary, gate: Dictionary, plan: Dictionary,
 		id: String, proof := {}) -> Dictionary:
 	proof.clear()
-	if w.has("prize") and (not w.prize is Dictionary or w.prize.is_empty() or Item.place(w,w.prize) != w.prize):
+	if not Item.valid_target(w):
 		return {}
 	var start: int = gate.from+options.wait_min
 	var key := ("single-1/"+id+"/"+str(start)).sha256_text()

@@ -31,6 +31,12 @@ static func place(w: Dictionary, item: Dictionary) -> Dictionary:
 	return {"id":item.id,"kind":item.kind,"ref":ref,"anchor":obj.type}
 
 
+static func valid_target(w: Dictionary) -> bool:
+	if not w.has("prize"):
+		return true
+	return w.prize is Dictionary and not w.prize.is_empty() and place(w,w.prize) == w.prize
+
+
 static func receipt(prize: Dictionary, taken: String, extracted: String) -> Dictionary:
 	return prize.merged({"taken":taken,"extracted":extracted})
 
@@ -59,7 +65,7 @@ static func valid_receipt(family: String, report: Dictionary) -> bool:
 	return item == from_steps(prize,report.run)
 
 
-static func matches(a: Dictionary, report: Dictionary) -> bool:
+static func matches(a: Dictionary, report: Dictionary, expected_id: String) -> bool:
 	if not a.get("prize") is Dictionary or not a.offer.get("item") is Dictionary \
 			or not report.get("item") is Dictionary or report.get("contract") != a.id \
 			or report.get("signature") != a.offer.signature or report.get("method") != a.offer.method:
@@ -69,7 +75,7 @@ static func matches(a: Dictionary, report: Dictionary) -> bool:
 			or prize.kind != KINDS.get(a.offer.family):
 		return false
 	if not report.get("run") is Dictionary or not report.run.get("id") is String or not report.get("fatigue") is int \
-			or not Run.valid(report.run,report.run.id,report.method,["TIME_WINDOW","KEY_LATE","NPC_UNAVAILABLE","NO_PLAN"],1800,report.fatigue):
+			or not Run.valid(report.run,expected_id,report.method,["TIME_WINDOW","KEY_LATE","NPC_UNAVAILABLE","NO_PLAN"],1800,report.fatigue):
 		return false
 	var steps: Array = report.run.steps
 	if steps.is_empty() or report.item != from_steps(prize,report.run):

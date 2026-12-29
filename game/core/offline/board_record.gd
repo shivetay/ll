@@ -76,6 +76,10 @@ static func valid_roles(b: Dictionary) -> bool:
 	return true
 
 
+static func player_seed(owner: String) -> int:
+	return owner.sha256_text().left(8).hex_to_int()
+
+
 static func valid(s: Dictionary, owner: String, legacy := false) -> bool:
 	if not s.has("board"):
 		return true
@@ -88,6 +92,8 @@ static func valid(s: Dictionary, owner: String, legacy := false) -> bool:
 			or not b.get("accepted") is int or b.accepted < 0 or b.accepted != s.get("billing",{}).get("accepted_random",0) \
 			or not b.get("closed") is Dictionary or not b.get("history") is Array or b.history.size() not in range(1,11) \
 			or not b.get("cards") is Array or b.cards.size() not in range(3,7):
+		return false
+	if b.version.begins_with("player-") and b.seed != player_seed(owner):
 		return false
 	if not valid_roles(b):
 		return false
