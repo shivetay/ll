@@ -1,6 +1,7 @@
 import configparser
 import unittest
 from io import BytesIO
+from pathlib import Path
 from zipfile import ZipFile
 from xml.etree import ElementTree as ET
 
@@ -63,8 +64,13 @@ class BundleTest(unittest.TestCase):
                     validate(ET.fromstring(MANIFEST), FILES + [path], 8)
                 self.assertEqual(str(error.exception), path)
 
+    def test_map_scripts_match_runtime_sources(self):
+        maps = Path(__file__).resolve().parents[2] / "game/sim/maps"
+        self.assertEqual(MAP_SCRIPTS, {script.stem for script in maps.glob("*.gd")})
+
     def test_player_maps_require_complete_runtime_in_install_time_pack(self):
-        for suffix in ("sim/maps/generator.gdc", "data/maps/catalog.json", "sim/maps/map_profiles.gdc"):
+        for suffix in ("sim/maps/generator.gdc", "data/maps/catalog.json", "sim/maps/map_profiles.gdc",
+                       "sim/maps/contract_item.gdc"):
             with self.subTest(suffix=suffix), self.assertRaises(ValueError):
                 validate(ET.fromstring(MANIFEST), [p for p in FILES if not p.endswith(suffix)], 8)
             with self.assertRaises(ValueError):
