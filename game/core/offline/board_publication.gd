@@ -25,6 +25,12 @@ static func close(s: Dictionary, owner: String) -> Error:
 	if not b.version.begins_with("player-") or s.billing.entries.has(id):
 		return ERR_UNAVAILABLE
 	Billing.close_offer(s,b.active,due(s))
+	return replace_board(s,owner)
+
+
+static func replace_board(s: Dictionary, owner: String) -> Error:
+	var b: Dictionary = s.board
+	var id: String = b.active.id
 	b.closed[id] = true
 	b.erase("active")
 	if Record.fits_calendar(s.minute):
@@ -71,3 +77,17 @@ static func compose(s: Dictionary, owner: String, generation: int, manual: bool,
 			board.hidden = hidden
 	s.board = board
 	return OK
+
+
+static func valid_prices(s: Dictionary) -> bool:
+	if not s.has("board") or not s.board.version.begins_with("player-"):
+		return true
+	## Po ostatnim starcie pozostaje historyczna tablica z wykorzystaną ochroną.
+	if not Record.active(s) and not Record.fits_calendar(s.minute):
+		return true
+	if s.board.duration != Offers.DURATION:
+		return false
+	for card: Dictionary in s.board.cards+s.board.get("hidden",[]):
+		if not Offers.Price.valid_theft(card):
+			return false
+	return true

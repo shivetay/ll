@@ -112,3 +112,15 @@ static func compare_snapshot(w: Dictionary, profile: Dictionary, deadline: int, 
 		player = player_plan(w,profile,deadline,evidence,allow_scout)
 	return {"reference":reference,"player":player,
 		"available":reference.code == "THRESHOLD_MET" and player.code == "PLAN_OK"}
+
+
+static func visit_state(state: Dictionary, training_kit: bool) -> Dictionary:
+	if not training_kit:
+		return state
+	# Wytrych tylko w kopii wizyty. Nie zużywamy narzędzia właściciela.
+	var visit := state.duplicate(true)
+	visit.hero.kit.picks = 1
+	visit.erase("goods")
+	visit.goods = Economy.stock(visit)
+	visit.goods.selected = "1"
+	return visit

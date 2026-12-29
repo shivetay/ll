@@ -2,6 +2,7 @@
 extends RefCounted
 
 ## Odczyt podpisanej umowy nie zależy od aktualnego katalogu map.
+const Rates = preload("res://data/offer_rates.gd")
 const World = preload("res://sim/maps/world.gd")
 const Clock = preload("res://sim/time/world_time.gd")
 const FORMAT := 1
@@ -144,7 +145,7 @@ static func valid(s: Dictionary, owner: String) -> bool:
 		return false
 	if not b.version.begins_with("player-"):
 		return true
-	if not s.get("billing",{}).get("entries") is Dictionary or s.billing.entries.has(a.id) \
+	if not is_same(card.price.get("skulls"),Rates.risk(card.k)) or not s.get("billing",{}).get("entries") is Dictionary or s.billing.entries.has(a.id) \
 			or a.entry != a.start+720 or a.entry+Clock.DAY > a.deadline or not fits_calendar(a.start):
 		return false
 	var w: Variant = Marshalls.base64_to_variant(a.world,false)
@@ -161,3 +162,19 @@ static func valid(s: Dictionary, owner: String) -> bool:
 		return false
 	expected.facts = [World.gate_at(expected,a.entry)]
 	return w == expected
+
+
+## Starszy zapis mógł przyjąć nieprawidłową liczbę czaszek w obu kopiach.
+## Odtwarzamy tylko pole wyliczalne z K. Rozbieżne kopie odrzuci walidator.
+static func repair_risk(s: Dictionary) -> void:
+	if not active(s) or not s.board.get("version") is String or not s.board.version.begins_with("player-"):
+		return
+	var b: Dictionary = s.board
+	var a: Variant = b.active
+	if not a is Dictionary or not a.get("slot") is int or not b.get("cards") is Array \
+			or a.slot not in range(b.cards.size()) or not a.get("offer") is Dictionary or a.offer != b.cards[a.slot] \
+			or not a.offer.get("price") is Dictionary or not a.offer.get("k") is int or a.offer.k not in range(1,31):
+		return
+	var risk := Rates.risk(a.offer.k)
+	a.offer.price.skulls = risk
+	b.cards[a.slot].price.skulls = risk

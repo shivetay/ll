@@ -185,8 +185,13 @@ static func return_home(s: Dictionary, report: Dictionary) -> void:
 	s.minute = solo.minute
 	Contract.expire(s)
 	s.fatigue = solo.fatigue
+	finish_visit(s,report.get("contract") in ["DONE","FAILED"])
+
+
+static func finish_visit(s: Dictionary, closed: bool) -> void:
+	var c := stock(s)
 	c.meal = false
-	if report.get("contract") in ["DONE","FAILED"]:
+	if closed:
 		c.closed += 1
 		if c.closed % 5 == 0:
 			c.market = World.at(s.minute).day + 1

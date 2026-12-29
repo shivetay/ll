@@ -23,15 +23,16 @@ static func quote(kind: String, k: int, level: int, guild: int, modifier := "nor
 		return {}
 	var low := k <= level-4
 	var bonus := level > cap and k == cap
+	return _rates(kind,k,modifier,low,bonus)
+
+
+static func _rates(kind: String, k: int, modifier: String, low: bool, bonus: bool) -> Dictionary:
+	var rates: Array = Catalog.RATES[kind]
 	var progress := 50 if low and not bonus else 100
 	var money: int = (40+25*k)*rates[1]*Catalog.GOLD[modifier]*(60 if low else 100)
 	var xp: int = (30+12*k)*rates[2]*progress
 	var reputation: int = (6+2*k)*rates[3]*(125 if bonus else progress)
-	var skulls := 1
-	for threshold in [6,11,16,23]:
-		if k >= threshold:
-			skulls += 1
-	return {"kind":kind,"k":k,"skulls":skulls,"modifier":modifier,"low":low,"cap_bonus":bonus,
+	return {"kind":kind,"k":k,"skulls":Catalog.risk(k),"modifier":modifier,"low":low,"cap_bonus":bonus,
 		"reward":[(money+500000)/1000000,(xp+5000)/10000,(reputation+5000)/10000]}
 
 
@@ -67,3 +68,25 @@ static func theft(state: Dictionary, k: int, tier: int, duration: int, protected
 		"heat":mini(price.caught.heat,100-state.profile.heat),
 		"abandon":mini(price.abandoned.loss,reputation)}
 	return price
+
+
+## Sprawdzamy wycenę zamrożoną przy publikacji, bez użycia dzisiejszego salda ani rangi.
+static func valid_theft(card: Dictionary) -> bool:
+	var p: Dictionary = card.price
+	var storm: bool = card.storm > 0
+	if not p.get("low") is bool or not p.get("cap_bonus") is bool or not p.get("wallet") is int \
+			or p.wallet < 0 or p.wallet > 2147483647 or not p.get("limited") is Dictionary:
+		return false
+	var base := _rates("theft",card.k,"storm" if storm else "normal",p.low,p.cap_bonus)
+	for key: String in base:
+		if p.get(key) != base[key]:
+			return false
+	var caught := Settlement.penalty("caught",card.k,p.wallet,p.protected)
+	var quit := Settlement.penalty("waived" if storm else "abandoned",card.k,p.wallet,p.protected)
+	if p.get("caught") != caught or p.get("abandoned") != quit:
+		return false
+	var limits := {"loss":caught.loss,"heat":caught.heat,"abandon":quit.loss}
+	for key: String in limits:
+		if not p.limited.get(key) is int or p.limited[key] < 0 or p.limited[key] > limits[key]:
+			return false
+	return true

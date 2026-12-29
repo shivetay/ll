@@ -200,15 +200,7 @@ static func _family(key: String, k: int, used: Dictionary, role: String) -> Stri
 
 
 static func visit_state(state: Dictionary, training_kit: bool) -> Dictionary:
-	if not training_kit:
-		return state
-	# Wytrych tylko w kopii wizyty. Nie zużywamy narzędzia właściciela.
-	var visit := state.duplicate(true)
-	visit.hero.kit.picks = 1
-	visit.erase("goods")
-	visit.goods = Profiles.Economy.stock(visit)
-	visit.goods.selected = "1"
-	return visit
+	return Profiles.visit_state(state,training_kit)
 
 
 ## Jedno wywołanie sprawdza najwyżej jeden układ. Dopiero komplet trafia do wyniku.

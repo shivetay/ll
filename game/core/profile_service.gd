@@ -1,5 +1,6 @@
 extends Node
 
+const Deal = preload("offline/player_contract.gd")
 const Billing = preload("res://meta/settlement.gd")
 const Signature = preload("offline/signature_run.gd")
 const Economy = preload("res://meta/economy.gd")
@@ -122,7 +123,7 @@ func active(practice: bool) -> Journey:
 
 
 func visit(plan: Dictionary, dry: bool, practice := false, confirmed: Dictionary = {}) -> Error:
-	if _uncertain_recon or (is_ready and Signature.pending(slots.store.data.state)):
+	if _uncertain_recon or (is_ready and (Signature.pending(slots.store.data.state) or slots.store.data.state.has("theft"))):
 		return ERR_BUSY
 	if recon != null and recon.journey != null and recon.slots.store.data.visits.phase in ["intent", "committed_hidden"]:
 		return ERR_BUSY
@@ -205,7 +206,7 @@ func main_occupied() -> bool:
 
 
 func change(command: Array, expected: Dictionary) -> Error:
-	if not is_ready or slots.store.token() != expected or command.is_empty() or _uncertain_recon:
+	if not is_ready or slots.store.token() != expected or command.is_empty() or _uncertain_recon or slots.store.data.state.has("theft"):
 		return ERR_BUSY
 	## Zapisany wynik K4 należy do profilu i nie wymaga odczytu oddzielnego slotu M1.
 	var reveal := command.slice(0,2) == ["k4","reveal"] and Signature.pending(slots.store.data.state)
@@ -405,14 +406,24 @@ func player_board(expected := {}, keep := -1) -> Error:
 
 
 func sign_offer(expected: Dictionary, index: int) -> Error:
-	const Deal = preload("offline/player_contract.gd")
 	if not is_ready or _uncertain_recon or main_occupied():
 		return ERR_BUSY
 	return Deal.sign_offer(slots.store,expected,index,_publish_player)
 
 
 func abandon_offer(expected: Dictionary, id: String) -> Error:
-	const Deal = preload("offline/player_contract.gd")
 	if not is_ready or _uncertain_recon:
 		return ERR_BUSY
 	return Deal.abandon(slots.store,expected,id,_publish_player)
+
+
+func launch_offer(expected: Dictionary, id: String) -> Error:
+	if not is_ready or _uncertain_recon or slots.store.token() != expected:
+		return ERR_BUSY
+	return Deal.launch(slots.store,expected,id,_publish_player)
+
+
+func reveal_offer(expected: Dictionary, id: String) -> Error:
+	if not is_ready:
+		return ERR_BUSY
+	return Deal.reveal(slots.store,expected,id,_publish_player)

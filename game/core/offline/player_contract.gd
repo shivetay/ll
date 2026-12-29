@@ -1,5 +1,8 @@
 extends RefCounted
 
+const Visit = preload("offer_run.gd")
+const Clock = Visit.Clock
+const Settlement = preload("res://meta/offer_settlement.gd")
 const Board = preload("player_board.gd")
 const Store = Board.Store
 const Record = Store.BoardRecord
@@ -15,7 +18,7 @@ static func _world(s: Dictionary, card: Dictionary) -> Dictionary:
 	if map.get("signature") != card.signature:
 		return {}
 	var world := Profiles.World.populate(map,s.minute/1440+1)
-	var profile := Profiles.snapshot(s)
+	var profile := Profiles.snapshot(Profiles.visit_state(s,card.storm >= 4))
 	if world.is_empty() or profile.is_empty():
 		return {}
 	var visit := Profiles.player_plan(world,profile,s.minute+Board.Offers.DURATION,{},true)
@@ -73,10 +76,59 @@ static func abandon(store: Store, token: Dictionary, id: String, publish := Call
 		return error
 	var next := store.snapshot()
 	var s: Dictionary = next.state
-	if token != next.base or not Record.active(s) or s.board.active.id != id:
+	if s.has("theft") or token != next.base or not Record.active(s) or s.board.active.id != id:
 		return ERR_BUSY
 	var status := Board.close(s,store.id)
 	if status != OK:
 		return status
 	var request := {"kind":"board/close","base":token,"id":id,"reason":"abandon"}
 	return Board.publish_change(store,next,request,publish)
+
+
+static func launch(store: Store, token: Dictionary, id: String, publish := Callable()) -> Error:
+	var error := store.reload_current()
+	if error != OK:
+		return error
+	var next := store.snapshot()
+	var s: Dictionary = next.state
+	if token != next.base or s.has("theft") or not Record.active(s) or s.board.active.id != id \
+			or not s.board.version.begins_with("player-") or Store.Signature.pending(s) \
+			or next.visits.phase in ["intent","committed_hidden"] or store.m1_reserved():
+		return ERR_BUSY
+	if not Store.Player.City.allowed(s):
+		return ERR_UNAUTHORIZED
+	var report := Visit.player_run(s)
+	if report.is_empty():
+		return ERR_UNAVAILABLE
+	s.theft = {"phase":"committed_hidden","id":id,"duration_s":Clock.duration(report.plan_s),
+		"report":report,"checksum":Store.Disk.hash_of([s.board.active.digest,report])}
+	var request := {"kind":"board/launch","base":token,"id":id}
+	var status := Board.publish_change(store,next,request,publish)
+	if status == OK:
+		Clock.start(id)
+	return status
+
+
+static func reveal(store: Store, token: Dictionary, id: String, publish := Callable()) -> Error:
+	var error := store.reload_current()
+	if error != OK:
+		return error
+	var next := store.snapshot()
+	var s: Dictionary = next.state
+	if token != next.base or not s.has("theft") or s.theft.id != id or Clock.left(s.theft) > 0:
+		return ERR_BUSY
+	var report: Dictionary = s.theft.report
+	if not Settlement.apply(s,report,store.id):
+		return ERR_INVALID_DATA
+	s.billing.entries[id].report = report
+	s.billing.entries[id].family = s.board.active.offer.family
+	s.billing.entries[id] = Store.Disk.seal(s.billing.entries[id])
+	s.erase("theft")
+	var status := Board.replace_board(s,store.id)
+	if status != OK:
+		return status
+	var request := {"kind":"board/close","base":token,"id":id,"reason":"visit"}
+	status = Board.publish_change(store,next,request,publish)
+	if status == OK:
+		Clock.finish(id)
+	return status

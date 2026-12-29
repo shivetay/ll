@@ -3430,10 +3430,10 @@ msgid "PB_DUE"
 msgstr "Termin · %s"
 
 msgid "PB_BEFORE"
-msgstr "Podpis zajmie miejsce na umowę i wliczy się do limitu ochrony. Skok nie jest jeszcze dostępny. Możesz zachować umowę lub ją porzucić."
+msgstr "Podpis zajmie miejsce na umowę i wliczy się do limitu ochrony. Zacznij w ciągu 12 h. Zwiad i skok zajmą łącznie 36 h."
 
 msgid "PB_WAIT"
-msgstr "Umowa jest zapisana. Wrócisz do niej przy stole. Wykonanie skoku nie jest jeszcze dostępne."
+msgstr "Rozpocznij najpóźniej %s. Zwiad potrwa 12 h, wizyta 24 h. Gra wybierze sprawdzony plan dla podpisanej metody. Po starcie nie można się wycofać."
 
 msgid "PB_DROP_HINT"
 msgstr "Tablica odświeży się bez opłaty. Podpis nadal liczy się do limitu ochrony. Tej decyzji nie można cofnąć."
@@ -3452,3 +3452,105 @@ msgstr "Nie udało się potwierdzić planu w obecnych warunkach. Wybierz inną o
 
 msgid "PB_RETRY"
 msgstr "Nie udało się potwierdzić zapisu. Wróć do kryjówki i otwórz stół ponownie."
+
+msgid "PB_LATE"
+msgstr "Brakuje czasu na zwiad i skok. Możesz porzucić umowę lub poczekać, aż wygaśnie."
+
+msgid "PB_NO_PLAN"
+msgstr "Brak wykonalnego planu. Sprawdź sprzęt i zmęczenie. Zegar i umowa pozostają bez zmian."
+
+msgid "PB_LAUNCH"
+msgstr "Wykonaj skok"
+
+msgid "PB_GO"
+msgstr "Tak, ruszam"
+
+msgid "PB_LAST"
+msgstr "Ostatni raport"
+
+msgid "PB_RUNNING"
+msgstr "Skok w toku"
+
+msgid "PB_RUN_SUCCESS"
+msgstr "Dostarczono przedmiot"
+
+msgid "PB_RUN_TIME_WINDOW"
+msgstr "Koniec okna skoku"
+
+msgid "PB_RUN_KEY_LATE"
+msgstr "Spóźniony zwrot klucza"
+
+msgid "PB_RUN_NPC_UNAVAILABLE"
+msgstr "Nie udało się odwrócić uwagi"
+
+msgid "PB_RUN_NO_PLAN"
+msgstr "Przerwano skok"
+
+msgid "PB_STEP_ENTER"
+msgstr "Wejście"
+
+msgid "PB_STEP_GET_KEY"
+msgstr "Zdobycie klucza"
+
+msgid "PB_STEP_OPEN"
+msgstr "Otwarcie zamka"
+
+msgid "PB_STEP_FORCE"
+msgstr "Użycie wytrycha"
+
+msgid "PB_STEP_GIVE_BACK"
+msgstr "Zwrot klucza"
+
+msgid "PB_STEP_DISTRACT"
+msgstr "Odwrócenie uwagi"
+
+msgid "PB_STEP_QUIET"
+msgstr "Ciche podejście"
+
+msgid "PB_STEP_TAKE"
+msgstr "Zabranie przedmiotu"
+
+msgid "PB_STEP_EXIT"
+msgstr "Wyjście"
+
+msgid "PB_STEP_STOP"
+msgstr "Przerwanie skoku"
+
+msgid "PB_BALANCE"
+msgstr "Rozliczenie"
+
+msgid "PB_STAT_GOLD"
+msgstr "Złoto   %d → %d"
+
+msgid "PB_STAT_XP"
+msgstr "Doświadczenie   %d → %d"
+
+msgid "PB_STAT_REP"
+msgstr "Reputacja   %d → %d"
+
+msgid "PB_STAT_HEAT"
+msgstr "Rozgłos   %d → %d"
+
+msgid "PB_STAT_FATIGUE"
+msgstr "Zmęczenie   %d → %d"
+
+msgid "PB_SPENT_PICK"
+msgstr "Wytrych stracił 5 punktów trwałości."
+
+msgid "PB_SPENT_LURE"
+msgstr "Zużyto jeden wabik."
+
+msgid "PB_SPENT_TRAINING"
+msgstr "Użyto pożyczonego wytrycha."
+
+msgid "PB_UNUSED"
+msgstr "Bez zużycia sprzętu."
+
+msgid "PB_RANGE"
+msgstr "Zwiad i wizyta   %s → %s"
+
+msgid "PB_DISTRACT"
+msgstr "Odwrócenie uwagi"
+
+msgid "PB_TIMER_HINT"
+msgstr "Skok trwa. Po odliczaniu zobaczysz raport."
