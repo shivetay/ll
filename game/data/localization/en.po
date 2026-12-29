@@ -3060,6 +3060,9 @@ msgstr "Choose a layout after accepting. Scouting takes 12 h. This contract bloc
 msgid "K4_OCCUPIED"
 msgstr "Finish your current contract first."
 
+msgid "PB_BUSY"
+msgstr "You have a signed contract. Return to the table in your hideout to review or abandon it."
+
 msgid "K4_BUSY"
 msgstr "Guild signature occupies the main contract slot. Return to the hideout table."
 

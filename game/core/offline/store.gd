@@ -2,6 +2,7 @@
 extends RefCounted
 
 const BoardRecord = preload("board_record.gd")
+const Publication = preload("board_publication.gd")
 const Billing = preload("res://meta/settlement.gd")
 const Player = preload("res://meta/player.gd")
 const Signature = preload("signature_run.gd")
@@ -283,6 +284,12 @@ func commit(seq: int, request: Dictionary, value: Dictionary, result: Dictionary
 				return ERR_INVALID_DATA
 		elif next.state.get("board",{}).get("active") != frozen:
 			return ERR_INVALID_DATA
+		elif Publication.due(next.state):
+			var closing := Publication.close(next.state,id)
+			if closing != OK:
+				return closing
+			if not _valid(next):
+				return ERR_INVALID_DATA
 	## Tylko przyjęcie nowej oferty może zmienić właściciela lub próg pomocy.
 	if next.state.has("storm") and next.state.storm != data.state.get("storm"):
 		if data.state.has("storm") and data.visits.phase != "revealed":

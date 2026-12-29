@@ -75,24 +75,8 @@ static func abandon(store: Store, token: Dictionary, id: String, publish := Call
 	var s: Dictionary = next.state
 	if token != next.base or not Record.active(s) or s.board.active.id != id:
 		return ERR_BUSY
-	var b: Dictionary = s.board
-	if not b.version.begins_with("player-") or s.billing.entries.has(id):
-		return ERR_UNAVAILABLE
-	Store.Billing.abandon_offer(s,b.active)
-	b.closed[id] = true
-	b.erase("active")
-	if Record.fits_calendar(s.minute):
-		if JSON.stringify(Board.Catalog.ROWS).sha256_text() != Board.Catalog.CHECKSUM:
-			return ERR_UNAVAILABLE
-		if b.catalog != Board.Catalog.CHECKSUM or b.version != Board.Catalog.VERSION:
-			b.erase("hidden")
-			b.cards = []
-		var status := Board.compose(s,store.id,b.generation.to_int()+1,false,-1,true)
-		if status != OK:
-			return status
-	else:
-		# Po ostatnim możliwym starcie pozostaje wpis w księdze profilu.
-		for card: Dictionary in b.cards+b.get("hidden",[]):
-			card.price.protected = b.accepted < 3
+	var status := Board.close(s,store.id)
+	if status != OK:
+		return status
 	var request := {"kind":"board/close","base":token,"id":id,"reason":"abandon"}
 	return Board.publish_change(store,next,request,publish)

@@ -135,6 +135,13 @@ func open(slot: int, confirm := false) -> Error:
 		restore_phase = active.restore_phase
 		if status != OK:
 			return status
+		# Starszy zapis mógł zachować umowę po terminie.
+		if Store.Publication.due(active.data.state):
+			var next := active.snapshot()
+			var request := {"kind":"board/expire","id":next.state.board.active.id}
+			status = active.commit(next.ledger.seq+1,request,next,{})
+			if status != OK:
+				return status
 		store = active
 	else:
 		status = _create(entry, confirm)

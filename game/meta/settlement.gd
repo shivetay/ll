@@ -134,9 +134,10 @@ static func _post(s: Dictionary, id: String, reason: String, k: int, award: Arra
 		"bags":bags,"fine":cost.fine,"roll":roll,"lost":lost,"loot":loot}
 
 
-static func abandon_offer(s: Dictionary, active: Dictionary) -> void:
+static func close_offer(s: Dictionary, active: Dictionary, expired: bool) -> void:
 	var storm: bool = active.offer.storm > 0
-	_post(s,active.id,"waived" if storm else "abandoned",active.offer.k,[0,0,0],0,{},0,active.protected)
+	var reason := "expired" if expired else ("waived" if storm else "abandoned")
+	_post(s,active.id,reason,active.offer.k,[0,0,0],0,{},0,active.protected)
 	s.billing.entries[active.id].storm = storm
 
 

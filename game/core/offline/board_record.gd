@@ -2,6 +2,7 @@
 extends RefCounted
 
 ## Odczyt podpisanej umowy nie zależy od aktualnego katalogu map.
+const World = preload("res://sim/maps/world.gd")
 const Clock = preload("res://sim/time/world_time.gd")
 const FORMAT := 1
 const MAX_GENERATION := 9007199254740991
@@ -147,14 +148,16 @@ static func valid(s: Dictionary, owner: String) -> bool:
 			or a.entry != a.start+720 or a.entry+Clock.DAY > a.deadline or not fits_calendar(a.start):
 		return false
 	var w: Variant = Marshalls.base64_to_variant(a.world,false)
-	if not w is Dictionary or not w.get("map") is Dictionary or w.get("day") != a.entry/Clock.DAY+1 \
-			or not w.get("objects") is Dictionary or not w.get("staff") is Array or w.staff.is_empty() \
-			or not w.get("facts") is Array or w.facts.size() != 1 or not w.facts[0] is Dictionary:
+	if not w is Dictionary or not w.get("map") is Dictionary or not w.get("day") is int or w.day != a.entry/Clock.DAY+1:
 		return false
 	var map: Dictionary = w.map
-	var gate: Dictionary = w.facts[0]
-	return map.get("signature") == card.signature and map.get("family") == card.family \
-		and map.get("k") == card.k and map.get("attempt") == card.attempt \
-		and gate.get("topic") == "gate" and gate.get("owner") == card.signature \
-		and gate.get("from") == a.entry and gate.get("until") == a.entry+Clock.DAY \
-		and map.get("hidden") is Vector2i and gate.get("value") == map.hidden
+	if map.get("signature") != card.signature or map.get("family") != card.family \
+			or map.get("k") != card.k or map.get("attempt") != card.attempt \
+			or not map.get("version") is String or map.get("seed") != World.Maps.seed_for_version(
+				card.quest_seed,map.version,card.variant,card.family,card.k,card.attempt):
+		return false
+	var expected := World.populate(map,w.day)
+	if expected.is_empty():
+		return false
+	expected.facts = [World.gate_at(expected,a.entry)]
+	return w == expected

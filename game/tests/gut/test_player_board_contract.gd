@@ -200,3 +200,22 @@ func test_selected_map_is_deterministic_and_k4_excludes_signing_in_both_directio
 	var state: Dictionary = store.snapshot().state
 	state.erase("contract")
 	assert_false(contract.apply(state,"accept",contract.TERMS.version,"other"))
+
+
+func test_frozen_world_rejects_resealed_structural_damage() -> void:
+	var store := slots.store
+	assert_eq(Api.sign_offer(store,store.token(),0),OK)
+	for field in ["rooms","objects","staff","tile","client","gate"]:
+		var s: Dictionary = store.snapshot().state
+		var a: Dictionary = s.board.active
+		var w: Dictionary = Marshalls.base64_to_variant(a.world,false)
+		match field:
+			"rooms": w.map.rooms.clear()
+			"objects": w.objects.clear()
+			"staff": w.staff = [null]
+			"tile": w.map.rooms[w.map.target].rows[0] = "............"
+			"client": w.client.entries.append(w.map.hidden)
+			"gate": w.facts[0].source = "client"
+		a.world = Marshalls.variant_to_base64(w,false)
+		a.digest = a.world.sha256_text()
+		assert_false(Board.Store.BoardRecord.valid(s,store.id),field)

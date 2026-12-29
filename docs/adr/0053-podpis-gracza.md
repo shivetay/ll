@@ -19,3 +19,9 @@ Przechowywanie wyłącznie ziarna wymagałoby odtworzenia dawnych wersji generat
 ## Kontrola
 
 [Testy logiki i awarii](../../game/tests/gut/test_player_board_contract.gd) obejmują zmianę katalogu, obcą mapę, koniec kalendarza, przerwanie publikacji oraz cztery kolejne podpisy. [Testy interfejsu](../../game/tests/gut/test_player_board_sign_ui.gd) sprawdzają PL/EN, restart, blokadę przed szkoleniem, utratę odpowiedzi i stare przyciski. W obu wariantach eksportu należy sprawdzić obecność danych map także po zastosowaniu filtra wtyczki edytora.
+
+## Korekta po review #163
+
+- Od minuty terminu włącznie zapis przesunięcia czasu zamyka umowę gracza jako `expired`. Rozliczenie, zwolnienie miejsca i bezpłatna wymiana ofert należą do tej samej rewizji. Ochrona z podpisu zmniejsza karę. Upływ terminu przed wizytą zachowuje serię porażek. Przy otwarciu starszego profilu zaległa umowa jest rozliczana raz. [Testy terminu i awarii](../../game/tests/gut/test_player_board_expiry.gd).
+- Przy odczycie sprawdzamy strukturę zapisanej mapy oraz jej ziarno. Na tej mapie wyliczamy oczekiwane obiekty, obsadę dnia wizyty, dane klienta i fakt o bramie do porównania z zapisem. Zmiana reguł obsady lub danych map będzie wymagała zachowania zgodnego walidatora albo migracji.
+- Zapis postępu i ukończenie treningu odświeżają otwartą tablicę i anulują poprzednie potwierdzenie. Komunikat blokady M1 rozróżnia umowę z tablicy i Sygnaturę cechu. [Testy interfejsu PL/EN](../../game/tests/gut/test_player_board_resume_ui.gd).
