@@ -4,7 +4,7 @@ extends RefCounted
 const Check = preload("validation.gd")
 const Visit = preload("trial_visit.gd")
 const Market = Visit.Market
-const Evidence = preload("res://solver/evidence.gd")
+const Evidence = preload("threshold.gd")
 const VERSION := "trials-1"
 const ACCESS_VERSION := "a08-1"
 

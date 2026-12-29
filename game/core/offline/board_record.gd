@@ -1,7 +1,8 @@
 @tool
 extends RefCounted
 
-## Format niezależny od generatora poza APK. Nowe wersje map nie zmieniają zawartej umowy.
+## Odczyt podpisanej umowy nie zależy od aktualnego katalogu map.
+const World = preload("res://sim/maps/world.gd")
 const Clock = preload("res://sim/time/world_time.gd")
 const FORMAT := 1
 const MAX_GENERATION := 9007199254740991
@@ -139,4 +140,24 @@ static func valid(s: Dictionary, owner: String) -> bool:
 			or not a.get("world") is String or a.world.is_empty() or a.get("digest") != a.world.sha256_text():
 		return false
 	var card: Dictionary = b.cards[a.slot]
-	return a.get("offer") == card and card.price.protected == a.protected
+	if a.get("offer") != card or card.price.protected != a.protected:
+		return false
+	if not b.version.begins_with("player-"):
+		return true
+	if not s.get("billing",{}).get("entries") is Dictionary or s.billing.entries.has(a.id) \
+			or a.entry != a.start+720 or a.entry+Clock.DAY > a.deadline or not fits_calendar(a.start):
+		return false
+	var w: Variant = Marshalls.base64_to_variant(a.world,false)
+	if not w is Dictionary or not w.get("map") is Dictionary or not w.get("day") is int or w.day != a.entry/Clock.DAY+1:
+		return false
+	var map: Dictionary = w.map
+	if map.get("signature") != card.signature or map.get("family") != card.family \
+			or map.get("k") != card.k or map.get("attempt") != card.attempt \
+			or not map.get("version") is String or map.get("seed") != World.Maps.seed_for_version(
+				card.quest_seed,map.version,card.variant,card.family,card.k,card.attempt):
+		return false
+	var expected := World.populate(map,w.day)
+	if expected.is_empty():
+		return false
+	expected.facts = [World.gate_at(expected,a.entry)]
+	return w == expected

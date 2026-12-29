@@ -1,12 +1,10 @@
 @tool
-extends RefCounted
+extends "res://sim/maps/threshold.gd"
 
 const Prep = preload("preparation.gd")
 const Heist = preload("res://sim/visit/heist.gd")
 const Bag = Heist.Bag
 const Preview = Heist.Preview
-const COUNT := 32
-const REQUIRED := 23
 
 
 static func method(plan: Dictionary) -> String:
@@ -88,15 +86,3 @@ static func sample(context: Dictionary, record: Dictionary) -> void:
 			record.hits += 1
 			record.margin_s = mini(record.margin_s, world.contract.window_s[1] - Heist.Backup.RETURN_MARGIN - run.tick)
 	record.samples.append({"seed": seed, "code": code, "tick": run.get("tick", -1), "digest": run.get("digest", "")})
-
-
-static func threshold(plans: Array, k: int) -> Dictionary:
-	var methods := maxi(1, 4 - k / 10)
-	var minutes := maxi(1, 5 - k / 8)
-	var eligible := 0
-	for plan: Dictionary in plans:
-		if plan.hits >= REQUIRED and plan.margin_s >= minutes * 60:
-			eligible += 1
-	var target := 10 + 6 * k
-	return {"k": k, "methods": methods, "minutes": minutes, "eligible": eligible, "met": eligible >= methods,
-		"target": target, "minimum": (9 * target + 9) / 10, "maximum": 11 * target / 10}

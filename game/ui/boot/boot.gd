@@ -433,9 +433,10 @@ func _visit(_draft: Dictionary, dry: bool, _operation_id: int) -> void:
 		return
 	var confirmed := ProfileService.slots.store.token() if screen.practice and ProfileService.is_ready else {}
 	var result := ProfileService.visit(draft, dry, screen.practice, confirmed)
-	if result == ERR_ALREADY_IN_USE and screen.practice and ProfileService.Player.Contract.active(ProfileService.slots.store.data.state):
+	if result == ERR_ALREADY_IN_USE and screen.practice and ProfileService.is_ready:
+		var signed := ProfileService.Slots.Store.BoardRecord.active(ProfileService.slots.store.data.state)
 		var dialog := AcceptDialog.new()
-		dialog.dialog_text = tr("K4_BUSY")
+		dialog.dialog_text = tr("PB_BUSY" if signed else "K4_BUSY")
 		dialog.visibility_changed.connect(func() -> void:
 			if not dialog.visible:
 				dialog.queue_free())
@@ -540,6 +541,8 @@ func _training(checkpoint := false, launching := false) -> bool:
 		if hub != null:
 			if hub.signature.screen != null and hub.signature.token == base:
 				hub.signature.token = active.token()
+			if hub.page == "PlayerBoard" and hub.offers.token == base:
+				hub.offers.begin()
 			if hub.page == "Confirm" and finished:
 				hub._back()
 			elif hub.page == "Confirm" and hub.shop.expected == base:

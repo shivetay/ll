@@ -80,7 +80,7 @@ static func _wear(plan: Dictionary, hp: int) -> void:
 		plan.hp_max = maxi(plan.hp_max,sample.hp_after)
 
 
-static func _player(w: Dictionary, p: Dictionary, deadline: int, evidence: Dictionary, allow_scout: bool) -> Dictionary:
+static func player_plan(w: Dictionary, p: Dictionary, deadline: int, evidence: Dictionary, allow_scout: bool) -> Dictionary:
 	if not _valid_snapshot(p) or p.minute/1440+1 != w.day:
 		return {"code":"BAD_PROFILE"}
 	if w.map.k > Player.OFFER[p.guild]:
@@ -109,6 +109,6 @@ static func compare_snapshot(w: Dictionary, profile: Dictionary, deadline: int, 
 	var reference := Access.run_reference(w)
 	var player := {"code":reference.code}
 	if reference.has("threshold"):
-		player = _player(w,profile,deadline,evidence,allow_scout)
+		player = player_plan(w,profile,deadline,evidence,allow_scout)
 	return {"reference":reference,"player":player,
 		"available":reference.code == "THRESHOLD_MET" and player.code == "PLAN_OK"}

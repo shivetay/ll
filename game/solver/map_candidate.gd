@@ -1,7 +1,7 @@
 @tool
 extends RefCounted
 
-const Profiles = preload("map_profiles.gd")
+const Profiles = preload("res://sim/maps/map_profiles.gd")
 const World = preload("res://sim/maps/world.gd")
 const Maps = preload("res://sim/maps/generator.gd")
 const VERSION := "slot-a08-1"
@@ -48,8 +48,7 @@ static func map_seed(quest: String, family: String, k: int, attempt: int) -> int
 
 static func seed_for_version(quest: String, version: String, variant: String,
 		family: String, k: int, attempt: int) -> int:
-	var parts := [quest,version,variant,family,k,attempt]
-	return JSON.stringify(parts).sha256_text().left(8).hex_to_int() & 0x7fffffff
+	return Maps.seed_for_version(quest,version,variant,family,k,attempt)
 
 
 static func _reason(pair: Dictionary) -> String:

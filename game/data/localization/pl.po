@@ -3060,6 +3060,9 @@ msgstr "Wybierz układ po przyjęciu umowy. Zwiad zajmuje 12 h. W trakcie umowy 
 msgid "K4_OCCUPIED"
 msgstr "Najpierw zakończ bieżącą umowę."
 
+msgid "PB_BUSY"
+msgstr "Masz podpisaną umowę. Wróć do stołu w kryjówce, aby ją sprawdzić lub porzucić."
+
 msgid "K4_BUSY"
 msgstr "Sygnatura cechu zajmuje miejsce głównej umowy. Wróć do stołu w kryjówce."
 
@@ -3340,7 +3343,7 @@ msgid "PB_RANK_CAP"
 msgstr "Umowa na limicie rangi"
 
 msgid "PB_TITLE"
-msgstr "Kradzież przedmiotu · Podgląd"
+msgstr "Kradzież przedmiotu"
 
 msgid "PB_FIXED"
 msgstr "Stałe zlecenia"
@@ -3391,7 +3394,7 @@ msgid "PB_AUTO"
 msgstr "Burzowa noc zostaje przy odświeżeniu."
 
 msgid "PB_NOTICE"
-msgstr "Wynieś przedmiot i opuść lokację. Podpisywanie jeszcze niedostępne."
+msgstr "Wynieś przedmiot i opuść lokację."
 
 msgid "PB_GUILD_BONUS"
 msgstr "Premia gildii"
@@ -3410,3 +3413,42 @@ msgstr "Siłowo"
 
 msgid "PB_PREP"
 msgstr "Bezpłatny zwiad 12 h   ·   1 wizyta"
+
+msgid "PB_SIGN"
+msgstr "Podpisz"
+
+msgid "PB_SIGN_TITLE"
+msgstr "Podpisać umowę?"
+
+msgid "PB_DROP_TITLE"
+msgstr "Porzucić umowę?"
+
+msgid "PB_ACTIVE"
+msgstr "Podpisana umowa"
+
+msgid "PB_DUE"
+msgstr "Termin · %s"
+
+msgid "PB_BEFORE"
+msgstr "Podpis zajmie miejsce na umowę i wliczy się do limitu ochrony. Skok nie jest jeszcze dostępny. Możesz zachować umowę lub ją porzucić."
+
+msgid "PB_WAIT"
+msgstr "Umowa jest zapisana. Wrócisz do niej przy stole. Wykonanie skoku nie jest jeszcze dostępne."
+
+msgid "PB_DROP_HINT"
+msgstr "Tablica odświeży się bez opłaty. Podpis nadal liczy się do limitu ochrony. Tej decyzji nie można cofnąć."
+
+msgid "PB_DROP"
+msgstr "Porzuć"
+
+msgid "PB_YES_SIGN"
+msgstr "Tak, podpisuję"
+
+msgid "PB_YES_DROP"
+msgstr "Tak, porzucam"
+
+msgid "PB_UNAVAILABLE"
+msgstr "Nie udało się potwierdzić planu w obecnych warunkach. Wybierz inną ofertę lub zmień przygotowania."
+
+msgid "PB_RETRY"
+msgstr "Nie udało się potwierdzić zapisu. Wróć do kryjówki i otwórz stół ponownie."
