@@ -61,7 +61,9 @@ func reset() -> void:
 
 func lock(busy: bool) -> void:
 	save.disabled = busy or source == null
-	sign.disabled = save.disabled or index < 0 or source.snapshot().generation >= Vault.Session.MAX_GENERATION
+	var late := source != null and not Vault.fits_calendar(source.snapshot().minute)
+	sign.disabled = save.disabled or late or index < 0 or source.snapshot().generation >= Vault.Session.MAX_GENERATION
+	sign.tooltip_text = _t("CALENDAR_END") if late else ""
 	read.disabled = busy
 	compare.disabled = busy or (vault != null and not vault.active.is_empty())
 	execute.disabled = busy or vault == null or vault.active.is_empty() or not vault.execution.is_empty()
@@ -90,18 +92,27 @@ func _write(accept: bool) -> void:
 		message.text = _t("TRIAL_BUSY")
 		return
 	var sample := source.profile_snapshot()
-	var profile := Slots.Profile.initial()
-	profile.merge(sample.profile,true)
-	var s := {"profile":profile,"minute":sample.minute,"fatigue":sample.fatigue,"identity":"incomplete",
-		"ranks":[0,0,0,0,0,0,0,0,0],"trained":true,"draft":{},"knowledge":{}}
-	if not Player.create(s,"Runa",0,0):
-		message.text = _t("SAVE_FAILED")
-		return
-	s.hero.kit = sample.hero.kit.duplicate()
-	if sample.has("goods"):
-		s.goods = sample.goods.duplicate(true)
-	s.billing = {"entries":{},"minutes":0,"losses":sample.billing.losses,
-		"accepted_random":sample.billing.get("accepted_random",0)}
+	var s: Dictionary
+	if sample.hero.has("awards"):
+		# Sesja odczytana z profilu zachowuje postęp, księgę i resztę minut.
+		s = next.state
+		s.profile.gold = sample.profile.gold
+	elif _tracked != null and _tracked.get_ref() == source:
+		s = next.state
+		_apply_comparison(s,sample)
+	else:
+		var profile := Slots.Profile.initial()
+		profile.merge(sample.profile,true)
+		s = {"profile":profile,"minute":sample.minute,"fatigue":sample.fatigue,"identity":"incomplete",
+			"ranks":[0,0,0,0,0,0,0,0,0],"trained":true,"draft":{},"knowledge":{}}
+		if not Player.create(s,"Runa",0,0):
+			message.text = _t("SAVE_FAILED")
+			return
+		s.hero.kit = sample.hero.kit.duplicate()
+		if sample.has("goods"):
+			s.goods = sample.goods.duplicate(true)
+		s.billing = {"entries":{},"minutes":0,"losses":sample.billing.losses,
+			"accepted_random":sample.billing.get("accepted_random",0)}
 	s.board = source.checkpoint(store.id)
 	next.state = s
 	var status := store.commit(next.ledger.seq+1,{"editor":s.board.generation,"base":next.base},next,{})
@@ -118,6 +129,30 @@ func _write(accept: bool) -> void:
 		message.text = _t("TRIAL_SAVED")
 
 
+## Formularz nie zawiera XP, PU ani osiągnięć. Zachowujemy je także po zmianie parametrów.
+func _apply_comparison(s: Dictionary, sample: Dictionary) -> void:
+	s.profile.gold = sample.profile.gold
+	s.profile.heat = sample.profile.heat
+	s.fatigue = sample.fatigue
+	s.billing.losses = sample.billing.losses
+	if s.hero.guild != sample.hero.guild:
+		s.hero.guild = sample.hero.guild
+		s.hero.highest = maxi(s.hero.highest,s.hero.guild)
+		s.profile.reputation = sample.profile.reputation
+	if s.profile.level != sample.profile.level:
+		s.profile.level = sample.profile.level
+		s.hero.offset = Player.threshold(s.profile.level)-s.profile.xp
+	if s.hero.kit.get("lure",0) != sample.hero.kit.get("lure",0):
+		s.hero.kit.lure = sample.hero.kit.get("lure",0)
+	var hp: int = sample.get("goods",{}).get("tools",{}).get("1",{}).get("hp",0)
+	if hp != s.get("goods",{}).get("tools",{}).get("1",{}).get("hp",0):
+		s.hero.kit.picks = sample.hero.kit.picks
+		if sample.has("goods"):
+			s.goods = sample.goods.duplicate(true)
+		else:
+			s.erase("goods")
+
+
 ## Odczyt do porównania nie publikuje zmian profilu autora.
 func saved_board() -> Dictionary:
 	if compare.disabled:
@@ -130,6 +165,8 @@ func saved_board() -> Dictionary:
 	var b: Dictionary = slots.store.data.state.get("board",{})
 	if b.is_empty():
 		message.text = _t("NO_TRIAL")
+	elif not Vault.fits_calendar(slots.store.data.state.minute) and not b.has("active"):
+		message.text = _t("CALENDAR_END")
 	elif b.has("active"):
 		message.text = _t("TRIAL_BUSY")
 	elif b.version != Vault.Session.versions() or b.catalog != Vault.Session.Board.Candidate.catalog_id():
@@ -186,7 +223,30 @@ func describe() -> String:
 	return "\n".join(rows)
 
 
+func balance() -> String:
+	var terminal := vault != null and vault.calendar_closed and vault.store == slots.store and source == null
+	if slots.store == null or (not terminal and (_tracked == null or _tracked.get_ref() != source or slots.store.token() != _base)):
+		return ""
+	var book: Dictionary = slots.store.data.state.get("billing",{})
+	var entry: Dictionary = book.get("entries",{}).get(book.get("last_theft",""),{})
+	if entry.is_empty() or entry.get("spent") not in ["","lure","pick","training"]:
+		return ""
+	for field in ["start","finish","fatigue_before","fatigue_after","losses"]:
+		if not entry.get(field) is int:
+			return ""
+	var rows := PackedStringArray()
+	rows.append(_t("THEFT_PAID" if entry.reason == "done" else "THEFT_ESCAPED"))
+	rows.append(_t("THEFT_BALANCE") % [entry.before[0],entry.after[0],entry.before[1],entry.after[1],
+		entry.before[2],entry.after[2],entry.before[3],entry.after[3]])
+	rows.append(_t("THEFT_CLOCK") % [entry.start,entry.finish,entry.fatigue_before,entry.fatigue_after,entry.losses])
+	if not entry.spent.is_empty():
+		rows.append(_t("SIGNED_TOOL" if entry.spent == "pick" else "SIGNED_"+entry.spent.to_upper()))
+	return "\n".join(rows)+"\n\n"
+
+
 func _close() -> void:
+	if not close.is_visible_in_tree() or close.disabled:
+		return
 	if vault == null or vault.active.is_empty() or vault.close_preview(vault.active.id) != OK:
 		message.text = _t("SAVE_FAILED")
 		return

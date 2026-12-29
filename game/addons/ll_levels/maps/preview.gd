@@ -237,7 +237,11 @@ func _compare_trial() -> void:
 	profiles.fields.NOW.set_value_no_signal(minute%Session.Clock.DAY)
 	profiles.fields.LEFT.set_value_no_signal(saved.duration)
 	board.archive.lock(true)
-	board_job = board.begin(saved.seed,profiles.state_for(int(day.value)),saved.duration)
+	var sample := profiles.state_for(int(day.value))
+	var original: Dictionary = board.archive.slots.store.data.state
+	if sample.hero.guild == original.hero.guild:
+		sample.profile.reputation = original.profile.reputation
+	board_job = board.begin(saved.seed,sample,saved.duration)
 	board.archive.track(board_job)
 	board_job.restore(saved)
 	set_process(true)
@@ -265,6 +269,12 @@ func _sync_trial() -> void:
 
 func _load_trial() -> void:
 	generate()
+	if board.archive.vault.calendar_closed:
+		_sync_trial()
+		board.archive.message.text = _t("CALENDAR_END")
+		validation = board.archive.balance()
+		refresh_view()
+		return
 	board_job = board.archive.vault.session
 	board.archive.loading = true
 	board.archive.lock(true)
@@ -282,6 +292,7 @@ func _show_contract() -> void:
 	chosen = world.target
 	entry_min = contract.entry
 	clock.set_value_no_signal((entry_min%1440)*60)
+	board.archive.close.text = _t("CLOSE_TRIAL" if board.archive.vault.execution.is_empty() else "SETTLE_SIGNED")
 	board.archive.close.show()
 	board.archive.execute.visible = board.archive.vault.Signed.technical(board.archive.vault.store.path)
 	board.archive.lock(false)
@@ -343,7 +354,7 @@ func _show_card(index: int) -> void:
 	selection = board.result.cards[index].selection
 	board.archive.select(board.refresh.session,index)
 	board.archive.lock(board_job != null)
-	_show_selection(board.details(index),board.result.cards[index].price.wallet)
+	_show_selection(board.archive.balance()+board.details(index),board.result.cards[index].price.wallet)
 
 
 func _stop_search() -> void:
