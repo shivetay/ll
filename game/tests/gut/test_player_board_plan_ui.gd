@@ -84,3 +84,36 @@ func test_map_draft_preview_and_auto_in_both_languages() -> void:
 		assert_false(h.state.has("route"))
 		h._back()
 		assert_true(h.sheet.has_node("Launch"))
+
+
+func test_training_keeps_route_and_refreshes_open_trial() -> void:
+	_train()
+	tap("Sign")
+	tap("Confirm")
+	tap("Back")
+	var store := ProfileService.slots.store
+	assert_eq(ProfileService.change(["train","A08"],store.token()),OK)
+	h.draw_page()
+	tap("Table")
+	tap("Plan")
+	var entry: Array = ProfileService.Deal.Visit.forecast(h.state).entry
+	tap("Gate%d" % h.sheet.get_node("Sketch").points.entries.find(entry))
+	tap("Trial")
+	var route: Dictionary = h.state.route.duplicate(true)
+	var id: String = store.data.state.goods.session.id
+	for elapsed in [31000,900000]:
+		if elapsed == 900000:
+			# Ukończenie ćwiczeń ma zastąpić nawet prognozę o identycznym wyniku.
+			h.offers.planner.trial.hits = -1
+		var stale: Button = h.sheet.get_node("Auto")
+		ProfileService.Economy.starts[id] -= elapsed
+		boot._process(1.0)
+		assert_true(h.sheet.has_node("Forecast"))
+		if not h.sheet.has_node("Forecast"):
+			return
+		assert_eq(h.offers.token,store.token())
+		assert_eq(h.offers.planner.trial,ProfileService.Deal.Visit.forecast(store.data.state))
+		stale.pressed.emit()
+		assert_eq(store.data.state.route,route)
+	tap("Auto")
+	assert_false(store.data.state.has("route"))

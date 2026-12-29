@@ -260,6 +260,24 @@ func open(confirm := false) -> Error:
 	return OK
 
 
+## Z polecenia odtwarzamy całą dozwoloną zmianę. Store nie ufa kopii
+## przesłanej przez ekran, nawet jeśli sama w sobie jest poprawnym zapisem.
+func _route_only(request: Dictionary, next: Dictionary) -> bool:
+	var s: Dictionary = data.state
+	if not BoardRecord.active(s) or s.has("theft") or not s.board.version.begins_with("player-") \
+			or s.minute > OfferRun.last_start(s.board.active) or request.get("base") != token() \
+			or request.get("id") != s.board.active.id or not request.get("entry") is Array \
+			or not request.get("via") is Array or request.size() != 5:
+		return false
+	var expected := data.duplicate()
+	expected.state = s.duplicate()
+	if request.entry.is_empty() and request.via.is_empty():
+		expected.state.erase("route")
+	else:
+		expected.state.route = {"id":request.id,"entry":request.entry,"via":request.via}
+	return expected == next and s.get("route") != next.state.get("route")
+
+
 ## Dla ponowienia liczy się treść polecenia, a nie ponownie obliczony wynik.
 func commit(seq: int, request: Dictionary, value: Dictionary, result: Dictionary, trace := "") -> Error:
 	receipt = {}
@@ -292,9 +310,11 @@ func commit(seq: int, request: Dictionary, value: Dictionary, result: Dictionary
 		return ERR_INVALID_DATA
 	if not OfferRun.valid_transition(data.state,next.state):
 		return ERR_INVALID_DATA
-	if data.state.get("route") != next.state.get("route") and request.get("kind") != "board/close":
-		if request.get("kind") != "board/route" or data.state.has("theft") or not BoardRecord.active(data.state):
+	if request.get("kind") == "board/route":
+		if not trace.is_empty() or not result.is_empty() or not _route_only(request,next):
 			return ERR_INVALID_DATA
+	elif data.state.get("route") != next.state.get("route") and request.get("kind") != "board/close":
+		return ERR_INVALID_DATA
 	if data.state.has("theft"):
 		if request.get("kind") == "board/close":
 			if request.get("reason") != "visit" or OfferRun.Clock.left(data.state.theft) > 0:

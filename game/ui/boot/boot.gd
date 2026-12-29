@@ -542,7 +542,7 @@ func _training(checkpoint := false, launching := false) -> bool:
 			if hub.signature.screen != null and hub.signature.token == base:
 				hub.signature.token = active.token()
 			if hub.page == "PlayerBoard" and hub.offers.token == base:
-				hub.offers.begin()
+				hub.offers.training_saved(hub.state,finished)
 			if hub.page == "Confirm" and finished:
 				hub._back()
 			elif hub.page == "Confirm" and hub.shop.expected == base:

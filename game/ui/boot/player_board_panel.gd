@@ -22,6 +22,21 @@ func begin() -> void:
 	token = ProfileService.slots.store.token()
 
 
+## Zapis postępu ćwiczeń zmienia rewizję. Potwierdzenia nadal anulujemy,
+## a otwarty plan można zachować tylko dla tej samej umowy i trasy.
+func training_saved(previous: Dictionary, finished: bool) -> void:
+	var store := ProfileService.slots.store
+	var current: Dictionary = store.data.state
+	if not planner.open or not Board.Store.BoardRecord.active(current) \
+			or previous.get("board",{}).get("active",{}).get("id") != current.board.active.id \
+			or previous.get("route") != current.get("route"):
+		begin()
+		return
+	token = store.token()
+	if finished and not planner.trial.is_empty():
+		planner.refresh_trial(current)
+
+
 func _action(h, source: Control, op: String, index := -1) -> void:
 	if h.page != "PlayerBoard" or source != h.sheet or not h.is_visible_in_tree():
 		return

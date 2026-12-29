@@ -30,3 +30,32 @@ func test_market_detour_walks_to_known_gate_and_retraces_it() -> void:
 	assert_eq(route,Access.run(w,request,gate,"test",World.Maps.VERSION,via).plans[0])
 	for bad: Vector2i in [entry,w.map.target,Vector2i(-2,-2)]:
 		assert_eq(Access.run(w,request,gate,"test",World.Maps.VERSION,bad).code,"BAD_REQUEST")
+
+
+func test_detour_rejects_direct_samples_and_changed_path() -> void:
+	var w := World.populate(World.Maps.new().build("market",1,41),1)
+	var request := {"scout":true,"entry":w.client.entries[0],"deadline_min":2880}
+	var gate := World.gate_at(w,720)
+	var direct: Dictionary = Access.run(w,request,gate,"test").plans[0]
+	var detour: Dictionary = Access.run(w,request,gate,"test",World.Maps.VERSION,w.client.entries[1]).plans[0]
+	assert_ne(direct.context_id,detour.context_id)
+	assert_true(Access.Trials.summary([detour],1,true).threshold.met)
+	var edited := detour.duplicate(true)
+	edited.path = direct.path
+	assert_false(Access.Trials.summary([edited],1,true).threshold.met)
+	edited = detour.duplicate(true)
+	edited.samples = direct.samples
+	edited.hits = direct.hits
+	edited.margin_s = direct.margin_s
+	assert_false(Access.Trials.summary([edited],1,true).threshold.met)
+
+
+func test_door_methods_cannot_exchange_evidence() -> void:
+	var w := World.populate(World.Maps.new().build("tavern",1,41),1)
+	var plans: Array = Access.run(w,{"scout":true,"uses":1}).plans
+	assert_ne(plans[0].method,plans[1].method)
+	var edited: Dictionary = plans[0].duplicate(true)
+	edited.samples = plans[1].samples
+	edited.hits = plans[1].hits
+	edited.margin_s = plans[1].margin_s
+	assert_eq(Access.Trials.summary([edited],1).threshold.eligible,0)

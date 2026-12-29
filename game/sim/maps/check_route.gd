@@ -135,5 +135,8 @@ func trace(w: Dictionary, entry: Vector2i, order: Array, target: Vector2i,
 	var back := path.duplicate()
 	back.reverse()
 	path.append_array(back.slice(1))
-	return {"code":"OK","entry":entry,"path":path,"elapsed_s":tick,
+	var plan := {"code":"OK","entry":entry,"path":path,"elapsed_s":tick,
 		"margin_s":window-tick,"returns":returns,"events":events}
+	if via != null:
+		plan.via = via
+	return plan

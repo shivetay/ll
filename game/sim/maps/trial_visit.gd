@@ -6,6 +6,7 @@ const Market = preload("market.gd")
 const Door = preload("door.gd")
 const Route = preload("check_route.gd")
 
+var k: int
 var start_s: int
 var window: int
 var hidden: Vector2i
@@ -28,6 +29,7 @@ var held := {}
 
 
 func _init(w: Dictionary, request: Dictionary, start_min: int) -> void:
+	k = w.map.k
 	start_s = start_min*60
 	window = request.get("window_s",1800)
 	hidden = w.map.hidden

@@ -25,6 +25,11 @@ func _via(point: Array) -> String:
 	return tr("PB_PLAN_DIRECT") if point.is_empty() else tr("PB_PLAN_VIA") % Sketch.cell_name(point)
 
 
+func refresh_trial(state: Dictionary) -> void:
+	trial = Visit.forecast(state)
+	notice = tr("PB_PLAN_BLOCK") if trial.is_empty() else ""
+
+
 func _edit(h, source: Control, action: String, entry := [], via := []) -> void:
 	if not open or h.page != "PlayerBoard" or h.sheet != source or not h.is_visible_in_tree() or h.running:
 		return
@@ -34,9 +39,7 @@ func _edit(h, source: Control, action: String, entry := [], via := []) -> void:
 	notice = ""
 	trial = {}
 	if action == "trial":
-		trial = Visit.forecast(h.state)
-		if trial.is_empty():
-			notice = tr("PB_PLAN_BLOCK")
+		refresh_trial(h.state)
 	else:
 		var result := ProfileService.plan_offer(h.offers.token,h.state.board.active.id,entry,via)
 		if result == OK:
