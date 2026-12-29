@@ -19,3 +19,9 @@ Oddzielna wypłata przed generowaniem mogłaby pozostawić zamkniętą umowę be
 ## Kontrola
 
 W panelu autora przyjmij ofertę, wykonaj ją, następnie wybierz **Rozlicz i zamknij**. Porównaj salda i dzień z nową tablicą. Wczytaj próbę i podpisz kolejną ofertę. [Testy archiwum](../../game/tests/gut/test_technical_settlement.gd), [skutków](../../game/tests/gut/test_technical_effects.gd) oraz [panelu PL i EN](../../game/tests/gut/test_board_archive_preview.gd) sprawdzają ten cykl.
+
+## Porównanie i koniec kalendarza
+
+Porównanie korzysta z dokładnej reputacji zapisanej postaci przy zachowaniu rangi. Zapis porównania zachowuje XP, PU, księgę oraz przyznane nagrody. Jawna zmiana rangi ustawia reputację na jej progu, a zmiana poziomu ustawia początek wybranego poziomu z zachowaniem licznika XP.
+
+Na profilu technicznym podpis wymaga miejsca na 2160 minut i zakończenia przed początkiem dnia 10 000. Gdy po rozliczeniu kolejna pełna umowa już się nie mieści, archiwum publikuje zamknięcie i bilans bez generowania kolejnych kart. Dotyczy to też starszych podpisanych umów. Zachowujemy faktyczny czas zakończenia i pokazujemy ostatni bilans również po ponownym uruchomieniu. [Regresje kalendarza](../../game/tests/gut/test_board_calendar_preview.gd).

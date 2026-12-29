@@ -1226,3 +1226,6 @@ msgstr "Gold %d → %d · XP %d → %d\nReputation %d → %d · Heat %d → %d"
 
 msgid "ED_MAP_THEFT_CLOCK"
 msgstr "Minutes %d → %d · Fatigue %d → %d · Consecutive losses %d"
+
+msgid "ED_MAP_CALENDAR_END"
+msgstr "End of calendar. No time for another contract."
