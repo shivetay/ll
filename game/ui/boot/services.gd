@@ -9,6 +9,7 @@ const ROOMS := ["Table","Info","Mail","Chest","Training","Workshop","Skills","Ci
 const ART := ["U19","U08","U13","A13","U20","A11","U11","U02","A08"]
 const STOCK := ["bag","worn_boots","picks","workshop","boots","scarf","belt","parts","potions","notebook","gloves","herbs"]
 const Run = preload("res://core/offline/recon_run.gd")
+var offers := preload("player_board_panel.gd").new()
 var recovery := preload("storm_panel.gd").new()
 var signature := preload("signature_panel.gd").new()
 var contract := preload("contract_panel.gd").new()
@@ -56,7 +57,21 @@ func _back() -> void:
 		_route("Back")
 	else:
 		page = _trail.pop_back()
+		if page == "PlayerBoard":
+			if _board_available():
+				offers.begin()
+			else:
+				page = "Home"
+				_trail.clear()
 		draw_page()
+
+
+func _board_available() -> bool:
+	if not ProfileService.is_ready or running:
+		return false
+	var current: Dictionary = ProfileService.slots.store.data.state
+	return ProfileService.Player.City.allowed(current) and not ProfileService.Player.Contract.active(current) \
+		and not ProfileService.main_occupied()
 
 
 func _route(target: String, path := -1) -> void:
@@ -81,6 +96,10 @@ func _go(target: String) -> void:
 		return
 	if target == "SamplePlan" and page not in ["SampleRecon","SampleRun"]:
 		return
+	if target == "PlayerBoard":
+		if not _board_available():
+			return
+		offers.begin()
 	if target == "City" and not is_same(state.get("trained"),true):
 		return
 	## Przejście w obie strony między skrzynią i warsztatem nie tworzy pętli.
@@ -124,12 +143,12 @@ func _summary() -> String:
 func draw_page() -> void:
 	# Dotyk może nadal przechodzić przez starą bramę lub przycisk raportu.
 	# Pozostaw poprzedni ekran w drzewie do końca obsługi zdarzenia.
-	if page in SAMPLES or sheet.has_meta("sample"):
+	if page == "PlayerBoard" or page in SAMPLES or sheet.has_meta("sample"):
 		sheet.hide()
 		sheet.queue_free()
 		sheet = Control.new()
 		sheet.size = Vector2(1280,720)
-		if page in SAMPLES:
+		if page == "PlayerBoard" or page in SAMPLES:
 			sheet.set_meta("sample",true)
 		add_child(sheet)
 		_layout()
@@ -142,6 +161,9 @@ func draw_page() -> void:
 	running = run != null and run.journey.counting()
 	if ProfileService.Signature.pending(state):
 		signature.countdown(self)
+		return
+	if page == "PlayerBoard":
+		offers.draw(self)
 		return
 	if page in SAMPLES:
 		if not running and _has_samples():
@@ -239,6 +261,8 @@ func _select(id: String) -> void:
 		"Table":
 			if ProfileService.Player.Contract.active(state):
 				_go("Contract")
+			elif _board_available():
+				_go("PlayerBoard")
 			elif run == null or _closed_contract():
 				_go("Offers")
 			else:

@@ -3242,3 +3242,171 @@ msgstr "Test the route from the ledger to the gate. Add an exit at the end."
 
 msgid "STORM_COPY"
 msgstr "Use A13 to make a copy. Check in Trial that you leave before 15:00."
+
+msgid "PB_PROTECTED"
+msgstr "First three contracts protected"
+
+msgid "PB_NORMAL"
+msgstr "No starter protection"
+
+msgid "PB_TAVERN"
+msgstr "Tavern"
+
+msgid "PB_TAVERN_GOAL"
+msgstr "Silver cup"
+
+msgid "PB_MERCHANT"
+msgstr "Merchant house"
+
+msgid "PB_MERCHANT_GOAL"
+msgstr "Brooch"
+
+msgid "PB_WORKSHOP"
+msgstr "Workshop"
+
+msgid "PB_WORKSHOP_GOAL"
+msgstr "Die"
+
+msgid "PB_MARKET"
+msgstr "Market"
+
+msgid "PB_MARKET_GOAL"
+msgstr "Cup"
+
+msgid "PB_INN"
+msgstr "Roadside inn"
+
+msgid "PB_INN_GOAL"
+msgstr "Trunk"
+
+msgid "PB_WAREHOUSE"
+msgstr "Warehouse"
+
+msgid "PB_WAREHOUSE_GOAL"
+msgstr "Crate"
+
+msgid "PB_GUILD"
+msgstr "Guildhall"
+
+msgid "PB_GUILD_GOAL"
+msgstr "Reliquary"
+
+msgid "PB_MANOR"
+msgstr "Manor"
+
+msgid "PB_MANOR_GOAL"
+msgstr "Miniature"
+
+msgid "PB_TOWNHALL"
+msgstr "Town hall"
+
+msgid "PB_TOWNHALL_GOAL"
+msgstr "Seal"
+
+msgid "PB_EXCHANGE"
+msgstr "Exchange"
+
+msgid "PB_EXCHANGE_GOAL"
+msgstr "Purse"
+
+msgid "PB_PALACE"
+msgstr "Palace"
+
+msgid "PB_PALACE_GOAL"
+msgstr "Diadem"
+
+msgid "PB_CASTLE"
+msgstr "Castle"
+
+msgid "PB_CASTLE_GOAL"
+msgstr "Regalia"
+
+msgid "PB_STORM"
+msgstr "Stormy night"
+
+msgid "PB_STANDARD"
+msgstr "Standard contract"
+
+msgid "PB_CHALLENGE"
+msgstr "Challenge"
+
+msgid "PB_EASY"
+msgstr "Easy contract"
+
+msgid "PB_ALTERNATIVE"
+msgstr "Alternative"
+
+msgid "PB_RANK_CAP"
+msgstr "Rank limit contract"
+
+msgid "PB_TITLE"
+msgstr "Item theft · Preview"
+
+msgid "PB_FIXED"
+msgstr "Fixed contracts"
+
+msgid "PB_ERROR"
+msgstr "Board unavailable. Return to the hideout and try again."
+
+msgid "PB_WALLET"
+msgstr "Gold %d   ·   Refreshes today %d/3"
+
+msgid "PB_SAVED"
+msgstr "Kept"
+
+msgid "PB_CANCEL"
+msgstr "Cancel"
+
+msgid "PB_PAY"
+msgstr "Confirm for %d gold"
+
+msgid "PB_REFRESH"
+msgstr "Refresh for %d gold"
+
+msgid "PB_LIMIT"
+msgstr "Daily refresh limit reached"
+
+msgid "PB_POOR"
+msgstr "Not enough gold"
+
+msgid "PB_RISK"
+msgstr "%s   ·   Risk %d/5   ·   %d h"
+
+msgid "PB_REWARD"
+msgstr "%d gold   ·   %d XP   ·   %d reputation"
+
+msgid "PB_FINE"
+msgstr "Caught   −%d gold   −%d rep.   +%d heat"
+
+msgid "PB_QUIT"
+msgstr "Abandon   −%d reputation"
+
+msgid "PB_KEEP"
+msgstr "Keep on refresh"
+
+msgid "PB_UNKEEP"
+msgstr "Remove pin"
+
+msgid "PB_AUTO"
+msgstr "Stormy Night stays on refresh."
+
+msgid "PB_NOTICE"
+msgstr "Take the item and escape. Signing is not available yet."
+
+msgid "PB_GUILD_BONUS"
+msgstr "Guild bonus"
+
+msgid "PB_OFFICE_BONUS"
+msgstr "Informant’s office"
+
+msgid "PB_KEY"
+msgstr "Key"
+
+msgid "PB_QUIET"
+msgstr "Stealth"
+
+msgid "PB_FORCE"
+msgstr "Force"
+
+msgid "PB_PREP"
+msgstr "Free 12 h scouting   ·   1 visit"

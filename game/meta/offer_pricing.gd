@@ -2,7 +2,7 @@
 extends RefCounted
 
 const Settlement = preload("res://meta/settlement.gd")
-const Catalog = preload("res://data/maps/offer_rates.gd")
+const Catalog = preload("res://data/offer_rates.gd")
 
 
 ## Dwie sakiewki, przed premiami za przebieg wizyty. Dobór terminu należy do generatora.
@@ -33,3 +33,37 @@ static func quote(kind: String, k: int, level: int, guild: int, modifier := "nor
 			skulls += 1
 	return {"kind":kind,"k":k,"skulls":skulls,"modifier":modifier,"low":low,"cap_bonus":bonus,
 		"reward":[(money+500000)/1000000,(xp+5000)/10000,(reputation+5000)/10000]}
+
+
+static func roles(p: Dictionary, cap: int, storm: int, heat: int, office: bool) -> Array:
+	var roles := ["storm" if storm else "easy","rank_cap" if p.level > cap else "standard","alternative"]
+	if heat < 75:
+		roles.append("challenge")
+		if p.guild >= 4:
+			roles.append("guild_bonus")
+		if office:
+			roles.append("office_bonus")
+	return roles
+
+
+static func refresh_cost(level: int, trust: int, used: int) -> int:
+	return 0 if trust == 100 and used == 0 else 20*level
+
+
+static func theft(state: Dictionary, k: int, tier: int, duration: int, protected: bool) -> Dictionary:
+	var storm: bool = tier >= 3
+	var wallet: int = state.profile.gold
+	var price := quote("theft",k,state.profile.level,state.hero.guild,"storm" if storm else "normal")
+	if not price.get("reward") is Array or price.reward.size() != 3:
+		return {}
+	price.wallet = wallet
+	price.minutes = duration
+	price.protected = protected
+	price.caught = Settlement.penalty("caught",k,wallet,protected)
+	price.abandoned = Settlement.penalty("waived" if storm else "abandoned",k,wallet,protected)
+	# Stan z chwili wyceny, przed upływem czasu i innymi operacjami na profilu.
+	var reputation: int = state.profile.reputation
+	price.limited = {"loss":mini(price.caught.loss,reputation),
+		"heat":mini(price.caught.heat,100-state.profile.heat),
+		"abandon":mini(price.abandoned.loss,reputation)}
+	return price

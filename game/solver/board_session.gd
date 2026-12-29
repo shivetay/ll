@@ -29,7 +29,7 @@ var revision: int:
 
 
 static func cost(level: int, trust: int, used: int) -> int:
-	return 0 if trust == 100 and used == 0 else 20*level
+	return Board.Price.refresh_cost(level,trust,used)
 
 
 func _init(input: Dictionary, state: Dictionary) -> void:
