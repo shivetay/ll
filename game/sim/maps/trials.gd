@@ -29,24 +29,34 @@ static func _returned_in_time(sample: Dictionary, pickup: int, end: int) -> bool
 	return tick is int and pickup < tick and tick < end and tick <= Visit.Door.Timing.KEY_DUE
 
 
-static func progress(method: String, item_id: String, sample: Dictionary) -> int:
+static func progress(method: String, item_id: String, sample: Dictionary, prize := {}) -> int:
 	var pickup: Variant = sample.get("taken_tick")
 	var end: Variant = sample.get("tick")
 	if not is_same(sample.get("taken"),true) or sample.get("taken_id") != item_id \
 			or not pickup is int or pickup <= 0 or not end is int or pickup > end:
+		return 0
+	if prize.has("owner") and sample.get("taken_condition") != "intact":
 		return 0
 	var events := ["TAKE"]
 	if method == "key" and _returned_in_time(sample,pickup,end):
 		events.append("GIVE_BACK")
 	if sample.get("code") == "SUCCESS" and pickup < end and sample.get("extracted_id") == item_id:
 		events.append("EXIT")
-	return Stages.score(Stages.theft(method),events)
+		if prize.has("owner"):
+			var delivery := Visit.Item.handover(prize,item_id,sample.taken_condition)
+			if not delivery.is_empty() and sample.get("handover") == delivery:
+				events.append("HANDOVER")
+	return Stages.score(Stages.for_item(method,prize),events)
 
 
-static func _valid_progress(method: String, item_id: String, sample: Dictionary) -> bool:
-	var percent := progress(method,item_id,sample)
+static func valid_progress(method: String, prize: Dictionary, sample: Dictionary, trial := false) -> bool:
+	var percent := progress(method,prize.id,sample,prize)
 	var success: bool = sample.get("code") == "SUCCESS"
-	if not is_same(sample.get("progress"),percent) or (percent == 100) != success \
+	if trial and not is_same(sample.get("progress"),percent):
+		return false
+	if sample.has("handover") != (prize.has("owner") and success) \
+			or sample.has("taken_condition") != (prize.has("owner") and percent > 0) \
+			or (percent == 100) != success \
 			or not is_same(sample.get("taken"),percent > 0) or sample.has("extracted_id") != success \
 			or sample.has("taken_id") != (percent > 0) or sample.has("taken_tick") != (percent > 0):
 		return false
@@ -86,7 +96,7 @@ static func _route_evidence(plan: Dictionary, k: int, expected: Dictionary) -> b
 				or sample.get("route_id") != route:
 			return false
 		seeds[sample.seed] = true
-		if not prize.is_empty() and not _valid_progress(plan.method,prize.id,sample):
+		if not prize.is_empty() and not valid_progress(plan.method,prize,sample,true):
 			return false
 		if sample.get("code") == "SUCCESS":
 			if not sample.get("margin_s") is int:
@@ -175,7 +185,7 @@ static func evaluate(plan: Dictionary, visit: Visit, signature: String, start_mi
 				sample.method = plan.method
 				sample.k = visit.k
 		if plan.variant != VERSION and visit.prize.has("id"):
-			sample.progress = progress(plan.method,visit.prize.id,sample)
+			sample.progress = progress(plan.method,visit.prize.id,sample,visit.prize)
 		plan.samples.append(sample)
 		if sample.code == "SUCCESS":
 			plan.hits += 1

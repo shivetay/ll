@@ -3343,7 +3343,7 @@ msgid "PB_RANK_CAP"
 msgstr "Rank limit contract"
 
 msgid "PB_TITLE"
-msgstr "Item theft"
+msgstr "Contracts"
 
 msgid "PB_FIXED"
 msgstr "Fixed contracts"
@@ -3620,3 +3620,30 @@ msgstr "Extract"
 
 msgid "PB_PROGRESS"
 msgstr "Completion %d%%"
+
+msgid "PB_REC_TITLE"
+msgstr "Recover property"
+
+msgid "PB_REC_OWNER"
+msgstr "Owner · %s   ·   Intact condition"
+
+msgid "PB_REC_HINT"
+msgstr "After you escape, the item returns to its owner automatically."
+
+msgid "PB_REC_TAKE"
+msgstr "Take"
+
+msgid "PB_REC_GIVE_BACK"
+msgstr "Return key"
+
+msgid "PB_REC_EXIT"
+msgstr "Exit"
+
+msgid "PB_REC_HANDOVER"
+msgstr "Handover"
+
+msgid "PB_REC_RETURNED"
+msgstr "Returned intact · %s"
+
+msgid "PB_REC_FAILED"
+msgstr "Not returned · %s"

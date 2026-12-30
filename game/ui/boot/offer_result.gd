@@ -11,11 +11,12 @@ func item_label(item: Dictionary) -> String:
 	return tr("PB_"+family.to_upper()+"_GOAL")+" · "+item.id.left(6).to_upper()
 
 
-func stage_label(method: String, earned: Variant = null) -> String:
+func stage_label(method: String, item: Dictionary, earned: Variant = null) -> String:
 	var parts := PackedStringArray()
-	for stage: Dictionary in Stages.theft(method):
+	for stage: Dictionary in Stages.for_item(method,item):
 		var value: int = stage.weight if earned == null else earned.get(stage.id,0)
-		parts.append(tr("PB_STAGE_"+stage.id)+" "+str(value)+"%")
+		var prefix := "PB_REC_" if item.has("owner") else "PB_STAGE_"
+		parts.append(tr(prefix+stage.id)+" "+str(value)+"%")
 	return "  ·  ".join(parts)
 
 
@@ -68,7 +69,11 @@ func draw(h: Control) -> void:
 		h.label(Rect2(140,184,1000,200),tr("PB_ERROR"))
 		return
 	var r: Dictionary = entry.report
-	h.label(Rect2(40,26,1200,76),tr("PB_"+entry.family.to_upper())+"  ·  "+tr("PB_RUN_"+r.run.code),32,h.GOLD,true).name = "Result"
+	var item: Dictionary = r.get("item",{})
+	var title := tr("PB_RUN_"+r.run.code)
+	if item.has("owner"):
+		title = tr("PB_REC_RETURNED") % item.owner if item.has("handover") else title+"  ·  "+tr("PB_REC_FAILED") % item.owner
+	h.label(Rect2(40,26,1200,76),tr("PB_"+entry.family.to_upper())+"  ·  "+title,30,h.GOLD,true).name = "Result"
 	h.panel(Rect2(42,112,578,438),h.INK)
 	if r.has("item"):
 		var status := "DELIVERED" if r.item.extracted != "" else ("LOST" if r.item.taken != "" else "MISSED")
@@ -90,5 +95,5 @@ func draw(h: Control) -> void:
 	h.label(Rect2(658,432,560,94),tr("PB_SPENT_"+entry.spent.to_upper() if entry.spent != "" else "PB_UNUSED"),22,h.MUTED)
 	var earned := {}
 	var percent := Stages.report(r,earned)
-	h.label(Rect2(296,574,930,50),tr("PB_PROGRESS") % percent+"   ·   "+stage_label(r.method,earned),22,h.GOLD).name = "Stages"
+	h.label(Rect2(296,574,930,50),tr("PB_PROGRESS") % percent+"   ·   "+stage_label(r.method,item,earned),20 if item.has("owner") else 22,h.GOLD).name = "Stages"
 	h.label(Rect2(296,624,930,54),tr("PB_RANGE") % [h.city._time(entry.start),h.city._time(entry.finish)],23)

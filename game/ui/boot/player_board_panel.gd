@@ -125,7 +125,7 @@ func draw(h) -> void:
 	for i in cards.size():
 		var card: Dictionary = cards[i]
 		var title := tr("PB_"+card.family.to_upper())+"  ·  K%d" % card.k
-		var text := title+"\n"+tr("PB_"+card.role.to_upper())
+		var text := title+"\n"+tr("PB_REC_TITLE" if card.item.has("owner") else "PB_"+card.role.to_upper())
 		if keep == i or card.storm > 0:
 			text += "\n"+tr("PB_SAVED")
 		h.button("Card%d" % i,Rect2(42+308*(i%2),118+148*(i/2),294,132),
@@ -148,19 +148,24 @@ func _detail(h, card: Dictionary, can_keep: bool) -> void:
 	var p: Dictionary = card.price
 	h.panel(Rect2(658,110,580,440),Color("19242a"))
 	h.label(Rect2(670,112,556,44),h.theft.item_label(card.item),29,h.GOLD,true).name = "Item"
-	h.label(Rect2(668,156,560,36),h.theft.stage_label(card.method),20,h.TEAL.lightened(0.55)).name = "Stages"
+	h.label(Rect2(668,156,560,36),h.theft.stage_label(card.method,card.item),18 if card.item.has("owner") else 20,h.TEAL.lightened(0.55)).name = "Stages"
 	h.label(Rect2(670,192,556,36),tr("PB_RISK") % [tr("PB_"+card.method.to_upper()),p.skulls,p.minutes/60],21)
 	h.label(Rect2(670,228,556,34),tr("PB_PREP")+"   ·   "+tr("PB_PROGRESS") % 0,19,h.MUTED)
 	h.label(Rect2(670,262,556,38),tr("PB_REWARD") % p.reward,23,h.GOLD)
 	h.label(Rect2(670,300,556,36),tr("PB_PROTECTED" if p.protected else "PB_NORMAL"),20)
-	h.label(Rect2(670,336,556,48),tr("PB_FINE") % [p.caught.fine,p.limited.loss,p.limited.heat],19)
+	h.label(Rect2(670,336,556,44),tr("PB_FINE") % [p.caught.fine,p.limited.loss,p.limited.heat],19)
 	var loss: int = p.limited.abandon
 	if Board.Store.BoardRecord.active(h.state):
 		loss = mini(h.state.profile.reputation,p.abandoned.loss)
-	h.label(Rect2(670,388,556,44),tr("PB_QUIT") % loss,19)
+	h.label(Rect2(670,380,556,38),tr("PB_QUIT") % loss,19)
+	var recovery: bool = card.item.has("owner")
+	if recovery:
+		h.label(Rect2(668,418,560,34),tr("PB_REC_OWNER") % card.item.owner,19,h.GOLD).name = "Owner"
 	if can_keep and card.storm == 0:
-		h.button("Keep",Rect2(696,438,504,96),tr("PB_UNKEEP" if keep == selected else "PB_KEEP"),
+		h.button("Keep",Rect2(696,452 if recovery else 438,504,88 if recovery else 96),tr("PB_UNKEEP" if keep == selected else "PB_KEEP"),
 			_action.bind(h,h.sheet,"keep"),h.TEAL,23)
+	elif recovery:
+		h.label(Rect2(684,454,528,80),tr("PB_REC_HINT"),20,h.MUTED)
 	else:
 		h.label(Rect2(684,438,528,96),tr("PB_AUTO" if card.storm and decision == "" and not Board.Store.BoardRecord.active(h.state) else "PB_NOTICE"),21,h.MUTED)
 
@@ -176,7 +181,7 @@ func _contract(h) -> void:
 	h.label(Rect2(36,30,1208,72),tr(title),36,h.GOLD,true)
 	h.label(Rect2(46,125,590,70),tr("PB_"+card.family.to_upper())+"  ·  K%d" % card.k,32,h.GOLD,true)
 	h.label(Rect2(46,197,590,60),tr("PB_DUE") % h.city._time(due),23)
-	var role := tr("PB_"+card.role.to_upper())
+	var role := tr("PB_REC_TITLE" if card.item.has("owner") else "PB_"+card.role.to_upper())
 	if not signing and decision != "drop":
 		role = planner.description(h.state)
 	h.label(Rect2(46,264,590,68),role,23,h.GOLD)

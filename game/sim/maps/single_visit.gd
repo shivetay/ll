@@ -31,9 +31,14 @@ static func execute(w: Dictionary, options: Dictionary, gate: Dictionary, plan: 
 	if outcome.code == "MISSING_TARGET":
 		return {}
 	if w.has("prize"):
-		if outcome.code == "SUCCESS" and Access.Trials.progress(plan.method,w.prize.id,outcome) != 100:
+		if not Access.Trials.valid_progress(plan.method,w.prize,outcome):
 			return {}
-		proof.merge(Item.receipt(w.prize,outcome.get("taken_id",""),outcome.get("extracted_id","")))
+		proof.merge(w.prize)
+		proof.taken = outcome.get("taken_id","")
+		proof.extracted = outcome.get("extracted_id","")
+		for field in ["taken_condition","handover"]:
+			if outcome.has(field):
+				proof[field] = outcome[field]
 	var steps := []
 	if outcome.entry_tick >= 0:
 		steps.append(["ENTER",0,outcome.entry_tick])

@@ -269,7 +269,7 @@ func advance() -> void:
 
 ## Każda karta dotyczy tej samej, następnej umowy. Podgląd nie zużywa ochrony.
 func _price(item: Dictionary) -> Dictionary:
-	return Price.theft(_state,item.k,item.storm,item.request.deadline_min-_state.minute,_protected)
+	return Price.contract(_state,item.k,item.storm,item.request.deadline_min-_state.minute,_protected,"theft")
 
 
 ## Preferuj inną metodę od zalecanej na drugiej karcie. Tylko zaliczone plany gracza.

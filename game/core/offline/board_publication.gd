@@ -89,6 +89,6 @@ static func valid_prices(s: Dictionary) -> bool:
 	if s.board.duration != Offers.DURATION:
 		return false
 	for card: Dictionary in s.board.cards+s.board.get("hidden",[]):
-		if not Offers.Price.valid_theft(card):
+		if not Offers.Price.valid_contract(card):
 			return false
 	return true

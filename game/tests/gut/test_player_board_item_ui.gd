@@ -92,3 +92,32 @@ func test_item_label_survives_signing_plan_and_report_in_both_languages() -> voi
 			assert_string_contains(h.sheet.get_node("Stages").text,"100%")
 		assert_string_contains(h.sheet.get_node("Item").text,labels[language])
 		_check_layout()
+
+
+func test_recovery_card_plan_and_return_show_owner_and_weights() -> void:
+	_train()
+	tap("Card2")
+	var item: Dictionary = h.state.board.cards[2].item
+	for op in ["board","Sign","Confirm","Plan","Trial","Back","Launch","Confirm"]:
+		if op != "board":
+			tap(op)
+		if h.state.has("theft"):
+			ProfileService.Deal.Clock.finish(h.state.theft.id)
+			h._process(0.1)
+		for language in ["pl","en"]:
+			TranslationServer.set_locale(language)
+			h.draw_page()
+			assert_true(h.sheet.has_node("Stages"))
+			if not h.sheet.has_node("Stages"):
+				return
+			var label: Label = h.sheet.get_node("Stages")
+			assert_string_contains(label.text,"40%")
+			assert_string_contains(label.text,"20%")
+			var found := false
+			for child in h.sheet.get_children():
+				if child is Label and child.text.contains(item.owner):
+					found = true
+			assert_true(found,op)
+			_check_layout()
+	assert_eq(h.page,"VisitReport")
+	assert_string_contains(h.sheet.get_node("Stages").text,"100%")

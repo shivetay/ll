@@ -64,7 +64,7 @@ static func sign_offer(store: Store, token: Dictionary, index: int, publish := C
 	if encoded.is_empty() or Marshalls.base64_to_variant(encoded,false) != world:
 		return ERR_INVALID_DATA
 	var id := store.id+"/"+str(next.ledger.seq+1)
-	b.active = {"id":id,"prize":prize,"slot":index,"offer":card.duplicate(true),"stage":"theft",
+	b.active = {"id":id,"prize":prize,"slot":index,"offer":card.duplicate(true),"stage":card.price.kind,
 		"start":s.minute,"entry":s.minute+720,"deadline":s.minute+b.duration,
 		"protected":card.price.protected,"world":encoded,"digest":encoded.sha256_text()}
 	b.accepted += 1

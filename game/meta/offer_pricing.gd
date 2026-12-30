@@ -51,10 +51,10 @@ static func refresh_cost(level: int, trust: int, used: int) -> int:
 	return 0 if trust == 100 and used == 0 else 20*level
 
 
-static func theft(state: Dictionary, k: int, tier: int, duration: int, protected: bool) -> Dictionary:
+static func contract(state: Dictionary, k: int, tier: int, duration: int, protected: bool, kind: String) -> Dictionary:
 	var storm: bool = tier >= 3
 	var wallet: int = state.profile.gold
-	var price := quote("theft",k,state.profile.level,state.hero.guild,"storm" if storm else "normal")
+	var price := quote(kind,k,state.profile.level,state.hero.guild,"storm" if storm else "normal")
 	if not price.get("reward") is Array or price.reward.size() != 3:
 		return {}
 	price.wallet = wallet
@@ -71,13 +71,15 @@ static func theft(state: Dictionary, k: int, tier: int, duration: int, protected
 
 
 ## Sprawdzamy wycenę zamrożoną przy publikacji, bez użycia dzisiejszego salda ani rangi.
-static func valid_theft(card: Dictionary) -> bool:
+static func valid_contract(card: Dictionary) -> bool:
 	var p: Dictionary = card.price
 	var storm: bool = card.storm > 0
 	if not p.get("low") is bool or not p.get("cap_bonus") is bool or not p.get("wallet") is int \
 			or p.wallet < 0 or p.wallet > 2147483647 or not p.get("limited") is Dictionary:
 		return false
-	var base := _rates("theft",card.k,"storm" if storm else "normal",p.low,p.cap_bonus)
+	if p.get("kind") not in ["theft","recovery"]:
+		return false
+	var base := _rates(p.kind,card.k,"storm" if storm else "normal",p.low,p.cap_bonus)
 	for key: String in base:
 		if p.get(key) != base[key]:
 			return false

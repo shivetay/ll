@@ -77,7 +77,7 @@ func test_old_hidden_run_keeps_route_clock_and_single_payment() -> void:
 	assert_eq(store.data.state.route.entry,entry)
 	Api.Clock.finish(a.id)
 	assert_eq(Api.reveal(store,store.token(),a.id),OK)
-	assert_eq(store._current.offer_schema,4)
+	assert_eq(store._current.offer_schema,5)
 	assert_eq(slots.open(0),OK)
 	store = slots.store
 	assert_eq(store.data.state.billing.entries[a.id].report,hidden.report)
@@ -86,7 +86,7 @@ func test_old_hidden_run_keeps_route_clock_and_single_payment() -> void:
 
 func test_current_format_does_not_invent_missing_evidence() -> void:
 	assert_eq(Api.sign_offer(slots.store,slots.store.token(),0),OK)
-	assert_eq(slots.store._current.offer_schema,4)
+	assert_eq(slots.store._current.offer_schema,5)
 	var broken := slots.store.snapshot()
 	broken.state.board.active.erase("prize")
 	assert_false(slots.store._valid(broken))
@@ -104,5 +104,5 @@ func test_schema_three_binds_the_saved_run_without_rerolling() -> void:
 	assert_eq_deep(store.data.state.theft,hidden)
 	Api.Clock.finish(id)
 	assert_eq(Api.reveal(store,store.token(),id),OK)
-	assert_eq(store._current.offer_schema,4)
+	assert_eq(store._current.offer_schema,5)
 	assert_eq(Api.reveal(store,store.token(),id),ERR_BUSY)
