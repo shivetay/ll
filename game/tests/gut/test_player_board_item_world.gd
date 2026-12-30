@@ -31,6 +31,7 @@ func test_all_families_require_the_exact_instance_in_trials_and_at_exit() -> voi
 		var proof := {}
 		var run := Api.Visit.Single.execute(w,options,gate,plan,"visit",proof)
 		assert_eq(run.code,"SUCCESS",family)
+		assert_eq(Access.Trials.Stages.report({"method":plan.method,"run":run}),100,family)
 		assert_eq(proof.extracted,item.id)
 		assert_eq(proof.taken,item.id)
 		var missing := plan.duplicate(true)
@@ -93,3 +94,31 @@ func test_bad_prize_rejected_before_pathfinding() -> void:
 	for value: Variant in [42,null,{},{"id":42}]:
 		w.prize = value
 		assert_eq(Access.run_reference(w).get("code"),"MISSING_TARGET")
+
+
+func test_trial_requires_complete_stages_for_every_success() -> void:
+	var w := World.populate(World.Maps.new().build("market",1,41),1)
+	w.prize = Item.place(w,{"kind":"cup","id":"a".repeat(64)})
+	var plan: Dictionary = Access.run_reference(w).plans[0]
+	assert_true(plan.hits > 0)
+	for sample: Dictionary in plan.samples:
+		if sample.code == "SUCCESS":
+			assert_eq(sample.get("progress"),100)
+			sample.progress = 60
+			break
+	assert_eq(Access.Trials.summary([plan],1).threshold.eligible,0)
+
+
+func test_key_stage_needs_the_contract_key_on_time_and_the_same_item() -> void:
+	var sample := {"code":"SUCCESS","tick":1300,"taken":true,"taken_tick":100,
+		"taken_id":"x","extracted_id":"x","returns":{"a08":1200}}
+	assert_eq(Access.Trials.progress("key","x",sample),100)
+	sample.returns = {"a08":1201}
+	assert_eq(Access.Trials.progress("key","x",sample),60)
+	sample.returns = {"other":200}
+	assert_eq(Access.Trials.progress("key","x",sample),60)
+	sample.returns = {"a08":200}
+	sample.extracted_id = "y"
+	assert_eq(Access.Trials.progress("key","x",sample),70)
+	sample.taken_id = "y"
+	assert_eq(Access.Trials.progress("key","x",sample),0)

@@ -2,6 +2,7 @@
 extends RefCounted
 
 const Profiles = preload("res://sim/maps/map_profiles.gd")
+const Stages = preload("res://sim/contract_stages.gd")
 const Record = preload("res://core/offline/board_record.gd")
 const Visit = preload("res://core/offline/offer_run.gd")
 const Billing = preload("settlement.gd")
@@ -19,6 +20,9 @@ static func apply(s: Dictionary, report: Dictionary, owner := "") -> bool:
 	if s.board.get("version","").begins_with("player-"):
 		if s.get("theft",{}).get("report") != report or not Record.valid(s,owner) \
 				or not Visit.valid_pending(s):
+			return false
+		var progress := Stages.report(report)
+		if progress < 0 or (progress == 100) != (report.run.code == "SUCCESS"):
 			return false
 	var p := Profiles.snapshot(Profiles.visit_state(s,report.training))
 	if p.is_empty() or p.tool != report.tool or p.hp != report.hp or p.lures != report.lures:

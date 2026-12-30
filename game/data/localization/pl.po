@@ -3608,3 +3608,15 @@ msgstr "Utracono · %s"
 
 msgid "PB_ITEM_MISSED"
 msgstr "Nie zabrano · %s"
+
+msgid "PB_STAGE_TAKE"
+msgstr "Zabranie"
+
+msgid "PB_STAGE_GIVE_BACK"
+msgstr "Zwrot klucza"
+
+msgid "PB_STAGE_EXIT"
+msgstr "Wyniesienie"
+
+msgid "PB_PROGRESS"
+msgstr "Realizacja %d%%"

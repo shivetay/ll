@@ -2,6 +2,7 @@
 extends RefCounted
 
 const Check = preload("validation.gd")
+const Stages = preload("res://sim/contract_stages.gd")
 const Visit = preload("trial_visit.gd")
 const Market = Visit.Market
 const Evidence = preload("threshold.gd")
@@ -15,20 +16,65 @@ static func _route_id(plan: Dictionary, k: int) -> String:
 		plan.get("path"),plan.get("events")]).sha256_text()
 
 
-static func _route_evidence(plan: Dictionary, k: int) -> bool:
-	if not plan.get("samples") is Array or plan.samples.size() != Evidence.COUNT:
+## Powiązanie ze światem wizyty jest niezależne od skrótu edytowalnej trasy.
+static func _context_id(base: String, prize: Dictionary) -> String:
+	return JSON.stringify([base,prize]).sha256_text()
+
+
+static func _returned_in_time(sample: Dictionary, pickup: int, end: int) -> bool:
+	var returns: Variant = sample.get("returns")
+	if not returns is Dictionary or returns.size() != 1:
 		return false
-	var item_id := ""
-	if not plan.get("events") is Array:
+	var tick: Variant = returns.get(Visit.Door.KEY)
+	return tick is int and pickup < tick and tick < end and tick <= Visit.Door.Timing.KEY_DUE
+
+
+static func progress(method: String, item_id: String, sample: Dictionary) -> int:
+	var pickup: Variant = sample.get("taken_tick")
+	var end: Variant = sample.get("tick")
+	if not is_same(sample.get("taken"),true) or sample.get("taken_id") != item_id \
+			or not pickup is int or pickup <= 0 or not end is int or pickup > end:
+		return 0
+	var events := ["TAKE"]
+	if method == "key" and _returned_in_time(sample,pickup,end):
+		events.append("GIVE_BACK")
+	if sample.get("code") == "SUCCESS" and pickup < end and sample.get("extracted_id") == item_id:
+		events.append("EXIT")
+	return Stages.score(Stages.theft(method),events)
+
+
+static func _valid_progress(method: String, item_id: String, sample: Dictionary) -> bool:
+	var percent := progress(method,item_id,sample)
+	var success: bool = sample.get("code") == "SUCCESS"
+	if not is_same(sample.get("progress"),percent) or (percent == 100) != success \
+			or not is_same(sample.get("taken"),percent > 0) or sample.has("extracted_id") != success \
+			or sample.has("taken_id") != (percent > 0) or sample.has("taken_tick") != (percent > 0):
 		return false
+	if not sample.get("returns") is Dictionary:
+		return false
+	return sample.returns.is_empty() or (method == "key" and percent > 0 \
+		and _returned_in_time(sample,sample.taken_tick,sample.tick))
+
+
+static func _route_evidence(plan: Dictionary, k: int, expected: Dictionary) -> bool:
+	if not plan.get("samples") is Array or plan.samples.size() != Evidence.COUNT \
+			or not plan.get("events") is Array or not plan.get("context_base") is String:
+		return false
+	var prize := {}
+	var takes := 0
 	for event: Variant in plan.events:
 		if not event is Dictionary or not event.get("data") is Dictionary:
 			return false
-		if event.get("kind") == "take" and event.data.has("prize"):
-			var prize: Variant = event.data.prize
-			if not prize is Dictionary or not prize.get("id") is String or prize.id.is_empty() or item_id != "":
-				return false
-			item_id = prize.id
+		if event.get("kind") == "take":
+			takes += 1
+			if event.data.has("prize"):
+				var target: Variant = event.data.prize
+				if not target is Dictionary or not target.get("id") is String or target.id.is_empty():
+					return false
+				prize = target
+	if takes != 1 or (not expected.is_empty() and prize != expected) \
+			or _context_id(plan.context_base,prize) != plan.context_id:
+		return false
 	var route := _route_id(plan,k)
 	var seeds := {}
 	var hits := 0
@@ -40,9 +86,9 @@ static func _route_evidence(plan: Dictionary, k: int) -> bool:
 				or sample.get("route_id") != route:
 			return false
 		seeds[sample.seed] = true
+		if not prize.is_empty() and not _valid_progress(plan.method,prize.id,sample):
+			return false
 		if sample.get("code") == "SUCCESS":
-			if item_id != "" and (sample.get("taken_id") != item_id or sample.get("extracted_id") != item_id):
-				return false
 			if not sample.get("margin_s") is int:
 				return false
 			hits += 1
@@ -50,7 +96,7 @@ static func _route_evidence(plan: Dictionary, k: int) -> bool:
 	return hits == plan.get("hits") and margin == plan.get("margin_s")
 
 
-static func summary(plans: Array, k: int, personal := false) -> Dictionary:
+static func summary(plans: Array, k: int, personal := false, prize := {}) -> Dictionary:
 	# Najpierw oceń każdy plan osobno, potem policz różne pary bramy i metody.
 	var eligible := {}
 	var variant := ""
@@ -62,7 +108,7 @@ static func summary(plans: Array, k: int, personal := false) -> Dictionary:
 		if method in Market.METHODS:
 			expected = Market.VERSION
 		if (personal and key.is_empty()) or (variant != "" and context != key) \
-				or plan.get("personal",false) != personal or (personal and method == "walk") \
+				or plan.get("personal",false) != personal or (method == "walk" and (personal or not prize.is_empty())) \
 				or (method not in ["walk","key","force"] and method not in Market.METHODS) \
 				or plan.get("variant",VERSION) != expected \
 				or (variant != "" and variant != expected):
@@ -70,7 +116,7 @@ static func summary(plans: Array, k: int, personal := false) -> Dictionary:
 			break
 		variant = expected
 		context = key
-		if method != "walk" and (key.is_empty() or not _route_evidence(plan,k)):
+		if method != "walk" and (key.is_empty() or not _route_evidence(plan,k,prize)):
 			continue
 		if plan.get("entry") is Vector2i and Evidence.threshold([plan],k).eligible == 1:
 			eligible[[plan.entry,method]] = plan
@@ -99,8 +145,6 @@ static func evaluate(plan: Dictionary, visit: Visit, signature: String, start_mi
 	# Dane poprzedniego wykonania nie mogą przejść do nowej oceny.
 	plan.personal = not visit.profile_key.is_empty()
 	var context := [signature,start_min,visit.window,visit.gate_from,visit.gate_until,visit.profile_key]
-	if not visit.prize.is_empty():
-		context.append(visit.prize)
 	if visit.market != null:
 		plan.variant = Market.VERSION
 		var market := visit.market
@@ -110,7 +154,8 @@ static func evaluate(plan: Dictionary, visit: Visit, signature: String, start_mi
 		context.append_array([door.uses,door.key_version,door.due_s,door.discreet])
 	if plan.has("via"):
 		context.append(plan.via)
-	plan.context_id = JSON.stringify(context).sha256_text()
+	plan.context_base = JSON.stringify(context).sha256_text()
+	plan.context_id = _context_id(plan.context_base,visit.prize)
 	var route := _route_id(plan,visit.k) if plan.variant != VERSION else ""
 	plan.erase("hp_after")
 	plan.erase("hp_max")
@@ -129,6 +174,8 @@ static func evaluate(plan: Dictionary, visit: Visit, signature: String, start_mi
 				sample.entry = plan.entry
 				sample.method = plan.method
 				sample.k = visit.k
+		if plan.variant != VERSION and visit.prize.has("id"):
+			sample.progress = progress(plan.method,visit.prize.id,sample)
 		plan.samples.append(sample)
 		if sample.code == "SUCCESS":
 			plan.hits += 1

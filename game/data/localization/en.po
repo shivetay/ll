@@ -3608,3 +3608,15 @@ msgstr "Lost · %s"
 
 msgid "PB_ITEM_MISSED"
 msgstr "Not taken · %s"
+
+msgid "PB_STAGE_TAKE"
+msgstr "Take"
+
+msgid "PB_STAGE_GIVE_BACK"
+msgstr "Return key"
+
+msgid "PB_STAGE_EXIT"
+msgstr "Extract"
+
+msgid "PB_PROGRESS"
+msgstr "Completion %d%%"

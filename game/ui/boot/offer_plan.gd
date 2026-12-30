@@ -55,7 +55,8 @@ func draw(h) -> void:
 	var route: Dictionary = h.state.get("route",{})
 	var entry: Array = route.get("entry",[])
 	var via: Array = route.get("via",[])
-	h.label(Rect2(36,26,780,62),tr("PB_"+card.family.to_upper())+"  ·  "+tr("PB_PLAN_MAP"),32,h.GOLD,true)
+	h.label(Rect2(36,24,780,38),tr("PB_"+card.family.to_upper())+"  ·  "+tr("PB_PLAN_MAP"),29,h.GOLD,true)
+	h.label(Rect2(36,62,780,32),h.theft.stage_label(card.method),21,h.PAPER).name = "Stages"
 	var map := Sketch.new()
 	map.name = "Sketch"
 	map.position = Vector2(38,96)

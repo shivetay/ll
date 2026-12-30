@@ -150,7 +150,7 @@ static func resolve(s: Dictionary, w: Dictionary, preview := false) -> Dictionar
 	for plan: Dictionary in checked.plans:
 		if plan.method != offer.method:
 			continue
-		var threshold: Dictionary = Access.Trials.summary([plan],offer.k,true).threshold
+		var threshold: Dictionary = Access.Trials.summary([plan],offer.k,true,w.get("prize",{})).threshold
 		var point := [plan.entry.x,plan.entry.y]
 		if preview and (threshold.met or s.has("route")):
 			return {"item":offer.item.duplicate(),"entry":point,"via":via.duplicate(),"passed":threshold.met,"hits":plan.hits,
