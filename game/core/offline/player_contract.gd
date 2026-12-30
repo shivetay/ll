@@ -52,7 +52,13 @@ static func sign_offer(store: Store, token: Dictionary, index: int, publish := C
 			or JSON.stringify(Board.Catalog.ROWS).sha256_text() != Board.Catalog.CHECKSUM:
 		return ERR_UNAVAILABLE
 	var check := s.duplicate(true)
-	if Board.compose(check,store.id,generation,false,-1) != OK or check.board != b:
+	if Board.compose(check,store.id,generation,false,-1) != OK:
+		return ERR_BUSY
+	# Starszą tablicę można podpisać bez ponownego otwierania widoku.
+	# Uzupełniamy podstawę tylko na kopii i nadal porównujemy wszystkie oferty.
+	if not b.has("pricing"):
+		b.pricing = check.board.pricing
+	if check.board != b:
 		return ERR_BUSY
 	var card: Dictionary = b.cards[index]
 	var world := _world(s,card)

@@ -77,3 +77,15 @@ func test_all_families_can_appear_on_card_three_without_displacing_easy_or_storm
 			assert_eq(cards[2].price.kind,"recovery")
 			seen[cards[2].family] = true
 	assert_eq(seen.size(),12,str(seen))
+
+
+func test_progress_requires_the_full_target_and_the_handover() -> void:
+	var prize := {"id":"x","kind":"cup","owner":"Ida","condition":"intact"}
+	var sample := {"taken":true,"taken_id":"x","taken_condition":"intact",
+		"taken_tick":15,"extracted_id":"x","code":"SUCCESS","tick":30,"returns":{}}
+	assert_eq(Access.Trials.progress("quiet",{"id":"x","kind":"cup"},sample),0)
+	assert_eq(Access.Trials.progress("quiet",prize,sample),80)
+	assert_false(Access.Trials.valid_progress("quiet",prize,sample))
+	sample.handover = Item.handover(prize,"x","intact")
+	assert_eq(Access.Trials.progress("quiet",prize,sample),100)
+	assert_true(Access.Trials.valid_progress("quiet",prize,sample))

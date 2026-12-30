@@ -110,15 +110,16 @@ func test_trial_requires_complete_stages_for_every_success() -> void:
 
 
 func test_key_stage_needs_the_contract_key_on_time_and_the_same_item() -> void:
+	var prize := {"id":"x","kind":"cup"}
 	var sample := {"code":"SUCCESS","tick":1300,"taken":true,"taken_tick":100,
 		"taken_id":"x","extracted_id":"x","returns":{"a08":1200}}
-	assert_eq(Access.Trials.progress("key","x",sample),100)
+	assert_eq(Access.Trials.progress("key",prize,sample),100)
 	sample.returns = {"a08":1201}
-	assert_eq(Access.Trials.progress("key","x",sample),60)
+	assert_eq(Access.Trials.progress("key",prize,sample),60)
 	sample.returns = {"other":200}
-	assert_eq(Access.Trials.progress("key","x",sample),60)
+	assert_eq(Access.Trials.progress("key",prize,sample),60)
 	sample.returns = {"a08":200}
 	sample.extracted_id = "y"
-	assert_eq(Access.Trials.progress("key","x",sample),70)
+	assert_eq(Access.Trials.progress("key",prize,sample),70)
 	sample.taken_id = "y"
-	assert_eq(Access.Trials.progress("key","x",sample),0)
+	assert_eq(Access.Trials.progress("key",prize,sample),0)

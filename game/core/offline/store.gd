@@ -205,6 +205,14 @@ func _load(manifest: Dictionary) -> Dictionary:
 		value[key] = part[key]
 	if value.state is Dictionary and value.state.has("route") and manifest.get("offer_schema") not in [2,3,4,OFFER_SCHEMA]:
 		return {}
+	# Przed schematem 5 nie istniało odzyskanie. Migracja odtwarza tylko dowody kradzieży.
+	if manifest.get("offer_schema",1) < 5 and value.state is Dictionary and value.state.get("board") is Dictionary:
+		var cards: Variant = value.state.board.get("cards")
+		if not cards is Array:
+			return {}
+		for card: Variant in cards:
+			if not card is Dictionary or not card.get("price") is Dictionary or card.price.get("kind") != "theft":
+				return {}
 	if value.state is Dictionary and not manifest.has("offer_schema"):
 		BoardRecord.repair_risk(value.state)
 		OfferRun.upgrade_archive(value.state)

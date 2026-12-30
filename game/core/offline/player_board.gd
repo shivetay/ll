@@ -39,8 +39,12 @@ static func _run(store: Store, manual: bool, token: Dictionary, keep: int, publi
 		generation += 1
 		s.profile.gold -= quote.fee
 	var status := compose(s,store.id,generation,manual,keep)
-	if status != OK or s.board == store.data.state.get("board",{}):
+	if status != OK:
 		return status
+	# Samo otwarcie starszej tablicy nie powinno zapisywać nowej rewizji.
+	var previous: Dictionary = store.data.state.get("board",{})
+	if s.board == previous.merged({"pricing":s.board.pricing}):
+		return OK
 	var request := {"kind":"player_board","base":next.base,"manual":manual,"keep":keep}
 	return publish_change(store,next,request,publish)
 

@@ -29,7 +29,14 @@ static func _returned_in_time(sample: Dictionary, pickup: int, end: int) -> bool
 	return tick is int and pickup < tick and tick < end and tick <= Visit.Door.Timing.KEY_DUE
 
 
-static func progress(method: String, item_id: String, sample: Dictionary, prize := {}) -> int:
+static func progress(method: String, prize: Dictionary, sample: Dictionary) -> int:
+	if not prize.get("id") is String or prize.id.is_empty() or not prize.get("kind") is String:
+		return 0
+	if not prize.has("owner") and (prize.has("condition") or sample.has("taken_condition") or sample.has("handover")):
+		return 0
+	if prize.has("owner") and (prize.get("condition") != "intact" or not prize.owner is String or prize.owner.is_empty()):
+		return 0
+	var item_id: String = prize.id
 	var pickup: Variant = sample.get("taken_tick")
 	var end: Variant = sample.get("tick")
 	if not is_same(sample.get("taken"),true) or sample.get("taken_id") != item_id \
@@ -50,7 +57,7 @@ static func progress(method: String, item_id: String, sample: Dictionary, prize 
 
 
 static func valid_progress(method: String, prize: Dictionary, sample: Dictionary, trial := false) -> bool:
-	var percent := progress(method,prize.id,sample,prize)
+	var percent := progress(method,prize,sample)
 	var success: bool = sample.get("code") == "SUCCESS"
 	if trial and not is_same(sample.get("progress"),percent):
 		return false
@@ -185,7 +192,7 @@ static func evaluate(plan: Dictionary, visit: Visit, signature: String, start_mi
 				sample.method = plan.method
 				sample.k = visit.k
 		if plan.variant != VERSION and visit.prize.has("id"):
-			sample.progress = progress(plan.method,visit.prize.id,sample,visit.prize)
+			sample.progress = progress(plan.method,visit.prize,sample)
 		plan.samples.append(sample)
 		if sample.code == "SUCCESS":
 			plan.hits += 1

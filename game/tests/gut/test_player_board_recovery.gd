@@ -129,3 +129,50 @@ func test_abandonment_does_not_deliver_or_reward_and_refresh_keeps_the_owner() -
 	assert_eq(store.data.state.profile.gold,gold)
 	assert_false(store.data.state.billing.entries[id].has("report"))
 	assert_false(store.data.state.hero.awards.has(id))
+
+
+func test_k1_rejects_a_forged_rank_bonus_in_both_copies_of_the_price() -> void:
+	var store := slots.store
+	assert_eq(Api.sign_offer(store,store.token(),2),OK)
+	var id: String = store.data.state.board.active.id
+	assert_eq(Api.launch(store,store.token(),id),OK)
+	Api.Clock.finish(id)
+	for legacy in [false,true]:
+		var save := store.snapshot()
+		var s: Dictionary = save.state
+		if legacy:
+			s.board.erase("pricing")
+		for c: Dictionary in [s.board.active.offer,s.board.cards[2]]:
+			c.price.cap_bonus = true
+			c.price.reward[2] = 12
+		assert_false(store._valid(save))
+		var before := s.duplicate(true)
+		assert_false(Api.Settlement.apply(s,s.theft.report,store.id))
+		assert_eq(s.profile.reputation,before.profile.reputation)
+
+
+func test_real_cap_bonus_survives_rank_change_but_a_forged_discount_does_not() -> void:
+	var store := slots.store
+	var save := store.snapshot()
+	Slots.Store.Player.reward(save.state,Slots.Store.Player.threshold(10),0)
+	assert_eq(store.commit(save.ledger.seq+1,{"advance":true},save,{}),OK)
+	assert_eq(Board.open(store),OK)
+	save = store.snapshot()
+	var s: Dictionary = save.state
+	var card: Dictionary = s.board.cards[2]
+	assert_eq(card.k,5)
+	assert_true(card.price.cap_bonus)
+	assert_true(card.price.low)
+	Slots.Store.Player.reward(s,0,1500)
+	assert_gt(s.hero.guild,s.board.pricing.guild)
+	assert_true(store._valid(save))
+	var old := save.duplicate(true)
+	old.state.board.erase("pricing")
+	assert_true(store._valid(old))
+	card.price.low = false
+	card.price.reward[0] = 165
+	assert_false(store._valid(save))
+	card.price.low = true
+	card.price.reward[0] = 99
+	s.board.pricing.guild = s.hero.guild
+	assert_false(store._valid(save))

@@ -20,7 +20,7 @@ static func apply(s: Dictionary, report: Dictionary, owner := "") -> bool:
 		return false
 	if s.board.get("version","").begins_with("player-"):
 		if s.get("theft",{}).get("report") != report or not Record.valid(s,owner) \
-				or not Visit.valid_pending(s) or not Pricing.valid_contract(offer):
+				or not Visit.valid_pending(s) or not Pricing.valid_publication(s) or not Pricing.valid_contract(offer):
 			return false
 		var progress := Stages.report(report)
 		if progress < 0 or (progress == 100) != (report.run.code == "SUCCESS"):
