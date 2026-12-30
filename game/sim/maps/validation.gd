@@ -130,7 +130,7 @@ static func prepare_visit(w: Dictionary, request: Dictionary, context: Dictionar
 	var target := _station(w,map.target)
 	report.merge({"seed":map.seed,"attempt":map.attempt,"signature":map.signature,
 		"family":map.family,"k":map.k,"object":"%d/%d/I0" % [map.target.x,map.target.y]})
-	if target.is_empty():
+	if target.is_empty() or not Route.Item.valid_target(w):
 		report.code = "MISSING_TARGET"
 		return report
 	if not _valid_sources(w) or not _valid_staff(w):

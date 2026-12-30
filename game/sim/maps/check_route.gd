@@ -1,6 +1,7 @@
 @tool
 extends RefCounted
 
+const Item = preload("contract_item.gd")
 const World = preload("world.gd")
 const Kit = preload("catalog.gd")
 const Schedule = preload("schedule.gd")
@@ -65,6 +66,8 @@ func _path(starts: Array, goal: Vector2i, held: Dictionary) -> Array:
 ## Każdy odcinek pokonujemy również wstecz, z tym samym zestawem kluczy.
 func trace(w: Dictionary, entry: Vector2i, order: Array, target: Vector2i,
 		contact: Dictionary, start_s: int, window: int) -> Dictionary:
+	if not Item.valid_target(w):
+		return {"code":"MISSING_TARGET"}
 	if locks.has(entry):
 		return {"code":"NO_PLAN"}
 	# Oba pola gniazda X rozpoczynają ten sam BFS. Remis wygrywa pole 5.
@@ -89,7 +92,10 @@ func trace(w: Dictionary, entry: Vector2i, order: Array, target: Vector2i,
 	var stages := order.duplicate()
 	if not contact.is_empty():
 		stages.append(contact)
-	stages.append({"cell":target})
+	var goal := {"cell":target}
+	if w.has("prize"):
+		goal.prize = w.prize.duplicate()
+	stages.append(goal)
 	for stage: Dictionary in stages:
 		var leg := _path(starts,stage.cell,held)
 		if leg.is_empty():

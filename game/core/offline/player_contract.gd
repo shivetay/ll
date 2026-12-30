@@ -21,6 +21,9 @@ static func _world(s: Dictionary, card: Dictionary) -> Dictionary:
 	var profile := Profiles.snapshot(Profiles.visit_state(s,card.storm >= 4))
 	if world.is_empty() or profile.is_empty():
 		return {}
+	world.prize = Visit.Item.place(world,card.item)
+	if world.prize.is_empty():
+		return {}
 	var visit := Profiles.player_plan(world,profile,s.minute+Board.Offers.DURATION,{},true)
 	if visit.code != "PLAN_OK" or visit.start_min != s.minute+720:
 		return {}
@@ -55,11 +58,13 @@ static func sign_offer(store: Store, token: Dictionary, index: int, publish := C
 	var world := _world(s,card)
 	if world.is_empty():
 		return ERR_UNAVAILABLE
+	var prize: Dictionary = world.prize
+	world.erase("prize")
 	var encoded := Marshalls.variant_to_base64(world,false)
 	if encoded.is_empty() or Marshalls.base64_to_variant(encoded,false) != world:
 		return ERR_INVALID_DATA
 	var id := store.id+"/"+str(next.ledger.seq+1)
-	b.active = {"id":id,"slot":index,"offer":card.duplicate(true),"stage":"theft",
+	b.active = {"id":id,"prize":prize,"slot":index,"offer":card.duplicate(true),"stage":"theft",
 		"start":s.minute,"entry":s.minute+720,"deadline":s.minute+b.duration,
 		"protected":card.price.protected,"world":encoded,"digest":encoded.sha256_text()}
 	b.accepted += 1

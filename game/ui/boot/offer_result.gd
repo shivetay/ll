@@ -1,7 +1,13 @@
 extends RefCounted
 
+const Items = preload("res://data/contract_items.gd")
 const Clock = preload("res://core/offline/countdown.gd")
 var failed := false
+
+
+func item_label(item: Dictionary) -> String:
+	var family: String = Items.KINDS.find_key(item.kind)
+	return tr("PB_"+family.to_upper()+"_GOAL")+" · "+item.id.left(6).to_upper()
 
 
 func latest(s: Dictionary) -> Dictionary:
@@ -55,7 +61,12 @@ func draw(h: Control) -> void:
 	var r: Dictionary = entry.report
 	h.label(Rect2(40,26,1200,76),tr("PB_"+entry.family.to_upper())+"  ·  "+tr("PB_RUN_"+r.run.code),32,h.GOLD,true).name = "Result"
 	h.panel(Rect2(42,112,578,438),h.INK)
-	h.label(Rect2(54,124,554,60),tr("PB_"+r.method.to_upper()),26,h.GOLD,true)
+	if r.has("item"):
+		var status := "DELIVERED" if r.item.extracted != "" else ("LOST" if r.item.taken != "" else "MISSED")
+		h.label(Rect2(52,119,558,34),tr("PB_ITEM_"+status) % item_label(r.item),22,h.GOLD,true).name = "Item"
+		h.label(Rect2(54,154,554,32),tr("PB_"+r.method.to_upper()),20,h.MUTED)
+	else:
+		h.label(Rect2(54,124,554,60),tr("PB_"+r.method.to_upper()),26,h.GOLD,true)
 	for i in r.run.steps.size():
 		var step: Array = r.run.steps[i]
 		var when := Clock.label(step[1])+" – "+Clock.label(step[2])

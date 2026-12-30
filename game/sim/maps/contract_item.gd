@@ -1,0 +1,85 @@
+@tool
+extends RefCounted
+
+const KINDS = preload("res://data/contract_items.gd").KINDS
+const Run = preload("res://sim/time/zone_run.gd")
+const World = preload("world.gd")
+
+
+## Zachowana karta korzysta ze swojej generacji. Nazwa, narzędzie i czas nie
+## wpływają na egzemplarz, również po ponownym otwarciu tablicy.
+static func for_card(card: Dictionary, seed: int) -> Dictionary:
+	if not KINDS.has(card.family):
+		return {}
+	var key := ["theft-item-1",seed,card.generation,card.role,card.family,card.quest_seed,card.signature]
+	return {"id":JSON.stringify(key).sha256_text(),"kind":KINDS[card.family]}
+
+
+## I0 jest stałym stanowiskiem na mapie. Zlecony przedmiot leży na nim
+## oddzielnie od obiektu stanowiska, z którego może też korzystać NPC.
+static func place(w: Dictionary, item: Dictionary) -> Dictionary:
+	var map: Dictionary = w.map
+	var room: Vector2i = map.target
+	var ref := "%d/%d/I0" % [room.x,room.y]
+	var obj: Variant = w.objects.get(ref)
+	var tile: Dictionary = map.rooms[room]
+	if not obj is Dictionary or obj.get("room") != room or obj.get("cell") != room*12+tile.stations[0] \
+			or obj.get("type") != World.DATA.data.rooms[tile.id][tile.variant][0] \
+			or item.get("kind") != KINDS.get(map.family) or not item.get("id") is String \
+			or item.id.length() != 64 or not item.id.is_valid_hex_number():
+		return {}
+	return {"id":item.id,"kind":item.kind,"ref":ref,"anchor":obj.type}
+
+
+static func valid_target(w: Dictionary) -> bool:
+	if not w.has("prize"):
+		return true
+	return w.prize is Dictionary and not w.prize.is_empty() and place(w,w.prize) == w.prize
+
+
+static func receipt(prize: Dictionary, taken: String, extracted: String) -> Dictionary:
+	return prize.merged({"taken":taken,"extracted":extracted})
+
+
+## Stary ślad nie ma identyfikatora. Przy migracji korzystamy tylko z już
+## zweryfikowanych kroków i zamrożonej mapy, bez powtarzania symulacji.
+static func from_steps(prize: Dictionary, run: Dictionary) -> Dictionary:
+	var taken := ""
+	var exited := false
+	for step: Array in run.steps:
+		if step[0] == "TAKE":
+			taken = prize.id
+		if step[0] == "EXIT":
+			exited = true
+	return receipt(prize,taken,taken if exited else "")
+
+
+## Wywołujący sprawdził już sekwencję kroków przez Run.valid.
+static func valid_receipt(family: String, report: Dictionary) -> bool:
+	var item: Variant = report.get("item")
+	if not item is Dictionary or item.get("kind") != KINDS.get(family) or not item.get("id") is String \
+			or item.id.length() != 64 or not item.id.is_valid_hex_number() or not item.get("ref") is String \
+			or not item.get("anchor") is String:
+		return false
+	var prize := {"id":item.id,"kind":item.kind,"ref":item.ref,"anchor":item.anchor}
+	return item == from_steps(prize,report.run)
+
+
+static func matches(a: Dictionary, report: Dictionary, expected_id: String) -> bool:
+	if not a.get("prize") is Dictionary or not a.offer.get("item") is Dictionary \
+			or not report.get("item") is Dictionary or report.get("contract") != a.id \
+			or report.get("signature") != a.offer.signature or report.get("method") != a.offer.method:
+		return false
+	var prize: Dictionary = a.prize
+	if prize.get("id") != a.offer.item.id or prize.get("kind") != a.offer.item.kind \
+			or prize.kind != KINDS.get(a.offer.family):
+		return false
+	if not report.get("run") is Dictionary or not report.run.get("id") is String or not report.get("fatigue") is int \
+			or not Run.valid(report.run,expected_id,report.method,["TIME_WINDOW","KEY_LATE","NPC_UNAVAILABLE","NO_PLAN"],1800,report.fatigue):
+		return false
+	var steps: Array = report.run.steps
+	if steps.is_empty() or report.item != from_steps(prize,report.run):
+		return false
+	if report.run.code == "SUCCESS":
+		return steps.back()[0] == "EXIT" and report.item.extracted == prize.id
+	return steps.back()[0] == "STOP" and report.item.extracted == ""

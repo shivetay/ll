@@ -1,6 +1,7 @@
 @tool
 extends RefCounted
 
+const Item = preload("res://sim/maps/contract_item.gd")
 const Billing = preload("res://meta/settlement.gd")
 const Clock = preload("countdown.gd")
 const Run = preload("res://sim/time/zone_run.gd")
@@ -12,12 +13,18 @@ const Access = Profiles.Access
 
 
 static func _identity(a: Dictionary, point: Array, via := []) -> String:
+	var key := _simulation_key(a,point,via)
+	return Disk.hash_of(["signed-3",key,a.prize.id]) if a.has("prize") else key
+
+
+## Ziarno wykonania pozostaje zgodne z wcześniejszymi zapisami.
+static func _simulation_key(a: Dictionary, point: Array, via := []) -> String:
 	if not via.is_empty():
 		return Disk.hash_of(["signed-2",a.id,a.digest,a.offer.quest_seed,point,via,a.offer.method])
 	return Disk.hash_of(["signed-1",a.id,a.digest,a.offer.quest_seed,point,a.offer.method])
 
 
-static func valid_report(a: Dictionary, r: Dictionary, world: Dictionary) -> bool:
+static func valid_report(a: Dictionary, r: Dictionary, world: Dictionary, legacy_run := false) -> bool:
 	var method: String = a.offer.method
 	if r.get("contract") != a.id or r.get("signature") != a.offer.signature or r.get("method") != method \
 			or r.get("start") != a.entry or r.get("finish") != a.entry+1440 or r.finish > a.deadline \
@@ -34,8 +41,14 @@ static func valid_report(a: Dictionary, r: Dictionary, world: Dictionary) -> boo
 		return false
 	if r.has("via") and (not _point(r.via) or r.via == r.entry or Vector2i(r.via[0],r.via[1]) not in world.map.entries):
 		return false
-	return Run.valid(r.get("run"),_identity(a,r.entry,r.get("via",[])),method,
-		["TIME_WINDOW","KEY_LATE","NPC_UNAVAILABLE","NO_PLAN"],1800,r.fatigue)
+	if a.has("prize") and (not a.prize is Dictionary or not a.prize.get("id") is String):
+		return false
+	var via: Array = r.get("via",[])
+	var expected := _simulation_key(a,r.entry,via) if legacy_run else _identity(a,r.entry,via)
+	if not a.has("prize"):
+		return not a.offer.has("item") and not r.has("item") and Run.valid(r.get("run"),expected,method,
+			["TIME_WINDOW","KEY_LATE","NPC_UNAVAILABLE","NO_PLAN"],1800,r.fatigue)
+	return a.offer.get("item") is Dictionary and a.prize == Item.place(world,a.offer.item) and Item.matches(a,r,expected)
 
 
 static func _point(p: Variant) -> bool:
@@ -95,6 +108,14 @@ static func resolve(s: Dictionary, w: Dictionary, preview := false) -> Dictionar
 			or w.map.get("seed") != seed \
 			or offer.variant != (Access.Market.VERSION if offer.family == "market" else Access.Trials.ACCESS_VERSION):
 		return {}
+	if s.board.get("version","").begins_with("player-"):
+		if not offer.get("item") is Dictionary or not a.get("prize") is Dictionary or a.prize.is_empty() \
+				or offer.item != Item.for_card(offer,s.board.seed) or a.prize != Item.place(w,offer.item):
+			return {}
+		if w.has("prize") and w.prize != a.prize:
+			return {}
+		w = w.duplicate()
+		w.prize = a.prize.duplicate()
 	var training: bool = offer.storm >= 4
 	var p := Profiles.snapshot(Profiles.visit_state(s,training))
 	if p.is_empty():
@@ -132,17 +153,21 @@ static func resolve(s: Dictionary, w: Dictionary, preview := false) -> Dictionar
 		var threshold: Dictionary = Access.Trials.summary([plan],offer.k,true).threshold
 		var point := [plan.entry.x,plan.entry.y]
 		if preview and (threshold.met or s.has("route")):
-			return {"entry":point,"via":via.duplicate(),"passed":threshold.met,"hits":plan.hits,
+			return {"item":offer.item.duplicate(),"entry":point,"via":via.duplicate(),"passed":threshold.met,"hits":plan.hits,
 				"count":plan.samples.size(),"margin":plan.margin_s,"required":threshold.minutes*60}
 		if not threshold.met:
 			continue
-		var identity := _identity(a,point,via)
-		var run := Single.execute(w,options,gate,plan,identity)
+		var identity := _simulation_key(a,point,via)
+		var proof := {}
+		var run := Single.execute(w,options,gate,plan,identity,proof)
 		if run.is_empty():
 			return {}
+		run.id = _identity(a,point,via)
 		var report := {"contract":a.id,"signature":offer.signature,"entry":point,"method":plan.method,
 			"plan_s":plan.elapsed_s,"start":a.entry,"finish":a.entry+1440,"fatigue":clock.fatigue,"training":training,
 			"tool":p.tool,"hp":p.hp,"lures":p.lures,"run":run}
+		if not proof.is_empty():
+			report.item = proof
 		if not via.is_empty():
 			report.via = via.duplicate()
 		return report
@@ -186,7 +211,7 @@ static func player_run(s: Dictionary, preview := false) -> Dictionary:
 	return resolve(current,w,preview)
 
 
-static func valid_pending(s: Dictionary) -> bool:
+static func valid_pending(s: Dictionary, legacy_run := false) -> bool:
 	if not valid_route(s):
 		return false
 	if not s.has("theft"):
@@ -201,13 +226,47 @@ static func valid_pending(s: Dictionary) -> bool:
 	if a.is_empty() or pending.get("id") != a.id or not r.get("plan_s") is int or r.plan_s not in range(1,1801) \
 			or pending.duration_s != Clock.duration(r.plan_s) or pending.get("checksum") != Disk.hash_of([a.digest,r]):
 		return false
-	if not valid_report(a,r,Marshalls.base64_to_variant(a.world,false)):
+	if not valid_report(a,r,Marshalls.base64_to_variant(a.world,false),legacy_run):
 		return false
 	if (s.has("route") and s.route.entry != r.entry) or s.get("route",{}).get("via",[]) != r.get("via",[]):
 		return false
 	var profile := Profiles.snapshot(Profiles.visit_state(s,r.training))
 	return not profile.is_empty() and profile.tool == r.tool and profile.hp == r.hp and profile.lures == r.lures \
 		and mini(100,profile.fatigue+6) == r.fatigue
+
+
+## Wywoływane po sprawdzeniu starej mapy, kart, śladu i jego sumy.
+## Zachowujemy oryginalny świat, wynik symulacji i czas licznika.
+static func upgrade_items(s: Dictionary) -> bool:
+	if not s.get("board",{}).get("version","").begins_with("player-"):
+		return true
+	var b: Dictionary = s.board
+	var cards: Array = b.cards+b.get("hidden",[])
+	if cards.any(func(c: Dictionary) -> bool: return c.has("item")):
+		return true # Nowsze dane sprawdzi zwykła walidacja bez uzupełniania braków.
+	for card: Dictionary in cards:
+		card.item = Item.for_card(card,b.seed)
+	if not b.has("active"):
+		return true
+	var a: Dictionary = b.active
+	if a.has("prize"):
+		return false
+	a.offer.item = b.cards[a.slot].item.duplicate()
+	a.prize = Item.place(Marshalls.base64_to_variant(a.world,false),a.offer.item)
+	if a.prize.is_empty():
+		return false
+	if s.has("theft"):
+		var r: Dictionary = s.theft.report
+		r.item = Item.from_steps(a.prize,r.run)
+	return true
+
+
+static func upgrade_run(s: Dictionary) -> void:
+	if s.has("theft"):
+		var a: Dictionary = s.board.active
+		var r: Dictionary = s.theft.report
+		r.run.id = _identity(a,r.entry,r.get("via",[]))
+		s.theft.checksum = Disk.hash_of([a.digest,r])
 
 
 ## Raport i rozliczenie tworzą jeden wpis. Starsze zapisy odczytujemy po
@@ -269,6 +328,7 @@ static func _valid_entry(s: Dictionary, id: String, entry: Dictionary) -> bool:
 	if r.run.spent:
 		spent = "lure" if r.method == "distract" else ("training" if r.training else "pick")
 	return entry.spent == spent and Run.valid(r.run,r.run.id,r.method,["TIME_WINDOW","KEY_LATE","NPC_UNAVAILABLE","NO_PLAN"],1800,r.fatigue) \
+		and (not r.has("item") or Item.valid_receipt(entry.family,r)) \
 		and entry.reason == ("done" if r.run.code == "SUCCESS" else "escape")
 
 

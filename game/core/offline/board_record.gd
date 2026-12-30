@@ -2,6 +2,7 @@
 extends RefCounted
 
 ## Odczyt podpisanej umowy nie zależy od aktualnego katalogu map.
+const Item = preload("res://sim/maps/contract_item.gd")
 const Rates = preload("res://data/offer_rates.gd")
 const World = preload("res://sim/maps/world.gd")
 const Clock = preload("res://sim/time/world_time.gd")
@@ -75,7 +76,11 @@ static func valid_roles(b: Dictionary) -> bool:
 	return true
 
 
-static func valid(s: Dictionary, owner: String) -> bool:
+static func player_seed(owner: String) -> int:
+	return owner.sha256_text().left(8).hex_to_int()
+
+
+static func valid(s: Dictionary, owner: String, legacy := false) -> bool:
 	if not s.has("board"):
 		return true
 	var b: Variant = s.board
@@ -87,6 +92,8 @@ static func valid(s: Dictionary, owner: String) -> bool:
 			or not b.get("accepted") is int or b.accepted < 0 or b.accepted != s.get("billing",{}).get("accepted_random",0) \
 			or not b.get("closed") is Dictionary or not b.get("history") is Array or b.history.size() not in range(1,11) \
 			or not b.get("cards") is Array or b.cards.size() not in range(3,7):
+		return false
+	if b.version.begins_with("player-") and b.seed != player_seed(owner):
 		return false
 	if not valid_roles(b):
 		return false
@@ -129,6 +136,10 @@ static func valid(s: Dictionary, owner: String) -> bool:
 		if c.price.protected != (accepted_before < 3) or c.price.get("minutes") != b.duration:
 			return false
 		families[c.family] = true
+	if b.version.begins_with("player-") and not legacy:
+		for c: Dictionary in b.cards+b.get("hidden",[]):
+			if not Item.KINDS.has(c.family) or c.get("item") != Item.for_card(c,b.seed):
+				return false
 	if not b.has("active"):
 		return true
 	var a: Variant = b.active
@@ -161,7 +172,9 @@ static func valid(s: Dictionary, owner: String) -> bool:
 	if expected.is_empty():
 		return false
 	expected.facts = [World.gate_at(expected,a.entry)]
-	return w == expected
+	if w != expected:
+		return false
+	return legacy or (a.get("prize") is Dictionary and not a.prize.is_empty() and a.prize == Item.place(w,card.item))
 
 
 ## Starszy zapis mógł przyjąć nieprawidłową liczbę czaszek w obu kopiach.

@@ -18,6 +18,17 @@ static func _route_id(plan: Dictionary, k: int) -> String:
 static func _route_evidence(plan: Dictionary, k: int) -> bool:
 	if not plan.get("samples") is Array or plan.samples.size() != Evidence.COUNT:
 		return false
+	var item_id := ""
+	if not plan.get("events") is Array:
+		return false
+	for event: Variant in plan.events:
+		if not event is Dictionary or not event.get("data") is Dictionary:
+			return false
+		if event.get("kind") == "take" and event.data.has("prize"):
+			var prize: Variant = event.data.prize
+			if not prize is Dictionary or not prize.get("id") is String or prize.id.is_empty() or item_id != "":
+				return false
+			item_id = prize.id
 	var route := _route_id(plan,k)
 	var seeds := {}
 	var hits := 0
@@ -30,6 +41,8 @@ static func _route_evidence(plan: Dictionary, k: int) -> bool:
 			return false
 		seeds[sample.seed] = true
 		if sample.get("code") == "SUCCESS":
+			if item_id != "" and (sample.get("taken_id") != item_id or sample.get("extracted_id") != item_id):
+				return false
 			if not sample.get("margin_s") is int:
 				return false
 			hits += 1
@@ -86,6 +99,8 @@ static func evaluate(plan: Dictionary, visit: Visit, signature: String, start_mi
 	# Dane poprzedniego wykonania nie mogą przejść do nowej oceny.
 	plan.personal = not visit.profile_key.is_empty()
 	var context := [signature,start_min,visit.window,visit.gate_from,visit.gate_until,visit.profile_key]
+	if not visit.prize.is_empty():
+		context.append(visit.prize)
 	if visit.market != null:
 		plan.variant = Market.VERSION
 		var market := visit.market

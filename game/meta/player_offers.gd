@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Item = preload("res://sim/maps/contract_item.gd")
 const Rng = preload("res://core/rng.gd")
 const Price = preload("offer_pricing.gd")
 const Catalog = preload("res://data/player_offers.gd")
@@ -100,6 +101,7 @@ static func compose(s: Dictionary, seed: int, generation: String, manual: bool, 
 				return []
 			cards[i] = card
 			used[card.family] = true
+		card.item = Item.for_card(card,seed)
 		card.slot = i
 		card.storm = storm if role == "storm" else 0
 		var row := _layout(card)

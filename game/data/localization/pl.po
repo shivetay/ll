@@ -3599,3 +3599,12 @@ msgstr "Brak przejścia lub sprzętu. Zmień trasę lub przygotowanie."
 
 msgid "PB_PLAN_MAP"
 msgstr "Strefy po zwiadzie"
+
+msgid "PB_ITEM_DELIVERED"
+msgstr "Dostarczono · %s"
+
+msgid "PB_ITEM_LOST"
+msgstr "Utracono · %s"
+
+msgid "PB_ITEM_MISSED"
+msgstr "Nie zabrano · %s"
