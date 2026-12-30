@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Stages = preload("res://sim/contract_stages.gd")
 const Items = preload("res://data/contract_items.gd")
 const Clock = preload("res://core/offline/countdown.gd")
 var failed := false
@@ -8,6 +9,14 @@ var failed := false
 func item_label(item: Dictionary) -> String:
 	var family: String = Items.KINDS.find_key(item.kind)
 	return tr("PB_"+family.to_upper()+"_GOAL")+" · "+item.id.left(6).to_upper()
+
+
+func stage_label(method: String, earned: Variant = null) -> String:
+	var parts := PackedStringArray()
+	for stage: Dictionary in Stages.theft(method):
+		var value: int = stage.weight if earned == null else earned.get(stage.id,0)
+		parts.append(tr("PB_STAGE_"+stage.id)+" "+str(value)+"%")
+	return "  ·  ".join(parts)
 
 
 func latest(s: Dictionary) -> Dictionary:
@@ -79,4 +88,7 @@ func draw(h: Control) -> void:
 		h.label(Rect2(654,184+i*49,568,48),tr("PB_STAT_"+fields[i]) % [entry.before[i],entry.after[i]],23)
 	h.label(Rect2(654,380,568,48),tr("PB_STAT_FATIGUE") % [entry.fatigue_before,entry.fatigue_after],23)
 	h.label(Rect2(658,432,560,94),tr("PB_SPENT_"+entry.spent.to_upper() if entry.spent != "" else "PB_UNUSED"),22,h.MUTED)
-	h.label(Rect2(296,578,930,98),tr("PB_RANGE") % [h.city._time(entry.start),h.city._time(entry.finish)],23)
+	var earned := {}
+	var percent := Stages.report(r,earned)
+	h.label(Rect2(296,574,930,50),tr("PB_PROGRESS") % percent+"   ·   "+stage_label(r.method,earned),22,h.GOLD).name = "Stages"
+	h.label(Rect2(296,624,930,54),tr("PB_RANGE") % [h.city._time(entry.start),h.city._time(entry.finish)],23)

@@ -2,6 +2,7 @@
 extends RefCounted
 
 const Check = preload("validation.gd")
+const Stages = preload("res://sim/contract_stages.gd")
 const Visit = preload("trial_visit.gd")
 const Market = Visit.Market
 const Evidence = preload("threshold.gd")
@@ -13,6 +14,21 @@ const ACCESS_VERSION := "a08-1"
 static func _route_id(plan: Dictionary, k: int) -> String:
 	return JSON.stringify([plan.context_id,k,plan.get("entry"),plan.method,plan.get("via"),
 		plan.get("path"),plan.get("events")]).sha256_text()
+
+
+## Punkty tylko za faktyczne zdarzenia. Zwrot innego klucza nie kończy etapu.
+static func progress(method: String, item_id: String, sample: Dictionary) -> int:
+	var events := []
+	if sample.get("taken_id") == item_id:
+		events.append("TAKE")
+	var returns: Variant = sample.get("returns")
+	if returns is Dictionary and returns.has(Visit.Door.KEY):
+		var tick: Variant = returns[Visit.Door.KEY]
+		if tick is int and tick > 0 and tick <= Visit.Door.Timing.KEY_DUE:
+			events.append("GIVE_BACK")
+	if sample.get("code") == "SUCCESS" and sample.get("extracted_id") == item_id:
+		events.append("EXIT")
+	return Stages.score(Stages.theft(method),events)
 
 
 static func _route_evidence(plan: Dictionary, k: int) -> bool:
@@ -40,9 +56,11 @@ static func _route_evidence(plan: Dictionary, k: int) -> bool:
 				or sample.get("route_id") != route:
 			return false
 		seeds[sample.seed] = true
-		if sample.get("code") == "SUCCESS":
-			if item_id != "" and (sample.get("taken_id") != item_id or sample.get("extracted_id") != item_id):
+		if item_id != "":
+			var percent := progress(plan.method,item_id,sample)
+			if not is_same(sample.get("progress"),percent) or (percent == 100) != (sample.get("code") == "SUCCESS"):
 				return false
+		if sample.get("code") == "SUCCESS":
 			if not sample.get("margin_s") is int:
 				return false
 			hits += 1
@@ -129,6 +147,8 @@ static func evaluate(plan: Dictionary, visit: Visit, signature: String, start_mi
 				sample.entry = plan.entry
 				sample.method = plan.method
 				sample.k = visit.k
+		if visit.prize.has("id"):
+			sample.progress = progress(plan.method,visit.prize.id,sample)
 		plan.samples.append(sample)
 		if sample.code == "SUCCESS":
 			plan.hits += 1

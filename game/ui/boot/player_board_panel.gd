@@ -147,12 +147,13 @@ func draw(h) -> void:
 func _detail(h, card: Dictionary, can_keep: bool) -> void:
 	var p: Dictionary = card.price
 	h.panel(Rect2(658,110,580,440),Color("19242a"))
-	h.label(Rect2(670,116,556,48),h.theft.item_label(card.item),29,h.GOLD,true).name = "Item"
-	h.label(Rect2(670,164,556,40),tr("PB_RISK") % [tr("PB_"+card.method.to_upper()),p.skulls,p.minutes/60],21)
-	h.label(Rect2(670,204,556,38),tr("PB_PREP"),19,h.MUTED)
-	h.label(Rect2(670,242,556,44),tr("PB_REWARD") % p.reward,23,h.GOLD)
-	h.label(Rect2(670,290,556,42),tr("PB_PROTECTED" if p.protected else "PB_NORMAL"),20)
-	h.label(Rect2(670,332,556,52),tr("PB_FINE") % [p.caught.fine,p.limited.loss,p.limited.heat],19)
+	h.label(Rect2(670,112,556,44),h.theft.item_label(card.item),29,h.GOLD,true).name = "Item"
+	h.label(Rect2(668,156,560,36),h.theft.stage_label(card.method),20,h.TEAL.lightened(0.55)).name = "Stages"
+	h.label(Rect2(670,192,556,36),tr("PB_RISK") % [tr("PB_"+card.method.to_upper()),p.skulls,p.minutes/60],21)
+	h.label(Rect2(670,228,556,34),tr("PB_PREP")+"   ·   "+tr("PB_PROGRESS") % 0,19,h.MUTED)
+	h.label(Rect2(670,262,556,38),tr("PB_REWARD") % p.reward,23,h.GOLD)
+	h.label(Rect2(670,300,556,36),tr("PB_PROTECTED" if p.protected else "PB_NORMAL"),20)
+	h.label(Rect2(670,336,556,48),tr("PB_FINE") % [p.caught.fine,p.limited.loss,p.limited.heat],19)
 	var loss: int = p.limited.abandon
 	if Board.Store.BoardRecord.active(h.state):
 		loss = mini(h.state.profile.reputation,p.abandoned.loss)

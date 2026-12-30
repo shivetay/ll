@@ -109,6 +109,7 @@ func test_escape_with_stolen_item_does_not_pay() -> void:
 	r.item.extracted = ""
 	s.theft.checksum = Slots.Disk.hash_of([s.board.active.digest,r])
 	assert_true(Api.Visit.valid_pending(s))
+	assert_eq(Api.Settlement.Stages.report(r),70)
 	assert_true(Api.Settlement.apply(s,r,store.id))
 	assert_eq(s.profile.gold,gold)
 	assert_eq(s.billing.entries[id].reason,"escape")
