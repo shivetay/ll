@@ -133,7 +133,7 @@ static func run(w: Dictionary, options: Dictionary, gate: Dictionary = {},
 			if Trials.Evidence.threshold([plan],w.map.k).eligible == 0:
 				result.rejected.append({"entry":entry,"method":method,
 					"reason":"HITS" if plan.hits < Trials.Evidence.REQUIRED else "MARGIN"})
-	result.merge(Trials.summary(result.plans,w.map.k,personal))
+	result.merge(Trials.summary(result.plans,w.map.k,personal,w.get("prize",{})))
 	if personal:
 		result.code = "PLAN_OK" if result.threshold.met else "NO_ELIGIBLE"
 		if result.threshold.met:

@@ -28,7 +28,7 @@ static func _world(s: Dictionary, card: Dictionary) -> Dictionary:
 	if visit.code != "PLAN_OK" or visit.start_min != s.minute+720:
 		return {}
 	for plan: Dictionary in visit.plans:
-		if plan.method == card.method and Profiles.Access.Trials.summary([plan],card.k,true).threshold.met:
+		if plan.method == card.method and Profiles.Access.Trials.summary([plan],card.k,true,world.prize).threshold.met:
 			return visit.visit_world
 	return {}
 

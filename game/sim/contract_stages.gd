@@ -47,7 +47,8 @@ static func _compile(graph: Array) -> Dictionary:
 				for id: String in n.after:
 					var option: Dictionary = nodes[id]
 					if consumers[id] != 1 or option.weight != first.weight \
-							or option.after != first.after or option.mode != first.mode:
+							or option.mode != first.mode or option.after.size() != first.after.size() \
+							or not first.after.all(func(parent: String) -> bool: return parent in option.after):
 						return {}
 					group[id] = n.id
 				total -= first.weight*(n.after.size()-1)

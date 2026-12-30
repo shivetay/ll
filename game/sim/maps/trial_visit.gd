@@ -217,6 +217,7 @@ func _event(event: Dictionary, path: Array) -> String:
 			result.taken = true
 			if not prize.is_empty():
 				result.taken_id = prize.id
+				result.taken_tick = result.tick
 		_:
 			return "NO_PLAN"
 	return ""
