@@ -11,7 +11,7 @@ const Summary = preload("visit_summary.gd")
 const Disk = preload("disk.gd")
 const Profile = preload("res://core/profile.gd")
 const PARTS := ["state", "visits", "ledger"]
-const OFFER_SCHEMA := 4
+const OFFER_SCHEMA := 5
 const VERSION := {"content": "m0.1", "generator": 1, "sim": 1}
 var disk := Disk.new()
 var id: String
@@ -187,7 +187,7 @@ func _load(manifest: Dictionary) -> Dictionary:
 			or not manifest.get("rev") is int or manifest.rev < 1 \
 			or not manifest.get("files") is Dictionary:
 		return {}
-	if manifest.get("offer_schema",1) not in [1,2,3,OFFER_SCHEMA]:
+	if manifest.get("offer_schema",1) not in [1,2,3,4,OFFER_SCHEMA]:
 		return {}
 	var value := {}
 	for key: String in PARTS:
@@ -203,12 +203,20 @@ func _load(manifest: Dictionary) -> Dictionary:
 				or part.get("generation") != generation or not part.has(key):
 			return {}
 		value[key] = part[key]
-	if value.state is Dictionary and value.state.has("route") and manifest.get("offer_schema") not in [2,3,OFFER_SCHEMA]:
+	if value.state is Dictionary and value.state.has("route") and manifest.get("offer_schema") not in [2,3,4,OFFER_SCHEMA]:
 		return {}
+	# Przed schematem 5 nie istniało odzyskanie. Migracja odtwarza tylko dowody kradzieży.
+	if manifest.get("offer_schema",1) < 5 and value.state is Dictionary and value.state.get("board") is Dictionary:
+		var cards: Variant = value.state.board.get("cards")
+		if not cards is Array:
+			return {}
+		for card: Variant in cards:
+			if not card is Dictionary or not card.get("price") is Dictionary or card.price.get("kind") != "theft":
+				return {}
 	if value.state is Dictionary and not manifest.has("offer_schema"):
 		BoardRecord.repair_risk(value.state)
 		OfferRun.upgrade_archive(value.state)
-	if manifest.get("offer_schema",1) < OFFER_SCHEMA and value.state is Dictionary and value.state.has("board"):
+	if manifest.get("offer_schema",1) < 4 and value.state is Dictionary and value.state.has("board"):
 		var legacy_board: bool = manifest.get("offer_schema",1) < 3
 		if not _valid(value,legacy_board,true):
 			return {}
@@ -233,7 +241,7 @@ func open(confirm := false) -> Error:
 	var manifest := disk.read(path + "/current.json")
 	if disk.error not in [OK, ERR_FILE_CORRUPT, ERR_FILE_NOT_FOUND]:
 		return disk.error
-	if manifest.get("offer_schema",1) not in [1,2,3,OFFER_SCHEMA]:
+	if manifest.get("offer_schema",1) not in [1,2,3,4,OFFER_SCHEMA]:
 		return ERR_UNAVAILABLE
 	if not manifest.is_empty():
 		for key: String in VERSION:

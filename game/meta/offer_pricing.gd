@@ -51,10 +51,10 @@ static func refresh_cost(level: int, trust: int, used: int) -> int:
 	return 0 if trust == 100 and used == 0 else 20*level
 
 
-static func theft(state: Dictionary, k: int, tier: int, duration: int, protected: bool) -> Dictionary:
+static func contract(state: Dictionary, k: int, tier: int, duration: int, protected: bool, kind: String) -> Dictionary:
 	var storm: bool = tier >= 3
 	var wallet: int = state.profile.gold
-	var price := quote("theft",k,state.profile.level,state.hero.guild,"storm" if storm else "normal")
+	var price := quote(kind,k,state.profile.level,state.hero.guild,"storm" if storm else "normal")
 	if not price.get("reward") is Array or price.reward.size() != 3:
 		return {}
 	price.wallet = wallet
@@ -70,14 +70,54 @@ static func theft(state: Dictionary, k: int, tier: int, duration: int, protected
 	return price
 
 
+## Karty widoczne w jednej publikacji muszą wynikać z tego samego poziomu i rangi.
+static func _matches(cards: Array, level: int, guild: int) -> bool:
+	if level not in range(1,31) or guild not in range(Settlement.Player.OFFER.size()):
+		return false
+	var cap: int = Settlement.Player.OFFER[guild]
+	var k := mini(level,cap)
+	if cards[1].role != ("rank_cap" if level > cap else "standard") or cards[1].k != k or cards[2].k != k:
+		return false
+	var easy := Settlement.help_level(level,guild) if cards[0].storm else clampi(level-2,1,cap)
+	if cards[0].k != easy:
+		return false
+	for card: Dictionary in cards:
+		var price: Dictionary = card.price
+		var expected := quote(price.kind,card.k,level,guild,"storm" if card.storm else "normal")
+		if expected.is_empty() or price.get("low") != expected.low or price.get("cap_bonus") != expected.cap_bonus:
+			return false
+	return true
+
+
+## Starsze tablice nie zapisywały parametrów. Szukamy jednej możliwej wyceny
+## dla całej publikacji. Poziom postaci nie maleje, ranga mogła się zmienić.
+static func valid_publication(s: Dictionary) -> bool:
+	var b: Dictionary = s.board
+	if b.has("pricing"):
+		var basis: Variant = b.pricing
+		return basis is Dictionary and basis.get("level") is int and basis.get("guild") is int \
+			and basis.level <= s.profile.level and _matches(b.cards,basis.level,basis.guild)
+	var rank: Dictionary = b.cards[1]
+	var start: int = rank.k+int(rank.role == "rank_cap")
+	for level in range(start,mini(30,s.profile.level)+1):
+		for guild in Settlement.Player.OFFER.size():
+			if _matches(b.cards,level,guild):
+				return true
+	return false
+
+
 ## Sprawdzamy wycenę zamrożoną przy publikacji, bez użycia dzisiejszego salda ani rangi.
-static func valid_theft(card: Dictionary) -> bool:
+static func valid_contract(card: Dictionary) -> bool:
 	var p: Dictionary = card.price
 	var storm: bool = card.storm > 0
 	if not p.get("low") is bool or not p.get("cap_bonus") is bool or not p.get("wallet") is int \
 			or p.wallet < 0 or p.wallet > 2147483647 or not p.get("limited") is Dictionary:
 		return false
-	var base := _rates("theft",card.k,"storm" if storm else "normal",p.low,p.cap_bonus)
+	if p.get("kind") not in ["theft","recovery"]:
+		return false
+	if p.cap_bonus and (card.k not in Settlement.Player.OFFER or card.k == 30):
+		return false
+	var base := _rates(p.kind,card.k,"storm" if storm else "normal",p.low,p.cap_bonus)
 	for key: String in base:
 		if p.get(key) != base[key]:
 			return false

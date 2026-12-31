@@ -14,6 +14,14 @@ static func theft(method: String) -> Array:
 	return []
 
 
+static func for_item(method: String, item: Dictionary) -> Array:
+	var graph := theft(method)
+	if item.has("owner") and not graph.is_empty():
+		graph[0].weight = 40
+		graph.append(node("HANDOVER",20,["EXIT"]))
+	return graph
+
+
 ## W jednej wizycie alternatywy mają wspólne wymagania i jedno wyjście ANY.
 ## Każdy wybór zastępuje całą grupę, więc suma wag jest taka sama na każdej drodze.
 static func _compile(graph: Array) -> Dictionary:
@@ -94,4 +102,9 @@ static func report(r: Dictionary, earned := {}) -> int:
 	var events := []
 	for step: Array in r.run.steps:
 		events.append(step[0])
-	return score(theft(r.method),events,earned)
+	var item: Dictionary = r.get("item",{})
+	if item.has("owner") and item.get("condition") == "intact" and item.get("taken_condition") == "intact" \
+			and item.get("extracted") == item.id and item.get("taken") == item.id \
+			and item.get("handover") == {"id":item.id,"owner":item.owner,"condition":"intact"}:
+		events.append("HANDOVER")
+	return score(for_item(r.method,item),events,earned)

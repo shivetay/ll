@@ -101,12 +101,14 @@ static func compose(s: Dictionary, seed: int, generation: String, manual: bool, 
 				return []
 			cards[i] = card
 			used[card.family] = true
-		card.item = Item.for_card(card,seed)
+		## Zachowana karta, także z poprzedniej wersji, utrzymuje swój cel.
+		var kind: String = card.get("price",{}).get("kind","recovery" if role == "alternative" else "theft")
 		card.slot = i
 		card.storm = storm if role == "storm" else 0
 		var row := _layout(card)
 		card.method = "force" if row[4] and equipped and role in ["alternative","challenge"] else row[3]
-		card.price = Price.theft(s,card.k,card.storm,DURATION,protected)
+		card.price = Price.contract(s,card.k,card.storm,DURATION,protected,kind)
 		if card.price.is_empty():
 			return []
+		card.item = Item.for_card(card,seed)
 	return cards

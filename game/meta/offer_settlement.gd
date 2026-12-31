@@ -1,6 +1,7 @@
 @tool
 extends RefCounted
 
+const Pricing = preload("offer_pricing.gd")
 const Profiles = preload("res://sim/maps/map_profiles.gd")
 const Stages = preload("res://sim/contract_stages.gd")
 const Record = preload("res://core/offline/board_record.gd")
@@ -19,7 +20,7 @@ static func apply(s: Dictionary, report: Dictionary, owner := "") -> bool:
 		return false
 	if s.board.get("version","").begins_with("player-"):
 		if s.get("theft",{}).get("report") != report or not Record.valid(s,owner) \
-				or not Visit.valid_pending(s):
+				or not Visit.valid_pending(s) or not Pricing.valid_publication(s) or not Pricing.valid_contract(offer):
 			return false
 		var progress := Stages.report(report)
 		if progress < 0 or (progress == 100) != (report.run.code == "SUCCESS"):

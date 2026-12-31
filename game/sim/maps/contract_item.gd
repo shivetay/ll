@@ -1,6 +1,7 @@
 @tool
 extends RefCounted
 
+const OWNERS = preload("res://data/contract_items.gd").OWNERS
 const KINDS = preload("res://data/contract_items.gd").KINDS
 const Run = preload("res://sim/time/zone_run.gd")
 const World = preload("world.gd")
@@ -12,6 +13,10 @@ static func for_card(card: Dictionary, seed: int) -> Dictionary:
 	if not KINDS.has(card.family):
 		return {}
 	var key := ["theft-item-1",seed,card.generation,card.role,card.family,card.quest_seed,card.signature]
+	if card.get("price",{}).get("kind") == "recovery":
+		key[0] = "recovery-item-1"
+		return {"id":JSON.stringify(key).sha256_text(),"kind":KINDS[card.family],
+			"owner":OWNERS[card.family],"condition":"intact"}
 	return {"id":JSON.stringify(key).sha256_text(),"kind":KINDS[card.family]}
 
 
@@ -28,7 +33,13 @@ static func place(w: Dictionary, item: Dictionary) -> Dictionary:
 			or item.get("kind") != KINDS.get(map.family) or not item.get("id") is String \
 			or item.id.length() != 64 or not item.id.is_valid_hex_number():
 		return {}
-	return {"id":item.id,"kind":item.kind,"ref":ref,"anchor":obj.type}
+	var prize := {"id":item.id,"kind":item.kind,"ref":ref,"anchor":obj.type}
+	if item.has("owner") or item.has("condition"):
+		if item.get("owner") != OWNERS[map.family] or item.get("condition") != "intact":
+			return {}
+		prize.owner = item.owner
+		prize.condition = item.condition
+	return prize
 
 
 static func valid_target(w: Dictionary) -> bool:
@@ -38,7 +49,19 @@ static func valid_target(w: Dictionary) -> bool:
 
 
 static func receipt(prize: Dictionary, taken: String, extracted: String) -> Dictionary:
-	return prize.merged({"taken":taken,"extracted":extracted})
+	var proof := prize.merged({"taken":taken,"extracted":extracted})
+	if prize.has("owner") and taken == prize.id:
+		proof.taken_condition = prize.condition
+		if extracted == prize.id:
+			proof.handover = handover(prize,extracted,proof.taken_condition)
+	return proof
+
+
+## Odbiór po wyjściu jest częścią wizyty, bez osobnego losowania ani opłaty.
+static func handover(prize: Dictionary, extracted: String, condition: String) -> Dictionary:
+	if not prize.has("owner") or extracted != prize.id or condition != "intact" or prize.condition != condition:
+		return {}
+	return {"owner":prize.owner,"id":extracted,"condition":condition}
 
 
 ## Stary ślad nie ma identyfikatora. Przy migracji korzystamy tylko z już
@@ -62,6 +85,11 @@ static func valid_receipt(family: String, report: Dictionary) -> bool:
 			or not item.get("anchor") is String:
 		return false
 	var prize := {"id":item.id,"kind":item.kind,"ref":item.ref,"anchor":item.anchor}
+	if item.has("owner"):
+		if item.owner != OWNERS[family] or item.get("condition") != "intact":
+			return false
+		prize.owner = item.owner
+		prize.condition = item.condition
 	return item == from_steps(prize,report.run)
 
 

@@ -68,6 +68,7 @@ static func compose(s: Dictionary, owner: String, generation: int, manual: bool,
 		layouts.append(card.signature)
 	history.back().layouts = layouts
 	var board := {"format":Record.FORMAT,"owner":owner,"version":Catalog.VERSION,
+		"pricing":{"level":s.profile.level,"guild":s.hero.guild},
 		"catalog":Catalog.CHECKSUM,"seed":seed,"office":s.get("office_ii",false),
 		"generation":str(generation),"duration":Offers.DURATION,"minute":history.back().minute,
 		"used":quote.used+int(manual) if manual or automatic else old.get("used",0),"accepted":s.get("billing",{}).get("accepted_random",0),
@@ -86,9 +87,9 @@ static func valid_prices(s: Dictionary) -> bool:
 	## Po ostatnim starcie pozostaje historyczna tablica z wykorzystaną ochroną.
 	if not Record.active(s) and not Record.fits_calendar(s.minute):
 		return true
-	if s.board.duration != Offers.DURATION:
+	if s.board.duration != Offers.DURATION or not Offers.Price.valid_publication(s):
 		return false
 	for card: Dictionary in s.board.cards+s.board.get("hidden",[]):
-		if not Offers.Price.valid_theft(card):
+		if not Offers.Price.valid_contract(card):
 			return false
 	return true

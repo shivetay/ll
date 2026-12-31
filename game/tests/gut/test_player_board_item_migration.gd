@@ -16,6 +16,12 @@ func before_each() -> void:
 	Slots.Store.Player.reward(next.state,0,100)
 	assert_eq(slots.store.commit(1,{"setup":true},next,{}),OK)
 	assert_eq(Board.open(slots.store),OK)
+	# Historyczne tablice zawierały wyłącznie kradzieże.
+	next = slots.store.snapshot()
+	var card: Dictionary = next.state.board.cards[2]
+	card.price = Board.Offers.Price.contract(next.state,card.k,0,Board.Offers.DURATION,true,"theft")
+	card.item = Api.Visit.Item.for_card(card,next.state.board.seed)
+	assert_eq(slots.store.commit(next.ledger.seq+1,{"historic":true},next,{}),OK)
 
 
 func after_each() -> void:
@@ -29,6 +35,7 @@ func _old_save(schema: int) -> void:
 	var file := store.path.path_join("%d/state.json" % store.rev)
 	var part := store.disk.read(file,false)
 	var s: Dictionary = part.state
+	s.board.erase("pricing")
 	if schema < 3:
 		for c: Dictionary in s.board.cards+s.board.get("hidden",[]):
 			c.erase("item")
@@ -39,7 +46,8 @@ func _old_save(schema: int) -> void:
 		var r: Dictionary = s.theft.report
 		if schema < 3:
 			r.erase("item")
-		r.run.id = Api.Visit._simulation_key(s.board.active,r.entry,r.get("via",[]))
+		if schema < 4:
+			r.run.id = Api.Visit._simulation_key(s.board.active,r.entry,r.get("via",[]))
 		s.theft.checksum = Slots.Disk.hash_of([s.board.active.digest,s.theft.report])
 	var raw := JSON.stringify(part)
 	manifest.files.state = {"sha256":raw.sha256_text(),"size":raw.to_utf8_buffer().size()}
@@ -53,7 +61,9 @@ func test_old_board_and_signature_keep_the_same_item_and_world() -> void:
 	assert_eq(slots.open(0),OK)
 	var store := slots.store
 	assert_eq(store.data.state.board.cards,cards)
+	assert_false(store.data.state.board.has("pricing"))
 	assert_eq(Api.sign_offer(store,store.token(),0),OK)
+	assert_eq(store.data.state.board.pricing,{"level":1,"guild":1})
 	var active: Dictionary = store.data.state.board.active
 	_old_save(1)
 	assert_eq(slots.open(0),OK)
@@ -77,7 +87,7 @@ func test_old_hidden_run_keeps_route_clock_and_single_payment() -> void:
 	assert_eq(store.data.state.route.entry,entry)
 	Api.Clock.finish(a.id)
 	assert_eq(Api.reveal(store,store.token(),a.id),OK)
-	assert_eq(store._current.offer_schema,4)
+	assert_eq(store._current.offer_schema,5)
 	assert_eq(slots.open(0),OK)
 	store = slots.store
 	assert_eq(store.data.state.billing.entries[a.id].report,hidden.report)
@@ -86,7 +96,7 @@ func test_old_hidden_run_keeps_route_clock_and_single_payment() -> void:
 
 func test_current_format_does_not_invent_missing_evidence() -> void:
 	assert_eq(Api.sign_offer(slots.store,slots.store.token(),0),OK)
-	assert_eq(slots.store._current.offer_schema,4)
+	assert_eq(slots.store._current.offer_schema,5)
 	var broken := slots.store.snapshot()
 	broken.state.board.active.erase("prize")
 	assert_false(slots.store._valid(broken))
@@ -104,5 +114,27 @@ func test_schema_three_binds_the_saved_run_without_rerolling() -> void:
 	assert_eq_deep(store.data.state.theft,hidden)
 	Api.Clock.finish(id)
 	assert_eq(Api.reveal(store,store.token(),id),OK)
-	assert_eq(store._current.offer_schema,4)
+	assert_eq(store._current.offer_schema,5)
 	assert_eq(Api.reveal(store,store.token(),id),ERR_BUSY)
+
+
+func test_no_legacy_reader_can_supply_a_missing_handover() -> void:
+	var store := slots.store
+	assert_eq(Board.refresh(store,store.token()),OK)
+	assert_eq(Api.sign_offer(store,store.token(),2),OK)
+	var id: String = store.data.state.board.active.id
+	assert_eq(Api.launch(store,store.token(),id),OK)
+	Api.Clock.finish(id)
+	for schema in [4,3,2,1]:
+		_old_save(schema)
+		assert_true(store._load(store.disk.read(store.path+"/current.json")).is_empty(),str(schema))
+
+
+func test_viewing_an_unchanged_legacy_board_does_not_write_a_new_revision() -> void:
+	_old_save(4)
+	assert_eq(slots.open(0),OK)
+	var store := slots.store
+	var before := store.snapshot()
+	assert_false(before.state.board.has("pricing"))
+	assert_eq(Board.open(store),OK)
+	assert_eq_deep(store.snapshot(),before)

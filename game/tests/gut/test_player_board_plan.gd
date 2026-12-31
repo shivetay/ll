@@ -136,9 +136,9 @@ func test_new_route_requires_aware_reader_and_valid_contract() -> void:
 	var legacy := store.snapshot()
 	var a: Dictionary = legacy.state.board.active
 	var gate: Array = Api.Visit.zones(legacy.state).entries[0]
-	assert_eq(store._current.offer_schema,4)
+	assert_eq(store._current.offer_schema,5)
 	assert_eq(Api.save_route(store,store.token(),a.id,gate,[]),OK)
-	assert_eq(store._current.offer_schema,4)
+	assert_eq(store._current.offer_schema,5)
 	assert_true(store._valid(store.snapshot()))
 	var broken := store.snapshot()
 	broken.state.route.id = "other"

@@ -35,7 +35,7 @@ static func _card(c: Variant, index: int, generation: int) -> bool:
 			or c.get("storm") not in [0,3,4,5] or (c.role == "storm") != (c.storm > 0) \
 			or not c.get("k") is int or c.k not in range(1,31) or not c.get("attempt") is int \
 			or c.attempt not in range(8) or not _hash(c.get("signature")) or not _hash(c.get("quest_seed")) \
-			or not c.get("price") is Dictionary or c.price.get("kind") != "theft" or c.price.get("k") != c.k \
+			or not c.get("price") is Dictionary or c.price.get("kind") not in ["theft","recovery"] or c.price.get("k") != c.k \
 			or not c.price.get("reward") is Array or c.price.reward.size() != 3 or not c.price.get("protected") is bool:
 		return false
 	return c.price.reward.all(func(n: Variant) -> bool: return n is int and n > 0)
@@ -110,7 +110,7 @@ static func valid(s: Dictionary, owner: String, legacy := false) -> bool:
 			return false
 	var generation: int = b.generation.to_int()
 	for card: Dictionary in b.get("hidden",[]):
-		if not _card(card,card.slot,generation) or card.price.get("minutes") != b.duration \
+		if not _card(card,card.slot,generation) or card.price.kind != "theft" or card.price.get("minutes") != b.duration \
 				or card.price.protected != (b.accepted-int(b.has("active")) < 3):
 			return false
 	var previous := -1
@@ -133,6 +133,8 @@ static func valid(s: Dictionary, owner: String, legacy := false) -> bool:
 		if not _card(c,i,generation) or last.layouts[i] != c.signature or families.has(c.family):
 			return false
 		var accepted_before: int = b.accepted-int(b.has("active"))
+		if c.price.kind == "recovery" and (i != 2 or not b.version.begins_with("player-")):
+			return false
 		if c.price.protected != (accepted_before < 3) or c.price.get("minutes") != b.duration:
 			return false
 		families[c.family] = true
@@ -148,7 +150,7 @@ static func valid(s: Dictionary, owner: String, legacy := false) -> bool:
 			or not a.id.begins_with(owner+"/") or b.closed.has(a.id) or b.accepted < 1 \
 			or not a.get("start") is int or a.start < b.minute or a.start > s.minute or a.get("deadline") != a.start+b.duration \
 			or not a.get("entry") is int or a.entry < a.start or a.entry > a.deadline \
-			or a.get("stage") != "theft" or a.get("protected") != (b.accepted <= 3) \
+			or a.get("stage") != b.cards[a.slot].price.kind or a.get("protected") != (b.accepted <= 3) \
 			or not a.get("world") is String or a.world.is_empty() or a.get("digest") != a.world.sha256_text():
 		return false
 	var card: Dictionary = b.cards[a.slot]

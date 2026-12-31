@@ -3343,7 +3343,7 @@ msgid "PB_RANK_CAP"
 msgstr "Umowa na limicie rangi"
 
 msgid "PB_TITLE"
-msgstr "Kradzież przedmiotu"
+msgstr "Tablica zleceń"
 
 msgid "PB_FIXED"
 msgstr "Stałe zlecenia"
@@ -3620,3 +3620,30 @@ msgstr "Wyniesienie"
 
 msgid "PB_PROGRESS"
 msgstr "Realizacja %d%%"
+
+msgid "PB_REC_TITLE"
+msgstr "Odzyskanie własności"
+
+msgid "PB_REC_OWNER"
+msgstr "Właściciel · %s   ·   Stan nienaruszony"
+
+msgid "PB_REC_HINT"
+msgstr "Po wyjściu automatycznie oddasz zgubę właścicielowi."
+
+msgid "PB_REC_TAKE"
+msgstr "Łup"
+
+msgid "PB_REC_GIVE_BACK"
+msgstr "Oddaj klucz"
+
+msgid "PB_REC_EXIT"
+msgstr "Wyjście"
+
+msgid "PB_REC_HANDOVER"
+msgstr "Zwrot"
+
+msgid "PB_REC_RETURNED"
+msgstr "Zwrot bez uszkodzeń · %s"
+
+msgid "PB_REC_FAILED"
+msgstr "Brak zwrotu · %s"

@@ -218,6 +218,8 @@ func _event(event: Dictionary, path: Array) -> String:
 			if not prize.is_empty():
 				result.taken_id = prize.id
 				result.taken_tick = result.tick
+				if prize.has("owner"):
+					result.taken_condition = data.prize.condition
 		_:
 			return "NO_PLAN"
 	return ""
@@ -281,6 +283,11 @@ func sample(plan: Dictionary, seed_key: String, record := false) -> Dictionary:
 	else:
 		if not prize.is_empty():
 			result.extracted_id = result.taken_id
+			if prize.has("owner"):
+				result.handover = Item.handover(prize,result.extracted_id,result.taken_condition)
+				if result.handover.is_empty():
+					result.code = "MISSING_TARGET"
+					return result
 		result.code = "SUCCESS"
 		result.margin_s = mini(result.margin_s,window-result.tick)
 		if plan.entry == hidden:
