@@ -47,6 +47,8 @@ func _action(h, source: Control, op: String, index := -1) -> void:
 	elif op == "plan":
 		planner.reset()
 		planner.open = true
+		if planner.overload(h.state) != "":
+			planner.picker.mask = h.state.lot_mask
 		notice = ""
 	elif op == "report":
 		h._go("VisitReport")
@@ -125,7 +127,7 @@ func draw(h) -> void:
 	for i in cards.size():
 		var card: Dictionary = cards[i]
 		var title := tr("PB_"+card.family.to_upper())+"  ·  K%d" % card.k
-		var text := title+"\n"+tr("PB_REC_TITLE" if card.item.has("owner") else "PB_"+card.role.to_upper())
+		var text := title+"\n"+_role(card)
 		if keep == i or card.storm > 0:
 			text += "\n"+tr("PB_SAVED")
 		h.button("Card%d" % i,Rect2(42+308*(i%2),118+148*(i/2),294,132),
@@ -144,6 +146,12 @@ func draw(h) -> void:
 		h.button("Refresh",refresh_box,caption,_action.bind(h,h.sheet,"refresh"),h.RED,21).disabled = not terms.available
 
 
+func _role(card: Dictionary) -> String:
+	if card.item.has("lot"):
+		return tr("PB_LOT_TITLE")
+	return tr("PB_REC_TITLE" if card.item.has("owner") else "PB_"+card.role.to_upper())
+
+
 func _detail(h, card: Dictionary, can_keep: bool) -> void:
 	var p: Dictionary = card.price
 	h.panel(Rect2(658,110,580,440),Color("19242a"))
@@ -159,11 +167,18 @@ func _detail(h, card: Dictionary, can_keep: bool) -> void:
 		loss = mini(h.state.profile.reputation,p.abandoned.loss)
 	h.label(Rect2(670,380,556,38),tr("PB_QUIT") % loss,19)
 	var recovery: bool = card.item.has("owner")
+	if card.item.has("lot"):
+		var lot := Board.Offers.Item.Lots.total(card.k,h.state.get("lot_mask",card.item.lot.mask))
+		var summary := tr("PB_LOT_LINE") % [lot.value,lot.mass]
+		h.label(Rect2(668,418,560,34),summary,19,h.GOLD).name = "LotInfo"
 	if recovery:
 		h.label(Rect2(668,418,560,34),tr("PB_REC_OWNER") % card.item.owner,19,h.GOLD).name = "Owner"
 	if can_keep and card.storm == 0:
-		h.button("Keep",Rect2(696,452 if recovery else 438,504,88 if recovery else 96),tr("PB_UNKEEP" if keep == selected else "PB_KEEP"),
+		h.button("Keep",Rect2(696,452 if recovery or card.item.has("lot") else 438,504,88 if recovery or card.item.has("lot") else 96),tr("PB_UNKEEP" if keep == selected else "PB_KEEP"),
 			_action.bind(h,h.sheet,"keep"),h.TEAL,23)
+	elif card.item.has("lot"):
+		var lot := Board.Offers.Item.Lots.total(card.k,h.state.get("lot_mask",card.item.lot.mask))
+		h.label(Rect2(674,454,548,80),tr("PB_LOT_PLAN") % h.theft.lot_names(lot),20,h.MUTED)
 	elif recovery:
 		h.label(Rect2(684,454,528,80),tr("PB_REC_HINT"),20,h.MUTED)
 	else:
@@ -181,7 +196,7 @@ func _contract(h) -> void:
 	h.label(Rect2(36,30,1208,72),tr(title),36,h.GOLD,true)
 	h.label(Rect2(46,125,590,70),tr("PB_"+card.family.to_upper())+"  ·  K%d" % card.k,32,h.GOLD,true)
 	h.label(Rect2(46,197,590,60),tr("PB_DUE") % h.city._time(due),23)
-	var role := tr("PB_REC_TITLE" if card.item.has("owner") else "PB_"+card.role.to_upper())
+	var role := _role(card)
 	if not signing and decision != "drop":
 		role = planner.description(h.state)
 	h.label(Rect2(46,264,590,68),role,23,h.GOLD)
@@ -191,18 +206,22 @@ func _contract(h) -> void:
 	if not signing and decision != "drop":
 		late = h.state.minute > ProfileService.Deal.Visit.last_start(active)
 		text = tr("PB_LATE") if late else tr("PB_WAIT") % h.city._time(ProfileService.Deal.Visit.last_start(active))
-	h.label(Rect2(52,335,576,188),notice if notice != "" else text,23,h.MUTED)
+	var warning := planner.overload(h.state) if not late and not signing and decision != "drop" else ""
+	if warning != "":
+		h.label(Rect2(52,335,576,188),warning,23,h.GOLD).name = "Overload"
+	else:
+		h.label(Rect2(52,335,576,188),notice if notice != "" else text,23,h.MUTED)
 	_detail(h,card,false)
 	var mid := Rect2(602,578,308,102)
 	var right := Rect2(924,578,312,102)
 	if decision == "":
-		h.button("Plan",Rect2(276,578,310,102),tr("PB_PLAN"),_action.bind(h,h.sheet,"plan"),h.INK,23).disabled = late
-		h.button("Launch",mid,tr("PB_LAUNCH"),_action.bind(h,h.sheet,"launch"),h.TEAL,23).disabled = late
+		h.button("Plan",Rect2(276,578,310,102),tr("PB_LOT_CHANGE" if warning != "" else "PB_PLAN"),_action.bind(h,h.sheet,"plan"),h.INK,23).disabled = late
+		h.button("Launch",mid,tr("PB_LAUNCH"),_action.bind(h,h.sheet,"launch"),h.TEAL,23).disabled = late or warning != ""
 		h.button("Drop",right,tr("PB_DROP"),_action.bind(h,h.sheet,"drop"),h.RED,23)
 		return
 	if decision == "launch":
 		h.button("Cancel",mid,tr("PB_CANCEL"),_action.bind(h,h.sheet,"cancel_decision"))
-		h.button("Confirm",right,tr("PB_GO"),_action.bind(h,h.sheet,"commit"),h.TEAL,22).disabled = notice != ""
+		h.button("Confirm",right,tr("PB_GO"),_action.bind(h,h.sheet,"commit"),h.TEAL,22).disabled = notice != "" or warning != ""
 		return
 	h.button("Cancel",mid if signing else right,tr("PB_CANCEL"),_action.bind(h,h.sheet,"cancel_decision"))
 	h.button("Confirm",right if signing else mid,tr("PB_YES_SIGN" if signing else "PB_YES_DROP"),

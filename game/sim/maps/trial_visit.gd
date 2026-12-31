@@ -7,6 +7,7 @@ const Market = preload("market.gd")
 const Door = preload("door.gd")
 const Route = preload("check_route.gd")
 
+var capacity := -1
 var prize := {}
 var k: int
 var start_s: int
@@ -32,6 +33,9 @@ var held := {}
 
 func _init(w: Dictionary, request: Dictionary, start_min: int) -> void:
 	k = w.map.k
+	var limit: Variant = request.get("capacity",Item.Lots.Kit.CAPACITY)
+	if Item.Lots.valid_capacity(limit):
+		capacity = limit
 	if w.has("prize"):
 		if w.prize is Dictionary:
 			prize = w.prize.duplicate()
@@ -218,6 +222,8 @@ func _event(event: Dictionary, path: Array) -> String:
 			if not prize.is_empty():
 				result.taken_id = prize.id
 				result.taken_tick = result.tick
+				if prize.has("lot"):
+					result.taken_value = data.prize.lot.value
 				if prize.has("owner"):
 					result.taken_condition = data.prize.condition
 		_:
@@ -245,6 +251,10 @@ func sample(plan: Dictionary, seed_key: String, record := false) -> Dictionary:
 		if plan.get("method") != door.method:
 			return result
 		result.merge({"opened":false,"trace":false,"noise":0,"uses":door.uses})
+	# Każda próba i osobne wykonanie rezerwują masę sprzętu wybranej metody.
+	if prize.has("lot") and not Item.Lots.fits(prize.lot,Item.Lots.room(capacity,plan.get("method",""))):
+		result.code = "OVER_CAPACITY"
+		return result
 	if not plan.get("path") is Array or plan.path.is_empty() or not plan.get("events") is Array:
 		return result
 	if market != null and not market.valid_route(plan):

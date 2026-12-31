@@ -248,6 +248,10 @@ static func chance(percent: int) -> int:
 	return clampi(percent, 5, 95)
 
 
+static func capacity_bonus(s: Dictionary) -> int:
+	return (5 if s.hero.origin == 4 else 0) + (20 if s.ranks[2] >= 1 else 0)
+
+
 static func stats(s: Dictionary, extra_noise := 0, gear := {}) -> Dictionary:
 	var origin: int = s.hero.origin
 	var noise: int = extra_noise + gear.get("noise", 0) + (5 if origin == 0 else 0) + (15 if s.ranks[0] >= 1 else 0)
@@ -257,7 +261,7 @@ static func stats(s: Dictionary, extra_noise := 0, gear := {}) -> Dictionary:
 	var result := {"tests": tests, "precise": s.ranks[7] >= 5, "strong": s.ranks[2] >= 5,
 		"mechanic": s.ranks[3] >= 2, "slots": limits(s.ranks).slots, "noise": noise, "excess": maxi(0, noise - CAPS.noise),
 		"capacity": 10, "bag": 4, "heat": clampi(s.profile.heat, 0, 100),
-		"capacity_bonus": (5 if origin == 4 else 0) + (20 if s.ranks[2] >= 1 else 0),
+		"capacity_bonus": capacity_bonus(s),
 		"discount": Economy.shop_discount(s.ranks),
 		"potions": 2 if s.ranks[4] >= 5 else 1,
 		"potion": (5 if origin == 6 else 0) + (25 if s.ranks[4] >= 2 else 0),

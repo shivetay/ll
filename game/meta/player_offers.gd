@@ -42,7 +42,8 @@ static func _choose(k: int, used: Dictionary, role: String, seed: int, generatio
 	if pool.size() > 1 and role != "alternative":
 		pool.erase(previous.get("family",""))
 	var family: String = pool[_roll(seed,generation,role,"family")%pool.size()]
-	if role == "alternative" and "market" in pool:
+	# Na startowej tablicy zachowujemy otwarty targ. Później może go wylosować też wyzwanie.
+	if role == "alternative" and k == 1 and "market" in pool:
 		family = "market"
 	var options: Array = Catalog.ROWS[k][family]
 	var index := _roll(seed,generation,role,"layout")%options.size()
@@ -102,7 +103,7 @@ static func compose(s: Dictionary, seed: int, generation: String, manual: bool, 
 			cards[i] = card
 			used[card.family] = true
 		## Zachowana karta, także z poprzedniej wersji, utrzymuje swój cel.
-		var kind: String = card.get("price",{}).get("kind","recovery" if role == "alternative" else "theft")
+		var kind: String = card.get("price",{}).get("kind",{"alternative":"recovery","challenge":"valuables"}.get(role,"theft"))
 		card.slot = i
 		card.storm = storm if role == "storm" else 0
 		var row := _layout(card)
@@ -111,4 +112,6 @@ static func compose(s: Dictionary, seed: int, generation: String, manual: bool, 
 		if card.price.is_empty():
 			return []
 		card.item = Item.for_card(card,seed)
+		if card.item.is_empty():
+			return []
 	return cards

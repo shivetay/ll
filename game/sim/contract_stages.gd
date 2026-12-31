@@ -100,9 +100,12 @@ static func score(graph: Array, events: Array, earned := {}) -> int:
 ## osobnym polem zapisu i nie może zastąpić potwierdzenia wyniesienia.
 static func report(r: Dictionary, earned := {}) -> int:
 	var events := []
+	var item: Dictionary = r.get("item",{})
+	if item.has("lot") and item.get("taken","") != "" and item.get("taken_value") != item.lot.value:
+		earned.clear()
+		return -1
 	for step: Array in r.run.steps:
 		events.append(step[0])
-	var item: Dictionary = r.get("item",{})
 	if item.has("owner") and item.get("condition") == "intact" and item.get("taken_condition") == "intact" \
 			and item.get("extracted") == item.id and item.get("taken") == item.id \
 			and item.get("handover") == {"id":item.id,"owner":item.owner,"condition":"intact"}:

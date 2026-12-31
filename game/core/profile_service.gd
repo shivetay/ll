@@ -423,6 +423,12 @@ func plan_offer(expected: Dictionary, id: String, entry: Array, via: Array) -> E
 	return Deal.save_route(slots.store,expected,id,entry,via,_publish_player)
 
 
+func select_lot(expected: Dictionary, id: String, mask: int) -> Error:
+	if not is_ready or _uncertain_recon or slots.store.token() != expected:
+		return ERR_BUSY
+	return Deal.select_lot(slots.store,expected,id,mask,_publish_player)
+
+
 func launch_offer(expected: Dictionary, id: String) -> Error:
 	if not is_ready or _uncertain_recon or slots.store.token() != expected:
 		return ERR_BUSY

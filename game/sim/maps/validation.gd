@@ -1,6 +1,7 @@
 @tool
 extends RefCounted
 
+const Lots = preload("valuables.gd")
 const World = preload("world.gd")
 const Route = preload("check_route.gd")
 const ACTION := Route.ACTION
@@ -63,10 +64,12 @@ static func _prepare(w: Dictionary, keys: Array, orders: Array, known: Dictionar
 
 static func _valid_request(request: Dictionary) -> bool:
 	var types := {"scout":TYPE_BOOL,"wait_min":TYPE_INT,"deadline_min":TYPE_INT,
-		"window_s":TYPE_INT,"entry":TYPE_VECTOR2I,"contact":TYPE_STRING,"keys":TYPE_ARRAY}
+		"window_s":TYPE_INT,"capacity":TYPE_INT,"entry":TYPE_VECTOR2I,"contact":TYPE_STRING,"keys":TYPE_ARRAY}
 	for field: Variant in request:
 		if not types.has(field) or typeof(request[field]) != types[field]:
 			return false
+	if not Lots.valid_capacity(request.get("capacity",Lots.Kit.CAPACITY)):
+		return false
 	return request.get("wait_min",0) <= 1440 and request.get("window_s",1800) <= 86400
 
 

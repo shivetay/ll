@@ -70,7 +70,7 @@ class BundleTest(unittest.TestCase):
 
     def test_player_maps_require_complete_runtime_in_install_time_pack(self):
         for suffix in ("sim/maps/generator.gdc", "data/maps/catalog.json", "sim/maps/map_profiles.gdc",
-                       "sim/maps/contract_item.gdc"):
+                       "sim/maps/contract_item.gdc", "sim/maps/valuables.gdc"):
             with self.subTest(suffix=suffix), self.assertRaises(ValueError):
                 validate(ET.fromstring(MANIFEST), [p for p in FILES if not p.endswith(suffix)], 8)
             with self.assertRaises(ValueError):

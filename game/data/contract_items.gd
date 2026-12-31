@@ -15,3 +15,13 @@ const OWNERS := {
 	"inn":"Konrad","warehouse":"Bruno","guild":"Klara","manor":"Aldona",
 	"townhall":"Hubert","exchange":"Matylda","palace":"Eliza","castle":"Wit"
 }
+
+
+## Wartość jednostkowa × K, masa i zastrzeżenie klienta. Kolejność jest częścią zapisu.
+const VALUABLES := [
+	["RING",30,3,false],
+	["COINS",20,3,false],
+	["CHAIN",25,4,false],
+	["GOBLET",35,5,false],
+	["SIGNET",70,1,true]
+]

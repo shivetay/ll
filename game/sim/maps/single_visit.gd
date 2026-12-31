@@ -28,7 +28,7 @@ static func execute(w: Dictionary, options: Dictionary, gate: Dictionary, plan: 
 	if door == null:
 		visit.market = Access.Market.new(world,options)
 	var outcome := visit.sample(plan,key,true)
-	if outcome.code == "MISSING_TARGET":
+	if outcome.code in ["MISSING_TARGET","OVER_CAPACITY"]:
 		return {}
 	if w.has("prize"):
 		if not Access.Trials.valid_progress(plan.method,w.prize,outcome):
@@ -36,7 +36,7 @@ static func execute(w: Dictionary, options: Dictionary, gate: Dictionary, plan: 
 		proof.merge(w.prize)
 		proof.taken = outcome.get("taken_id","")
 		proof.extracted = outcome.get("extracted_id","")
-		for field in ["taken_condition","handover"]:
+		for field in ["taken_condition","handover","taken_value"]:
 			if outcome.has(field):
 				proof[field] = outcome[field]
 	var steps := []

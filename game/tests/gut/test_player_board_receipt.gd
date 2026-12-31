@@ -62,6 +62,9 @@ func test_read_legacy_hidden_result_with_broken_risk_without_rerolling() -> void
 	var card: Dictionary = b.cards[2]
 	card.price = Board.Offers.Price.contract(part.state,card.k,0,Board.Offers.DURATION,true,"theft")
 	card.item = Api.Visit.Item.for_card(card,b.seed)
+	var fourth: Dictionary = part.state.board.cards[3]
+	fourth.price = Board.Offers.Price.contract(part.state,fourth.k,0,Board.Offers.DURATION,true,"theft")
+	fourth.item = Api.Visit.Item.for_card(fourth,part.state.board.seed)
 	var r: Dictionary = part.state.theft.report
 	r.run.id = Api.Visit._simulation_key(b.active,r.entry)
 	part.state.theft.checksum = Slots.Disk.hash_of([b.active.digest,r])

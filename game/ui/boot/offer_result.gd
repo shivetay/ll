@@ -1,12 +1,23 @@
 extends RefCounted
 
+const Lots = preload("res://sim/maps/valuables.gd")
 const Stages = preload("res://sim/contract_stages.gd")
 const Items = preload("res://data/contract_items.gd")
 const Clock = preload("res://core/offline/countdown.gd")
 var failed := false
 
 
+func lot_names(lot: Dictionary) -> String:
+	var names := PackedStringArray()
+	for i in Items.VALUABLES.size():
+		if lot.mask & (1 << i):
+			names.append(tr("PB_LOT_"+Items.VALUABLES[i][0]))
+	return ", ".join(names)
+
+
 func item_label(item: Dictionary) -> String:
+	if item.has("lot"):
+		return tr("PB_LOT_GOAL") % (item.lot.k*Lots.REQUIRED)
 	var family: String = Items.KINDS.find_key(item.kind)
 	return tr("PB_"+family.to_upper()+"_GOAL")+" · "+item.id.left(6).to_upper()
 
@@ -77,8 +88,14 @@ func draw(h: Control) -> void:
 	h.panel(Rect2(42,112,578,438),h.INK)
 	if r.has("item"):
 		var status := "DELIVERED" if r.item.extracted != "" else ("LOST" if r.item.taken != "" else "MISSED")
-		h.label(Rect2(52,119,558,34),tr("PB_ITEM_"+status) % item_label(r.item),22,h.GOLD,true).name = "Item"
-		h.label(Rect2(54,154,554,32),tr("PB_"+r.method.to_upper()),20,h.MUTED)
+		var caption := tr("PB_ITEM_"+status) % item_label(r.item)
+		if item.has("lot"):
+			caption = tr("PB_LOT_VALUE") % [item.lot.value if item.extracted != "" else 0,item.lot.k*Lots.REQUIRED]
+		h.label(Rect2(52,119,558,34),caption,22,h.GOLD,true).name = "Item"
+		var detail := tr("PB_"+r.method.to_upper())
+		if item.has("lot"):
+			detail += "  ·  "+tr("PB_LOT_LINE") % [item.get("taken_value",0),item.lot.mass if item.taken != "" else 0]
+		h.label(Rect2(54,154,554,32),detail,20,h.MUTED)
 	else:
 		h.label(Rect2(54,124,554,60),tr("PB_"+r.method.to_upper()),26,h.GOLD,true)
 	for i in r.run.steps.size():
@@ -92,7 +109,10 @@ func draw(h: Control) -> void:
 	for i in fields.size():
 		h.label(Rect2(654,184+i*49,568,48),tr("PB_STAT_"+fields[i]) % [entry.before[i],entry.after[i]],23)
 	h.label(Rect2(654,380,568,48),tr("PB_STAT_FATIGUE") % [entry.fatigue_before,entry.fatigue_after],23)
-	h.label(Rect2(658,432,560,94),tr("PB_SPENT_"+entry.spent.to_upper() if entry.spent != "" else "PB_UNUSED"),22,h.MUTED)
+	var spent := tr("PB_SPENT_"+entry.spent.to_upper() if entry.spent != "" else "PB_UNUSED")
+	if item.has("lot"):
+		spent += "\n"+tr("PB_LOT_PLAN") % lot_names(item.lot)
+	h.label(Rect2(658,432,560,94),spent,20 if item.has("lot") else 22,h.MUTED)
 	var earned := {}
 	var percent := Stages.report(r,earned)
 	h.label(Rect2(296,574,930,50),tr("PB_PROGRESS") % percent+"   ·   "+stage_label(r.method,item,earned),20 if item.has("owner") else 22,h.GOLD).name = "Stages"

@@ -2,12 +2,14 @@ extends RefCounted
 
 const Sketch = preload("zone_sketch.gd")
 const Visit = preload("res://core/offline/offer_run.gd")
+var picker := preload("valuables_picker.gd").new()
 var open := false
 var trial := {}
 var notice := ""
 
 
 func reset() -> void:
+	picker.reset()
 	open = false
 	trial = {}
 	notice = ""
@@ -25,9 +27,20 @@ func _via(point: Array) -> String:
 	return tr("PB_PLAN_DIRECT") if point.is_empty() else tr("PB_PLAN_VIA") % Sketch.cell_name(point)
 
 
+func overload(state: Dictionary) -> String:
+	if not state.has("lot_mask"):
+		return ""
+	var card: Dictionary = state.board.active.offer
+	var lot := Visit.Item.Lots.total(card.k,state.lot_mask)
+	var available := Visit.free_mass(state,card.method)
+	return tr("PB_LOT_OVERLOAD") % [lot.mass,available] if lot.mass > available else ""
+
+
 func refresh_trial(state: Dictionary) -> void:
 	trial = Visit.forecast(state)
-	notice = tr("PB_PLAN_BLOCK") if trial.is_empty() else ""
+	notice = overload(state)
+	if trial.is_empty() and notice.is_empty():
+		notice = tr("PB_PLAN_BLOCK")
 
 
 func _edit(h, source: Control, action: String, entry := [], via := []) -> void:
@@ -50,6 +63,9 @@ func _edit(h, source: Control, action: String, entry := [], via := []) -> void:
 
 
 func draw(h) -> void:
+	if picker.mask >= 0:
+		picker.draw(h)
+		return
 	var points := Visit.zones(h.state)
 	var card: Dictionary = h.state.board.active.offer
 	var route: Dictionary = h.state.get("route",{})
@@ -95,7 +111,11 @@ func draw(h) -> void:
 	h.button("Via",Rect2(854,248,366,94),_via(via)+"   ›",_edit.bind(h,h.sheet,"save",entry,next),h.TEAL,23).disabled = entry.is_empty()
 	if trial.is_empty():
 		var hint := tr("PB_PLAN_HINT" if entry.is_empty() else "PB_PLAN_SAVED")
-		h.label(Rect2(854,350,366,130),notice if notice != "" else hint,22,h.MUTED)
+		var warning := overload(h.state)
+		if warning != "":
+			h.label(Rect2(854,350,366,130),warning,20,h.GOLD)
+		else:
+			h.label(Rect2(854,350,366,130),notice if notice != "" else hint,22,h.MUTED)
 	else:
 		h.label(Rect2(850,353,374,56),tr("PB_PLAN_PASS" if trial.passed else "PB_PLAN_FAIL"),25,h.GOLD,true)
 		h.label(Rect2(850,410,374,54),tr("PB_PLAN_SCORE") % [trial.hits,trial.count,maxi(0,trial.margin)],20).name = "Forecast"
@@ -104,4 +124,8 @@ func draw(h) -> void:
 	h.button("Back",Rect2(40,578,220,102),tr("HERO_BACK"),h._back)
 	h.button("Auto",Rect2(834,578,406,102),tr("PB_PLAN_AUTOMATIC"),_edit.bind(h,h.sheet,"save"),h.INK,23)
 	h.button("Trial",Rect2(276,578,310,102),tr("PB_PLAN_TRIAL"),_edit.bind(h,h.sheet,"trial"),h.TEAL,23)
+	if card.item.has("lot"):
+		var lot := Visit.Item.Lots.total(card.k,h.state.get("lot_mask",card.item.lot.mask))
+		h.button("Lot",Rect2(596,578,222,102),tr("PB_LOT_EDIT") % lot.value,picker.edit.bind(h,h.sheet,"open"),h.INK,21)
+		return
 	h.label(Rect2(596,578,222,102),h.theft.item_label(card.item),20,h.GOLD,true).name = "Item"

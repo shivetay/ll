@@ -75,6 +75,34 @@ static func _known(a: Dictionary) -> Dictionary:
 	return {"target":[known.target.x,known.target.y],"entries":points}
 
 
+static func free_mass(s: Dictionary, method: String) -> int:
+	return Item.Lots.room(Profiles.capacity(s),method)
+
+
+static func valid_choice(s: Dictionary, mask: Variant) -> bool:
+	if not _available(s) or not mask is int or mask < 0:
+		return false
+	var card: Dictionary = s.board.active.offer
+	return card.price.kind == "valuables" and (mask == 0 or Item.Lots.fits(
+		Item.Lots.total(card.k,mask),free_mass(s,card.method)))
+
+
+## Podpis pozostaje zamrożony. Tylko kopia używana w próbie, wykonaniu
+## i weryfikacji otrzymuje konkretny zestaw ze stanowiska I0.
+static func _selected(s: Dictionary, a: Dictionary, w: Dictionary) -> Dictionary:
+	if not s.has("lot_mask"):
+		if a.get("stage") == "valuables" and not Item.Lots.fits(a.prize.lot,free_mass(s,a.offer.method)):
+			return {}
+		return a
+	if not valid_choice(s,s.lot_mask) or s.lot_mask == 0:
+		return {}
+	var chosen := a.duplicate()
+	chosen.offer = a.offer.duplicate()
+	chosen.offer.item = Item.for_card(a.offer,s.board.seed,s.lot_mask)
+	chosen.prize = Item.place(w,chosen.offer.item)
+	return {} if chosen.prize.is_empty() else chosen
+
+
 static func valid_route(s: Dictionary) -> bool:
 	if not s.has("route"):
 		return true
@@ -114,6 +142,10 @@ static func resolve(s: Dictionary, w: Dictionary, preview := false) -> Dictionar
 			return {}
 		if w.has("prize") and w.prize != a.prize:
 			return {}
+		a = _selected(s,a,w)
+		if a.is_empty():
+			return {}
+		offer = a.offer
 		w = w.duplicate()
 		w.prize = a.prize.duplicate()
 	var training: bool = offer.storm >= 4
@@ -135,7 +167,7 @@ static func resolve(s: Dictionary, w: Dictionary, preview := false) -> Dictionar
 	var visit := w.duplicate()
 	visit.facts = World.sources(w.map,w.day)
 	var options := {"scout":true,"wait_min":0,"deadline_min":a.deadline,
-		"uses":int(p.hp >= 10),"lures":p.lures,"fatigue":clock.fatigue}
+		"uses":int(p.hp >= 10),"capacity":Profiles.capacity(s),"lures":p.lures,"fatigue":clock.fatigue}
 	var via: Array = s.get("route",{}).get("via",[])
 	var waypoint: Variant = null
 	if s.has("route"):
@@ -214,6 +246,12 @@ static func player_run(s: Dictionary, preview := false) -> Dictionary:
 static func valid_pending(s: Dictionary, legacy_run := false) -> bool:
 	if not valid_route(s):
 		return false
+	if s.has("lot_mask"):
+		if not _available(s) or s.board.active.stage != "valuables" or not s.lot_mask is int or s.lot_mask <= 0:
+			return false
+		var k: int = s.board.active.offer.k
+		if not Item.Lots.valid(Item.Lots.total(k,s.lot_mask),k):
+			return false
 	if not s.has("theft"):
 		return true
 	var pending: Variant = s.theft
@@ -226,7 +264,9 @@ static func valid_pending(s: Dictionary, legacy_run := false) -> bool:
 	if a.is_empty() or pending.get("id") != a.id or not r.get("plan_s") is int or r.plan_s not in range(1,1801) \
 			or pending.duration_s != Clock.duration(r.plan_s) or pending.get("checksum") != Disk.hash_of([a.digest,r]):
 		return false
-	if not valid_report(a,r,Marshalls.base64_to_variant(a.world,false),legacy_run):
+	var world: Dictionary = Marshalls.base64_to_variant(a.world,false)
+	a = _selected(s,a,world)
+	if a.is_empty() or not valid_report(a,r,world,legacy_run):
 		return false
 	if (s.has("route") and s.route.entry != r.entry) or s.get("route",{}).get("via",[]) != r.get("via",[]):
 		return false

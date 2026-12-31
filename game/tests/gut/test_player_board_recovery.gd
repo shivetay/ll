@@ -94,6 +94,9 @@ func test_legacy_third_card_keeps_theft_until_replaced() -> void:
 	var c: Dictionary = s.board.cards[2]
 	c.price = Board.Offers.Price.contract(s,1,0,2880,true,"theft")
 	c.item = Api.Visit.Item.for_card(c,s.board.seed)
+	var fourth: Dictionary = s.board.cards[3]
+	fourth.price = Board.Offers.Price.contract(s,fourth.k,0,Board.Offers.DURATION,true,"theft")
+	fourth.item = Api.Visit.Item.for_card(fourth,s.board.seed)
 	assert_eq(store.commit(save.ledger.seq+1,{"legacy":true},save,{}),OK)
 	var manifest: Dictionary = store._current.duplicate(true)
 	manifest.offer_schema = 4
@@ -111,7 +114,7 @@ func test_legacy_third_card_keeps_theft_until_replaced() -> void:
 	assert_eq(entry.after.slice(0,3),[155,42,108])
 	assert_false(entry.report.item.has("owner"))
 	assert_eq(store.data.state.board.cards[2].price.kind,"recovery")
-	assert_eq(store._current.offer_schema,5)
+	assert_eq(store._current.offer_schema,6)
 
 
 func test_abandonment_does_not_deliver_or_reward_and_refresh_keeps_the_owner() -> void:
