@@ -1,6 +1,7 @@
 @tool
 extends RefCounted
 
+const Lots = preload("valuables.gd")
 const OWNERS = preload("res://data/contract_items.gd").OWNERS
 const KINDS = preload("res://data/contract_items.gd").KINDS
 const Run = preload("res://sim/time/zone_run.gd")
@@ -9,10 +10,17 @@ const World = preload("world.gd")
 
 ## Zachowana karta korzysta ze swojej generacji. Nazwa, narzędzie i czas nie
 ## wpływają na egzemplarz, również po ponownym otwarciu tablicy.
-static func for_card(card: Dictionary, seed: int) -> Dictionary:
+static func for_card(card: Dictionary, seed: int, mask := 0) -> Dictionary:
 	if not KINDS.has(card.family):
 		return {}
 	var key := ["theft-item-1",seed,card.generation,card.role,card.family,card.quest_seed,card.signature]
+	if card.get("price",{}).get("kind") == "valuables":
+		var lot := Lots.automatic(card.k,Lots.room(Lots.Kit.CAPACITY,card.method)) if mask == 0 else Lots.total(card.k,mask)
+		if not Lots.valid(lot,card.k):
+			return {}
+		key[0] = "valuables-1"
+		key.append(lot.mask)
+		return {"id":JSON.stringify(key).sha256_text(),"kind":KINDS[card.family],"lot":lot}
 	if card.get("price",{}).get("kind") == "recovery":
 		key[0] = "recovery-item-1"
 		return {"id":JSON.stringify(key).sha256_text(),"kind":KINDS[card.family],
@@ -34,6 +42,10 @@ static func place(w: Dictionary, item: Dictionary) -> Dictionary:
 			or item.id.length() != 64 or not item.id.is_valid_hex_number():
 		return {}
 	var prize := {"id":item.id,"kind":item.kind,"ref":ref,"anchor":obj.type}
+	if item.has("lot"):
+		if not Lots.valid(item.lot,map.k) or item.has("owner") or item.has("condition"):
+			return {}
+		prize.lot = item.lot.duplicate()
 	if item.has("owner") or item.has("condition"):
 		if item.get("owner") != OWNERS[map.family] or item.get("condition") != "intact":
 			return {}
@@ -50,6 +62,8 @@ static func valid_target(w: Dictionary) -> bool:
 
 static func receipt(prize: Dictionary, taken: String, extracted: String) -> Dictionary:
 	var proof := prize.merged({"taken":taken,"extracted":extracted})
+	if prize.has("lot") and taken == prize.id:
+		proof.taken_value = prize.lot.value
 	if prize.has("owner") and taken == prize.id:
 		proof.taken_condition = prize.condition
 		if extracted == prize.id:
@@ -85,6 +99,10 @@ static func valid_receipt(family: String, report: Dictionary) -> bool:
 			or not item.get("anchor") is String:
 		return false
 	var prize := {"id":item.id,"kind":item.kind,"ref":item.ref,"anchor":item.anchor}
+	if item.has("lot"):
+		if not item.lot is Dictionary or not item.lot.get("k") is int or not Lots.valid(item.lot,item.lot.k) or item.has("owner"):
+			return false
+		prize.lot = item.lot
 	if item.has("owner"):
 		if item.owner != OWNERS[family] or item.get("condition") != "intact":
 			return false

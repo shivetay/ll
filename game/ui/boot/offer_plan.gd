@@ -2,12 +2,14 @@ extends RefCounted
 
 const Sketch = preload("zone_sketch.gd")
 const Visit = preload("res://core/offline/offer_run.gd")
+var picker := preload("valuables_picker.gd").new()
 var open := false
 var trial := {}
 var notice := ""
 
 
 func reset() -> void:
+	picker.reset()
 	open = false
 	trial = {}
 	notice = ""
@@ -50,6 +52,9 @@ func _edit(h, source: Control, action: String, entry := [], via := []) -> void:
 
 
 func draw(h) -> void:
+	if picker.mask >= 0:
+		picker.draw(h)
+		return
 	var points := Visit.zones(h.state)
 	var card: Dictionary = h.state.board.active.offer
 	var route: Dictionary = h.state.get("route",{})
@@ -104,4 +109,8 @@ func draw(h) -> void:
 	h.button("Back",Rect2(40,578,220,102),tr("HERO_BACK"),h._back)
 	h.button("Auto",Rect2(834,578,406,102),tr("PB_PLAN_AUTOMATIC"),_edit.bind(h,h.sheet,"save"),h.INK,23)
 	h.button("Trial",Rect2(276,578,310,102),tr("PB_PLAN_TRIAL"),_edit.bind(h,h.sheet,"trial"),h.TEAL,23)
+	if card.item.has("lot"):
+		var lot := Visit.Item.Lots.total(card.k,h.state.get("lot_mask",card.item.lot.mask))
+		h.button("Lot",Rect2(596,578,222,102),tr("PB_LOT_EDIT") % lot.value,picker.edit.bind(h,h.sheet,"open"),h.INK,21)
+		return
 	h.label(Rect2(596,578,222,102),h.theft.item_label(card.item),20,h.GOLD,true).name = "Item"

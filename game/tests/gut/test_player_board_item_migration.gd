@@ -21,6 +21,9 @@ func before_each() -> void:
 	var card: Dictionary = next.state.board.cards[2]
 	card.price = Board.Offers.Price.contract(next.state,card.k,0,Board.Offers.DURATION,true,"theft")
 	card.item = Api.Visit.Item.for_card(card,next.state.board.seed)
+	var fourth: Dictionary = next.state.board.cards[3]
+	fourth.price = Board.Offers.Price.contract(next.state,fourth.k,0,Board.Offers.DURATION,true,"theft")
+	fourth.item = Api.Visit.Item.for_card(fourth,next.state.board.seed)
 	assert_eq(slots.store.commit(next.ledger.seq+1,{"historic":true},next,{}),OK)
 
 
@@ -87,7 +90,7 @@ func test_old_hidden_run_keeps_route_clock_and_single_payment() -> void:
 	assert_eq(store.data.state.route.entry,entry)
 	Api.Clock.finish(a.id)
 	assert_eq(Api.reveal(store,store.token(),a.id),OK)
-	assert_eq(store._current.offer_schema,5)
+	assert_eq(store._current.offer_schema,6)
 	assert_eq(slots.open(0),OK)
 	store = slots.store
 	assert_eq(store.data.state.billing.entries[a.id].report,hidden.report)
@@ -96,7 +99,7 @@ func test_old_hidden_run_keeps_route_clock_and_single_payment() -> void:
 
 func test_current_format_does_not_invent_missing_evidence() -> void:
 	assert_eq(Api.sign_offer(slots.store,slots.store.token(),0),OK)
-	assert_eq(slots.store._current.offer_schema,5)
+	assert_eq(slots.store._current.offer_schema,6)
 	var broken := slots.store.snapshot()
 	broken.state.board.active.erase("prize")
 	assert_false(slots.store._valid(broken))
@@ -114,13 +117,18 @@ func test_schema_three_binds_the_saved_run_without_rerolling() -> void:
 	assert_eq_deep(store.data.state.theft,hidden)
 	Api.Clock.finish(id)
 	assert_eq(Api.reveal(store,store.token(),id),OK)
-	assert_eq(store._current.offer_schema,5)
+	assert_eq(store._current.offer_schema,6)
 	assert_eq(Api.reveal(store,store.token(),id),ERR_BUSY)
 
 
 func test_no_legacy_reader_can_supply_a_missing_handover() -> void:
 	var store := slots.store
 	assert_eq(Board.refresh(store,store.token()),OK)
+	var next := store.snapshot()
+	var fourth: Dictionary = next.state.board.cards[3]
+	fourth.price = Board.Offers.Price.contract(next.state,fourth.k,0,Board.Offers.DURATION,true,"theft")
+	fourth.item = Api.Visit.Item.for_card(fourth,next.state.board.seed)
+	assert_eq(store.commit(next.ledger.seq+1,{"schema5":true},next,{}),OK)
 	assert_eq(Api.sign_offer(store,store.token(),2),OK)
 	var id: String = store.data.state.board.active.id
 	assert_eq(Api.launch(store,store.token(),id),OK)

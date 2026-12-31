@@ -218,6 +218,8 @@ func _event(event: Dictionary, path: Array) -> String:
 			if not prize.is_empty():
 				result.taken_id = prize.id
 				result.taken_tick = result.tick
+				if prize.has("lot"):
+					result.taken_value = data.prize.lot.value
 				if prize.has("owner"):
 					result.taken_condition = data.prize.condition
 		_:

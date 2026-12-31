@@ -58,7 +58,10 @@ func _back() -> void:
 	if sheet.has_node("VisitClock"):
 		return
 	if page == "PlayerBoard" and offers.planner.open:
-		offers.planner.reset()
+		if offers.planner.picker.mask >= 0:
+			offers.planner.picker.reset()
+		else:
+			offers.planner.reset()
 		draw_page()
 		return
 	if page == "Confirm":

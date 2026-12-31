@@ -3647,3 +3647,66 @@ msgstr "Returned intact · %s"
 
 msgid "PB_REC_FAILED"
 msgstr "Not returned · %s"
+
+msgid "PB_LOT_TITLE"
+msgstr "Valuables"
+
+msgid "PB_LOT_GOAL"
+msgstr "Extract loot worth at least %d gold"
+
+msgid "PB_LOT_PICK"
+msgstr "Choose valuables"
+
+msgid "PB_LOT_LINE"
+msgstr "%d gold  ·  Mass %d"
+
+msgid "PB_LOT_EDIT"
+msgstr "Choose loot\n%d gold"
+
+msgid "PB_LOT_LOCKED"
+msgstr "Reserved"
+
+msgid "PB_LOT_TOTAL"
+msgstr "Selected loot"
+
+msgid "PB_LOT_VALUE"
+msgstr "Value %d / %d gold"
+
+msgid "PB_LOT_MASS"
+msgstr "Mass %d / %d"
+
+msgid "PB_LOT_LOW"
+msgstr "Value too low. Add another item."
+
+msgid "PB_LOT_HEAVY"
+msgstr "Too heavy. Allow room for equipment."
+
+msgid "PB_LOT_READY"
+msgstr "Ready to extract. Extra value earns no extra pay."
+
+msgid "PB_LOT_SAVE"
+msgstr "Save selection"
+
+msgid "PB_LOT_AUTO"
+msgstr "Auto-select loot"
+
+msgid "PB_LOT_PLAN"
+msgstr "Plan • %s"
+
+msgid "PB_LOT_RING"
+msgstr "Ring"
+
+msgid "PB_LOT_CHAIN"
+msgstr "Chain"
+
+msgid "PB_LOT_COINS"
+msgstr "Coins"
+
+msgid "PB_LOT_GOBLET"
+msgstr "Goblet"
+
+msgid "PB_LOT_SIGNET"
+msgstr "Signet"
+
+msgid "PB_LOT_SPACE"
+msgstr "Available capacity accounts for equipment carried at pickup."

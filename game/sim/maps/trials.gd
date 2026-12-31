@@ -36,6 +36,13 @@ static func progress(method: String, prize: Dictionary, sample: Dictionary) -> i
 		return 0
 	if prize.has("owner") and (prize.get("condition") != "intact" or not prize.owner is String or prize.owner.is_empty()):
 		return 0
+	if prize.has("lot"):
+		var lot: Variant = prize.lot
+		if not lot is Dictionary or not lot.get("k") is int or not Visit.Item.Lots.valid(lot,lot.k) \
+				or not is_same(sample.get("taken_value"),lot.value):
+			return 0
+	elif sample.has("taken_value"):
+		return 0
 	var item_id: String = prize.id
 	var pickup: Variant = sample.get("taken_tick")
 	var end: Variant = sample.get("tick")
@@ -61,7 +68,8 @@ static func valid_progress(method: String, prize: Dictionary, sample: Dictionary
 	var success: bool = sample.get("code") == "SUCCESS"
 	if trial and not is_same(sample.get("progress"),percent):
 		return false
-	if sample.has("handover") != (prize.has("owner") and success) \
+	if sample.has("taken_value") != (prize.has("lot") and percent > 0) \
+			or sample.has("handover") != (prize.has("owner") and success) \
 			or sample.has("taken_condition") != (prize.has("owner") and percent > 0) \
 			or (percent == 100) != success \
 			or not is_same(sample.get("taken"),percent > 0) or sample.has("extracted_id") != success \

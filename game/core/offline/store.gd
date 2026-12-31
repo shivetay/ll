@@ -11,7 +11,7 @@ const Summary = preload("visit_summary.gd")
 const Disk = preload("disk.gd")
 const Profile = preload("res://core/profile.gd")
 const PARTS := ["state", "visits", "ledger"]
-const OFFER_SCHEMA := 5
+const OFFER_SCHEMA := 6
 const VERSION := {"content": "m0.1", "generator": 1, "sim": 1}
 var disk := Disk.new()
 var id: String
@@ -187,7 +187,7 @@ func _load(manifest: Dictionary) -> Dictionary:
 			or not manifest.get("rev") is int or manifest.rev < 1 \
 			or not manifest.get("files") is Dictionary:
 		return {}
-	if manifest.get("offer_schema",1) not in [1,2,3,4,OFFER_SCHEMA]:
+	if manifest.get("offer_schema",1) not in [1,2,3,4,5,OFFER_SCHEMA]:
 		return {}
 	var value := {}
 	for key: String in PARTS:
@@ -203,15 +203,17 @@ func _load(manifest: Dictionary) -> Dictionary:
 				or part.get("generation") != generation or not part.has(key):
 			return {}
 		value[key] = part[key]
-	if value.state is Dictionary and value.state.has("route") and manifest.get("offer_schema") not in [2,3,4,OFFER_SCHEMA]:
+	if value.state is Dictionary and value.state.has("route") and manifest.get("offer_schema") not in [2,3,4,5,OFFER_SCHEMA]:
 		return {}
-	# Przed schematem 5 nie istniało odzyskanie. Migracja odtwarza tylko dowody kradzieży.
-	if manifest.get("offer_schema",1) < 5 and value.state is Dictionary and value.state.get("board") is Dictionary:
+	# Starsze wersje nie mogą odtworzyć dowodu dla nieistniejącego w nich typu.
+	if manifest.get("offer_schema",1) < 6 and value.state is Dictionary and value.state.get("board") is Dictionary:
 		var cards: Variant = value.state.board.get("cards")
-		if not cards is Array:
+		var hidden: Variant = value.state.board.get("hidden",[])
+		if not cards is Array or not hidden is Array or value.state.has("lot_mask"):
 			return {}
-		for card: Variant in cards:
-			if not card is Dictionary or not card.get("price") is Dictionary or card.price.get("kind") != "theft":
+		var allowed := ["theft","recovery"] if manifest.get("offer_schema") == 5 else ["theft"]
+		for card: Variant in cards+hidden:
+			if not card is Dictionary or not card.get("price") is Dictionary or card.price.get("kind") not in allowed:
 				return {}
 	if value.state is Dictionary and not manifest.has("offer_schema"):
 		BoardRecord.repair_risk(value.state)
@@ -241,7 +243,7 @@ func open(confirm := false) -> Error:
 	var manifest := disk.read(path + "/current.json")
 	if disk.error not in [OK, ERR_FILE_CORRUPT, ERR_FILE_NOT_FOUND]:
 		return disk.error
-	if manifest.get("offer_schema",1) not in [1,2,3,4,OFFER_SCHEMA]:
+	if manifest.get("offer_schema",1) not in [1,2,3,4,5,OFFER_SCHEMA]:
 		return ERR_UNAVAILABLE
 	if not manifest.is_empty():
 		for key: String in VERSION:
@@ -324,6 +326,23 @@ func commit(seq: int, request: Dictionary, value: Dictionary, result: Dictionary
 	if seq != data.ledger.seq + 1 or not _valid(next) or next.ledger.seq != data.ledger.seq:
 		return ERR_INVALID_DATA
 	if not OfferRun.valid_transition(data.state,next.state):
+		return ERR_INVALID_DATA
+	if request.get("kind") == "board/lot":
+		var s: Dictionary = data.state
+		if not trace.is_empty() or not result.is_empty() or s.has("theft") or request.size() != 4 \
+				or request.get("base") != token() or not OfferRun.valid_choice(s,request.get("mask")) \
+				or request.get("id") != s.board.active.id or s.minute > OfferRun.last_start(s.board.active) \
+				or request.mask == s.get("lot_mask",0):
+			return ERR_INVALID_DATA
+		var expected := data.duplicate()
+		expected.state = s.duplicate()
+		if request.mask == 0:
+			expected.state.erase("lot_mask")
+		else:
+			expected.state.lot_mask = request.mask
+		if expected != next:
+			return ERR_INVALID_DATA
+	elif data.state.get("lot_mask") != next.state.get("lot_mask") and request.get("kind") != "board/close":
 		return ERR_INVALID_DATA
 	if request.get("kind") == "board/route":
 		if not trace.is_empty() or not result.is_empty() or not _route_only(request,next):

@@ -10,7 +10,7 @@ PACKAGE = "pl.shivetay.lockpicklords"
 
 MAP_SCRIPTS = frozenset("""
     approaches audit catalog check_route contract_item door generator map_profiles market neighbors
-    schedule single_visit sites threshold trial_visit trials validation world
+    schedule single_visit sites threshold trial_visit trials validation valuables world
 """.split())
 MAP_DATA = ("data/maps/catalog.json", "data/maps/world.json")
 

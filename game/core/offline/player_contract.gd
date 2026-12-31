@@ -130,6 +130,28 @@ static func save_route(store: Store, token: Dictionary, id: String, entry: Array
 	return Board.publish_change(store,next,request,publish)
 
 
+static func select_lot(store: Store, token: Dictionary, id: String, mask: int, publish := Callable()) -> Error:
+	var error := store.reload_current()
+	if error != OK:
+		return error
+	var next := store.snapshot()
+	var guard := _check_visit(store,next,token,id)
+	if guard != OK:
+		return guard
+	var s: Dictionary = next.state
+	if s.minute > Visit.last_start(s.board.active):
+		return ERR_UNAVAILABLE
+	if not Visit.valid_choice(s,mask):
+		return ERR_INVALID_PARAMETER
+	if mask == s.get("lot_mask",0):
+		return OK
+	if mask == 0:
+		s.erase("lot_mask")
+	else:
+		s.lot_mask = mask
+	return Board.publish_change(store,next,{"kind":"board/lot","base":token,"id":id,"mask":mask},publish)
+
+
 static func launch(store: Store, token: Dictionary, id: String, publish := Callable()) -> Error:
 	var error := store.reload_current()
 	if error != OK:

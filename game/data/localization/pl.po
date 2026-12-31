@@ -3647,3 +3647,66 @@ msgstr "Zwrot bez uszkodzeń · %s"
 
 msgid "PB_REC_FAILED"
 msgstr "Brak zwrotu · %s"
+
+msgid "PB_LOT_TITLE"
+msgstr "Kosztowności"
+
+msgid "PB_LOT_GOAL"
+msgstr "Wynieś łup za min. %d złota"
+
+msgid "PB_LOT_PICK"
+msgstr "Wybierz kosztowności"
+
+msgid "PB_LOT_LINE"
+msgstr "%d złota  ·  Masa %d"
+
+msgid "PB_LOT_EDIT"
+msgstr "Wybierz łup\n%d złota"
+
+msgid "PB_LOT_LOCKED"
+msgstr "Zastrzeżony"
+
+msgid "PB_LOT_TOTAL"
+msgstr "Wybrany zestaw"
+
+msgid "PB_LOT_VALUE"
+msgstr "Wartość %d / %d złota"
+
+msgid "PB_LOT_MASS"
+msgstr "Masa %d / %d"
+
+msgid "PB_LOT_LOW"
+msgstr "Za mała wartość. Dobierz kolejny przedmiot."
+
+msgid "PB_LOT_HEAVY"
+msgstr "Za ciężko. Zostaw miejsce na sprzęt."
+
+msgid "PB_LOT_READY"
+msgstr "Zestaw spełnia warunki. Nadwyżka nie zwiększa zapłaty."
+
+msgid "PB_LOT_SAVE"
+msgstr "Zapisz wybór"
+
+msgid "PB_LOT_AUTO"
+msgstr "Dobierz automatycznie"
+
+msgid "PB_LOT_PLAN"
+msgstr "Plan • %s"
+
+msgid "PB_LOT_RING"
+msgstr "Pierścień"
+
+msgid "PB_LOT_CHAIN"
+msgstr "Łańcuch"
+
+msgid "PB_LOT_COINS"
+msgstr "Monety"
+
+msgid "PB_LOT_GOBLET"
+msgstr "Puchar"
+
+msgid "PB_LOT_SIGNET"
+msgstr "Sygnet"
+
+msgid "PB_LOT_SPACE"
+msgstr "Dostępny udźwig uwzględnia sprzęt potrzebny przy zabraniu łupu."

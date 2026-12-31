@@ -36,7 +36,7 @@ static func execute(w: Dictionary, options: Dictionary, gate: Dictionary, plan: 
 		proof.merge(w.prize)
 		proof.taken = outcome.get("taken_id","")
 		proof.extracted = outcome.get("extracted_id","")
-		for field in ["taken_condition","handover"]:
+		for field in ["taken_condition","handover","taken_value"]:
 			if outcome.has(field):
 				proof[field] = outcome[field]
 	var steps := []

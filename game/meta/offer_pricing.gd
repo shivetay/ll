@@ -113,7 +113,7 @@ static func valid_contract(card: Dictionary) -> bool:
 	if not p.get("low") is bool or not p.get("cap_bonus") is bool or not p.get("wallet") is int \
 			or p.wallet < 0 or p.wallet > 2147483647 or not p.get("limited") is Dictionary:
 		return false
-	if p.get("kind") not in ["theft","recovery"]:
+	if p.get("kind") not in ["theft","recovery","valuables"]:
 		return false
 	if p.cap_bonus and (card.k not in Settlement.Player.OFFER or card.k == 30):
 		return false
