@@ -38,7 +38,7 @@ func draw(h) -> void:
 	var card: Dictionary = h.state.board.active.offer
 	var available := Visit.free_mass(h.state,card.method)
 	var lot := Lots.total(card.k,mask)
-	h.label(Rect2(48,30,1184,68),tr("PB_LOT_PICK"),34,h.GOLD,true)
+	h.label(Rect2(48,28,716,68),tr("PB_LOT_PICK"),34,h.GOLD,true)
 	for i in Lots.ROWS.size():
 		var row: Array = Lots.ROWS[i]
 		var selected := (mask & (1 << i)) != 0
@@ -60,6 +60,6 @@ func draw(h) -> void:
 		hint = "PB_LOT_HEAVY"
 	h.label(Rect2(812,316,400,98),tr("PB_RETRY" if failed else hint),22,h.GOLD).name = "Hint"
 	h.button("Back",Rect2(48,578,248,102),tr("PB_CANCEL"),h._back)
-	h.label(Rect2(792,568,440,118),tr("PB_LOT_SPACE"),20,h.MUTED)
-	h.button("LotAuto",Rect2(320,578,444,102),tr("PB_LOT_AUTO"),edit.bind(h,h.sheet,"auto"),h.INK,23)
-	h.button("LotSave",Rect2(810,420,404,96),tr("PB_LOT_SAVE"),edit.bind(h,h.sheet,"save"),h.TEAL,23).disabled = not Lots.fits(lot,available)
+	h.label(Rect2(340,568,888,118),tr("PB_LOT_SPACE"),20,h.MUTED)
+	h.button("LotAuto",Rect2(792,18,440,88),tr("PB_LOT_AUTO"),edit.bind(h,h.sheet,"auto"),h.INK,23)
+	h.button("LotSave",Rect2(828,420,386,96),tr("PB_LOT_SAVE"),edit.bind(h,h.sheet,"save"),h.TEAL,23).disabled = not Lots.fits(lot,available)

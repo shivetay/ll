@@ -47,6 +47,8 @@ func _action(h, source: Control, op: String, index := -1) -> void:
 	elif op == "plan":
 		planner.reset()
 		planner.open = true
+		if planner.overload(h.state) != "":
+			planner.picker.mask = h.state.lot_mask
 		notice = ""
 	elif op == "report":
 		h._go("VisitReport")
@@ -204,18 +206,22 @@ func _contract(h) -> void:
 	if not signing and decision != "drop":
 		late = h.state.minute > ProfileService.Deal.Visit.last_start(active)
 		text = tr("PB_LATE") if late else tr("PB_WAIT") % h.city._time(ProfileService.Deal.Visit.last_start(active))
-	h.label(Rect2(52,335,576,188),notice if notice != "" else text,23,h.MUTED)
+	var warning := planner.overload(h.state) if not late and not signing and decision != "drop" else ""
+	if warning != "":
+		h.label(Rect2(52,335,576,188),warning,23,h.GOLD).name = "Overload"
+	else:
+		h.label(Rect2(52,335,576,188),notice if notice != "" else text,23,h.MUTED)
 	_detail(h,card,false)
 	var mid := Rect2(602,578,308,102)
 	var right := Rect2(924,578,312,102)
 	if decision == "":
-		h.button("Plan",Rect2(276,578,310,102),tr("PB_PLAN"),_action.bind(h,h.sheet,"plan"),h.INK,23).disabled = late
-		h.button("Launch",mid,tr("PB_LAUNCH"),_action.bind(h,h.sheet,"launch"),h.TEAL,23).disabled = late
+		h.button("Plan",Rect2(276,578,310,102),tr("PB_LOT_CHANGE" if warning != "" else "PB_PLAN"),_action.bind(h,h.sheet,"plan"),h.INK,23).disabled = late
+		h.button("Launch",mid,tr("PB_LAUNCH"),_action.bind(h,h.sheet,"launch"),h.TEAL,23).disabled = late or warning != ""
 		h.button("Drop",right,tr("PB_DROP"),_action.bind(h,h.sheet,"drop"),h.RED,23)
 		return
 	if decision == "launch":
 		h.button("Cancel",mid,tr("PB_CANCEL"),_action.bind(h,h.sheet,"cancel_decision"))
-		h.button("Confirm",right,tr("PB_GO"),_action.bind(h,h.sheet,"commit"),h.TEAL,22).disabled = notice != ""
+		h.button("Confirm",right,tr("PB_GO"),_action.bind(h,h.sheet,"commit"),h.TEAL,22).disabled = notice != "" or warning != ""
 		return
 	h.button("Cancel",mid if signing else right,tr("PB_CANCEL"),_action.bind(h,h.sheet,"cancel_decision"))
 	h.button("Confirm",right if signing else mid,tr("PB_YES_SIGN" if signing else "PB_YES_DROP"),

@@ -7,6 +7,10 @@ const REQUIRED := 50
 const MAX_MASS := 12 # 10 jednostek z maksymalną premią 25%, po zaokrągleniu w dół.
 
 
+static func valid_capacity(value: Variant) -> bool:
+	return value is int and value >= 0 and value <= MAX_MASS
+
+
 static func room(capacity: int, method: String) -> int:
 	# Przy podnoszeniu kosztowności klucz wciąż jest w torbie. Przynęta została zużyta.
 	return capacity - (Kit.MASS.tool if method == "force" else (Kit.MASS.key if method == "key" else 0))

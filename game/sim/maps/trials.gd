@@ -177,6 +177,8 @@ static func evaluate(plan: Dictionary, visit: Visit, signature: String, start_mi
 	if visit.door != null:
 		var door := visit.door
 		context.append_array([door.uses,door.key_version,door.due_s,door.discreet])
+	if visit.prize.has("lot"):
+		context.append(visit.capacity)
 	if plan.has("via"):
 		context.append(plan.via)
 	plan.context_base = JSON.stringify(context).sha256_text()

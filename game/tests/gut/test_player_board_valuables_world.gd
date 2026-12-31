@@ -75,3 +75,40 @@ func test_full_trials_and_interrupted_extraction_for_every_family() -> void:
 		assert_eq(proof.taken,item.id)
 		var report := {"method":plan.method,"item":proof,"run":run}
 		assert_eq(Api.Settlement.Stages.report(report),70 if plan.method == "key" else 60)
+
+
+func test_simulation_reserves_key_mass_and_checks_capacity_again_on_execution() -> void:
+	var row: Array = Api.Board.Catalog.ROWS[1].tavern[0]
+	var seed_value := World.Maps.seed_for_version(row[0],World.Maps.VERSION,row[5],"tavern",1,row[1])
+	var w := World.populate(World.Maps.new().build("tavern",1,seed_value,row[1]),2)
+	var gate := World.gate_at(w,1680)
+	var options := {"scout":true,"wait_min":0,"deadline_min":3840,"uses":1}
+	var card := {"family":"tavern","signature":row[2],"quest_seed":row[0],"role":"challenge",
+		"generation":"0","price":{"kind":"valuables"},"k":1,"method":"key"}
+	w.prize = Item.place(w,Item.for_card(card,41,13))
+	var heavy := Access.run(w,options,gate,"test")
+	assert_eq(heavy.code,"NO_ELIGIBLE")
+	assert_true(heavy.rejected.any(func(row: Dictionary) -> bool: return row.reason == "OVER_CAPACITY"))
+	for p: Dictionary in heavy.plans:
+		assert_eq(p.hits,0)
+		assert_eq(Api.Visit.Single.execute(w,options,gate,p,"visit"),{})
+	w.prize = Item.place(w,Item.for_card(card,41,12))
+	var normal := Access.run(w,options,gate,"test")
+	assert_eq(normal.code,"PLAN_OK")
+	for p: Dictionary in normal.plans:
+		if p.method == "force":
+			assert_eq(p.hits,0)
+	w.prize = Item.place(w,Item.for_card(card,41,7))
+	assert_eq(Access.run(w,options,gate,"test").code,"NO_ELIGIBLE")
+	var raised := options.merged({"capacity":12})
+	var light := Access.run(w,raised,gate,"test")
+	assert_eq(light.code,"PLAN_OK")
+	if light.code != "PLAN_OK":
+		return
+	var plan: Dictionary = light.plans.front()
+	var proof := {}
+	assert_eq(Api.Visit.Single.execute(w,raised,gate,plan,"visit",proof).code,"SUCCESS")
+	assert_eq(Api.Visit.Single.execute(w,options,gate,plan,"visit",proof),{})
+	assert_eq(proof,{})
+	for bad in [-1,13,"12",true]:
+		assert_eq(Access.run(w,options.merged({"capacity":bad}),gate,"test").code,"BAD_REQUEST")

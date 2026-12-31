@@ -3710,3 +3710,9 @@ msgstr "Sygnet"
 
 msgid "PB_LOT_SPACE"
 msgstr "Dostępny udźwig uwzględnia sprzęt potrzebny przy zabraniu łupu."
+
+msgid "PB_LOT_OVERLOAD"
+msgstr "Za ciężki łup (%d/%d). Wybierz lżejszy zestaw lub użyj automatu."
+
+msgid "PB_LOT_CHANGE"
+msgstr "Zmień łup"

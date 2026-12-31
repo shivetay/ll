@@ -3710,3 +3710,9 @@ msgstr "Signet"
 
 msgid "PB_LOT_SPACE"
 msgstr "Available capacity accounts for equipment carried at pickup."
+
+msgid "PB_LOT_OVERLOAD"
+msgstr "Loot too heavy (%d/%d). Choose lighter items or use auto-select."
+
+msgid "PB_LOT_CHANGE"
+msgstr "Change loot"

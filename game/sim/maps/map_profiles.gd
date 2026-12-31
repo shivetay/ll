@@ -1,12 +1,20 @@
 @tool
 extends RefCounted
 
+const Lots = preload("valuables.gd")
 const Access = preload("res://sim/maps/approaches.gd")
 const World = preload("res://sim/maps/world.gd")
 const Solo = preload("res://sim/time/solo_time.gd")
 const Player = preload("res://meta/player.gd")
 const Economy = preload("res://meta/economy.gd")
 const Workshop = preload("res://data/workshop.gd")
+
+
+## Profile wzorcowe bez postaci używają bazowego udźwigu.
+static func capacity(s: Dictionary) -> int:
+	if not s.hero.has("origin") or not s.get("ranks") is Array or s.ranks.size() < 3 or not s.ranks[2] is int:
+		return Lots.Kit.CAPACITY
+	return Lots.Kit.CAPACITY*(100+Player.capacity_bonus(s))/100
 
 
 ## Z odczytanego stanu bierzemy wyłącznie dane potrzebne do próby. Bez zmian w zapisie.
@@ -18,6 +26,9 @@ static func snapshot(s: Dictionary) -> Dictionary:
 	var p := {"level":s.profile.get("level"),"guild":s.hero.get("guild"),"gold":s.profile.get("gold"),
 		"reputation":s.profile.get("reputation"),"minute":s.get("minute"),"fatigue":s.get("fatigue")}
 	p.lures = s.hero.kit.get("lure",0)
+	var limit := capacity(s)
+	if limit != Lots.Kit.CAPACITY:
+		p.capacity = limit
 	if not _valid_stats(p) or not Economy.valid(s):
 		return {}
 	var stock := Economy.stock(s)
@@ -38,7 +49,7 @@ static func _valid_stats(p: Dictionary) -> bool:
 
 
 static func _valid_snapshot(p: Dictionary) -> bool:
-	if not _valid_stats(p) or not p.get("tool") is String or not p.get("hp") is int \
+	if not Lots.valid_capacity(p.get("capacity",Lots.Kit.CAPACITY)) or not _valid_stats(p) or not p.get("tool") is String or not p.get("hp") is int \
 			or not p.get("kind") is String:
 		return false
 	if p.tool.is_empty():
@@ -57,7 +68,7 @@ static func _try(w: Dictionary, p: Dictionary, gate: Dictionary, deadline: int, 
 		return {"code":"FACT_UNAVAILABLE","plans":[],"rejected":[]}
 	var profile_key := JSON.stringify([p,scout]).sha256_text()
 	var result := Access.run(w,{"scout":true,"wait_min":clock.minute-gate.from,
-		"deadline_min":deadline,"lures":p.lures,"uses":int(p.hp >= 10),"fatigue":clock.fatigue},gate,profile_key)
+		"deadline_min":deadline,"capacity":p.get("capacity",Lots.Kit.CAPACITY),"lures":p.lures,"uses":int(p.hp >= 10),"fatigue":clock.fatigue},gate,profile_key)
 	result.scout_min = clock.minute-p.minute
 	result.cost = p.gold-clock.gold
 	result.fatigue = clock.fatigue

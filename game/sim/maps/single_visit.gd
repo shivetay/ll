@@ -28,7 +28,7 @@ static func execute(w: Dictionary, options: Dictionary, gate: Dictionary, plan: 
 	if door == null:
 		visit.market = Access.Market.new(world,options)
 	var outcome := visit.sample(plan,key,true)
-	if outcome.code == "MISSING_TARGET":
+	if outcome.code in ["MISSING_TARGET","OVER_CAPACITY"]:
 		return {}
 	if w.has("prize"):
 		if not Access.Trials.valid_progress(plan.method,w.prize,outcome):

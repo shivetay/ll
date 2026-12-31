@@ -76,8 +76,7 @@ static func _known(a: Dictionary) -> Dictionary:
 
 
 static func free_mass(s: Dictionary, method: String) -> int:
-	var stats := Profiles.Player.stats(s)
-	return Item.Lots.room(stats.capacity*(100+stats.capacity_bonus)/100,method)
+	return Item.Lots.room(Profiles.capacity(s),method)
 
 
 static func valid_choice(s: Dictionary, mask: Variant) -> bool:
@@ -168,7 +167,7 @@ static func resolve(s: Dictionary, w: Dictionary, preview := false) -> Dictionar
 	var visit := w.duplicate()
 	visit.facts = World.sources(w.map,w.day)
 	var options := {"scout":true,"wait_min":0,"deadline_min":a.deadline,
-		"uses":int(p.hp >= 10),"lures":p.lures,"fatigue":clock.fatigue}
+		"uses":int(p.hp >= 10),"capacity":Profiles.capacity(s),"lures":p.lures,"fatigue":clock.fatigue}
 	var via: Array = s.get("route",{}).get("via",[])
 	var waypoint: Variant = null
 	if s.has("route"):
